@@ -66,12 +66,11 @@ module.exports = ({ balie, dossier, schrijver, actief, inSlot }) => {
     const nieuw = !r || r.error ? [] : rij(code)
       .filter((v) => !voor.has(v.id) && v.status === 'wacht' && PROZA.has(v.soort))
       .map((v) => ({ ...v, versie: versie(v) }));
-    return { r, nieuw };
+    return { r, nieuw, bron: dossier.huidig(code) };
   }
 
-  async function herschrijfNieuwe(code, nieuw, opties) {
+  async function herschrijfNieuwe(code, nieuw, opties, d) {
     const postVan = (opties && typeof opties.post === 'function') ? opties.post : () => null;
-    const d = dossier.huidig(code);
     if (!nieuw.length) return { herschreven: 0, gelaten: 0, opzet: 0, redenen: [] };
     return metBroncontrole(dossier.bewaak(code, d), async () => {
       const bevoegd = bevoegdheidswacht(); bevoegd();
@@ -84,8 +83,11 @@ module.exports = ({ balie, dossier, schrijver, actief, inSlot }) => {
           klant: laatste(v.gastlijn, v.uitgang) || reactie(v.reactie), max: LENGTE[v.uitgang],
           post: v.reactie ? postVan(code, String(v.reactie.id || '').split(':')[0]) : null, behoud: true });
         bevoegd();
-        const r = s.werkwijze === 'lokaal model'
-          ? await vast(() => { bevoegd(); return balie.beslis(code, { id: v.id, actie: 'aanpassen', concept: s.concept, versie: v.versie }, DOOR, { model: true }); }) : null;
+        const r = await vast(() => {
+          bevoegd();
+          return s.werkwijze === 'lokaal model'
+            ? balie.beslis(code, { id: v.id, actie: 'aanpassen', concept: s.concept, versie: v.versie }, DOOR, { model: true }) : null;
+        });
         if (r && r.ok) uit.herschreven++;
         else if (r && r.status === 409) uit.gelaten++;
         else {
@@ -102,8 +104,8 @@ module.exports = ({ balie, dossier, schrijver, actief, inSlot }) => {
   function na(fn, opties) {
     return (code, ...rest) => {
       if (!actief()) return fn(code, ...rest);
-      return vast(() => eerst(code, () => fn(code, ...rest))).then(({ r, nieuw }) => (!r || r.error ? r
-        : herschrijfNieuwe(code, nieuw, opties).then((model) => ({ ...r, model }))));
+      return vast(() => eerst(code, () => fn(code, ...rest))).then(({ r, nieuw, bron }) => (!r || r.error ? r
+        : herschrijfNieuwe(code, nieuw, opties, bron).then((model) => ({ ...r, model }))));
     };
   }
 

@@ -44,7 +44,8 @@ function opzet(agent, vorm, delen) {
   return [onderwerp, '', kern, ...staart].join('\n');
 }
 
-module.exports = ({ schoon, dossier, balie, schrijver }) => {
+module.exports = ({ schoon, dossier, balie, schrijver, inSlot }) => {
+  const vast = inSlot || (async werk => werk());
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
 
   async function schrijf(code, body, door) {
@@ -61,7 +62,7 @@ module.exports = ({ schoon, dossier, balie, schrijver }) => {
     const onderwerp = scho(b.onderwerp, LENGTE.onderwerp);
     const kern = scho(b.kern, LENGTE.kern);
     if (!onderwerp || !kern) return { error: 'Geef de agent een onderwerp en de kern van de boodschap.', status: 400 };
-    const d = dossier.huidig(code);
+    const d = await vast(() => dossier.huidig(code));
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
     return metBroncontrole(dossier.bewaak(code, d), async () => {
       const bevoegd = bevoegdheidswacht(); bevoegd();
@@ -70,7 +71,10 @@ module.exports = ({ schoon, dossier, balie, schrijver }) => {
       const s = schrijver ? await schrijver.herschrijf({ agent: id, soort: agent.soort, dossier: d, delen, opzet: basis, max: PAST[uitgang] })
         : { concept: basis, werkwijze: 'opzet', reden: 'Er is geen lokaal model ingesteld.' };
       bevoegd();
-      const r = balie.voorstel(code, { soort: agent.soort, uitgang, concept: s.concept, moment: b.moment, agent: agent.naam }, door, { werkwijze: s.werkwijze });
+      const r = await vast(() => {
+        bevoegd();
+        return balie.voorstel(code, { soort: agent.soort, uitgang, concept: s.concept, moment: b.moment, agent: agent.naam }, door, { werkwijze: s.werkwijze });
+      });
       if (r.error) return r;
       const uitleg = s.werkwijze === 'lokaal model'
         ? 'Herschreven door het eigen lokale model, in de stem uit uw merkdossier. Kijk namen en feiten na op de balie voordat u goedkeurt.'

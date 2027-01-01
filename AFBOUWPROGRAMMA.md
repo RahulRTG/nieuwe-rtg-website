@@ -14101,3 +14101,32 @@ blijft ongewijzigd gesloten. De echte browser bewijst tweede factor aan/uit,
 mailwissel in een nieuwe sessieloze context, succesvolle inlog op het nieuwe
 adres en afwijzing van hergebruik van de link. De sessielijstproef en
 Move-gevolg met expliciet aangeboden uren slagen daarnaast: drie schermproeven.
+
+### AI-bronrevisie en afleiding delen de databasegrens (1 januari)
+
+De volledige PostgreSQL-run op b1dbe48 vond alsnog een schrijver die na een
+wijziging op de andere server 200 gaf en een nieuwe afleiding bewaarde.
+Een geslaagde eerdere tweeserverproef kwalificeerde dus niet iedere volgorde:
+de broncontrole vertrouwde nog op de bezorging van een cacheverversing.
+
+De bestaande marketingbaliepoort neemt nu merkdossiers mee onder hetzelfde
+slot. De dossier-eigenaar leest tijdens die korte transactie de verse werkkopie.
+Een agent leest zijn beginbron onder het slot, laat het model buiten het slot
+werken en controleert de bron opnieuw binnen de transactie die het voorstel
+bewaart. Afdelingsproza gebruikt de bron van zijn eerste vastlegging en dezelfde
+laatste controle, ook wanneer het model terugvalt naar een basisopzet. Er is
+geen tweede slotregister toegevoegd en er blijft geen slot tijdens inference
+vastgehouden.
+
+Drie nieuwe tegenproeven met een bewust achterlopende dossiercache falen vóór
+de reparatie en slagen erna, naast 49 bestaande kern-/schrijver-/prozaproeven.
+De echte tweeserverproef en de lege-database/herstartproef slagen opnieuw.
+De oude ruime verwachting 403/409/500 is aangescherpt tot de daadwerkelijke
+403-weigering. Dit bewijst deze bron- en opslaggrens; het kwalificeert niet
+alle overige AI-bronnen, gastberichten, geheugenlagen of achtergrondprocessen.
+De aansluitende brede regressie over 26 marketingbestanden slaagt 328/328,
+inclusief Werk OS-koppeling, intrekking, accountverwijdering en vernietiging
+van een werkruimte. De volledige eerdere b1dbe48-run blijft rood: 112 van
+114 PostgreSQL-bestanden slaagden; de marketingbronrace is hierboven hersteld,
+de aanvraagcrashproef overschreed haar tijdslimiet en moet opnieuw worden
+gekwalificeerd. Die oude run wordt niet achteraf groen verklaard.

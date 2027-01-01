@@ -102,7 +102,7 @@ test('een traag model houdt de balie niet vast, en verliest geen werk', { timeou
       publiek: 'Een nieuw publiek', uitgangen: ['salon', 'website'] }, ander));
     door(); rem = null;
     const geweigerd = await wachtend;
-    assert.ok([403, 409, 500].includes(geweigerd.status), JSON.stringify(geweigerd));
+    assert.equal(geweigerd.status, 403, JSON.stringify(geweigerd));
     assert.deepEqual(await schrijvers(), voorSchrijvers, 'de oude modelafleiding is toch in PostgreSQL bewaard');
     for (const v of na) goed(await a.api(M + 'balie/beslis', { id: v.id, actie: 'goedkeuren', versie: v.versie }, collega));
     for (const gast of gasten) goed(await a.api('/api/partner/chat/send', {

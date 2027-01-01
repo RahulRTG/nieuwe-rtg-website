@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T13:51:13.206Z",
-    "commit": "cb558c286",
+    "op": "2027-01-01T14:04:17.548Z",
+    "commit": "4c735b899",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -16600,12 +16600,19 @@
       "geprobeerd": 1
     },
     "modelvrije-proeven.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/office.js",
-      "operator": "!==->===#0",
-      "gezakt": 6,
-      "geprobeerd": 1
+      "module": "server/kern/office/schrijfhulp.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 10,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/voorleesbron-mutatie-4c735b899/modelvrije-proeven.test.js.evidence.json",
+        "sha256": "bed7da553879fc47eaa7daf490b16fc00aca7a1991397cce354bb6238ec7eca3",
+        "commit": "4c735b899c6d80679f54c1d2caa184bef3d69149",
+        "sourceSha256": "5ec592bba8497d9c856d003155b2e82c3a15042b9648dcbeae9ac1e7bbad0585",
+        "testSha256": "cf2e3e62c371cc2845ffe0d550e75a934157b3619cdcfe89fe64922509731a53"
+      }
     },
     "moderatie.test.js": {
       "soort": "server",

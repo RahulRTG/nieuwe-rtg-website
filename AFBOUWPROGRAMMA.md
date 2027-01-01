@@ -14455,3 +14455,30 @@ vrije-berichtencache. De ledenpoort kreeg alleen kortere, actuele toelichting
 na een omvangregressie (212 tegenover norm 211); de norm is niet aangepast.
 Andere bevoegdheidseigenaren, alle capabilitycontracten, historische verwijdering,
 backupherstel en volledige productie-infrastructuur blijven afzonderlijk te bewijzen.
+
+### Office-advies stopt na intrekking van de eigenaarsessie (1 januari 2027)
+
+De bestaande `officeAuthority` bindt directe eigenaarsaccounts aan de gedeelde
+accountsessiereferentie. Kameradvies en Office-boardroomadvies controleren de
+bestaande AI-wacht vóór verwerking en vóór uitlevering, ook als de advieslaag
+zonder model een lokale terugval maakt. Intrekkingsfouten worden in de advieslaag
+niet meer opgevangen om daarna opnieuw een model of lokale cijfers te leveren.
+De HTTP-routes antwoorden dan met 403 zonder adviesinhoud.
+
+De echte tweeserverproef omvat nu vijf routes: techniek, leden-AI, vertaling,
+kantoorkamer en Office-boardroom. Elke route is gemeten met modelantwoord en
+modelstoring, met en zonder Redis: twee tests, twintig scenario's. De lokale
+cache is aantoonbaar nog geldig vóór de gedeelde hercontrole. Beide oude
+infrastructuurproeven geven bij kameradvies ten onrechte 200; de nieuwe weigeren.
+Een afzonderlijke unitproef toont de ontbrekende gedeelde eigenaarcontrole aan.
+De twee adviesfuncties weigeren intrekking zonder tweede modelpoging; beide
+negatieve proeven falen op de oorspronkelijke advieslaag. De gecombineerde
+kantoor-, werkplek-, identiteits- en AI-reeks slaagt met 127 tests zonder skips;
+de twee aanvullende terugvalproeven zijn daarnaast uitgevoerd.
+
+CURE: schuldreductie sluit uitlevering na intrekking voor deze eigenaarbron;
+consolidatie gebruikt de bestaande accountreferentie, Office-poort en AI-wacht;
+retirement behoudt het noodzakelijke lokale advies bij gewone modeluitval maar
+verwijdert terugval na expliciet ingetrokken bevoegdheid. Gedeelde kantoorsessies,
+procesoverschrijdende rolwijzigingen en overige advies-/geheugenroutes zijn niet
+met deze eigenaarsessieproef gekwalificeerd. Geen uitbreiding van productieclaims.

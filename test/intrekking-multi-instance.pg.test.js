@@ -250,11 +250,15 @@ test('technische AI op B en leden-AI herlezen logout op A vóór antwoord en ter
       for (const [pad, body] of [
         ['/api/techniek/functie/ai', { vraag: 'Maak een synthetisch voorstel.' }],
         ['/api/ai', { messages: [{ role: 'user', content: 'Geef een synthetisch antwoord.' }] }],
-        ['/api/translate', { text: 'Vertaal deze besloten synthetische afspraak.', from: 'nl', to: 'ja' }]
+        ['/api/translate', { text: 'Vertaal deze besloten synthetische afspraak.', from: 'nl', to: 'ja' }],
+        ['/api/office/kamer/ai', { id: 'hr', q: 'Geef een synthetisch kameradvies.' }],
+        ['/api/office/boardroom/ai', { q: 'Geef een synthetisch kantooradvies.' }]
       ]) for (const storing of [false, true]) {
         const token = await login(A.base);
         const goed = await post(B.base, pad, body, token);
-        assert.equal(goed.status, 200, pad); assert.equal(goed.body.bron || goed.body.source, pad === '/api/translate' ? 'model' : 'ai');
+        assert.equal(goed.status, 200, pad);
+        if (pad.startsWith('/api/office/')) assert.equal(goed.body.ok, true);
+        else assert.equal(goed.body.bron || goed.body.source, pad === '/api/translate' ? 'model' : 'ai');
         assert.match(JSON.stringify(goed.body), /PRIVE-CLUSTER-ANTWOORD/);
         pauze = { storing, gestart: Promise.withResolvers(), klaar: null };
         const bezig = post(B.base, pad, body, token);
@@ -266,8 +270,8 @@ test('technische AI op B en leden-AI herlezen logout op A vóór antwoord en ter
         assert.doesNotMatch(JSON.stringify(geweigerd.body), /PRIVE-CLUSTER-ANTWOORD/);
       }
       const lezingen = fs.readFileSync(spoor, 'utf8').trim().split('\n').map(r => JSON.parse(r));
-      assert.equal(lezingen.filter(r => r.voor === true && r.na === false).length, 6,
-        'alle zes aanvragen hadden een achterlopende lokale cache en zijn door de echte gedeelde bron geweigerd');
+      assert.equal(lezingen.filter(r => r.voor === true && r.na === false).length, 10,
+        'alle tien aanvragen hadden een achterlopende lokale cache en zijn door de echte gedeelde bron geweigerd');
     } finally {
       if (pauze?.klaar) pauze.klaar();
       if (A) await stop(A.child); if (B) await stop(B.child);

@@ -68,6 +68,8 @@ function maakKantoor({ db, save, bewerkCollectie, sessionFor, eigenaar, accounts
               productiedeur.eigenaarDirect().ok === true;
           } catch (_) { return false; }
         };
+        const ref = accounts.maakSessiereferentie?.(token);
+        req.officeAuthority.ververs = () => ref?.accountId === u.id && accounts.controleerSessiereferentie(ref);
         envelop.zet(req, { soort: 'eigenaar', id: 'user-' + u.id, identiteit: idHard(null, true),
           gezagBron: 'eigenaar', gezagBaas: true });
         try { mensdeur.tel(req, res, true); } catch (e) {}

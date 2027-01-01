@@ -111,3 +111,34 @@ test('eigenaar zonder kantoorsessie behoudt actuele tokencontrole na de deur', a
   geldig = false;
   assert.equal(o.req.officeAuthority(), false);
 });
+
+test('office-eigenaar bindt AI aan de actuele gedeelde accountsessie', async () => {
+  const ctx = require('../server/ai-context');
+  const ref = { accountId: 9 }; let geldig = true, gelezen = 0;
+  const k = bouw({ accounts: {
+    verifyToken: token => token === 'tok-eigenaar' ? { id: 9 } : null,
+    getUserById: id => id === 9 ? { id: 9 } : null,
+    maakSessiereferentie: token => { assert.equal(token, 'tok-eigenaar'); return ref; },
+    controleerSessiereferentie: async r => { assert.equal(r, ref); gelezen++; return geldig; }
+  } });
+  const { req, verder } = await door(k.officeAuth, 'tok-eigenaar');
+  assert.equal(verder, true);
+  const wacht = ctx.inContext({ req }, () => ctx.bevoegdheidswacht());
+  assert.equal(await wacht.actueel(), true); geldig = false;
+  await assert.rejects(wacht.actueel(), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal(gelezen, 2);
+});
+
+for (const methode of ['kamerAdvies', 'boardroomAdvies']) {
+  test(methode + ' maakt van intrekking geen regeladvies en doet geen tweede modelpoging', async () => {
+    let calls = 0;
+    const maak = require('../server/kern/afdelingen/kameradvies');
+    const advies = maak({
+      anthropic: { messages: { create: async () => { calls++; throw Object.assign(new Error('Ingetrokken'), { code: 'AI_BEVOEGDHEID_INGETROKKEN' }); } } },
+      AFDELINGEN: { hr: { naam: 'HR' } }, kamer: () => ({ naam: 'HR', kpis: [], lijsten: [] }),
+      taken: () => [], voorstellen: () => ({ voorstellen: [] })
+    });
+    await assert.rejects(advies[methode]('hr'), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+    assert.equal(calls, 1);
+  });
+}

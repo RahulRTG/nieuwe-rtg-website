@@ -52,6 +52,23 @@ async function opname(w, stap) {
         await ctx.close();
         assert.deepEqual(fs.readFileSync(exportpad), bytes);
       });
+      /* De vreemde actor. Er is geen account en geen server die de foto kent, dus
+         de grens is het toestel: een ander mens op dezelfde camera mag hem niet
+         te zien krijgen, ook niet als hij de studio opent. */
+      await toets(stap, 'bevoegd', 'een ander mens op dezelfde camera ziet de gemaakte foto niet', async () => {
+        const ander = await nieuwToestel({ permissions: ['camera'] });
+        try {
+          await ander.p.goto(w.basis + sc.ingang);
+          await ander.observeer('#beeld');
+          await bewegendBeeld(ander.p);
+          assert.equal(await ander.p.locator('#duimBeeld').getAttribute('src').catch(() => null) || '', '', 'de ander zag een duimpje');
+          assert.equal(await ander.p.locator('#studio.aan').count(), 0);
+          const bewaard = await ander.p.evaluate(async () => ({ lokaal: Object.values(localStorage).filter(v => /^(blob|data:image)/.test(v)).length,
+            caches: (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => r.url)))).flat().filter(u => /^blob|foto\.jpg/.test(u)).length }));
+          assert.deepEqual(bewaard, { lokaal: 0, caches: 0 });
+          return { ziet: 'geen duimpje en geen studio bij de ander' };
+        } finally { await ander.ctx.close(); }
+      });
       for (const herstel of ['herstart', 'crash']) {
         await w[herstel]();
         const nieuw = await nieuwToestel({ permissions: ['camera'], acceptDownloads: true });

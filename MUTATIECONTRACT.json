@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T20:31:06.443Z",
-  "commit": "7f202a4a3e",
+  "op": "2027-01-01T20:35:08.970Z",
+  "commit": "c411031af1",
   "boomVuil": true,
-  "boomAnders": 5,
+  "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0"
  },
@@ -11,15 +11,14 @@
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
   "totaal": 5882,
-  "geclassificeerd": 5880,
+  "geclassificeerd": 5882,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 2886,
    "NOT_APPLICABLE": 1540,
-   "PROTECTED": 1154,
-   "INTENTIONALLY_NON_IDEMPOTENT": 300,
-   "LEGACY_PENDING_CLASSIFICATION": 2
+   "PROTECTED": 1156,
+   "INTENTIONALLY_NON_IDEMPOTENT": 300
   },
-  "vastgesteldDoorMens": 3068,
+  "vastgesteldDoorMens": 3070,
   "afgeleidDoorScript": 2812,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4855,
@@ -1014,6 +1013,18 @@
   {
    "route": "POST /api/rtfkantoor/stadsraad/partner-code/roteren",
    "bedoeld": "CAPABILITY_GATED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/rtfos/blauwdruk/verbetering",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/rtfos/blauwdruk/verbetering/besluit",
+   "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
@@ -105792,42 +105803,46 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "rtfos.blauwdruk.verbetering",
+   "mutatieId": "foundation.blauwdruk.verbetering",
    "route": "POST /api/rtfos/blauwdruk/verbetering",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "officeAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
-   "mutatieId": "rtfos.blauwdruk.verbetering.besluit",
+   "mutatieId": "foundation.blauwdruk.verbetering.besluit",
    "route": "POST /api/rtfos/blauwdruk/verbetering/besluit",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "officeAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "rtfos.blauwdrukken",

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4310 bestanden en 29276 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4310 bestanden en 29285 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4310 |
-| losse beweringen (`test(...)`) | 29276 |
+| losse beweringen (`test(...)`) | 29285 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 953 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3946 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3647 bestanden, 27978 beweringen.
+3647 bestanden, 27987 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -42,7 +42,7 @@ toets omvalt.
 | `aanbouw-collectie.test.js` | 2 | gezakt op `!==->===#0` | opzet/aanbouw.js en aanbouw2.js haalden bewerkCollectie uit `kern`, en die draagt hem niet. Vijf modules (samen, samenrtf, rtgai, rtgid, vracht) kregen daardoor undefined en namen stil hun niet-atomaire terugval --... |
 | `aankomst-chauffeur-voorzijde.test.js` | 4 | geen bronmutatie mogelijk | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `aankoop-eten.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | RTG Eten op rekening van een bedrijf, van aanvraag tot creditnota, door de echte routes. Werkgever: MKKX, een vervoerder die hier KLANT is. |
-| `aankoop-hotel.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | Zakelijk boeken bij een hotel, van aanvraag tot creditnota, door de echte routes. Werkgever: MKKX (een vervoerder die hier KLANT is). |
+| `aankoop-hotel.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | Zakelijk boeken bij een hotel, van aanvraag tot creditnota, door de echte routes. Werkgever: MKKX (een vervoerder die hier KLANT is). |
 | `aankoop-oprekening.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | DE VERKOPER KIEST PER BEDRIJF OF KOPEN OP REKENING MAG (eigenaarsbesluit 30 december 2026). Door de echte routes: vragen, weigeren, toestaan, intrekken, verlopen, en een bedrijf dat al kocht. |
 | `aanmeldbesluit.test.js` | 5 | gezakt op `liegpoort /api/` | WIE HEEFT DEZE PAS TOEGEKEND? Het accepteren of afwijzen van een aanmelding is de ENE menselijke handeling in een verder volledig geautomatiseerde stroom. |
 | `aanmeldgesprek-nummer.test.js` | 3 | gezakt op `liegpoort /api/` | HET NUMMER VAN HET GESPREK AAN DE POORT IS EEN SLEUTEL. Er is daar nog geen account, dus geen token en geen cookie die een beurt aan een gesprek bindt: wie het nummer noemt, praat verder. |
@@ -53,7 +53,7 @@ toets omvalt.
 | `aanmelding-privacygrens.test.js` | 7 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `aanmelding-transport.test.js` | 3 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `aanmelding-workers.pg.test.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `aanmeldingen.test.js` | 10 | gezakt op `false->true` | Aanmeldingen (kern/aanmeldingen.js): de aanmelding per pas is geheel geautomatiseerd, behalve de menselijke ja/nee. De AI kent NOOIT zelf Lifestyle/Business toe. |
+| `aanmeldingen.test.js` | 11 | gezakt op `false->true` | Aanmeldingen (kern/aanmeldingen.js): de aanmelding per pas is geheel geautomatiseerd, behalve de menselijke ja/nee. De AI kent NOOIT zelf Lifestyle/Business toe. |
 | `aanmeldkanaal.test.js` | 3 | gezakt op `liegpoort /api/` | HET AANMELDKANAAL -- server/kern/aanmeldkanaal.js (besluit C6). Wat hier vastligt, en het kan allemaal zakken: 1. |
 | `aanname-accountcommit.pg.test.js` | 1 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `aanname-broncontrole.test.js` | 1 | gezakt op `expliciete bronmutatie` | Werving weigert een gewijzigde of ingetrokken personeelsclaim bij de dienstverbandcommit. De controle blijft bij de eigenaar van de bron. |
@@ -891,7 +891,7 @@ toets omvalt.
 | `eten-kortingscode-routes.test.js` | 3 | gezakt op `liegpoort /api/` | De promotiecode van RTG Eten tegen een ECHTE server (eten.kortingscode): de zaak slaat hem op met een vervaldatum, een maximum en een grens per lid; de controlesheet toont waarom een code niet geldt; bestellen telt... |
 | `eten-kortingscode.pg.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | Echte productie-topologieproef voor eten.kortingscode (de promotiecode). Twee onafhankelijke kerninstances delen de `etenKortingGebruik`-rij in PostgreSQL. |
 | `eten-kortingscode.test.js` | 3 | gezakt op `===->!==#0` | De kortingscode van RTG Eten (eten.kortingscode) als PROMOTIECODE: geen geheim (besluit B13), maar wel vier grenzen in code -- een vervaldatum, een maximum over alle leden, een grens per lid en (in de routes) een rem... |
-| `eten-lus.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | RTG ETEN: DE LUS ROND EEN BESTELLING, heen en terug, over echte routes. Tot 30 december 2026 kwam een bestelling met betalen bij ontvangst stil binnen, kon de zaak haar niet weigeren en de gast haar niet annuleren,... |
+| `eten-lus.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | RTG ETEN: DE LUS ROND EEN BESTELLING, heen en terug, over echte routes. Tot 30 december 2026 kwam een bestelling met betalen bij ontvangst stil binnen, kon de zaak haar niet weigeren en de gast haar niet annuleren,... |
 | `eten-stoppen.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | RTG ETEN STOPPEN, DE KERN: eerst het geld, dan de stand (kern/eten/stoppen.js). De bank hapert, of betaalt pas na de annulering. |
 | `eten-uitgaan-voorzijde.test.js` | 4 | geen bronmutatie mogelijk | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `eten.test.js` | 4 | gezakt op `getal+1#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3315,7 +3315,7 @@ toets omvalt.
 | `verkoop-etalage.test.js` | 4 | gezakt op `liegpoort /api/` | DE ETALAGE VAN EEN ZAAK -- 4 endpoints uit de supplier-groep. verkoop/aan, verkoop/auto/weg, retail/collectie en mode/bezorg/overzicht stonden als nooit aangeroepen in de waargenomen dekkingsmeting. |
 | `verkoop-opgave.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | WAT EEN VERKOPER VAN EEN REIS OPGEEFT (kern/luchthaven/verkoop-opgave.js), los van de vlucht waar het op komt te staan. Wat hier bewezen wordt: - een plek telt alleen als hij helemaal is ingevuld, tot en met de polen... |
 | `verkoopafspraak.test.js` | 7 | gezakt op `liegpoort /api/` | De verkoopafspraak over de echte server: aanvaarden, inhouden na levering en teruggeven na een terugbetaling. De rekenregels zelf staan in test/verkoopcommissie.test.js. |
-| `verkoopcommissie.test.js` | 23 | gezakt op `voorwaarde-omkeren#0` | De verkoopcommissie: 15, 5 of 0 procent (PRIJZEN.md par. 9.3.5). |
+| `verkoopcommissie.test.js` | 29 | gezakt op `voorwaarde-omkeren#0` | De verkoopcommissie: 15, 5 of 0 procent (PRIJZEN.md par. 9.3.5). |
 | `verkoopcredit.test.js` | 10 | gezakt op `===->!==#0` | DE BTW NA EEN ANNULERING OF TERUGSTORTING: de factuur krijgt een creditnota. De omzet daalde al, maar de aangifte telt facturen. |
 | `verraad.test.js` | 26 | gezakt op `true->false#0` | DE VERRAADSMOTOR (server/lib/verraad.js) -- de wereld laten liegen. WAT HIER OP HET SPEL STAAT. |
 | `verraadfase.test.js` | 5 | gezakt op `false->true#0` | DE OPSTARTPOORT VAN DE VERRAADSMOTOR. server/lib/verraadfase.js houdt de sabotage tegen zolang de server nog niet luistert. |

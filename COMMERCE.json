@@ -2,24 +2,24 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2027-01-01",
   "gemeten": {
-    "bestanden": 4051,
+    "bestanden": 4053,
     "domeinenTotaal": 941,
-    "koopbareVormen": 769,
+    "koopbareVormen": 770,
     "koopbareDomeinen": 152,
     "envelopDrempel": 10,
     "envelop": 40,
-    "veldenDomeineigen": 883,
+    "veldenDomeineigen": 882,
     "veldenNietEnvelop": 1223,
-    "gelijkendeVormparen": 21,
+    "gelijkendeVormparen": 23,
     "werkwoordenVolledig": 5,
     "werkwoordenOveral": 0,
     "werkwoordCombinaties": 51,
-    "wagenVormen": 46,
-    "wagenVormenUniek": 43,
+    "wagenVormen": 47,
+    "wagenVormenUniek": 44,
     "wagenDomeinen": 23,
-    "optellingen": 166,
+    "optellingen": 167,
     "optelDomeinen": 74,
-    "optelCenten": 91,
+    "optelCenten": 92,
     "optelEuro": 5,
     "optelGemengd": 0,
     "optelOnbekend": 70
@@ -3259,6 +3259,30 @@
         "type",
         "zoek"
       ]
+    },
+    {
+      "gelijkenis": 0.6,
+      "a": "server/kern/commercie/huisverkopen.js",
+      "b": "server/kern/retail/annulering.js",
+      "domeinA": "kern/commercie",
+      "domeinB": "kern/retail",
+      "gedeeld": [
+        "name",
+        "price",
+        "qty"
+      ]
+    },
+    {
+      "gelijkenis": 0.6,
+      "a": "server/kern/commercie/huisverkopen.js",
+      "b": "server/kern/retail/vloer.js",
+      "domeinA": "kern/commercie",
+      "domeinB": "kern/retail",
+      "gedeeld": [
+        "name",
+        "price",
+        "qty"
+      ]
     }
   ],
   "wagens": [
@@ -3289,12 +3313,12 @@
   "optelling": [
     {
       "domein": "kern/commercie",
-      "plekken": 8,
+      "plekken": 9,
       "waar": [
         "server/kern/commercie/allocatie/regels.js",
         "server/kern/commercie/fee.js",
-        "server/kern/commercie/prijsbon.js",
-        "server/kern/commercie/prijsverschil.js"
+        "server/kern/commercie/huisverkopen.js",
+        "server/kern/commercie/prijsbon.js"
       ]
     },
     {

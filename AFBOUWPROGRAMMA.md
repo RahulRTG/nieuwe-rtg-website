@@ -14174,3 +14174,19 @@ geen HTTP-aanroep. De bestaande expliciete bronkoppeling wijst nu naar
 `test/helper.js`; een bronmutatie daar laat haar zakken. Beide bronnen zijn
 na de proef hersteld. De eerdere ongerichte overlever blijft in het lokale
 bewijs bewaard. Geen testuitzondering of normverruiming is toegevoegd.
+
+Op de schone kandidaat `aef14756c580608c0ddad66127b05da207684009`
+slaagt de volledige PostgreSQL-ronde: 115 bestanden, 489 tests, nul fouten en
+nul overgeslagen. De geïsoleerde diensten zijn opgeruimd. Het bewijs blijft
+bij die kandidaat; de latere logprivacywijzigingen zijn afzonderlijk getest.
+De volledige lokale Experience-ronde op `b1dbe48db` is `PROVEN_IN_SCOPE`,
+inclusief 1.557 toegankelijkheidstests. Dit is geen productieautorisatie.
+
+De remote voorcontrole op `aef14756c` wees naast de drie inmiddels vernieuwde
+afgeleide bestanden op 15 extra inline CSS-bytes in Mijn gegevens. Het
+niet-noodzakelijke extra lettergewicht is verwijderd; de contrastrijke
+bestaande tekstkleur blijft behouden. De ontwerpsysteemcontrole slaagt nu
+zonder uitzondering of ruimere erfenisgrens. De nieuwe schermmeting
+controleert alle 1.291 zichtbare tekstelementen en vindt geen structuur-,
+contrast- of raakvlakfouten. Eerdere volledige uitslagen worden niet op de
+gewijzigde bron overgeschreven.

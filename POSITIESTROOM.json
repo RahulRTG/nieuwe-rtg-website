@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T03:13:53.332Z",
-    "commit": "aa203d87b",
+    "op": "2027-01-01T09:58:04.728Z",
+    "commit": "8b380452a",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 7,
     "instrument": "scripts/positiestroom.js",
     "node": "v26.15.1"
   },
@@ -998,7 +998,7 @@
       "naam": "mode-adres",
       "wat": "de bestemming van een modebezorging, of een verzonnen punt als er geen is",
       "bestanden": [
-        "server/kern/modebezorg/winkel.js",
+        "server/kern/modebezorg/bestellen.js",
         "server/routes/member/handel/winkel.js"
       ],
       "collectie": "modeBezorg",

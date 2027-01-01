@@ -3,14 +3,14 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "aa203d87b"
+  "commit": "8b380452a"
  },
  "grens": "Een voorvoegsel uit een sjabloon met een gat is GEEN route en wordt nooit tegen de routelijst gelegd. Exacte paden wel: een exact pad dat niet bestaat, is een dood pad.",
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2027-01-01T03:13:33.699Z",
-   "commit": "aa203d87b",
+   "op": "2027-01-01T09:57:40.844Z",
+   "commit": "8b380452a",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -438,6 +438,7 @@
      "server/foundation/gezinachttien-balie.js",
      "server/foundation/gezinachttien-bewaak.js",
      "server/foundation/gezinachttien-bewaar.js",
+     "server/foundation/gezinachttien-bezwaar.js",
      "server/foundation/gezinachttien-hulp.js",
      "server/foundation/gezinachttien-leer.js",
      "server/foundation/gezinachttien-ronde.js",
@@ -1314,6 +1315,7 @@
      "server/kern/commercie/handhaving/routebewijs.js",
      "server/kern/commercie/handhaving/spoken.js",
      "server/kern/commercie/handhaving/tekst.js",
+     "server/kern/commercie/huisverkopen.js",
      "server/kern/commercie/lidpoort.js",
      "server/kern/commercie/organisatieabonnement.js",
      "server/kern/commercie/overgang.js",
@@ -2605,6 +2607,7 @@
      "server/kern/mall/vraagbeeld.js",
      "server/kern/mall/winkelbeeld.js",
      "server/kern/mall/winkelbetaling.js",
+     "server/kern/mall/winkelmaand.js",
      "server/kern/mall/winkelorders.js",
      "server/kern/mall/winkelplaatsen.js",
      "server/kern/mall/winkelverloop.js",
@@ -2777,6 +2780,7 @@
      "server/kern/mobiliteit/ritkosten-einde.js",
      "server/kern/mobiliteit/ritkosten.js",
      "server/kern/mobiliteit/ritnaloop.js",
+     "server/kern/mobiliteit/ritopen.js",
      "server/kern/mobiliteit/ritpunten.js",
      "server/kern/mobiliteit/ritverkoop.js",
      "server/kern/mobiliteit/storing.js",
@@ -2789,16 +2793,21 @@
      "server/kern/mobiliteit/zakenfactuur.js",
      "server/kern/modebezorg.js",
      "server/kern/modebezorg/beeld.js",
+     "server/kern/modebezorg/bestellen.js",
      "server/kern/modebezorg/betaling.js",
      "server/kern/modebezorg/bezorgcode.js",
      "server/kern/modebezorg/instellingen.js",
      "server/kern/modebezorg/koerier.js",
+     "server/kern/modebezorg/lus.js",
+     "server/kern/modebezorg/verkoopvorm.js",
+     "server/kern/modebezorg/voorraad.js",
      "server/kern/modebezorg/winkel.js",
      "server/kern/moderatie-berichten.js",
      "server/kern/moderatie-besluit.js",
      "server/kern/moderatie-bezwaar.js",
      "server/kern/moderatie-bronnen.js",
      "server/kern/moderatie-gezin.js",
+     "server/kern/moderatie-maatregel-eigen.js",
      "server/kern/moderatie-maatregel-ronde.js",
      "server/kern/moderatie-maatregel.js",
      "server/kern/moderatie-media.js",
@@ -3665,6 +3674,7 @@
      "server/kern/sociaal/dagopdracht.js",
      "server/kern/sociaal/dmpost.js",
      "server/kern/sociaal/gemist.js",
+     "server/kern/sociaal/gesloten.js",
      "server/kern/sociaal/opslag.js",
      "server/kern/sociaal/pin-beveiliging.js",
      "server/kern/sociaal/pin-clusterrem.js",
@@ -4019,7 +4029,11 @@
      "server/kern/thuis/checkindag.js",
      "server/kern/thuis/extra.js",
      "server/kern/thuis/geld.js",
+     "server/kern/thuis/geldbesluit.js",
+     "server/kern/thuis/geldin.js",
      "server/kern/thuis/geldrest.js",
+     "server/kern/thuis/geldstukken.js",
+     "server/kern/thuis/geldvoorschot.js",
      "server/kern/thuis/geldvrij.js",
      "server/kern/thuis/geldzicht.js",
      "server/kern/thuis/herhaal.js",
@@ -4095,6 +4109,7 @@
      "server/kern/verblijf/receptie.js",
      "server/kern/verblijf/vervang.js",
      "server/kern/verblijf/zakelijk.js",
+     "server/kern/verblijf/zonderkassa.js",
      "server/kern/verbond/index.js",
      "server/kern/verbond/invoer.js",
      "server/kern/verbond/regels.js",
@@ -4967,6 +4982,7 @@
      "server/opzet/eventsdiensten.js",
      "server/opzet/fluister-opslag.js",
      "server/opzet/gastentoegang.js",
+     "server/opzet/geldbijwissen.js",
      "server/opzet/geldvoorvertrek.js",
      "server/opzet/geldwegen.js",
      "server/opzet/handeling.js",
@@ -7508,13 +7524,13 @@
     "nodeHoofdversie": 26
    }
   },
-  "bekendePaden": 5982
+  "bekendePaden": 5986
  },
  "gemeten": {
-  "schermenMetPad": 599,
+  "schermenMetPad": 603,
   "nietGelezen": 0,
-  "exactePaden": 2069,
-  "verwijzingen": 2442,
+  "exactePaden": 2073,
+  "verwijzingen": 2446,
   "voorvoegsels": 111,
   "basisPaden": 3,
   "doodPad": 0,
@@ -15847,6 +15863,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/mode/bezorg/aanvraag",
+   "schermen": [
+    "public/apps/mall-winkelkoop.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/appstore/bon",
    "schermen": [
     "public/apps/mall.html"
@@ -16753,6 +16776,27 @@
    "pad": "/api/service/klachten",
    "schermen": [
     "public/apps/mijnmall-klacht.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mode/bezorg/code",
+   "schermen": [
+    "public/apps/mijnmall-levering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mode/bezorg/ontvangst",
+   "schermen": [
+    "public/apps/mijnmall-levering.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mall/bestelling/maand",
+   "schermen": [
+    "public/apps/mijnmall-maand.js"
    ],
    "aantal": 1
   },
@@ -25723,6 +25767,13 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/mall-winkelkoop.js",
+   "exact": [
+    "/api/mode/bezorg/aanvraag"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/mall.html",
    "exact": [
     "/api/appstore/bon",
@@ -26037,6 +26088,21 @@
     "/api/service/klacht",
     "/api/service/klacht/bezwaar",
     "/api/service/klachten"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/mijnmall-levering.js",
+   "exact": [
+    "/api/mode/bezorg/code",
+    "/api/mode/bezorg/ontvangst"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/mijnmall-maand.js",
+   "exact": [
+    "/api/mall/bestelling/maand"
    ],
    "voorvoegsels": []
   },
@@ -29110,6 +29176,13 @@
     "/api/stream"
    ],
    "voorvoegsels": []
+  },
+  {
+   "bestand": "public/shared/rit-vooraf.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/"
+   ]
   },
   {
    "bestand": "public/shared/rtg-edge-library.js",

@@ -1,16 +1,21 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-31T20:11:44.746Z",
-    "commit": "62a108743b17c60c70e305f69b73557a74c589a9",
+    "op": "2027-01-01T09:57:10.282Z",
+    "commit": "8b380452a42040356af9b0683a64aa281efe0e94",
     "broncommit": null,
-    "routesToen": 6004
+    "routesToen": 6008
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 7,
+    "aantalBestanden": 8,
     "bestanden": [
+      {
+        "pad": "main-700-aanvullend-nieuwe-ketens-routes.log",
+        "bytes": 36016,
+        "sha256": "2098c488b527934bf34340321a785d49e8c753c1a09537cde9be0233f2ccc95b"
+      },
       {
         "pad": "unit-2c0908c2f-routes.log",
         "bytes": 4642604,
@@ -1860,6 +1865,7 @@
     "POST /api/mall/bestel",
     "POST /api/mall/bestelling/annuleer",
     "POST /api/mall/bestelling/betaal",
+    "POST /api/mall/bestelling/maand",
     "POST /api/mall/bestellingen",
     "POST /api/mall/bewaar",
     "POST /api/mall/bewaard",
@@ -2521,6 +2527,7 @@
     "POST /api/mode/bezorg/aanvraag",
     "POST /api/mode/bezorg/code",
     "POST /api/mode/bezorg/mijn",
+    "POST /api/mode/bezorg/ontvangst",
     "POST /api/move/gevolg",
     "POST /api/move/reis",
     "POST /api/move/volgende",
@@ -3735,6 +3742,7 @@
     "POST /api/rtf/eigen-gezin/maak",
     "POST /api/rtf/eigen-gezin/sessie",
     "POST /api/rtf/eigen-ingang/bekijk",
+    "POST /api/rtf/eigen-ingang/bezwaar",
     "POST /api/rtf/eigen-ingang/hulp",
     "POST /api/rtf/eigen-ingang/kies",
     "POST /api/rtf/eigen-ingang/uitnodig",
@@ -5176,6 +5184,7 @@
     "POST /api/supplier/mode/bezorg/retour",
     "POST /api/supplier/mode/bezorg/route",
     "POST /api/supplier/mode/bezorg/setup",
+    "POST /api/supplier/mode/bezorg/verstuur",
     "POST /api/supplier/nav/event",
     "POST /api/supplier/nav/events",
     "POST /api/supplier/net/bericht",

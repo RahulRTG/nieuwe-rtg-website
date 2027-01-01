@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T03:13:52.606Z",
-    "commit": "aa203d87b",
+    "op": "2027-01-01T09:58:03.931Z",
+    "commit": "8b380452a",
     "boomVuil": false,
-    "boomAnders": 5,
+    "boomAnders": 6,
     "instrument": "scripts/neigingvorm.js",
     "node": "v26.15.1"
   },
@@ -29,7 +29,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2493,
+        "plekken": 2496,
         "domeinen": 552,
         "alsVeld": 172,
         "vrij": false,
@@ -44,7 +44,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1962,
+        "plekken": 1968,
         "domeinen": 396,
         "alsVeld": 385,
         "vrij": false,
@@ -59,7 +59,7 @@
       },
       {
         "naam": "groep",
-        "plekken": 1962,
+        "plekken": 1963,
         "domeinen": 385,
         "alsVeld": 385,
         "vrij": false,
@@ -74,9 +74,9 @@
       },
       {
         "naam": "verval",
-        "plekken": 1701,
+        "plekken": 1709,
         "domeinen": 396,
-        "alsVeld": 292,
+        "alsVeld": 296,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -104,7 +104,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 984,
+        "plekken": 986,
         "domeinen": 303,
         "alsVeld": 47,
         "vrij": false,
@@ -149,7 +149,7 @@
       },
       {
         "naam": "voorkeur",
-        "plekken": 579,
+        "plekken": 580,
         "domeinen": 202,
         "alsVeld": 49,
         "vrij": false,
@@ -164,7 +164,7 @@
       },
       {
         "naam": "zekerheid",
-        "plekken": 474,
+        "plekken": 475,
         "domeinen": 183,
         "alsVeld": 32,
         "vrij": false,
@@ -179,7 +179,7 @@
       },
       {
         "naam": "adaptief",
-        "plekken": 440,
+        "plekken": 442,
         "domeinen": 62,
         "alsVeld": 1,
         "vrij": false,
@@ -254,7 +254,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2489,
+      "vormenTotaal": 2492,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

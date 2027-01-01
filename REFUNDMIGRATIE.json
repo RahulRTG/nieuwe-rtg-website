@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T03:13:53.817Z",
-  "commit": "aa203d87b",
+  "op": "2027-01-01T09:58:05.235Z",
+  "commit": "8b380452a",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 8,
   "instrument": "scripts/refundmigratie.js",
   "node": "v26.15.1"
  },
@@ -157,7 +157,7 @@
   },
   {
    "bestand": "server/kern/ervaring/leden/betaalnaloop.js",
-   "treffers": 1,
+   "treffers": 2,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "orders",

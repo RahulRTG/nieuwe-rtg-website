@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 6004 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 6008 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,10 +18,10 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 6004 |
-| servermodules (`server/**/*.js`) | 6128 |
+| API-endpoints | 6008 |
+| servermodules (`server/**/*.js`) | 6144 |
 | routebestanden (`server/routes/**`) | 768 |
-| kernmodules (`server/kern/**`) | 3836 |
+| kernmodules (`server/kern/**`) | 3850 |
 | schermen (`public/**/*.html`) | 334 |
 | gedeelde browsermodules (`public/shared/*.js`) | 539 |
 | toetsbestanden (`test/*.test.js`) | 3683 |

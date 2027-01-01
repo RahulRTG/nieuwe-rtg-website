@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4465 bestanden en 29927 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4465 bestanden en 29971 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4465 |
-| losse beweringen (`test(...)`) | 29927 |
+| losse beweringen (`test(...)`) | 29971 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 993 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 4139 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3683 bestanden, 28372 beweringen.
+3683 bestanden, 28411 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3723,7 +3723,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-782 bestanden, 1555 beweringen.
+782 bestanden, 1560 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3822,7 +3822,7 @@ toets omvalt.
 | `command-surfaces.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `command.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor RTG Command: de app komt beveiligd op met een kantoortoken, tekent het Command Center, laat de operator een plan maken en opent een objectdossier -- alles zonder onopgevangen JS-fouten. WAAROM DIT... |
 | `commandkantoor-ds.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | Alle kantoorwerkplekken gebruiken dezelfde shell; Edge leest zonder bestuursmutatie. |
-| `commerce-mand-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | HET LEDENSCHERM VAN RTG COMMERCE IN EEN ECHTE BROWSER: de mand en de weg terug. WAAROM DEZE TOETS BESTAAT test/commerce-scherm.e2e.js legt het ONDERNEMERSscherm af (/apps/leverancier-commerce.html). |
+| `commerce-mand-scherm.e2e.js` | 2 | gezakt op `liegpoort /api/` | HET LEDENSCHERM VAN RTG COMMERCE IN EEN ECHTE BROWSER: de mand en de weg terug. WAAROM DEZE TOETS BESTAAT test/commerce-scherm.e2e.js legt het ONDERNEMERSscherm af (/apps/leverancier-commerce.html). |
 | `commerce-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | HET ONDERNEMERSSCHERM VAN RTG COMMERCE IN EEN ECHTE BROWSER. De commerce-kern heeft zijn eigen servertoetsen, maar die bewijzen niet dat het scherm met een leverancierssessie opkomt en zijn verkoopweg werkelijk langs... |
 | `commercie-ronde.e2e.js` | 4 | gezakt op `liegpoort /api/` | DE RONDE IN DE ECHTE SERVER. test/ronde.test.js toetst de ronde met een nagebootste wereld; dit bestand toetst dat hij in de gemonteerde server BESTAAT en draait. |
 | `communication-controls.e2e.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -4088,7 +4088,7 @@ toets omvalt.
 | `magnaatstart.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | Magnaat na 1.0, WAAR JE BEGINT IN EEN ECHTE BROWSER, op een telefoon. Op dag 1 kies je via de handelingen een kleine erfenis en staat het geld van je tante op de bank; daarna begin je onder Wereld opnieuw als... |
 | `magnaatwerk-ds.e2e.js` | 2 | gezakt op `expliciete bronmutatie` | Dezelfde DS/Edge, maar afzonderlijke partner- en kantoorbevoegdheden. |
 | `maison-ds.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | Maison bewaart contact, huishoudelijke taak en logboek via bestaande domeinroutes. |
-| `mallverblijf-lussen.e2e.js` | 8 | gezakt op `liegpoort /api/` | DE LUSSEN VAN KOPEN, VERBLIJF EN REIS IN EEN ECHTE BROWSER, op 390 px (het kantoor op 1280): elke knop wordt bediend en de server wordt daarna nagevraagd. |
+| `mallverblijf-lussen.e2e.js` | 9 | gezakt op `liegpoort /api/` | DE LUSSEN VAN KOPEN, VERBLIJF EN REIS IN EEN ECHTE BROWSER, op 390 px (het kantoor op 1280): elke knop wordt bediend en de server wordt daarna nagevraagd. |
 | `marechaussee-ds.e2e.js` | 3 | gezakt op `voorwaarde-omkeren#0` | De Brigade RTG Airport op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server (stroom E, de werklaag uit par. |
 | `marketing-model.e2e.js` | 2 | gezakt op `liegpoort /api/` | DOORWERKEN OP DE BALIE TERWIJL HET EIGEN MODEL NOG SCHRIJFT, door een echte browser tegen een echte server met een traag (nagemaakt) model op de loopback. Wat hier vast moet staan: u ziet de voorstellen meteen en... |
 | `marketing-ontvangers.e2e.js` | 9 | gezakt op `liegpoort /api/` | De zaak ziet op haar schermen een aantal, nooit wie haar post kreeg (MARKETING.md par. 3.2; de regel staat in server/kern/rtmail-massa.js, de routes in test/marketing-ontvangers-routes.test.js). |
@@ -4398,7 +4398,7 @@ toets omvalt.
 | `volscherm-ds.e2e.js` | 2 | gezakt op `liegpoort /api/` | Echte instelling -> bestaande werkruimte. De losse main-proef onderaan is expliciet een componentfixture, geen bewijs voor een extra productroute. |
 | `vonk-profielankers.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `vooruitscherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | SCHERM-TOETS voor de twee kaarten in Mijn backoffice: "Vooruit" en "Uit uw post". WAAROM DEZE ER MOET ZIJN. |
-| `vrachtlus.e2e.js` | 1 | gezakt op `liegpoort /api/` | De ontvanger en de vervoerder op een telefoon van 390 breed: volgen op code zonder account, koppelen, schade melden, antwoorden, en de klachtknop. |
+| `vrachtlus.e2e.js` | 2 | gezakt op `liegpoort /api/` | De ontvanger en de vervoerder op een telefoon van 390 breed: volgen op code zonder account, koppelen, schade melden, antwoorden, en de klachtknop. |
 | `vrienden-blok.e2e.js` | 2 | gezakt op `liegpoort /api/` | RTG VRIENDEN: HET HELE SCRIPTBLOK DRAAIT, EN NIET ALLEEN HET BEGIN. WAT HIER FOUT GING, want dat bepaalt wat deze toets moet meten. |
 | `vrijheid-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `warm-presentation.e2e.js` | 4 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

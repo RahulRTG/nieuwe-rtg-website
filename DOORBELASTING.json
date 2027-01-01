@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T03:14:04.483Z",
-    "commit": "aa203d87b",
+    "op": "2027-01-01T09:58:17.893Z",
+    "commit": "8b380452a",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 13,
     "instrument": "scripts/doorbelasting.js",
     "node": "v26.15.1"
   },
@@ -21,15 +21,15 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2489,
-    "geldvormen": 342,
-    "volgbaar": 109,
+    "vormenTotaal": 2492,
+    "geldvormen": 343,
+    "volgbaar": 110,
     "perHerkomstveld": {
       "leverancier": 17,
-      "bron": 76,
+      "bron": 77,
       "herkomst": 8,
       "provider": 2,
-      "aanbieder": 26,
+      "aanbieder": 27,
       "economischeHerkomst": 4
     },
     "nietVolgbaar": 233,
@@ -96,6 +96,7 @@
       "server/kern/mall/aanbodzaken.js",
       "server/kern/mall/aanbodzaken.js",
       "server/kern/mall/aanbodzaken.js",
+      "server/kern/mall/bestelbronnen.js",
       "server/kern/mall/bestelbronnen.js",
       "server/kern/mall/bestelbronnen.js",
       "server/kern/mall/bestelbronnen.js",
@@ -366,8 +367,8 @@
         "volgbaar": 0
       },
       "server/kern/mall": {
-        "geldvormen": 32,
-        "volgbaar": 28
+        "geldvormen": 33,
+        "volgbaar": 29
       },
       "server/kern/marketing": {
         "geldvormen": 1,

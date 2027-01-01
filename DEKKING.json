@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2027-01-01T01:04:03.130Z",
-    "commit": "aba189105ffa34aeeaafdadcd86f69098a0482f1",
+    "op": "2027-01-01T02:19:16.498Z",
+    "commit": "2d5ffe30a9bb2d52b7b6f8a61c5205ec866407b5",
     "broncommit": null,
-    "routesToen": 5998
+    "routesToen": 6001
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -13,13 +13,13 @@
     "bestanden": [
       {
         "pad": "j0",
-        "bytes": 195076,
-        "sha256": "329f35fdac0d727999fc2c0ba7746ffa2d826c1d0ff967f52e97953b414663c8"
+        "bytes": 195111,
+        "sha256": "9207782994b3f0fef04657c61ec711f4f145eb61df60bc848af261e8317129c2"
       },
       {
         "pad": "j1",
-        "bytes": 6824,
-        "sha256": "383dd7de9ffd415cb8ffd569cbaf27bcbac92ae2b74dd97e7a9b6e924a961b3b"
+        "bytes": 18690,
+        "sha256": "f8263ce0080d0a6c975b07093d82558022b10ac241da0aa29825354beac49342"
       }
     ],
     "suiteStatus": null
@@ -1835,6 +1835,7 @@
     "POST /api/mall/bestel",
     "POST /api/mall/bestelling/annuleer",
     "POST /api/mall/bestelling/betaal",
+    "POST /api/mall/bestelling/maand",
     "POST /api/mall/bestellingen",
     "POST /api/mall/bewaar",
     "POST /api/mall/bewaard",
@@ -2489,6 +2490,7 @@
     "POST /api/mode/bezorg/aanvraag",
     "POST /api/mode/bezorg/code",
     "POST /api/mode/bezorg/mijn",
+    "POST /api/mode/bezorg/ontvangst",
     "POST /api/move/gevolg",
     "POST /api/move/reis",
     "POST /api/move/volgende",
@@ -5145,6 +5147,7 @@
     "POST /api/supplier/mode/bezorg/retour",
     "POST /api/supplier/mode/bezorg/route",
     "POST /api/supplier/mode/bezorg/setup",
+    "POST /api/supplier/mode/bezorg/verstuur",
     "POST /api/supplier/nav/event",
     "POST /api/supplier/nav/events",
     "POST /api/supplier/net/bericht",

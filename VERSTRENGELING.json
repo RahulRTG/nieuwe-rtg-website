@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T01:58:07.592Z",
-    "commit": "780dca592",
+    "op": "2027-01-01T02:06:03.589Z",
+    "commit": "0a7016a21",
     "boomVuil": false,
     "boomAnders": 10,
     "instrument": "scripts/verstrengeling.js",
@@ -7190,6 +7190,12 @@
       "voorbeeld": "server/betaal/connect/afrekening.js"
     },
     {
+      "van": "ingang:techniek",
+      "naar": "opzet:opzet",
+      "gewicht": 4,
+      "voorbeeld": "server/routes/techniek/betalingen.js"
+    },
+    {
       "van": "ingang:office",
       "naar": "opzet:opzet",
       "gewicht": 3,
@@ -7542,12 +7548,6 @@
       "naar": "opzet:opzet",
       "gewicht": 1,
       "voorbeeld": "server/routes/supplier/horeca/offline.js"
-    },
-    {
-      "van": "ingang:techniek",
-      "naar": "opzet:opzet",
-      "gewicht": 1,
-      "voorbeeld": "server/routes/techniek.js"
     },
     {
       "van": "ingang:tiener",
@@ -86391,6 +86391,16 @@
     },
     {
       "van": "ingang:techniek",
+      "naar": "opzet:opzet",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "opzet:opzet wordt door 28 knopen gebruikt (drempel 3)",
+      "gewicht": 4,
+      "omhoog": true,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "ingang:techniek",
       "naar": "motor:bewaartermijnen",
       "soort": "LAAGRAND",
       "grond": "ingang gebruikt de laag eronder (motor)",
@@ -86546,16 +86556,6 @@
       "grond": "ingang gebruikt de laag eronder (motor)",
       "gewicht": 1,
       "omhoog": false,
-      "lek": false,
-      "wederkerig": false
-    },
-    {
-      "van": "ingang:techniek",
-      "naar": "opzet:opzet",
-      "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "opzet:opzet wordt door 28 knopen gebruikt (drempel 3)",
-      "gewicht": 1,
-      "omhoog": true,
       "lek": false,
       "wederkerig": false
     },

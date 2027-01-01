@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-01T01:57:57.751Z",
-  "commit": "780dca592",
+  "op": "2027-01-01T02:05:51.092Z",
+  "commit": "0a7016a21",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -16525,25 +16525,25 @@
   {
    "route": "POST /api/boardroom/betalingen/keuze",
    "bestand": "server/routes/techniek/betalingen.js",
-   "regel": 43,
+   "regel": 40,
    "samengesteld": false
   },
   {
    "route": "POST /api/boardroom/betalingen/proef",
    "bestand": "server/routes/techniek/betalingen.js",
-   "regel": 42,
+   "regel": 39,
    "samengesteld": false
   },
   {
    "route": "POST /api/boardroom/betalingen/stap",
    "bestand": "server/routes/techniek/betalingen.js",
-   "regel": 41,
+   "regel": 38,
    "samengesteld": false
   },
   {
    "route": "POST /api/boardroom/betalingen/status",
    "bestand": "server/routes/techniek/betalingen.js",
-   "regel": 40,
+   "regel": 37,
    "samengesteld": false
   },
   {
@@ -47329,7 +47329,7 @@
   {
    "route": "POST /api/techniek/alarm/proef",
    "bestand": "server/routes/techniek/knoppen.js",
-   "regel": 30,
+   "regel": 31,
    "samengesteld": false
   },
   {
@@ -47341,25 +47341,25 @@
   {
    "route": "POST /api/techniek/betalingen/keuze",
    "bestand": "server/routes/techniek/betalingen.js",
-   "regel": 37,
+   "regel": 34,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/betalingen/proef",
    "bestand": "server/routes/techniek/betalingen.js",
-   "regel": 36,
+   "regel": 33,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/betalingen/stap",
    "bestand": "server/routes/techniek/betalingen.js",
-   "regel": 35,
+   "regel": 32,
    "samengesteld": false
   },
   {
    "route": "GET /api/techniek/betalingen/status",
    "bestand": "server/routes/techniek/betalingen.js",
-   "regel": 34,
+   "regel": 31,
    "samengesteld": false
   },
   {
@@ -47377,7 +47377,7 @@
   {
    "route": "POST /api/techniek/bevestig/opties",
    "bestand": "server/routes/techniek.js",
-   "regel": 145,
+   "regel": 146,
    "samengesteld": false
   },
   {
@@ -47707,25 +47707,25 @@
   {
    "route": "POST /api/techniek/wacht/analyseer",
    "bestand": "server/routes/techniek/wacht.js",
-   "regel": 32,
+   "regel": 33,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/wacht/av-test",
    "bestand": "server/routes/techniek/wacht.js",
-   "regel": 24,
+   "regel": 25,
    "samengesteld": false
   },
   {
    "route": "POST /api/techniek/wacht/beslis",
    "bestand": "server/routes/techniek/wacht.js",
-   "regel": 38,
+   "regel": 39,
    "samengesteld": false
   },
   {
    "route": "GET /api/techniek/wacht/bord",
    "bestand": "server/routes/techniek/wacht.js",
-   "regel": 18,
+   "regel": 19,
    "samengesteld": false
   },
   {

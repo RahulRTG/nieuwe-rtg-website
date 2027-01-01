@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T01:57:57.751Z",
-   "commit": "780dca592",
+   "op": "2027-01-01T02:05:51.092Z",
+   "commit": "0a7016a21",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7485,7 +7485,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "9247906ceac23c9c",
+  "ROUTEBRON.json": "62b8450218d1df9c",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -13399,7 +13399,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/betalingen.js",
-    "regel": 43,
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -13412,7 +13412,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/betalingen.js",
-    "regel": 42,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -13425,7 +13425,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/betalingen.js",
-    "regel": 41,
+    "regel": 38,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -13438,7 +13438,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/betalingen.js",
-    "regel": 40,
+    "regel": 37,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -80109,7 +80109,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/knoppen.js",
-    "regel": 30,
+    "regel": 31,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -80135,7 +80135,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/betalingen.js",
-    "regel": 37,
+    "regel": 34,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80148,7 +80148,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/betalingen.js",
-    "regel": 36,
+    "regel": 33,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80161,7 +80161,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/betalingen.js",
-    "regel": 35,
+    "regel": 32,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80200,7 +80200,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek.js",
-    "regel": 145,
+    "regel": 146,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -80785,7 +80785,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/wacht.js",
-    "regel": 32,
+    "regel": 33,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -80798,7 +80798,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/wacht.js",
-    "regel": 24,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -80811,7 +80811,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/wacht.js",
-    "regel": 38,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

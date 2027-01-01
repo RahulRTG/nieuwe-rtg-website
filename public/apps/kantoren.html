@@ -3154,8 +3154,7 @@ function bankRenderRail(g, op){
     ['Opgegeven', String(g.railMislukt || 0), (g.railMislukt || 0) > 0],
     ['Af zonder bestemming', String(g.railZonderTerugboeking || 0), (g.railZonderTerugboeking || 0) > 0],
     /* MONEY-012: de rail kan hem hebben uitgevoerd, wij weten het niet. Er is
-       NIET teruggeboekt; opnieuw indienen met dezelfde sleutel haalt de uitspraak
-       van de rail op. */
+       NIET teruggeboekt; de ronde vraagt het na, en anders zegt het bankafschrift het. */
     ['Uitkomst onbekend', String(g.railOnbekend || 0) + ' × ' + bkEuro(g.railOnbekendeCenten || 0), (g.railOnbekend || 0) > 0]
   ];
   const STATUSZIN = { GEBOEKT: 'wacht op de rail', INGEDIEND: 'aangenomen, nog niet bevestigd',
@@ -3178,13 +3177,36 @@ function bankRenderRail(g, op){
     (rijen || '<div class="leeg">Niets onderweg.</div>') +
     '<div class="bk-na"><button class="knop stil bk-knopje" id="bankRondeBtn" type="button">Nu opnieuw aanbieden</button>' +
     (alarm ? ' <span class="bk-waarschuw">Er staat geld af dat nergens is aangekomen.</span>' : '') +
-    (onbekend ? ' <span class="bk-waarschuw">Van een uitbetaling weet RTG niet of de rail hem uitvoerde. Er is niet teruggeboekt; dien hem opnieuw in om de uitspraak van de rail op te halen.</span>' : '') + '</div>';
+    (onbekend ? ' <span class="bk-waarschuw">Van een uitbetaling weet RTG niet of de rail hem uitvoerde. Er is niet teruggeboekt; RTG vraagt het de rail na; leg anders het bankafschrift ernaast.</span>' : '') + '</div>' +
+    '<div class="bk-na"><label>Maand <input type="month" id="bankAfMaand"></label> ' +
+    '<label>Bankafschrift <input type="file" id="bankAfBestand" accept=".xml,.sta,.940,.mt940,.txt"></label> ' +
+    '<button class="knop stil bk-knopje" id="bankAfBtn" type="button">Vergelijk met de bank</button>' +
+    '<div id="bankAfUit" role="status"></div></div>';
+  $('#bankAfBtn').addEventListener('click', bankAfschrift);
   $('#bankRondeBtn').addEventListener('click', async () => {
     try { const d = await api('bank/opdrachten/ronde', {}); meld(d.gedaan ? d.gedaan + ' opnieuw aangeboden.' : 'Niets aan de beurt.'); bankVervers(); } catch (e) { meld(e.message); }
   });
   $('#bankRail').querySelectorAll('[data-opnieuw]').forEach(b => b.addEventListener('click', async () => {
     try { const d = await api('bank/opdrachten/opnieuw', { id: b.dataset.opnieuw }); meld('Opnieuw ingediend (' + d.status + ').'); bankVervers(); } catch (e) { meld(e.message); }
   }));
+}
+
+/* Het afschrift naast de rij: wat de bank zegt tegenover wat RTG denkt. Dit sluit
+   niets; een regel overnemen gaat met twee handtekeningen. */
+async function bankAfschrift() {
+  const uit = $('#bankAfUit'), bestand = $('#bankAfBestand').files[0], maand = $('#bankAfMaand').value;
+  if (!bestand || !maand) { uit.textContent = 'Kies een maand en een bestand van de bank.'; return; }
+  uit.textContent = 'Bezig met vergelijken.';
+  try {
+    const data = await new Promise((ja, nee) => { const l = new FileReader(); l.onload = () => ja(String(l.result).split(',')[1] || ''); l.onerror = () => nee(new Error('Dit bestand is niet te lezen.')); l.readAsDataURL(bestand); });
+    const r = await api('bank/opdrachten/afschrift', { maand, bestand: { naam: bestand.name, data } });
+    const kop = { dubbel: 'Twee keer van de rekening, of betaald na een terugboeking', verschil: 'Ander bedrag dan de opdracht',
+      retour: 'Teruggekomen van de bank', onbekend: 'Afgeschreven zonder opdracht van RTG', ontbreekt: 'Volgens RTG betaald, niet op het afschrift',
+      sluitbaar: 'Door de bank uitgevoerd, hier nog open. Overnemen vraagt twee handtekeningen' };
+    uit.innerHTML = '<p>' + r.klopt + ' van ' + r.regels + ' regels horen bij een afgeronde opdracht.' + (r.sluit ? ' Alles klopt.' : '') + '</p>' +
+      Object.entries(kop).filter(([k]) => r[k].length).map(([k, t]) => '<p><strong>' + esc(t) + ' (' + r[k].length + ')</strong></p>' +
+        r[k].slice(0, 20).map(x => '<div class="bk-rij"><span>' + esc(x.id || x.ref || 'zonder kenmerk') + '</span><span class="bedrag">' + bkEuro(Math.abs(x.centen)) + '</span><span class="bk-stil">' + esc(x.datum || '') + '</span></div>').join('')).join('');
+  } catch (e) { uit.textContent = e.message; }
 }
 
 /* DE VERGUNNING IS EEN REGISTRATIE EN GEEN SCHAKELAAR, en het scherm hoort dat

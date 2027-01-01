@@ -20,12 +20,11 @@
    een challenge-opslag bestaat. */
 
 'use strict';
-const klok = require('../lib/klok');
 
 const crypto = require('crypto');
 
 module.exports = (ctx) => {
-  const { credsVan, zetChallenge, pakChallenge, vanB64, save,
+  const { credsVan, zetChallenge, pakChallenge, vanB64, bewijsVan, bevestig,
     generateAuthenticationOptions, verifyAuthenticationResponse } = ctx;
 
   /* ---- stap op: een HANDELING bevestigen met een passkey die al aan dit
@@ -82,8 +81,7 @@ module.exports = (ctx) => {
     if (aanvraag.doel !== String(doel || '')) return { status: 401, error: 'Deze bevestiging hoort bij een andere handeling.' };
     const cred = credsVan(user.id).find(c => c.id === (antwoord && antwoord.id));
     if (!cred) return { status: 401, error: 'Onbekende passkey voor dit account.' };
-    const stand = c => JSON.stringify([c.id, c.publicKey, c.at, c.counter || 0, c.laatstGebruikt || null]);
-    const verwacht = stand(cred), credentialId = cred.id;
+    const pasToe = bewijsVan(cred), credentialId = cred.id;
     let uit;
     try {
       uit = await verifyAuthenticationResponse({ response: antwoord, expectedChallenge: aanvraag.challenge,
@@ -96,19 +94,10 @@ module.exports = (ctx) => {
       // De domeintransactie herleest de credentialrij onder haar slot. Alleen
       // WebAuthn vergelijkt en past zijn gecontroleerde teller toe. Geen vroege
       // requestwrite: teller en afhankelijke uitgifte committen samen of niet.
-      let toegepast = false;
-      return bewaar({ credentialId, pasToe(rij) {
-        const gevonden = Array.isArray(rij) ? rij.filter(c => c?.id === credentialId) : [];
-        if (toegepast || gevonden.length !== 1 || stand(gevonden[0]) !== verwacht) return false;
-        toegepast = true;
-        gevonden[0].counter = uit.authenticationInfo.newCounter;
-        gevonden[0].laatstGebruikt = klok.datum().toISOString();
-        return true;
-      } });
+      return bewaar({ credentialId, pasToe: rij => pasToe(rij, uit.authenticationInfo.newCounter) });
     }
-    cred.counter = uit.authenticationInfo.newCounter;
-    cred.laatstGebruikt = klok.datum().toISOString();
-    save();
+    if (!await bevestig(user.id, pasToe, uit.authenticationInfo.newCounter))
+      return { status: 401, error: 'De passkey is gewijzigd of ingetrokken; begin opnieuw.' };
     /* WELKE sleutel tekende, gaat mee terug. Niet omdat deze module er iets mee
        doet, maar omdat een spoor dat alleen "er is bevestigd" zegt, na een
        incident niet te lezen is: met twee passkeys op een account is de vraag

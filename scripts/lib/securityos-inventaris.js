@@ -18,6 +18,8 @@ const bronnen = {
   S13:['public/apps/techniek/techniek-03c.js', 'scripts/release-gate.js', 'scripts/controls.js', 'CONTROLS.json']
 };
 function inventaris(root) {
+  const { FUNCTIES } = require('../../server/functies/register');
+  const privacycontracten = require('./securityos-privacycontracten').projecteer(root, FUNCTIES);
   const wereld = require('./wereldregister');
   const { CONTRACT } = require('./appcontract');
   const apps = [...new Set(wereld.MAPPEN.flatMap(w => w.items))].sort().map(id => {
@@ -46,6 +48,10 @@ function inventaris(root) {
       verschil:apps.length - 114, verklaring:'Canonieke MAPPEN-identificaties, gecontroleerd tegen CONTRACT; geen deduplicatie van verschillende functies op hetzelfde scherm.' },
     scopeHiaten:['LibraryOS en PersonalOS zijn geen afzonderlijke MAPPEN-werelden; aanvullende domeinregistratie en routebereik nog onderzoeken.',
       'Gedeelde diensten, beheer, achtergrondtaken en AI zijn nog niet volledig in de noemer opgenomen.'],
+    privacycontracten,
+    privacytelling:{ capabilities:FUNCTIES.length,
+      contractVormGeldig:privacycontracten.filter(c => c.contractVormGeldig).length,
+      productieGekwalificeerd:0 },
     apps, eisen:regels };
   return { ...payload, inventarisSha256:crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex') };
 }

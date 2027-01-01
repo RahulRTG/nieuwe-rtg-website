@@ -172,16 +172,30 @@ test('financiën leest verse facturen en saldo vóór het antwoord, zonder domei
   assert.deepEqual(h.opslag.data, voor);
 });
 test('financiën toont geen oud beeld na intrekking of een mislukte bronlezing', async () => {
-  for (const geval of ['lid', 'sessie', 'opslag']) {
+  for (const geval of ['lid', 'sessie', 'opslag', 'controle', 'accountwisseling']) {
     const h = fixture(), req = h.verzoek();
     h.bronwacht(async k => {
       if (k !== 'facturen') return;
       if (geval === 'lid') h.opslag.data.werkruimtes.W.leden.L.status = 'uitdienst';
       if (geval === 'sessie') h.sluitSessie();
       if (geval === 'opslag') throw Error('bron onbereikbaar');
+      if (geval === 'controle') req.documentAuthority = () => true;
+      if (geval === 'accountwisseling') req.session = structuredClone(req.session);
     });
     const res = await h.roep(req, 'financien');
-    assert.equal(res.code, { lid: 403, sessie: 401, opslag: 503 }[geval]);
+    assert.equal(res.code, { lid: 403, sessie: 401, opslag: 503, controle: 401, accountwisseling: 401 }[geval]);
     assert.equal(res.body.debiteuren, undefined); assert.equal(res.body.kas, undefined);
+  }
+});
+
+for (const pad of ['kassaldo', 'financien'])
+test(pad + ': ontbrekend, truthy of defect gezag geeft geen financiële uitkomst', async () => {
+  for (const authority of [undefined, () => ({}), () => { throw Error('bron weg'); }]) {
+    const h = fixture(), req = h.verzoek(), voor = structuredClone(h.opslag.data);
+    req.documentAuthority = authority;
+    const res = await h.roep(req, pad);
+    assert.equal(res.code, 401); assert.equal(res.body.kas, undefined);
+    assert.deepEqual(h.opslag.data, voor);
+    if (pad === 'financien') assert.deepEqual(h.verversingen, [], 'weiger vóór bronlezing');
   }
 });

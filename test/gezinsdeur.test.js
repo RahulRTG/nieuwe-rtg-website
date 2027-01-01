@@ -43,7 +43,7 @@ async function gezin(naam, pin = '2468') {
   assert.equal(g.status, 200, g.tekst);
   assert.match(g.body.gezinscode, GC, 'maken geeft de 128-bit gezinscode, een keer');
   assert.match(g.body.code, /^[A-Z0-9]{6}$/, 'code is het adres');
-  assert.equal(g.koppen.get('cache-control'), 'no-store');
+  assert.ok(g.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   return g.body;
 }
 async function kind(g, pin) {
@@ -111,7 +111,7 @@ test('3. de beheerder roteert en trekt in; een kind kan dat niet', async () => {
   const rot = await F('/gezin/code/roteer', { code: g.code }, kop(g.token));
   assert.equal(rot.status, 200, rot.tekst);
   assert.match(rot.body.gezinscode, GC);
-  assert.equal(rot.koppen.get('cache-control'), 'no-store');
+  assert.ok(rot.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.equal((await F('/gezin/inloggen', { gezinscode: g.gezinscode, pin: '2468' })).status, 403, 'de vorige opent niets meer');
   assert.equal((await F('/gezin/inloggen', { gezinscode: rot.body.gezinscode, pin: '2468' })).status, 200);
   assert.equal(await mij(g.code, kt), 200, 'roteren laat lopende sessies staan');
@@ -146,7 +146,7 @@ test('5. het stroomticket: eenmalig, per kanaal, en nooit de sessie in de URL', 
   const t1 = await F('/gezin/stroom/ticket', { code: g.code, kanaal: 'gezin' }, kop(g.token));
   assert.equal(t1.status, 200, t1.tekst);
   assert.match(t1.body.ticket, GS);
-  assert.equal(t1.koppen.get('cache-control'), 'no-store');
+  assert.ok(t1.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   const open = await stroom('/api/foundation/gezin/' + g.code + '/kanaal?ticket=' + t1.body.ticket);
   assert.equal(open.status, 200);
   assert.match(open.eerste, /retry: 3000/);
@@ -211,7 +211,7 @@ test('6. verlengen met een passkey: zeven dagen erbij, gebonden aan deze sessie;
   assert.equal(ok.status, 200, ok.tekst);
   assert.match(ok.body.token, GZ);
   assert.equal(ok.body.geldigDagen, 7);
-  assert.equal(ok.koppen.get('cache-control'), 'no-store');
+  assert.ok(ok.koppen.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.equal(await mij(g.code, g.token), 403, 'de verlengde sessie vervangt de oude');
   assert.equal(await mij(g.code, ok.body.token), 200);
   // ontkoppelen: daarna weer 409

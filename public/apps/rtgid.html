@@ -95,7 +95,7 @@
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
     body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) })).catch(() => ({ status: 0, body: { error: 'Geen verbinding. De uitkomst is nog niet bevestigd.' } }));
   let meldT; const zeg = t => { const m = $('#melding'); m.textContent = t; m.classList.add('zien'); clearTimeout(meldT); meldT = setTimeout(() => m.classList.remove('zien'), 3000); };
-  const ATTR_TEKST = { codenaam: 'uw codenaam', '18plus': 'bewijs 18 of ouder (zonder geboortedatum)',
+  const ATTR_TEKST = { pseudoniem: 'een pseudoniem alleen voor deze koppeling', codenaam: 'uw algemene RTG-codenaam (herkenbaar tussen diensten)', '18plus': 'bewijs 18 of ouder (zonder geboortedatum)',
     leeftijd: 'uw leeftijd', nationaliteit: 'uw nationaliteit', naam: 'uw volledige naam' };
 
   /* ---- passkeys: shared/passkey.js tekent, shared/passkeymaak.js maakt aan ---- */

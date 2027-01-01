@@ -31,7 +31,7 @@ const klok = require('../lib/klok');
 const KOPPEL_TTL_MS = 2 * 60 * 1000;      // een koppelcode leeft twee minuten
 const SESSIE_TTL_MS = 20 * 60 * 1000;     // een iD-sessie bij een dienst: twintig minuten
 const MAX_LOG = 100, MAX_KOPPELS = 300, MAX_SESSIES = 300;
-const ATTRIBUTEN = ['codenaam', '18plus', 'leeftijd', 'nationaliteit', 'naam'];
+const ATTRIBUTEN = ['pseudoniem', 'codenaam', '18plus', 'leeftijd', 'nationaliteit', 'naam'];
 /* Daarnaast kan een dienst een BEWIJS vragen: `bewijs:vog`, `bewijs:big`. Die
    staan niet in de lijst hierboven omdat ze uit een ander register komen
    (kern/persoonseis-lijst.js, via ./rtgid-bewijs.js) en daar worden afgeleid in
@@ -97,7 +97,7 @@ function maakRtgid({ db, save, bewerkCollectie, crypto, accounts, schoon, leefti
     vakbewijsBron });
 
   const { start, statusVan, roteer, annuleer, wie } = require('./rtgid-dienst')({ metStaat, nu, iso, crypto,
-    schoon, toegang, magVragen, attributenVoor, logVan, cap, MAX_LOG, MAX_KOPPELS });
+    schoon, toegang, magVragen, attributenVoor, accountVanKey, logVan, cap, MAX_LOG, MAX_KOPPELS });
 
   /* De app-kant -- de code opzoeken, bevestigen met een passkey, weigeren --
      staat in ./rtgid-bevestigen.js. Daar woont ook de passkey-eis zelf: dat is

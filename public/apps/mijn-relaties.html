@@ -90,9 +90,34 @@
 (() => {
   const $ = s => document.querySelector(s);
   const token = (() => { try { return localStorage.getItem('rtg_member_token'); } catch (e) { return null; } })();
-  const api = (pad, body) => fetch(pad, { method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-    body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) })).catch(() => ({ status: 0, body: { error: 'Geen verbinding. De uitkomst is nog niet bevestigd.' } }));
+  let verlaten = false;
+  function huidig() {
+    /* Nooit ingelogd is geen verlaten sessie: dan staat hier alleen de vraag om in te
+       loggen, en die mag een tik in het venster niet wissen. */
+    if (!token) return false;
+    try { verlaten ||= localStorage.getItem('rtg_member_token') !== token; }
+    catch (_) { verlaten = true; }
+    if (verlaten) {
+      KAART = null;
+      for (const id of ['lijst', 'los', 'soort', 'kaart', 'kaartKop', 'kaartGrenzen', 'grenzen'])
+        $('#' + id).textContent = '';
+    }
+    return !verlaten;
+  }
+  const accountFout = () => ({ status: 401, body: { error: 'U gebruikt nu een andere sessie. Open dit scherm opnieuw.' } });
+  const api = async (pad, body) => {
+    if (!huidig()) return accountFout();
+    let r;
+    try {
+      r = await fetch(pad, { method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(body || {}) });
+    } catch (_) {
+      return huidig() ? { status: 0, body: { error: 'Geen verbinding. De uitkomst is nog niet bevestigd.' } } : accountFout();
+    }
+    const data = await r.json().catch(() => ({}));
+    return huidig() ? { status: r.status, body: data } : accountFout();
+  };
   let meldT;
   const zeg = t => { const m = $('#melding'); m.textContent = t; m.classList.add('zien');
     clearTimeout(meldT); meldT = setTimeout(() => m.classList.remove('zien'), 5000); };
@@ -345,7 +370,7 @@
   /* Meenemen: stond op RTG iD voor alleen het iD-log; hier voor de hele kaart.
      Datum en tijd los, zodat een rij ook buiten deze app te sorteren is. */
   if (window.RTGUitvoer) RTGUitvoer.bron(() => {
-    if (!KAART || !(KAART.kaart || []).length) return null;
+    if (!huidig() || !KAART || !(KAART.kaart || []).length) return null;
     return { naam: 'inzagekaart', kolommen: ['datum', 'tijd', 'bron', 'wie', 'wat', 'reden'],
       rijen: KAART.kaart.map(k => [String(k.om).slice(0, 10), String(k.om).slice(11, 16), k.bron, k.wie, k.wat, k.waarom || '']) };
   });
@@ -361,6 +386,10 @@
 
   const laadRelaties = laad;
   laad = async () => { await Promise.all([laadRelaties(), laadSoort(), laadKaart()]); };
+  window.addEventListener('storage', e => {
+    if (e.key === null || e.key === 'rtg_member_token') huidig();
+  });
+  window.addEventListener('focus', huidig);
   laad();
 })();
 </script>

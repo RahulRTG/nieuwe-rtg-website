@@ -120,6 +120,12 @@ async function alleenDs(page, { basis = true, randenZonderPaneel = false } = {})
       // is. Oude iOS-presentatie mag daarbij nergens terugkomen.
       const bron = fs.readFileSync(path.join(__dirname, '..', '..', 'public', new URL(page.url()).pathname), 'utf8');
       assert.ok(bron.includes('<script src="/shared/ios.js"'), 'iOS is een expliciete schermverantwoordelijkheid');
+      /* Een scherm met data-ios-uit zet de gebaren bewust uit (shared/ios.js stopt dan
+         meteen). Daar mag de eigenaar juist niet actief zijn, en zeker geen balk. */
+      if (await page.locator('body[data-ios-uit]').count()) {
+        assert.equal(await page.locator('body.ds-ios-host,body[data-ios],.ios-nav,#rtg-ios-thuis-basis,#rtg-ios-acties-basis').count(), 0, 'uit is uit');
+        continue;
+      }
       assert.equal(await page.locator('body.ds-ios-host:not([data-ios])').count(), 1);
       assert.equal(await page.locator('.ios-nav, #rtg-ios-thuis-basis, #rtg-ios-acties-basis').count(), 0);
       assert.ok(lijst.includes('/ds/componenten/ios.css'), 'gebaren hebben hun canonieke presentatie');

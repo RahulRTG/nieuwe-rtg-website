@@ -4,9 +4,11 @@
    P1-2 erbij kwam). Inloggen en de stap-op-ceremonie blijven daar; dit bestand
    kent alleen de twee stappen van een registratie. */
 'use strict';
+const { randomUUID } = require('node:crypto');
+const klok = require('../lib/klok');
 
 module.exports = ({ generateRegistrationOptions, verifyRegistrationResponse, credsVan, zetChallenge, pakChallenge,
-  lijsten, kijkLijsten, b64, save, schoon, SLEUTELS_MAX, RP_NAAM, publiekeLijst }) => {
+  bewerk, b64, schoon, SLEUTELS_MAX, RP_NAAM, publiekeLijst }) => {
   /* ---- registreren: een nieuwe passkey aan het eigen account hangen ----
 
      HET DOEL IS VERPLICHT (P1-2). Een passkey is een blijvende sleutel tot het
@@ -51,15 +53,17 @@ module.exports = ({ generateRegistrationOptions, verifyRegistrationResponse, cre
     } catch (e) { return { status: 400, error: 'Geen geldige passkey: ' + e.message }; }
     if (!uit.verified) return { status: 400, error: 'De passkey kon niet worden geverifieerd.' };
     const c = uit.registrationInfo.credential;
-    // Een credential-id hoort bij een account, waar hij ook is gemaakt: vandaar de lijsten zelf en geen geheugen.
-    if (Object.values(kijkLijsten()).some(rij => (rij || []).some(k => k && k.id === c.id)))
-      return { status: 409, error: 'Deze passkey staat er al.' };
-    const rij = lijsten()[user.id] = lijsten()[user.id] || [];
-    rij.push({ id: c.id, publicKey: b64(c.publicKey), counter: c.counter || 0,
-      transports: c.transports || [], apparaat: uit.registrationInfo.credentialDeviceType,
-      naam: schoon(naam, 40) || 'Passkey', at: new Date().toISOString() });
-    save();
-    return { status: 200, ok: true, sleutels: publiekeLijst(user) };
+    return bewerk(s => {
+      const rij = s.webauthn[user.id] || [];
+      if (rij.length >= SLEUTELS_MAX) return { status: 409, error: 'Tot ' + SLEUTELS_MAX + ' passkeys per account.' };
+      if (Object.values(s.webauthn).some(r => (r || []).some(k => k && k.id === c.id)))
+        return { status: 409, error: 'Deze passkey staat er al.' };
+      rij.push({ id: c.id, publicKey: b64(c.publicKey), counter: c.counter || 0,
+        transports: c.transports || [], apparaat: uit.registrationInfo.credentialDeviceType,
+        naam: schoon(naam, 40) || 'Passkey', at: klok.datum().toISOString(), registratieId: randomUUID() });
+      s.webauthn[user.id] = rij;
+      return { status: 200, ok: true, sleutels: publiekeLijst(user, rij) };
+    });
   }
 
 

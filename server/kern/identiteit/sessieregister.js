@@ -84,9 +84,10 @@ function maakSessieregister({ db, save }) {
      dan zou een `bewezen` toestelbinding stilletjes `vermoed` kunnen worden en
      zou niemand zien dat het bewijs is verdwenen. Degraderen is nooit stil
      (PROOF.md par. 9); wie echt wil verzwakken, sluit de sessie. */
-  function vul(sid, ruweContext) {
+  // Dezelfde beslislogica binnen een bestaande transactie, zonder geneste save.
+  function vulIn(register, sid, ruweContext) {
     if (!geldigeSid(sid)) return { ok: false, reden: 'onbekende sessie' };
-    const rij = kijk()[sid];
+    const rij = register[sid];
     if (!rij) return { ok: false, reden: 'onbekende sessie' };
     const { context, geweigerd } = ctx.bouw(ruweContext || {});
 
@@ -102,16 +103,8 @@ function maakSessieregister({ db, save }) {
       schrijf.push([naam, claim]);
     }
 
-    /* EEN ANKER WORDT NIET VERVANGEN (P1-1). De graadtoets hierboven houdt een
-       ZWAKKERE claim tegen, maar een even sterke met een andere sleutel ging
-       erdoor -- en zo bond een gestolen token de sleutel van de dief over die
-       van het lid heen. Een sessie draagt hoogstens EEN sleutel en EEN toestel;
-       wie een ander wil, logt opnieuw in en krijgt een nieuwe sessie. Dezelfde
-       waarde nog een keer mag: dat verandert niets.
-
-       Alles of niets: botst een anker, dan wordt NIETS uit deze aanroep
-       geschreven. Anders zou het toestel van de dief in de sessie staan naast
-       de sleutel van het lid -- een context die over zichzelf liegt. */
+    /* Een andere sleutel vraagt een nieuwe sessie. Een botsend anker weigert
+       alle claims samen, ook wanneer beide dezelfde bewijsgraad hebben. */
     const botsing = [];
     for (const [naam, claim] of schrijf) {
       const veld = ANKERS[naam], oud = rij.context[naam];
@@ -122,8 +115,13 @@ function maakSessieregister({ db, save }) {
 
     for (const [naam, claim] of schrijf) rij.context[naam] = claim;
     rij.gezienOp = klok.datum().toISOString();
-    bewaar();
     return { ok: true, geweigerd: geweigerd.concat(afgewezen) };
+  }
+
+  function vul(sid, ruweContext) {
+    const uit = vulIn(kijk(), sid, ruweContext);
+    if (uit.ok) bewaar();
+    return uit;
   }
 
   function lees(sid) {
@@ -203,7 +201,7 @@ function maakSessieregister({ db, save }) {
     return weg;
   }
 
-  return { open, vul, lees, raak, sluit, vanLid, wisLid, REGISTER_TTL_MS, MAX_PER_LID };
+  return { open, vul, vulIn, lees, raak, sluit, vanLid, wisLid, REGISTER_TTL_MS, MAX_PER_LID };
 }
 
 module.exports = { maakSessieregister, REGISTER_TTL_MS };

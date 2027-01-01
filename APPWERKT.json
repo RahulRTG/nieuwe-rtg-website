@@ -4244,9 +4244,9 @@
    "vraagt-besluit": "vraagt-besluit"
   },
   "bron": {
-   "documenten": 188,
+   "documenten": 191,
    "besluitbestand": "TOEZEGKLASSEN.json",
-   "vingerafdruk": "fb3b882e6674a874"
+   "vingerafdruk": "1acae078d1d2abe1"
   },
   "telling": {
    "toegezegd": 938,
@@ -4255,14 +4255,14 @@
    "extern": 10
   },
   "perStand": {
-   "staat": 559,
-   "een-stap-weg": 307,
+   "staat": 568,
+   "een-stap-weg": 298,
    "jaren-weg": 71,
    "vraagt-besluit": 88
   },
   "nietGeteld": {
-   "prozaMarkeringen": 238,
-   "standOnbekend": 1121,
+   "prozaMarkeringen": 240,
+   "standOnbekend": 1138,
    "uitleg": "prozaMarkeringen: een vetgedrukte stand in lopende tekst of een tabelrij zonder onderdeel; standOnbekend: een cel in een stand-kolom die geen van de vier standen is (bv. \"gedekt\", \"proven\", \"half\"). Beide worden niet geraden."
   },
   "perDocument": {
@@ -4661,7 +4661,7 @@
    "vraagt-besluit": [
     {
      "document": "AFBOUWPROGRAMMA.md",
-     "regel": 1923,
+     "regel": 5484,
      "onderdeel": "Zaakdoos-netwerk met nodeklassen, federatie, multi-regio en een ecosysteem voor derden",
      "citaat": "**Wat het concept voor na V1 noemt.** Het Zaakdoos-netwerk met nodeklassen en federatie (fase B), multi-regio (fase C) en het ecosysteem voor derden (fase D) zijn geen V1-werk.",
      "reden": "Het integrale V1-concept van 18 oktober 2026 zet deze onderdelen in de roadmap na V1 (fase B tot en met D); CONSOLIDATIE.md staat geen nieuwe domeinen toe tot de V1-gaten gesloten zijn.",
@@ -4805,7 +4805,7 @@
     },
     {
      "document": "AUTHORITY.md",
-     "regel": 265,
+     "regel": 266,
      "onderdeel": "13 eigenaar geen dagelijkse superuser",
      "citaat": "| 13 | eigenaar geen dagelijkse superuser | de eigenaar komt via de envelop overal door | vraagt een besluit (A2) |",
      "reden": null,
@@ -4814,7 +4814,7 @@
     },
     {
      "document": "AUTHORITY.md",
-     "regel": 292,
+     "regel": 293,
      "onderdeel": "40 eigen rollen",
      "citaat": "| 40 | eigen rollen | niet mogelijk | vraagt een besluit (A4) |",
      "reden": null,
@@ -4823,7 +4823,7 @@
     },
     {
      "document": "AUTHORITY.md",
-     "regel": 1026,
+     "regel": 1034,
      "onderdeel": "B4 /media/:naam zonder toegangscontrole, een jaar public gecachet",
      "citaat": "| B4 | `/media/:naam` zonder toegangscontrole, een jaar `public` gecachet | eerst meten wat er staat; privémateriaal achter een korte, ondertekende link | vraagt een besluit |",
      "reden": null,
@@ -4832,7 +4832,7 @@
     },
     {
      "document": "AUTHORITY.md",
-     "regel": 1028,
+     "regel": 1036,
      "onderdeel": "B6 de auditketen is niet extern verankerd",
      "citaat": "| B6 | de auditketen is niet extern verankerd | `server/lib/keten-anker.js` in bedrijf nemen | vraagt een besluit (waar) |",
      "reden": null,
@@ -4841,7 +4841,7 @@
     },
     {
      "document": "AUTONOMIE.md",
-     "regel": 387,
+     "regel": 392,
      "onderdeel": "Lenzen",
      "citaat": "| Lenzen | **besluit** | een lens is een verklaarde set vragen en maten over het register, zonder eigen opslag |",
      "reden": null,
@@ -4850,7 +4850,7 @@
     },
     {
      "document": "AUTONOMIE.md",
-     "regel": 393,
+     "regel": 398,
      "onderdeel": "Independent Critic",
      "citaat": "| Independent Critic | **besluit** | de tegenproef krijgt ANDERE invoer (plan, beleid, ruwe cijfers), nooit de redenering; een critic op dezelfde invoer is een stempel (`KANTOORMACHT.md`) |",
      "reden": null,
@@ -4877,7 +4877,7 @@
     },
     {
      "document": "CONCIERGE.md",
-     "regel": 53,
+     "regel": 78,
      "onderdeel": "collega-conciërge",
      "citaat": "| collega-conciërge | niets. Er bestaat geen netwerk van vakmensen tussen zaken | **vraagt een besluit** |",
      "reden": null,
@@ -4886,7 +4886,7 @@
     },
     {
      "document": "CONCIERGE.md",
-     "regel": 63,
+     "regel": 88,
      "onderdeel": "kennis over routes",
      "citaat": "| kennis over routes | niets | **vraagt een besluit** |",
      "reden": null,
@@ -5075,7 +5075,7 @@
     },
     {
      "document": "INTELLIGENTIE.md",
-     "regel": 157,
+     "regel": 207,
      "onderdeel": "1 Mensmodel (zes geheugensoorten)",
      "citaat": "| 1 | Mensmodel (zes geheugensoorten) | **besluit** | privacygrens, par. 3.3 |",
      "reden": null,
@@ -5084,7 +5084,7 @@
     },
     {
      "document": "INTELLIGENTIE.md",
-     "regel": 168,
+     "regel": 218,
      "onderdeel": "12 Shadow Worker in het kantoor",
      "citaat": "| 12 | Shadow Worker in het kantoor | **besluit** | par. 3.7 — er is geen medewerkersidentiteit |",
      "reden": null,
@@ -5345,7 +5345,7 @@
     },
     {
      "document": "PERSONEEL.md",
-     "regel": 411,
+     "regel": 412,
      "onderdeel": "overdracht voltooid",
      "citaat": "| overdracht voltooid | de verantwoordelijkheidsgraaf | **vraagt een besluit** |",
      "reden": null,
@@ -5354,7 +5354,7 @@
     },
     {
      "document": "PERSONEEL.md",
-     "regel": 471,
+     "regel": 472,
      "onderdeel": "8 overdracht via de verantwoordelijkheidsgraaf",
      "citaat": "| **8** | overdracht via de verantwoordelijkheidsgraaf | vraagt een besluit (KANTOOR.md par. 5) |",
      "reden": null,
@@ -5602,7 +5602,7 @@
   "afgewezen": [
    {
     "document": "AGENTS.md",
-    "regel": 167,
+    "regel": 168,
     "onderdeel": "Competitieve progressie (ranglijsten, niveaus, toernooien) onder 18",
     "citaat": "- **De progressielaag stopt bij 18+.**",
     "reden": "progressieMag in server/kern/spellen/grens.js leest volwassen(); een leerdossier valt er niet onder (besluit 14 september 2026).",
@@ -6020,7 +6020,7 @@
    },
    {
     "document": "AFBOUWPROGRAMMA.md",
-    "regel": 1923,
+    "regel": 5484,
     "citaat": "**Wat het concept voor na V1 noemt.** Het Zaakdoos-netwerk met nodeklassen en federatie (fase B), multi-regio (fase C) en het ecosysteem voor derden (fase D) zijn geen V1-werk.",
     "onderdeel": "Zaakdoos-netwerk met nodeklassen, federatie, multi-regio en een ecosysteem voor derden",
     "stand": null,
@@ -6203,7 +6203,7 @@
    },
    {
     "document": "AGENTS.md",
-    "regel": 167,
+    "regel": 168,
     "citaat": "- **De progressielaag stopt bij 18+.**",
     "onderdeel": "Competitieve progressie (ranglijsten, niveaus, toernooien) onder 18",
     "stand": null,
@@ -6749,7 +6749,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 253,
+    "regel": 254,
     "citaat": "| 1 | P0: baliezetels, stap-op, audit, intrekken | par. 0 | **staat** |",
     "onderdeel": "1 P0: baliezetels, stap-op, audit, intrekken",
     "stand": "staat",
@@ -6758,7 +6758,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 254,
+    "regel": 255,
     "citaat": "| 2 | gedeelde kantoorcode weg als autorisatie | de code maakt nog steeds blijvend personeel | een stap weg (fase 2) |",
     "onderdeel": "2 gedeelde kantoorcode weg als autorisatie",
     "stand": "een-stap-weg",
@@ -6767,7 +6767,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 255,
+    "regel": 256,
     "citaat": "| 3 | Office Membership als object | `benoeming`, in `BENOEMING.md` al uitgewerkt | een stap weg |",
     "onderdeel": "3 Office Membership als object",
     "stand": "een-stap-weg",
@@ -6776,7 +6776,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 256,
+    "regel": 257,
     "citaat": "| 4 | functie ≠ bevoegdheid | `rollen-register.js` doet dit al (rol = bundel werkwoorden) | staat in WorkOS, een stap weg elders |",
     "onderdeel": "4 functie ≠ bevoegdheid",
     "stand": "staat",
@@ -6785,7 +6785,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 257,
+    "regel": 258,
     "citaat": "| 5 | RBAC + ABAC + ReBAC | alle drie aanwezig, verspreid (par. 2.3) | een stap weg |",
     "onderdeel": "5 RBAC + ABAC + ReBAC",
     "stand": "een-stap-weg",
@@ -6794,7 +6794,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 258,
+    "regel": 259,
     "citaat": "| 6 | kamers apart autoriseerbaar | 26 kamers, één deur | een stap weg |",
     "onderdeel": "6 kamers apart autoriseerbaar",
     "stand": "een-stap-weg",
@@ -6803,7 +6803,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 259,
+    "regel": 260,
     "citaat": "| 7 | expliciete handelingen intern | werkwoorden per domein + noemer voor de UI (par. 2.1) | een stap weg |",
     "onderdeel": "7 expliciete handelingen intern",
     "stand": "een-stap-weg",
@@ -6812,7 +6812,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 260,
+    "regel": 261,
     "citaat": "| 8 | bescherming per veld | geen gegevensklasse per veld; wel een veldlijst voor de balie en de AI | jaren weg als algemeen, een stap weg per dossier |",
     "onderdeel": "8 bescherming per veld",
     "stand": "jaren-weg",
@@ -6821,7 +6821,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 261,
+    "regel": 262,
     "citaat": "| 9 | financiële tekengrenzen | per stad in RTFOS; commerce-grenzen hard in code | een stap weg, per organisatie vraagt een besluit |",
     "onderdeel": "9 financiële tekengrenzen",
     "stand": "een-stap-weg",
@@ -6830,7 +6830,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 262,
+    "regel": 263,
     "citaat": "| 10 | scheiding van taken | drie conflicten GEMELD in `scope.js`, niet afgedwongen | een stap weg |",
     "onderdeel": "10 scheiding van taken",
     "stand": "een-stap-weg",
@@ -6839,7 +6839,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 263,
+    "regel": 264,
     "citaat": "| 11 | vier ogen op beleid | twee handelingen; `vierogen.js` faalt open | een stap weg (en een reparatie, par. 6) |",
     "onderdeel": "11 vier ogen op beleid",
     "stand": "een-stap-weg",
@@ -6848,7 +6848,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 264,
+    "regel": 265,
     "citaat": "| 12 | boardroom geen superrol | boardroom = ~100 routes in één keer | een stap weg |",
     "onderdeel": "12 boardroom geen superrol",
     "stand": "een-stap-weg",
@@ -6857,7 +6857,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 265,
+    "regel": 266,
     "citaat": "| 13 | eigenaar geen dagelijkse superuser | de eigenaar komt via de envelop overal door | vraagt een besluit (A2) |",
     "onderdeel": "13 eigenaar geen dagelijkse superuser",
     "stand": "vraagt-besluit",
@@ -6866,7 +6866,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 266,
+    "regel": 267,
     "citaat": "| 14 | just-in-time rechten | `command/toegang.js`: vier rechten met een maximum in minuten | staat in Command, een stap weg elders |",
     "onderdeel": "14 just-in-time rechten",
     "stand": "staat",
@@ -6875,7 +6875,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 267,
+    "regel": 268,
     "citaat": "| 15 | delegatie | `vertegenwoordiging/` (mens-namens-mens), bijstand | staat; vakantiedelegatie is een stap weg |",
     "onderdeel": "15 delegatie",
     "stand": "staat",
@@ -6884,7 +6884,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 268,
+    "regel": 269,
     "citaat": "| 16 | noodtoegang | reden, een uur, journaal in `command/toegang.js` | staat in Command |",
     "onderdeel": "16 noodtoegang",
     "stand": "staat",
@@ -6893,7 +6893,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 269,
+    "regel": 270,
     "citaat": "| 17 | universele intrekking | per sessie en per account, niet per recht | een stap weg (versie, par. 3.5) |",
     "onderdeel": "17 universele intrekking",
     "stand": "een-stap-weg",
@@ -6902,7 +6902,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 270,
+    "regel": 271,
     "citaat": "| 18 | offboarding als één workflow | `offboarding.js` bestaat niet; SCIM ruimt wel op | een stap weg |",
     "onderdeel": "18 offboarding als één workflow",
     "stand": "een-stap-weg",
@@ -6911,7 +6911,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 271,
+    "regel": 272,
     "citaat": "| 19 | rechten met tijdsgrens | rolvensters in `bedrijf/rollen.js` verlopen vanzelf | staat in WorkOS |",
     "onderdeel": "19 rechten met tijdsgrens",
     "stand": "staat",
@@ -6920,7 +6920,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 272,
+    "regel": 273,
     "citaat": "| 20 | contextafhankelijke rechten | werkvenster, stadsstand, toestelbinding | een stap weg |",
     "onderdeel": "20 contextafhankelijke rechten",
     "stand": "een-stap-weg",
@@ -6929,7 +6929,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 273,
+    "regel": 274,
     "citaat": "| 21 | DLP: lezen ≠ exporteren | geen onderscheid; export zonder spoor | een stap weg |",
     "onderdeel": "21 DLP: lezen ≠ exporteren",
     "stand": "een-stap-weg",
@@ -6938,7 +6938,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 274,
+    "regel": 275,
     "citaat": "| 22 | Rahul = doorsnede | het token van de gebruiker + `beleid.js` (par. 2.4) | staat grotendeels |",
     "onderdeel": "22 Rahul = doorsnede",
     "stand": "staat",
@@ -6947,7 +6947,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 275,
+    "regel": 276,
     "citaat": "| 23 | agent heeft eigen identiteit | alleen `ai:onderzoeker` | een stap weg, vraagt besluit A5 |",
     "onderdeel": "23 agent heeft eigen identiteit",
     "stand": "een-stap-weg",
@@ -6956,7 +6956,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 277,
+    "regel": 278,
     "citaat": "| 25 | beleidsmotor (PDP) | zeven gedeeltelijke (par. 1.1) | een stap weg |",
     "onderdeel": "25 beleidsmotor (PDP)",
     "stand": "een-stap-weg",
@@ -6965,7 +6965,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 278,
+    "regel": 279,
     "citaat": "| 26 | afdwingpunten overal | HTTP ja, ledenstream ja, kantoorstream en taken nee | een stap weg |",
     "onderdeel": "26 afdwingpunten overal",
     "stand": "een-stap-weg",
@@ -6974,16 +6974,16 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 280,
-    "citaat": "| 28 | fail closed | `besluit.js` en `noteerVast` ja; `vierogen.js` nee | een stap weg |",
+    "regel": 281,
+    "citaat": "| 28 | fail closed | `besluit.js`, `noteerVast` en sinds 23 september 2026 `vierogen.js` (par. 6, B2) | **staat** |",
     "onderdeel": "28 fail closed",
-    "stand": "een-stap-weg",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 281,
+    "regel": 282,
     "citaat": "| 29 | realtime intrekken | ledenstream ja, kantoorstream nee | een stap weg |",
     "onderdeel": "29 realtime intrekken",
     "stand": "een-stap-weg",
@@ -6992,7 +6992,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 282,
+    "regel": 283,
     "citaat": "| 30 | machtigingsversies | niet in het token | een stap weg |",
     "onderdeel": "30 machtigingsversies",
     "stand": "een-stap-weg",
@@ -7001,7 +7001,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 283,
+    "regel": 284,
     "citaat": "| 31 | audit op rechtenwijzigingen | na P0b wie, niet altijd oud/nieuw | een stap weg |",
     "onderdeel": "31 audit op rechtenwijzigingen",
     "stand": "een-stap-weg",
@@ -7010,7 +7010,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 284,
+    "regel": 285,
     "citaat": "| 32 | audit op gevoelige lezingen | balie en kluis ja, met hashketen | staat voor leden |",
     "onderdeel": "32 audit op gevoelige lezingen",
     "stand": "staat",
@@ -7019,7 +7019,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 285,
+    "regel": 286,
     "citaat": "| 33 | reden bij inzage | balie, werkruimte (`REDEN_NODIG`) | staat |",
     "onderdeel": "33 reden bij inzage",
     "stand": "staat",
@@ -7028,25 +7028,25 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 286,
-    "citaat": "| 34 | toegangsreviews | niets | een stap weg |",
-    "onderdeel": "34 toegangsreviews",
-    "stand": "een-stap-weg",
-    "klasse": "toegezegd",
-    "herkomst": "tabel"
-   },
-   {
-    "document": "AUTHORITY.md",
     "regel": 287,
-    "citaat": "| 35 | slapende rechten | passkey `laatstGebruikt`; niets voor rollen | een stap weg |",
-    "onderdeel": "35 slapende rechten",
-    "stand": "een-stap-weg",
+    "citaat": "| 34 | toegangsreviews | de review in `kern/beleidsmotor/`, met reden en journaal (par. 5g) | **staat** |",
+    "onderdeel": "34 toegangsreviews",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    },
    {
     "document": "AUTHORITY.md",
     "regel": 288,
+    "citaat": "| 35 | slapende rechten | `kern/beleidsmotor/slapend.js`: een datum per zetel, 90 dagen (par. 5g) | **staat** |",
+    "onderdeel": "35 slapende rechten",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "AUTHORITY.md",
+    "regel": 289,
     "citaat": "| 36 | rechtensimulator | voor machtigingen (`vertegenwoordiging/simulatie.js`) | staat voor één soort |",
     "onderdeel": "36 rechtensimulator",
     "stand": "staat",
@@ -7055,7 +7055,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 289,
+    "regel": 290,
     "citaat": "| 37 | beleidssimulator | Command-simulatie in de schaduw | een stap weg |",
     "onderdeel": "37 beleidssimulator",
     "stand": "een-stap-weg",
@@ -7064,7 +7064,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 290,
+    "regel": 291,
     "citaat": "| 38 | schaduwbeleid | `commercie/schaduw.js` met rijpheidseis | **staat** |",
     "onderdeel": "38 schaduwbeleid",
     "stand": "staat",
@@ -7073,7 +7073,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 291,
+    "regel": 292,
     "citaat": "| 39 | rolpakketten | 14 vaste rollen in WorkOS | staat |",
     "onderdeel": "39 rolpakketten",
     "stand": "staat",
@@ -7082,7 +7082,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 292,
+    "regel": 293,
     "citaat": "| 40 | eigen rollen | niet mogelijk | vraagt een besluit (A4) |",
     "onderdeel": "40 eigen rollen",
     "stand": "vraagt-besluit",
@@ -7091,7 +7091,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 293,
+    "regel": 294,
     "citaat": "| 41 | organisatie-eenheden met overerving | dekkingsladder in `scope.js`, geen overerving van rechten | een stap weg |",
     "onderdeel": "41 organisatie-eenheden met overerving",
     "stand": "een-stap-weg",
@@ -7100,7 +7100,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 294,
+    "regel": 295,
     "citaat": "| 42 | grenzen tussen bedrijven | tenant en concern | staat |",
     "onderdeel": "42 grenzen tussen bedrijven",
     "stand": "staat",
@@ -7109,7 +7109,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 295,
+    "regel": 296,
     "citaat": "| 43 | franchise-isolatie | alleen documenten (`SOEVEREIN.md`) | jaren weg |",
     "onderdeel": "43 franchise-isolatie",
     "stand": "jaren-weg",
@@ -7118,7 +7118,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 296,
+    "regel": 297,
     "citaat": "| 44 | externe identiteiten | codes per soort (partner, vrijwilliger, donateur) | een stap weg |",
     "onderdeel": "44 externe identiteiten",
     "stand": "een-stap-weg",
@@ -7127,7 +7127,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 297,
+    "regel": 298,
     "citaat": "| 45 | data rooms | niets | jaren weg |",
     "onderdeel": "45 data rooms",
     "stand": "jaren-weg",
@@ -7136,7 +7136,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 298,
+    "regel": 299,
     "citaat": "| 46 | machine-identiteiten | zes losse soorten, geen gedeeld type | een stap weg |",
     "onderdeel": "46 machine-identiteiten",
     "stand": "een-stap-weg",
@@ -7145,7 +7145,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 299,
+    "regel": 300,
     "citaat": "| 47 | minimale rechten voor processen | taken draaien als \"het systeem\" | jaren weg |",
     "onderdeel": "47 minimale rechten voor processen",
     "stand": "jaren-weg",
@@ -7154,7 +7154,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 300,
+    "regel": 301,
     "citaat": "| 48 | SCIM | `server/scim/` | **staat** |",
     "onderdeel": "48 SCIM",
     "stand": "staat",
@@ -7163,7 +7163,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 301,
+    "regel": 302,
     "citaat": "| 49 | SSO en federatie | SAML en OIDC | **staat** |",
     "onderdeel": "49 SSO en federatie",
     "stand": "staat",
@@ -7172,7 +7172,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 302,
+    "regel": 303,
     "citaat": "| 50 | passkeys voor bevoorrechte rollen | verplicht voor beide handtekeningen onder een geldhandeling van het kantoor (25 sep 2026, KANTOOR.md par. 14); verder niet per rol | staat voor geld |",
     "onderdeel": "50 passkeys voor bevoorrechte rollen",
     "stand": "staat",
@@ -7181,7 +7181,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 303,
+    "regel": 304,
     "citaat": "| 51 | stap-op naar risico | per handeling (`ZWARE_ACTIES`), niet per bedrag | een stap weg |",
     "onderdeel": "51 stap-op naar risico",
     "stand": "een-stap-weg",
@@ -7190,7 +7190,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 304,
+    "regel": 305,
     "citaat": "| 52 | beheerde apparaten | toestelbinding voor leden | een stap weg |",
     "onderdeel": "52 beheerde apparaten",
     "stand": "een-stap-weg",
@@ -7199,7 +7199,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 305,
+    "regel": 306,
     "citaat": "| 53 | locatie als signaal | werkplekzone voor personeel | staat in één domein |",
     "onderdeel": "53 locatie als signaal",
     "stand": "staat",
@@ -7208,7 +7208,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 306,
+    "regel": 307,
     "citaat": "| 54 | dubbele controle op beleidswijziging | alleen de bankschakelaar | een stap weg |",
     "onderdeel": "54 dubbele controle op beleidswijziging",
     "stand": "een-stap-weg",
@@ -7217,7 +7217,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 307,
+    "regel": 308,
     "citaat": "| 55 | beschermde rollen | eigenaar, overdracht vraagt wachtwoord én passkey | staat voor één rol |",
     "onderdeel": "55 beschermde rollen",
     "stand": "staat",
@@ -7226,7 +7226,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 308,
+    "regel": 309,
     "citaat": "| 56 | geen stille escalatie | P0 en P0b sloten er twee | een stap weg |",
     "onderdeel": "56 geen stille escalatie",
     "stand": "een-stap-weg",
@@ -7235,7 +7235,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 309,
+    "regel": 310,
     "citaat": "| 57 | waarom heeft iemand toegang | het besluit met zijn opbouw (par. 3.3) | een stap weg |",
     "onderdeel": "57 waarom heeft iemand toegang",
     "stand": "een-stap-weg",
@@ -7244,7 +7244,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 310,
+    "regel": 311,
     "citaat": "| 58 | toegangsgraaf | offline: `KANTOORMACHT.json`, bewakerskaart | een stap weg |",
     "onderdeel": "58 toegangsgraaf",
     "stand": "een-stap-weg",
@@ -7253,7 +7253,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 311,
+    "regel": 312,
     "citaat": "| 59 | \"waarom mag X dit?\" | par. 3.3 | een stap weg |",
     "onderdeel": "59 \"waarom mag X dit?\"",
     "stand": "een-stap-weg",
@@ -7262,7 +7262,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 312,
+    "regel": 313,
     "citaat": "| 60 | \"wie mag hierbij?\" | niets op objectniveau | jaren weg |",
     "onderdeel": "60 \"wie mag hierbij?\"",
     "stand": "jaren-weg",
@@ -7271,7 +7271,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 313,
+    "regel": 314,
     "citaat": "| 61 | impactanalyse van beleid | Command-simulatie | een stap weg |",
     "onderdeel": "61 impactanalyse van beleid",
     "stand": "een-stap-weg",
@@ -7280,7 +7280,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 314,
+    "regel": 315,
     "citaat": "| 62 | giftige combinaties | drie conflicten gemeld; leverancier + IBAN + betalen niet | een stap weg |",
     "onderdeel": "62 giftige combinaties",
     "stand": "een-stap-weg",
@@ -7289,7 +7289,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 315,
+    "regel": 316,
     "citaat": "| 63 | minimale rechten voorstellen | niets | een stap weg na 35 |",
     "onderdeel": "63 minimale rechten voorstellen",
     "stand": "een-stap-weg",
@@ -7298,7 +7298,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 316,
+    "regel": 317,
     "citaat": "| 64 | historie van rechten | alleen bestuurders en volmachten | jaren weg |",
     "onderdeel": "64 historie van rechten",
     "stand": "jaren-weg",
@@ -7307,7 +7307,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 317,
+    "regel": 318,
     "citaat": "| 65 | bewijsexport voor auditors | niets (het CI-bewijsboek is iets anders) | een stap weg |",
     "onderdeel": "65 bewijsexport voor auditors",
     "stand": "een-stap-weg",
@@ -7316,7 +7316,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 318,
+    "regel": 319,
     "citaat": "| 66 | één Authority Engine | dit document | een stap weg, in fasen |",
     "onderdeel": "66 één Authority Engine",
     "stand": "een-stap-weg",
@@ -7325,7 +7325,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 1023,
+    "regel": 1031,
     "citaat": "| B1 | `/api/office/export.csv` liet geen enkel spoor na | een journaalregel die weigert als hij niet vaststaat (`noteerVast`) | **staat** (23 september 2026; `test/ledenbaliespoor.test.js` toets 8, onder `schrijf-verloren` geen CSV) |",
     "onderdeel": "B1 /api/office/export.csv liet geen enkel spoor na",
     "stand": "staat",
@@ -7334,7 +7334,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 1025,
+    "regel": 1033,
     "citaat": "| B3 | de kantoor- en leveranciersstream toetsten alleen bij het openen | bij elk bericht de sessie en de rechten opnieuw | **staat** (23 september 2026; par. 5b) |",
     "onderdeel": "B3 de kantoor- en leveranciersstream toetsten alleen bij het openen",
     "stand": "staat",
@@ -7343,7 +7343,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 1026,
+    "regel": 1034,
     "citaat": "| B4 | `/media/:naam` zonder toegangscontrole, een jaar `public` gecachet | eerst meten wat er staat; privémateriaal achter een korte, ondertekende link | vraagt een besluit |",
     "onderdeel": "B4 /media/:naam zonder toegangscontrole, een jaar public gecachet",
     "stand": "vraagt-besluit",
@@ -7352,7 +7352,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 1027,
+    "regel": 1035,
     "citaat": "| B5 | `employment.js` verwees naar een `offboarding.js` die niet bestaat | de verwijzing eerlijk maken | **staat** (verwijst nu naar `verandering-eigendom.js`) |",
     "onderdeel": "B5 employment.js verwees naar een offboarding.js die niet bestaat",
     "stand": "staat",
@@ -7361,7 +7361,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 1028,
+    "regel": 1036,
     "citaat": "| B6 | de auditketen is niet extern verankerd | `server/lib/keten-anker.js` in bedrijf nemen | vraagt een besluit (waar) |",
     "onderdeel": "B6 de auditketen is niet extern verankerd",
     "stand": "vraagt-besluit",
@@ -7370,7 +7370,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 1029,
+    "regel": 1037,
     "citaat": "| B7 | `/api/office/doc` leverde paspoortscans aan de gedeelde code | op naam, zoals de lijst | **staat** (23 september 2026; gevonden door de A3-meting, par. 5a) |",
     "onderdeel": "B7 /api/office/doc leverde paspoortscans aan de gedeelde code",
     "stand": "staat",
@@ -7379,7 +7379,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 383,
+    "regel": 388,
     "citaat": "| Reality Register | **staat** | `server/kern/bedrijfsmaat/` + `BEDRIJFSMAAT.json`; de sensor rekent in `stand.js`, achter de boardroom |",
     "onderdeel": "Reality Register",
     "stand": "staat",
@@ -7388,7 +7388,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 384,
+    "regel": 389,
     "citaat": "| Schema/Event Register | **stap weg** | de bus staat (`kern/envelop.js`, acht velden); het schemaregister niet (`INTELLIGENTIE.md` par. 3.6) |",
     "onderdeel": "Schema/Event Register",
     "stand": "een-stap-weg",
@@ -7397,7 +7397,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 385,
+    "regel": 390,
     "citaat": "| Intelligence Router | **staat, in de schaduw** | `kern/ai/router.js`: regels, algoritme, optimalisatie, voorspelling, ai; de optimizer staat in `ONTBREEKT` |",
     "onderdeel": "Intelligence Router",
     "stand": "staat",
@@ -7406,7 +7406,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 386,
+    "regel": 391,
     "citaat": "| Model Registry | **stap weg** | `server/local-ai.js` kent een lokaal model; een register per rol (klein, redeneren, embedding, tijdreeks) bestaat niet. `RTG_EXTERNE_AI_UIT=1` sluit extern hard af |",
     "onderdeel": "Model Registry",
     "stand": "een-stap-weg",
@@ -7415,7 +7415,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 387,
+    "regel": 392,
     "citaat": "| Lenzen | **besluit** | een lens is een verklaarde set vragen en maten over het register, zonder eigen opslag |",
     "onderdeel": "Lenzen",
     "stand": "vraagt-besluit",
@@ -7424,7 +7424,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 388,
+    "regel": 393,
     "citaat": "| Opportunity + Diagnosis | **stap weg** | `kern/command/oorzaak.js` (welk veld verklaart deze gevallen samen) voor techniek; voor bedrijfsmaten niet |",
     "onderdeel": "Opportunity + Diagnosis",
     "stand": "een-stap-weg",
@@ -7433,7 +7433,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 389,
+    "regel": 394,
     "citaat": "| Forecast | **staat voor kosten** | `kern/kosten/vooruitblik.js`: een band pas als de trefzekerheid over drie afgesloten maanden gemeten is |",
     "onderdeel": "Forecast",
     "stand": "staat",
@@ -7442,7 +7442,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 390,
+    "regel": 395,
     "citaat": "| Causale inferentie, optimizer | **jaren weg** | geen constraint solver in dit huis |",
     "onderdeel": "Causale inferentie, optimizer",
     "stand": "jaren-weg",
@@ -7451,7 +7451,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 391,
+    "regel": 396,
     "citaat": "| Digital Twin | **staat voor ops** | `kern/command/simulatie.js`; een tweeling van de bedrijfseconomie bestaat niet |",
     "onderdeel": "Digital Twin",
     "stand": "staat",
@@ -7460,7 +7460,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 392,
+    "regel": 397,
     "citaat": "| Planner | **staat als kern** | `kern/stuur/plan.js`: voert niets uit, bezit niets |",
     "onderdeel": "Planner",
     "stand": "staat",
@@ -7469,7 +7469,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 393,
+    "regel": 398,
     "citaat": "| Independent Critic | **besluit** | de tegenproef krijgt ANDERE invoer (plan, beleid, ruwe cijfers), nooit de redenering; een critic op dezelfde invoer is een stempel (`KANTOORMACHT.md`) |",
     "onderdeel": "Independent Critic",
     "stand": "vraagt-besluit",
@@ -7478,7 +7478,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 394,
+    "regel": 399,
     "citaat": "| Deterministic Verification | **staat** | `kern/command/transactie-poorten.js`: een controle die niet kon draaien is niet geslaagd |",
     "onderdeel": "Deterministic Verification",
     "stand": "staat",
@@ -7487,7 +7487,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 395,
+    "regel": 400,
     "citaat": "| Policy + Streefstand + Mandate | **stap weg + besluit** | `kern/beleidsmotor/` in de schaduw, `kern/stuur/mandaat.js` zonder aanroepers; de streefstand staat sinds 27 september als `kern/streefbeeld.js` (C7), maar als VANGRAIL rond de afgesloten maanden en nog niet als gewenste toekomstige stand (par. 8) |",
     "onderdeel": "Policy + Streefstand + Mandate",
     "stand": "een-stap-weg",
@@ -7496,7 +7496,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 396,
+    "regel": 401,
     "citaat": "| Mensgrond | **staat als meter** (6 oktober) | `scripts/lib/mensgrond.js` (de gesloten lijst) en `npm run mensgrond`: waarom staat er bij elke handeling een mens (par. 2.9) |",
     "onderdeel": "Mensgrond",
     "stand": "staat",
@@ -7505,7 +7505,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 397,
+    "regel": 402,
     "citaat": "| tonen | **staat voor het kantoor** | C2: drie paden |",
     "onderdeel": "tonen",
     "stand": "staat",
@@ -7514,7 +7514,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 398,
+    "regel": 403,
     "citaat": "| klaarzetten, uitvoeren | **jaren weg** | 7 van de 118 AI-schrijfparen dragen een gemeten gevolg, een beproefde terugweg en een beschermde herhaling (`INTELLIGENTIE.md` par. 6) |",
     "onderdeel": "klaarzetten, uitvoeren",
     "stand": "jaren-weg",
@@ -7523,7 +7523,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 399,
+    "regel": 404,
     "citaat": "| Boardroom | **staat** | vraagt een identiteit; de enige plek waar een besluit vandaag een naam heeft |",
     "onderdeel": "Boardroom",
     "stand": "staat",
@@ -7532,7 +7532,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 400,
+    "regel": 405,
     "citaat": "| Decision Memory | **staat** (28 september, C13) | `kern/beslisgeheugen.js`: gronden van toen, verwachting per maat, intrekken met reden; de machine stelt er niets uit voor |",
     "onderdeel": "Decision Memory",
     "stand": "staat",
@@ -7541,7 +7541,7 @@
    },
    {
     "document": "AUTONOMIE.md",
-    "regel": 401,
+    "regel": 406,
     "citaat": "| Nameting | **staat, per maat** | de uitkomst wordt bij het lezen uitgerekend uit de maand van de toets; een menselijk oordeel over het besluit (klopte, klopte niet) is er nog niet |",
     "onderdeel": "Nameting",
     "stand": "staat",
@@ -8453,7 +8453,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 48,
+    "regel": 73,
     "citaat": "| wens → case | `bureau/cases.js` `caseOpen` | **staat** |",
     "onderdeel": "wens → case",
     "stand": "staat",
@@ -8462,7 +8462,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 50,
+    "regel": 75,
     "citaat": "| eerst de normale route | `ervaring/tafels.js` `reserveerTafel`, `avond/aanvragen.js` | **staat** |",
     "onderdeel": "eerst de normale route",
     "stand": "staat",
@@ -8471,7 +8471,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 51,
+    "regel": 76,
     "citaat": "| overgang naar uitzondering | soort `bijzonder` bestaat, maar wordt alleen bij het openen gekozen | **een stap weg** |",
     "onderdeel": "overgang naar uitzondering",
     "stand": "een-stap-weg",
@@ -8480,7 +8480,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 52,
+    "regel": 77,
     "citaat": "| routes naar een resultaat | niets; `mall/aanvragen.js` is open vraag aan de markt | **een stap weg** |",
     "onderdeel": "routes naar een resultaat",
     "stand": "een-stap-weg",
@@ -8489,7 +8489,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 53,
+    "regel": 78,
     "citaat": "| collega-conciërge | niets. Er bestaat geen netwerk van vakmensen tussen zaken | **vraagt een besluit** |",
     "onderdeel": "collega-conciërge",
     "stand": "vraagt-besluit",
@@ -8498,7 +8498,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 55,
+    "regel": 80,
     "citaat": "| beslisser bij de partner | `req.actor.manager` bestaat, maar alleen op horecaroutes | **een stap weg** |",
     "onderdeel": "beslisser bij de partner",
     "stand": "een-stap-weg",
@@ -8507,7 +8507,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 56,
+    "regel": 81,
     "citaat": "| mogelijkheid met houdbaarheid (hold) | niets; alleen het principe in `commerce/werkwoordlijst.js` (`reserveer` vervalt) | **een stap weg** |",
     "onderdeel": "mogelijkheid met houdbaarheid (hold)",
     "stand": "een-stap-weg",
@@ -8516,7 +8516,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 57,
+    "regel": 82,
     "citaat": "| mandaat van de gast | `bureau/delegatie.js`: L0–L4 plus een eurogrens per domein | **staat** voor leden |",
     "onderdeel": "mandaat van de gast",
     "stand": "staat",
@@ -8525,7 +8525,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 58,
+    "regel": 83,
     "citaat": "| één uitvoeringstijdlijn | `avond/plan.js` + `avond/klok.js` (herberekent bij elke wijziging) | **staat** |",
     "onderdeel": "één uitvoeringstijdlijn",
     "stand": "staat",
@@ -8534,7 +8534,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 59,
+    "regel": 84,
     "citaat": "| afwijking met gevolgen | `bureau/reisdek.js`: een verstoring krijgt gevolgen, elk met een eigen stand | **staat** voor reizen |",
     "onderdeel": "afwijking met gevolgen",
     "stand": "staat",
@@ -8543,7 +8543,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 62,
+    "regel": 87,
     "citaat": "| relatiegeheugen | `bureau/relaties.js` (banden, ontmoetingen, `nooitOver`), `lifestyle` voorkeuren | **staat** |",
     "onderdeel": "relatiegeheugen",
     "stand": "staat",
@@ -8552,7 +8552,7 @@
    },
    {
     "document": "CONCIERGE.md",
-    "regel": 63,
+    "regel": 88,
     "citaat": "| kennis over routes | niets | **vraagt een besluit** |",
     "onderdeel": "kennis over routes",
     "stand": "vraagt-besluit",
@@ -9578,7 +9578,7 @@
    },
    {
     "document": "EDGE.md",
-    "regel": 1377,
+    "regel": 1378,
     "citaat": "| Ontdekken | **staat** | \"Wat kan ik doen in Agenda?\", Hele app, de widgets |",
     "onderdeel": "Ontdekken",
     "stand": "staat",
@@ -9587,7 +9587,7 @@
    },
    {
     "document": "EDGE.md",
-    "regel": 1378,
+    "regel": 1379,
     "citaat": "| Uitleggen | **een stap weg** | het register heeft een naam en een plek, nog geen uitleg per handeling |",
     "onderdeel": "Uitleggen",
     "stand": "een-stap-weg",
@@ -9596,7 +9596,7 @@
    },
    {
     "document": "EDGE.md",
-    "regel": 1379,
+    "regel": 1380,
     "citaat": "| Brengen | **staat** | `public/shared/rahul-tab/brengen/` |",
     "onderdeel": "Brengen",
     "stand": "staat",
@@ -9605,7 +9605,7 @@
    },
    {
     "document": "EDGE.md",
-    "regel": 1380,
+    "regel": 1381,
     "citaat": "| Klaarzetten | **staat voor een deel** | conceptwerk (par. 14.6); niet per handeling uit dit register |",
     "onderdeel": "Klaarzetten",
     "stand": "staat",
@@ -9614,7 +9614,7 @@
    },
    {
     "document": "EDGE.md",
-    "regel": 1381,
+    "regel": 1382,
     "citaat": "| Uitvoeren | **staat, begrensd** | `kern/stuur/`: alleen paden op de lijst, met een voorstel dat een mens bevestigt |",
     "onderdeel": "Uitvoeren",
     "stand": "staat",
@@ -9623,7 +9623,7 @@
    },
    {
     "document": "EDGE.md",
-    "regel": 1382,
+    "regel": 1383,
     "citaat": "| Verbinden | **een stap weg** | `kern/stuur/plan.js` weegt een keten en voert haar niet uit |",
     "onderdeel": "Verbinden",
     "stand": "een-stap-weg",
@@ -9632,7 +9632,7 @@
    },
    {
     "document": "EDGE.md",
-    "regel": 1383,
+    "regel": 1384,
     "citaat": "| Volgen | **een stap weg** | actiebewijs (`bon.js`) en spoor staan; een onderbroken keten hervatten niet |",
     "onderdeel": "Volgen",
     "stand": "een-stap-weg",
@@ -10238,7 +10238,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 138,
+    "regel": 188,
     "citaat": "| Effect Graph | `kern/stuur/gevolg.js` + `opslag` in `IDEMPROEF.json` | **staat**, 47% gevuld |",
     "onderdeel": "Effect Graph",
     "stand": "staat",
@@ -10247,7 +10247,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 139,
+    "regel": 189,
     "citaat": "| Simulator | `kern/command/simulatie.js`, `kern/commercie/schaduw.js` | **staat**, voor de ops-cockpit |",
     "onderdeel": "Simulator",
     "stand": "staat",
@@ -10256,7 +10256,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 141,
+    "regel": 191,
     "citaat": "| Policy | `kern/stuur/beleid.js` + `kern/frictie/bodem.js` | **staat**, closed by default, bodem kan alleen verzwaren |",
     "onderdeel": "Policy",
     "stand": "staat",
@@ -10265,7 +10265,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 143,
+    "regel": 193,
     "citaat": "| Open-lus-geheugen | `kern/service/loop.js` (de zaak-tijdlijn) | **staat** voor zaken, één schrijver |",
     "onderdeel": "Open-lus-geheugen",
     "stand": "staat",
@@ -10274,7 +10274,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 144,
+    "regel": 194,
     "citaat": "| event-envelop | `kern/envelop.js` — 8 velden, `correlatie` + `oorzaak` | **staat**, 14 aanroepers |",
     "onderdeel": "event-envelop",
     "stand": "staat",
@@ -10283,7 +10283,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 157,
+    "regel": 207,
     "citaat": "| 1 | Mensmodel (zes geheugensoorten) | **besluit** | privacygrens, par. 3.3 |",
     "onderdeel": "1 Mensmodel (zes geheugensoorten)",
     "stand": "vraagt-besluit",
@@ -10292,7 +10292,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 158,
+    "regel": 208,
     "citaat": "| 2 | Attention Engine (`aandacht.js`) | **stap weg** | de bus staat (`envelop.js`), het schemaregister niet — par. 3.6 |",
     "onderdeel": "2 Attention Engine (aandacht.js)",
     "stand": "een-stap-weg",
@@ -10301,7 +10301,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 160,
+    "regel": 210,
     "citaat": "| 4 | Consequence Engine | **stap weg** | `gevolg.js` staat; de 93 `onbekend` zijn meetwerk, geen ontwerp |",
     "onderdeel": "4 Consequence Engine",
     "stand": "een-stap-weg",
@@ -10310,7 +10310,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 162,
+    "regel": 212,
     "citaat": "| 6 | Hypotheses met kansen | **stap weg** | `kern/voorspel/` staat; de vorm mag geen samengesteld cijfer worden |",
     "onderdeel": "6 Hypotheses met kansen",
     "stand": "een-stap-weg",
@@ -10319,7 +10319,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 163,
+    "regel": 213,
     "citaat": "| 7 | Next Best Action per entiteit | **jaren weg** | vraagt 5 (world model) en 4 (gevolg) allebei af |",
     "onderdeel": "7 Next Best Action per entiteit",
     "stand": "jaren-weg",
@@ -10328,7 +10328,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 165,
+    "regel": 215,
     "citaat": "| 9 | Specialistennetwerk (9 rollen) | **stap weg** | 6 van de 9 bestaan (par. 1.3); Observer en Memory niet |",
     "onderdeel": "9 Specialistennetwerk (9 rollen)",
     "stand": "een-stap-weg",
@@ -10337,7 +10337,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 166,
+    "regel": 216,
     "citaat": "| 10 | Verificatie verplicht | **stap weg** | `transactie-poorten.js` staat, hangt aan de verkeerde laag |",
     "onderdeel": "10 Verificatie verplicht",
     "stand": "een-stap-weg",
@@ -10346,7 +10346,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 167,
+    "regel": 217,
     "citaat": "| 11 | Herstelplan per handeling | **stap weg, en het duurst** | par. 3.5 — 91 van 115 |",
     "onderdeel": "11 Herstelplan per handeling",
     "stand": "een-stap-weg",
@@ -10355,7 +10355,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 168,
+    "regel": 218,
     "citaat": "| 12 | Shadow Worker in het kantoor | **besluit** | par. 3.7 — er is geen medewerkersidentiteit |",
     "onderdeel": "12 Shadow Worker in het kantoor",
     "stand": "vraagt-besluit",
@@ -10364,7 +10364,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 169,
+    "regel": 219,
     "citaat": "| 13 | `AUTONOMIEBEWIJS.json` | **stap weg** | het is een JOIN van vier bestaande registers, geen nieuwe meting |",
     "onderdeel": "13 AUTONOMIEBEWIJS.json",
     "stand": "een-stap-weg",
@@ -10373,7 +10373,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 170,
+    "regel": 220,
     "citaat": "| 14 | Leerrecord met promotie | **stap weg** | `candidate -> validation -> promoted` is precies `CODE.md` besluit 4 |",
     "onderdeel": "14 Leerrecord met promotie",
     "stand": "een-stap-weg",
@@ -10382,7 +10382,7 @@
    },
    {
     "document": "INTELLIGENTIE.md",
-    "regel": 171,
+    "regel": 221,
     "citaat": "| 15 | Constraint solver | **stap weg** | `ai/router.js` noemt hem al in `ONTBREEKT`, mét de reden |",
     "onderdeel": "15 Constraint solver",
     "stand": "een-stap-weg",
@@ -11025,7 +11025,7 @@
    {
     "document": "MAATSTAF.md",
     "regel": 80,
-    "citaat": "| U31 | Dezelfde opdracht twee keer versturen veroorzaakt niet twee bestellingen | MUTATIECONTRACT.md: 100% geclassificeerd, niet 100% idempotent | `IDEMPROEF.json`, `lib/idemsleutels.js` | toetsen op de classificatie | <!--getal:idem.beoordeeld-->1888<!--/getal--> beoordeeld | **staat** |",
+    "citaat": "| U31 | Dezelfde opdracht twee keer versturen veroorzaakt niet twee bestellingen | MUTATIECONTRACT.md: 100% geclassificeerd, niet 100% idempotent | `IDEMPROEF.json`, `lib/idemsleutels.js` | toetsen op de classificatie | <!--getal:idem.beoordeeld-->2268<!--/getal--> beoordeeld | **staat** |",
     "onderdeel": "U31 Dezelfde opdracht twee keer versturen veroorzaakt niet twee bestellingen",
     "stand": "staat",
     "klasse": "toegezegd",
@@ -11307,18 +11307,18 @@
    {
     "document": "MARKETING.md",
     "regel": 68,
-    "citaat": "| Newsletter | een stap weg | `nieuwsbrief` is een berichtweg bij de Foundation (`kern/rtfos/berichten.js`) en School (`server/school/omroep.js`), niet voor zaken |",
+    "citaat": "| Newsletter | staat | het draaiboek `nieuwsbrief` en de gedeelde rem in `kern/marketing/nieuwsbrief.js` (par. 4, stand 20 december) |",
     "onderdeel": "Newsletter",
-    "stand": "een-stap-weg",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    },
    {
     "document": "MARKETING.md",
     "regel": 69,
-    "citaat": "| Sequences | een stap weg | `kern/automatisering.js` heeft draaiboeken (welkom, personeel, facturen, inkoop, btw), elk \"bereidt voor en bericht\"; geen enkel marketingdraaiboek |",
+    "citaat": "| Sequences | staat | `kern/marketing/draaiboeken.js`: nurture, win-back en nieuwsbrief, alleen voor wie zich aanmeldde |",
     "onderdeel": "Sequences",
-    "stand": "een-stap-weg",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    },
@@ -11469,18 +11469,18 @@
    {
     "document": "MARKETING.md",
     "regel": 108,
-    "citaat": "| \"Rules once\" + kennisbank van 24 bestanden | een stap weg | per zaak bestaat alleen een huisstijl (`merkHuisstijl` in `kern/webmaker.js`). Een merkdossier dat elke agent leest bestaat niet. **Dit is de belangrijkste ontbrekende bouwsteen** |",
+    "citaat": "| \"Rules once\" + kennisbank van 24 bestanden | staat | het merkdossier per zaak in `kern/marketing/dossier.js`, dat elke voorstelmaker leest (par. 1.1) |",
     "onderdeel": "\"Rules once\" + kennisbank van 24 bestanden",
-    "stand": "een-stap-weg",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    },
    {
     "document": "MARKETING.md",
     "regel": 109,
-    "citaat": "| \"What you see every morning\" | een stap weg | `kern/ochtendkaart.js` bestaat voor personeel, als *lezing* zonder eigen data; dat is precies het goede model |",
+    "citaat": "| \"What you see every morning\" | staat | `kern/marketing/ochtend.js`: een lezing zonder eigen data |",
     "onderdeel": "\"What you see every morning\"",
-    "stand": "een-stap-weg",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    },
@@ -12501,9 +12501,9 @@
    {
     "document": "OFFICE.md",
     "regel": 449,
-    "citaat": "| 1 | XLSX lezen en schrijven op de bestaande bladmotor | een stap weg | het bladmodel bestaat al (`cellen`, `opmaak`); dit is het goedkoopste formaat met de meeste waarde |",
+    "citaat": "| 1 | XLSX lezen en schrijven op de bestaande bladmotor | **staat** (`kern/office/xlsx-lees.js`, `xlsx-schrijf.js`) | het bladmodel bestaat al (`cellen`, `opmaak`); dit is het goedkoopste formaat met de meeste waarde |",
     "onderdeel": "1 XLSX lezen en schrijven op de bestaande bladmotor",
-    "stand": "een-stap-weg",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    },
@@ -12627,9 +12627,9 @@
    {
     "document": "OFFICE.md",
     "regel": 661,
-    "citaat": "| **2** | XLSX in en uit, en DOCX schrijven | P5 | een stap weg | het goedkoopste deel van de overstap, en de uitgang (reden 4) wordt echt |",
+    "citaat": "| **2** | XLSX in en uit, en DOCX schrijven | P5 | **staat** (`kern/office/formaten.js`) | het goedkoopste deel van de overstap, en de uitgang (reden 4) wordt echt |",
     "onderdeel": "2 XLSX in en uit, en DOCX schrijven",
-    "stand": "een-stap-weg",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    },
@@ -12806,7 +12806,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 175,
+    "regel": 176,
     "citaat": "| **Goedemorgen, Amir** | het eigen account: zelf-inzage is vrij | **staat** | de echte naam wordt op het toestel getoond en gaat nooit mee naar een model (`dienst-fluister.js` noemt de medewerker al niet bij naam) |",
     "onderdeel": "Goedemorgen, Amir",
     "stand": "staat",
@@ -12815,7 +12815,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 176,
+    "regel": 177,
     "citaat": "| **Alles staat voor je klaar** | de optelsom van de regels eronder | **staat** (28 sep 2026) | mag er alleen staan als ELKE regel eronder gemeten is; anders: *\"Eén ding kon ik niet nakijken: …\"* — `niet vast te stellen` is een eersteklas uitslag (BESTUUR.md) |",
     "onderdeel": "Alles staat voor je klaar",
     "stand": "staat",
@@ -12824,7 +12824,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 177,
+    "regel": 178,
     "citaat": "| **Kantine · 08:00–16:30** | het rooster van de zaak | **staat** voor zaken | — |",
     "onderdeel": "Kantine · 08:00–16:30",
     "stand": "staat",
@@ -12833,7 +12833,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 178,
+    "regel": 179,
     "citaat": "| **Team compleet** | rooster × verzuim | **staat** (28 sep 2026) | \"compleet\" alleen als de verzuimlaag antwoordde; anders zegt de kop dat het niet na te kijken was. Een afwezige collega is een AANTAL op jouw kaart, nooit een naam of een reden. Een rooster uit het standaardpatroon maakt het een vermoeden |",
     "onderdeel": "Team compleet",
     "stand": "staat",
@@ -12842,7 +12842,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 179,
+    "regel": 180,
     "citaat": "| **Eerste levering 08:20** | de groothandelsorders van de zaak | **staat, zonder tijd** (28 sep 2026) | alleen BEVESTIGDE leveringen (`bevestigd`, `onderweg`), en de kaart zegt hoeveel en NIET hoe laat: een order draagt geen aflevertijd, dus \"08:20\" zou verzonnen zijn. Een aflevertijd is een stap weg in de groothandelslaag |",
     "onderdeel": "Eerste levering 08:20",
     "stand": "staat",
@@ -12851,7 +12851,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 180,
+    "regel": 181,
     "citaat": "| **Lunch: 73 aangemeld** | reserveringen, geteld | **staat** (28 sep 2026) voor het tellen | een GETELD getal mag. Een VOORSPELD getal pas als de trefzekerheid over drie afgesloten perioden is gemeten, en dan met bandbreedte (INT-04, `kern/kosten/vooruitblik.js`). \"73 personen\" zonder die meting is een verzonnen zekerheid |",
     "onderdeel": "Lunch: 73 aangemeld",
     "stand": "staat",
@@ -12860,7 +12860,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 181,
+    "regel": 182,
     "citaat": "| **Begin mijn dag** | inklokken (`/api/staff/clock`) | **staat** | — |",
     "onderdeel": "Begin mijn dag",
     "stand": "staat",
@@ -12869,7 +12869,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 406,
+    "regel": 407,
     "citaat": "| werkdagen, teams, functies | klok, dienstverband, ledger — geteld | **een stap weg** |",
     "onderdeel": "werkdagen, teams, functies",
     "stand": "een-stap-weg",
@@ -12878,7 +12878,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 407,
+    "regel": 408,
     "citaat": "| loopbaanbewijs klaar | `kern/carriereledger/` (delen per regel via `deel.js`) | **staat**; een volledige uitvoer een stap weg |",
     "onderdeel": "loopbaanbewijs klaar",
     "stand": "staat",
@@ -12887,7 +12887,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 408,
+    "regel": 409,
     "citaat": "| laatste salaris gecontroleerd | `kern/payroll/` (loonrun leest het dienstverband) | **staat** voor zaken |",
     "onderdeel": "laatste salaris gecontroleerd",
     "stand": "staat",
@@ -12896,7 +12896,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 409,
+    "regel": 410,
     "citaat": "| declaratie wordt betaald | de geldketen (`kern/kantoor/geldketen/`) | **staat**; \"wordt betaald\" alleen als een mens het heeft goedgekeurd — geld wordt klaargezet, een mens voert uit |",
     "onderdeel": "declaratie wordt betaald",
     "stand": "staat",
@@ -12905,7 +12905,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 411,
+    "regel": 412,
     "citaat": "| overdracht voltooid | de verantwoordelijkheidsgraaf | **vraagt een besluit** |",
     "onderdeel": "overdracht voltooid",
     "stand": "vraagt-besluit",
@@ -12914,7 +12914,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 464,
+    "regel": 465,
     "citaat": "| **1** | dienstverband ↔ kantoorrol; einde dienstverband roept `intrekking.js` aan | een stap weg |",
     "onderdeel": "1 dienstverband ↔ kantoorrol; einde dienstverband roept intrekking.js aan",
     "stand": "een-stap-weg",
@@ -12923,7 +12923,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 465,
+    "regel": 466,
     "citaat": "| **2** | toegang per kamer op het dienstverband — de kantine krijgt alleen de kantine | een stap weg |",
     "onderdeel": "2 toegang per kamer op het dienstverband — de kantine krijgt alleen de kantine",
     "stand": "een-stap-weg",
@@ -12932,7 +12932,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 467,
+    "regel": 468,
     "citaat": "| **4** | de aandachtskaart van de eigenaar (par. 5): besluitenwachtrij plus stilte met bewijsgraad | een stap weg |",
     "onderdeel": "4 de aandachtskaart van de eigenaar (par. 5): besluitenwachtrij plus stilte met bewijsgraad",
     "stand": "een-stap-weg",
@@ -12941,7 +12941,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 468,
+    "regel": 469,
     "citaat": "| **5** | het loopbaanbewijs als lezing van het ledger (par. 8) | een stap weg |",
     "onderdeel": "5 het loopbaanbewijs als lezing van het ledger (par. 8)",
     "stand": "een-stap-weg",
@@ -12950,7 +12950,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 469,
+    "regel": 470,
     "citaat": "| **6** | de waardige uitgang (par. 9), behalve de overdracht | een stap weg |",
     "onderdeel": "6 de waardige uitgang (par. 9), behalve de overdracht",
     "stand": "een-stap-weg",
@@ -12959,7 +12959,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 470,
+    "regel": 471,
     "citaat": "| **7** | Fluister biedt aan (par. 6), met de verdeling los van beveiliging | een stap weg; alleen op vraag (B4) |",
     "onderdeel": "7 Fluister biedt aan (par. 6), met de verdeling los van beveiliging",
     "stand": "een-stap-weg",
@@ -12968,7 +12968,7 @@
    },
    {
     "document": "PERSONEEL.md",
-    "regel": 471,
+    "regel": 472,
     "citaat": "| **8** | overdracht via de verantwoordelijkheidsgraaf | vraagt een besluit (KANTOOR.md par. 5) |",
     "onderdeel": "8 overdracht via de verantwoordelijkheidsgraaf",
     "stand": "vraagt-besluit",
@@ -13955,7 +13955,7 @@
    },
    {
     "document": "SCHOOL.md",
-    "regel": 1443,
+    "regel": 1453,
     "citaat": "| 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; een docent kan een vrijgegeven tekst in een les zetten (29 december 2026) |",
     "onderdeel": "4. Textbook Studio",
     "stand": "staat",

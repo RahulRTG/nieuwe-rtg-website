@@ -2,6 +2,21 @@
 const verzoek = require('../db/verzoekcontext');
 const { vakStand } = require('../db/verzoekvak');
 
+// De bestaande resolver blijft eigenaar; een wachtende handeling mag niet
+// stil overschakelen naar een andere sessie of een nieuwe resolver.
+function bindBevoegdheid(req) {
+  const sessie = req.session, account = sessie?.account, key = sessie?.key;
+  const authority = req.documentAuthority;
+  let gesloten = false;
+  return () => {
+    try {
+      gesloten ||= !sessie || req.session !== sessie || sessie.account !== account || sessie.key !== key ||
+        typeof authority !== 'function' || req.documentAuthority !== authority || authority() !== true;
+    } catch (_) { gesloten = true; }
+    return !gesloten;
+  };
+}
+
 /* Interne zakelijke commit, geen HTTP-route of autorisatie uit clientvelden.
    De bestaande identiteit, WorkOS-poort en typed opslag blijven eigenaar.
    De callback gebruikt uitsluitend g.w en g.l uit deze werkkopie, is synchroon
@@ -13,7 +28,7 @@ module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag, concernBe
   const sessie = req.session;
   // De bestaande auth-middleware levert deze actuele sessie-/boardroomcheck
   // al voor wachtende documenthandelingen. Gebruik dezelfde resolver ook hier.
-  const sessieGeldig = () => typeof req.documentAuthority !== 'function' || req.documentAuthority();
+  const sessieGeldig = bindBevoegdheid(req);
   if (!sessie || !/^user-\d+$/.test(sessie.key || '') || !sessie.account ||
       !sctx.kern.accounts.isActief(sessie.account) || !sessieGeldig())
     return { status: 401, body: { error: 'Een actueel persoonlijk RTG-account is vereist.' } };
@@ -67,3 +82,5 @@ module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag, concernBe
     return experienceOpslag ? experienceOpslag.metWortel(waarden.experiencePlatform, metConcern) : metConcern();
   }, { duurzaam: true });
 };
+
+module.exports.bindBevoegdheid = bindBevoegdheid;

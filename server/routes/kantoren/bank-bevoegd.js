@@ -32,6 +32,20 @@ module.exports = (ctx) => {
     if (r.gedaan) afdelingen.audit(naam(req), 'RTG Bank opdrachtenronde met de hand: ' + r.gedaan + ' ingediend, ' + r.opgegeven + ' opgegeven');
     res.json(r);
   });
+  /* Het afschrift van de bank naast de rij (kern/betaalopdracht/afschrift.js). Leest
+     alleen: sluiten gaat met vier ogen via ./bank-afstemming.js. Het bestand zelf wordt
+     niet bewaard; de controlesom staat in het auditlog, zodat na te gaan is welk bestand
+     er is vergeleken. */
+  app.post('/api/office/bank/opdrachten/afschrift', officeAuth, (req, res) => veilig(res, () => {
+    const maand = String(req.body.maand || '');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(maand)) return { status: 400, error: 'Kies de maand van het afschrift.' };
+    const gelezen = require('../../kern/bankingos/bankbestand').lees(req.body.bestand, maand);
+    if (gelezen.error) return gelezen;
+    const uit = bank.bankOpdrachtenAfschrift(gelezen.rijen, { vanaf: maand + '-01', tot: maand + '-31' });
+    afdelingen.audit(naam(req), 'Bankafschrift ' + maand + ' naast de betaalopdrachten gelegd (' + gelezen.bestand.sha256.slice(0, 16) +
+      '): ' + uit.klopt + ' klopt, ' + uit.sluitbaar.length + ' te bevestigen, ' + uit.aandacht + ' vraagt aandacht');
+    return Object.assign(uit, { maand, bestand: gelezen.bestand });
+  }));
   /* Een opgegeven opdracht opnieuw indienen. Dat is een BESLUIT van het
      kantoor -- de automaat heeft het al zes keer geprobeerd en het geld is
      teruggeboekt -- dus hij komt in het auditlog en niet stil door. */

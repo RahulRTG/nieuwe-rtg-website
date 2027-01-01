@@ -13,9 +13,12 @@ const { maakAuthenticator, b64u } = require('./webauthn-authenticator');
 const OORSPRONG = 'https://rtg.test', GAST = 'rtg.test', DOEL = 'passkey-nieuw';
 const leden = { 7: { id: 7, codename: 'ZEVEN' }, 8: { id: 8, codename: 'ACHT' } };
 
-function opzet() {
+function opzet(opslaan = () => {}) {
   const data = {};
-  const server = () => maakWebauthn({ db: { data }, save() {}, schoon: String,
+  const db = { data, writable: true };
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db,
+    saveDuurzaam: () => { opslaan(); return { duurzaam: true }; } });
+  const server = () => maakWebauthn({ db, bewerkCollectie, schoon: String,
     accounts: { getUserById: (id) => leden[id] || null, findByLogin: () => null } });
   const registreer = async (s, lid, toestel) => {
     const { opties } = await s.webauthnRegOpties(lid, GAST, DOEL);
@@ -61,4 +64,39 @@ test('dezelfde sleutel staat bij een account; is het vastleggen niet doorgegaan,
   delete w.data.webauthn['7'];   // zoals de opslag het werk van een geweigerd verzoek terugdraait
   assert.equal((await w.registreer(w.een, leden[7], toestel)).status, 200);
   assert.equal(await w.open(w.een, toestel), 'ZEVEN');
+});
+
+for (const weg of ['login', 'stapop', 'pin', 'zwaar']) {
+  test('intrekking tijdens verificatie sluit de lopende passkeyceremonie: ' + weg, async () => {
+    const w = opzet(), toestel = w.toestel(), u = leden[7], s = w.een;
+    assert.equal((await w.registreer(s, u, toestel)).ok, true);
+    const poort = weg === 'pin' ? s.pinBeveiliging : s.zwaarBeveiliging;
+    const actie = weg === 'pin' ? 'rtg-pin-vernieuw' : 'passkey-weg';
+    const start = weg === 'login' ? await s.webauthnLoginOpties('', GAST) :
+      weg === 'stapop' ? await s.webauthnStapOpOpties(u, GAST, 'concrete-handeling') :
+        await poort.opties(u, actie, 'eigen-sessie', GAST);
+    const antwoord = toestel.loginAntwoord(start.opties.challenge, OORSPRONG, 1, { gebruiker: toestel.gebruiker });
+    const lopend = weg === 'login' ? s.webauthnLoginMaak('', start.ceremonie, antwoord, OORSPRONG, GAST) :
+      weg === 'stapop' ? s.webauthnStapOpMaak(u, start.ceremonie, antwoord, OORSPRONG, GAST, 'concrete-handeling') :
+        poort.maak(u, actie, 'eigen-sessie', start.ceremonie, antwoord, OORSPRONG, GAST);
+    assert.equal((await w.twee.webauthnWeg(u, b64u(toestel.credId))).ok, true);
+    const uit = await lopend;
+    assert.equal(uit.status, 401, 'geen vrijgave na intrekking op de gedeelde stand');
+    assert.equal(uit.ok, undefined);
+    assert.deepEqual(w.data.webauthn[u.id], [], 'de oude credential keert niet terug');
+  });
+}
+
+
+test('een mislukte duurzame tellercommit levert geen passkeylogin of halve teller op', async () => {
+  let storing = false;
+  const w = opzet(() => { if (storing) throw Error('duurzame schijf weigert'); });
+  const toestel = w.toestel();
+  assert.equal((await w.registreer(w.een, leden[7], toestel)).ok, true);
+  const voor = JSON.stringify(w.data);
+  const start = await w.een.webauthnLoginOpties('', GAST);
+  storing = true;
+  await assert.rejects(w.een.webauthnLoginMaak('', start.ceremonie,
+    toestel.loginAntwoord(start.opties.challenge, OORSPRONG, 1, { gebruiker: toestel.gebruiker }), OORSPRONG, GAST), /duurzame schijf weigert/);
+  assert.equal(JSON.stringify(w.data), voor);
 });

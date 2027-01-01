@@ -14,12 +14,15 @@ const { stroom } = require('./lib/http-stroom');
 const { naarClaude } = require('./openai')._intern;
 
 async function stroomCreate(client, params) {
+  const bevoegd = require('./ai-context').bevoegdheidswacht();
+  bevoegd();
   const { opTekst, ...rest } = params;
   const body = Object.assign(client.bodyVoor(rest), { stream: true, stream_options: { include_usage: true } });
   let tekst = '', finish = null, usage = null, model = null, klaar = false;
   const calls = [];
   const r = await stroom({ url: client.baseURL + '/v1/chat/completions', json: body, timeout: client.timeout,
     headers: { authorization: 'Bearer ' + client.apiKey, 'user-agent': 'rtg-openai/1' } }, (regel) => {
+    bevoegd();
     if (!regel.startsWith('data:')) return;
     const inhoud = regel.slice(5).trim();
     if (inhoud === '[DONE]') { klaar = true; return; }
@@ -43,9 +46,10 @@ async function stroomCreate(client, params) {
       if (c.function && c.function.arguments) doel.function.arguments += c.function.arguments;
     }
   });
+  bevoegd();
   if (r.status < 200 || r.status >= 300) {
-    const fout = new Error('OpenAI-API-fout ' + r.status + ': ' + r.tekst.slice(0, 300));
-    fout.status = r.status; fout.body = r.tekst;
+    const fout = new Error('OpenAI-API-fout ' + r.status);
+    fout.status = r.status;
     throw fout;
   }
   /* Geen slotteken en geen finish_reason: het antwoord is halverwege gestopt.

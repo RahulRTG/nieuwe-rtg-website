@@ -506,3 +506,17 @@ test('contractversie 2 vraagt een v2-uitgifte in de eigen bron, en de twee proef
   const eerlijk = JSON.parse(JSON.stringify(poort.lees()));
   assert.equal(poort.controleer(eerlijk).fouten.some(f => f.includes('contractversie')), false);
 });
+
+test('cachevrije profiel-, naam- en bijleslezingen blijven expliciet in de credentialcensus', () => {
+  const register = poort.lees();
+  const ids = ['identity_profile_read', 'identity_data_card', 'identity_session_list',
+    'identity_privacy_export', 'identity_contact_labels', 'school_bijles_answers'].map(id => 'geen.' + id);
+  for (const id of ids) {
+    const deur = register.deuren.find(d => d.id === id);
+    assert.ok(deur, id); assert.equal(deur.classificatie, 'geen_credential');
+  }
+  const zonder = { ...register, deuren: register.deuren.filter(d => !ids.includes(d.id)) };
+  const ontbreekt = poort.controleer(zonder).census.unclassified.map(r => r.route);
+  for (const deur of register.deuren.filter(d => ids.includes(d.id)))
+    for (const route of deur.routes) assert.ok(ontbreekt.includes(route), route + ' mag niet uit de census verdwijnen');
+});

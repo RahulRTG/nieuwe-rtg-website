@@ -11,6 +11,7 @@
 const { DOELEN } = require('../kern/leerstof');
 const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
 const { bereidLesVoor } = require('../kern/lesconcept');
+const { bevoegdheidswacht } = require('../ai-context');
 
 const NIET_NU = 'Er kwam nu geen bruikbaar voorstel. Maak de les zelf, of probeer het later opnieuw.';
 const hoekjes = (t) => String(t == null ? '' : t).replace(/</g, '‹').replace(/>/g, '›');
@@ -34,7 +35,16 @@ module.exports = (sctx) => {
     if (wat === 'vragen' && !oefenbaar(doel)) return res.status(400).json({ error: GEEN_TOETS });
     const wens = schoon(req.body.wens, 400);
     if (noemtLeerling(k, wens)) return res.status(400).json({ error: 'In uw wens staat een woord dat ook de naam van een leerling is. Schrijf hem zonder namen; er gaat niets over een leerling naar de AI.' });
-    const concept = await bereidLesVoor({ anthropic, net, doel, wat, wens });
+    const controle = bevoegdheidswacht();
+    let concept;
+    try {
+      controle();
+      concept = await bereidLesVoor({ anthropic, net, doel, wat, wens });
+      controle();
+    } catch (e) {
+      if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'Uw toegang tot deze klas is gewijzigd. Open de klas opnieuw.' });
+      throw e;
+    }
     if (!concept) return res.json({ ok: true, ai: false, uitleg: NIET_NU });
     res.json(Object.assign({ ok: true, ai: true, doel: doel.id,
       uitleg: 'Dit heeft AI voorbereid en kan fouten bevatten. Er is nog niets bewaard. Lees alles na voordat u het gebruikt.' }, concept));

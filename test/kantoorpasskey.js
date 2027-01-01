@@ -24,10 +24,13 @@ function kantoorPasskey(base) {
     body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 
   /* Het wachtwoord is verplicht: een eerste passkey vraagt het (P1-2). */
-  async function zet(lidToken, wachtwoord) {
+  async function zet(lidToken, wachtwoord, bestaande) {
     if (!wachtwoord) throw new Error('kantoorPasskey.zet: geef het wachtwoord van dit account mee; een passkey toevoegen vraagt het.');
     const sleutel = maakAuthenticator(new URL(base).hostname);
-    const o = await post('/api/webauthn/registreer/opties', { huidig: wachtwoord }, lidToken);
+    const bewijs = bestaande
+      ? await ceremonie(bestaande, '/api/webauthn/bevestig/opties', { actie: 'passkey-nieuw' }, lidToken)
+      : { huidig: wachtwoord };
+    const o = await post('/api/webauthn/registreer/opties', bewijs, lidToken);
     if (o.status !== 200) throw new Error('registratieopties: ' + JSON.stringify(o.body).slice(0, 160));
     const r = await post('/api/webauthn/registreer',
       { antwoord: sleutel.registratieAntwoord(o.body.opties.challenge, origin), naam: 'Toestel kantoor' }, lidToken);

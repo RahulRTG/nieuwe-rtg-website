@@ -85,7 +85,7 @@ test('PIN- en tokenuitgiftes zijn uitgesloten van antwoordreplay en browsercache
     const koppen = {};
     const res = { set(k, v) { koppen[k] = v; }, removeHeader() {} };
     laag({ method: 'POST', path: route }, res, () => {});
-    assert.equal(koppen['Cache-Control'], 'no-store', route);
+    assert.ok(koppen['Cache-Control'].split(/\s*,\s*/).includes('no-store'), route);
     assert.equal(koppen.Pragma, 'no-cache', route);
   }
 });

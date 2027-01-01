@@ -4,22 +4,14 @@
    Het register staat in ./doelen.js; dit bestand BESLIST. Die scheiding is
    dezelfde als bij gegevenssoorten/gegevenskaart en sessievelden/sessiecontext.
 
-   DRIE STANDEN, EN HIJ BEGINT IN DE SCHADUW, precies zoals het bezitsbewijs.
-   CONTROLPLANE.md: je kunt niet afdwingen wat nooit in de schaduw heeft gelopen.
-
-     schaduw      (standaard) weigert NOOIT. Rekent wel uit wat er zou zijn
-                  gebeurd en telt dat, zodat er iets te beslissen valt.
-     afdwingen    weigert echt.
-
-   Twee en niet drie: bij het bezitsbewijs bestaat `aanbevolen` omdat een
-   waarschuwing aan een MENS daar betekenis heeft ("bind uw toestel"). Hier
-   staat geen mens; hier vraagt code of zij dit gegeven mag gebruiken, en
-   "eigenlijk niet" is geen antwoord waar een aanroeper iets mee kan. Een derde
-   stand die niemand kan uitvoeren, is een knop die niets doet.
+   Standaard afdwingen: uitsluitend een positief oordeel opent de poort.
+   Expliciete schaduw blijft een meetstand, geen autorisatiebewijs. Een foutieve
+   configuratie mag geen persoonsgegevens vrijgeven. Bronautorisatie blijft
+   naast doelbinding verplicht: een toegestaan doel is geen recht op een lid.
 
    ER KOMT GEEN TWEEDE TOESTEMMINGSBOEKHOUDING BIJ. Een doel met grond
-   `toestemming` vraagt het aan kern/identiteit/commercieel.js -- dezelfde laag
-   die het scherm en het Consent Center lezen. Zou deze poort een eigen ja/nee
+   `toestemming` vraagt het aan de bestaande post- of naamtoestemmingslaag,
+   dezelfde eigenaren die het scherm en het Consent Center lezen. Zou deze poort een eigen ja/nee
    bewaren, dan zijn er binnen een jaar twee waarheden over hetzelfde en
    verschilt de ene van de andere precies wanneer het ertoe doet (LAT-regel 4).
 
@@ -36,12 +28,12 @@ const STANDEN = ['schaduw', 'afdwingen'];
 
 function standVan() {
   const v = String(process.env.RTG_DOELBINDING || '').trim().toLowerCase();
-  if (!v) return { stand: 'schaduw', reden: 'niet ingesteld' };
-  if (!STANDEN.includes(v)) return { stand: 'schaduw', reden: 'onbekende waarde "' + v + '"; teruggevallen op schaduw' };
+  if (!v) return { stand: 'afdwingen', reden: 'veilige standaard' };
+  if (!STANDEN.includes(v)) return { stand: 'afdwingen', reden: 'onbekende waarde; veilig gesloten' };
   return { stand: v, reden: 'ingesteld' };
 }
 
-function maakDoelpoort({ commercieel }) {
+function maakDoelpoort({ commercieel, naamdeling, metier, rtgid }) {
   /* DE TELLERS, en met opzet geen journaal. Wie welk gegeven waarvoor gebruikte
      is een gedragslogboek per lid, en dat is voor deze vraag niet nodig -- het
      gaat erom HOE VAAK er iets langskomt dat niet mag. Zelfde keuze als in
@@ -51,10 +43,9 @@ function maakDoelpoort({ commercieel }) {
 
   const doelVan = (id) => DOELEN.find(d => d.id === String(id)) || null;
 
-  /* Het oordeel, zonder de stand. Los omdat de schaduw hem óók moet kunnen
-     uitrekenen zonder te weigeren -- en omdat een besluit dat je niet apart
-     kunt navragen, niet te toetsen is. */
-  function beoordeel(lidKey, doelId, gegevenId) {
+  /* Het oordeel, zonder de meetstand. Bronrechten blijven een afzonderlijke
+     eis; een positief doelbesluit vervangt nooit de bevoegdheidscontrole. */
+  function beoordeel(lidKey, doelId, gegevenId, kanaal) {
     if (!DOEL_IDS.has(String(doelId))) {
       return { uitkomst: 'onbekend', reden: 'Het doel "' + doelId + '" bestaat niet in het register.' };
     }
@@ -69,6 +60,36 @@ function maakDoelpoort({ commercieel }) {
     const grond = GRONDEN[doel.grond];
     if (!grond.weigerbaar) return { uitkomst: 'toegestaan', grond: doel.grond, reden: grond.naam };
 
+    if (doel.viaRtgid) {
+      try {
+        if (!rtgid || typeof rtgid.toegestaan !== 'function')
+          return { uitkomst: 'storing', reden: 'De RTG-iD-toestemmingsbron ontbreekt.' };
+        return rtgid.toegestaan(lidKey, kanaal) === true
+          ? { uitkomst: 'toegestaan', grond: doel.grond, reden: 'Actuele naamdeling met de bevestigde dienst.' }
+          : { uitkomst: 'geweigerd', grond: doel.grond, reden: 'Geen actuele naamdeling met deze dienst.' };
+      } catch (_) { return { uitkomst: 'storing', reden: 'RTG-iD-toestemming kon niet worden gecontroleerd.' }; }
+    }
+
+    if (doel.viaMetier) {
+      try {
+        if (!metier || typeof metier.toegestaan !== 'function')
+          return { uitkomst: 'storing', reden: 'De werkgeversnaamtoestemming ontbreekt.' };
+        return metier.toegestaan(lidKey, kanaal) === true
+          ? { uitkomst: 'toegestaan', grond: doel.grond, reden: 'Actuele naamvrijgave voor deze werkgever.' }
+          : { uitkomst: 'geweigerd', grond: doel.grond, reden: 'Geen actuele naamvrijgave voor deze werkgever.' };
+      } catch (_) { return { uitkomst: 'storing', reden: 'Werkgeversnaamtoestemming kon niet worden gecontroleerd.' }; }
+    }
+
+    if (doel.viaNaam) {
+      try {
+        if (!naamdeling || typeof naamdeling.toegestaan !== 'function')
+          return { uitkomst: 'storing', reden: 'De naamtoestemmingslaag ontbreekt.' };
+        return naamdeling.toegestaan(lidKey, kanaal) === true
+          ? { uitkomst: 'toegestaan', grond: doel.grond, reden: 'Actuele toestemming voor dit contact en toestel.' }
+          : { uitkomst: 'geweigerd', grond: doel.grond, reden: 'Geen actuele naamtoestemming.' };
+      } catch (_) { return { uitkomst: 'storing', reden: 'Naamtoestemming kon niet worden gecontroleerd.' }; }
+    }
+
     /* Weigerbaar betekent: het staat UIT tot het lid ja zei. Het antwoord komt
        uit de laag die dat al bijhoudt. */
     if (!commercieel || typeof commercieel.standVan !== 'function') {
@@ -78,7 +99,9 @@ function maakDoelpoort({ commercieel }) {
     try {
       const stand = commercieel.standVan(lidKey);
       const rij = (stand.soorten || []).find(s => s.id === doel.viaPost);
-      aan = !!(rij && rij.aan);
+      const vereist = gegevenId === 'email' ? 'email' : gegevenId === 'telefoon' ? 'sms' : kanaal;
+      aan = !!(rij && rij.aan === true && ['email', 'sms', 'push'].includes(vereist) &&
+        Array.isArray(rij.kanalen) && rij.kanalen.includes(vereist));
     } catch (e) {
       return { uitkomst: 'storing', reden: 'De toestemmingslaag liep stuk; dit is onbekend en geen ja.' };
     }
@@ -87,24 +110,30 @@ function maakDoelpoort({ commercieel }) {
       : { uitkomst: 'geweigerd', grond: doel.grond, reden: 'Hier heeft u geen toestemming voor gegeven.' };
   }
 
-  /* De poort zelf. Geeft `mag` terug -- in de schaduw ALTIJD true, want daar
-     weigert hij nooit. Het oordeel reist mee, zodat een aanroeper die het wil
-     weten het kan zien zonder de stand te hoeven kennen. */
-  function mag(lidKey, doelId, gegevenId) {
+  /* Een meetstand verleent nooit bevoegdheid. Schaduw blijft zichtbaar voor
+     diagnostiek; alleen een positief doeloordeel mag gegevensgebruik openen. */
+  function mag(lidKey, doelId, gegevenId, kanaal) {
     const { stand } = standVan();
-    const oordeel = beoordeel(lidKey, doelId, gegevenId);
+    const oordeel = beoordeel(lidKey, doelId, gegevenId, kanaal);
     tellers[oordeel.uitkomst] = (tellers[oordeel.uitkomst] || 0) + 1;
     if (oordeel.uitkomst !== 'toegestaan') {
       const sleutel = doelId + '/' + gegevenId;
       gemist.set(sleutel, (gemist.get(sleutel) || 0) + 1);
     }
-    /* EEN STORING WEIGERT NOOIT, ook niet in de stand `afdwingen`. Als de
-       toestemmingslaag stuk is, weten we het niet -- en een onbekende als
-       weigering behandelen zet de app stil om een reden die niets met het lid
-       te maken heeft. Hij blijft wel geteld, en juist die teller hoort iemand
-       op te vallen. */
-    const blokkeert = stand === 'afdwingen' && oordeel.uitkomst === 'geweigerd';
+    // Onbekend en storing blijven afzonderlijke diagnoses, zonder uitlevering.
+    const blokkeert = oordeel.uitkomst !== 'toegestaan';
     return Object.assign({ mag: !blokkeert, stand }, oordeel);
+  }
+
+  // Operationele lezers stoppen bij ontbrekend of ongeldig bewijs. Geen
+  // persoonlijke gegevens of aangeleverde doeltekst in de foutmelding.
+  function vereis(lidKey, doelId, gegevens, kanaal) {
+    if (!lidKey || !Array.isArray(gegevens) || !gegevens.length ||
+        gegevens.some(gegeven => mag(lidKey, doelId, gegeven, kanaal).mag !== true)) {
+      throw Object.assign(new Error('Dit gegevensgebruik is niet toegestaan.'),
+        { status: 403, code: 'DOEL_GEWEIGERD' });
+    }
+    return true;
   }
 
   function meter() {
@@ -122,7 +151,7 @@ function maakDoelpoort({ commercieel }) {
     };
   }
 
-  return { mag, beoordeel, meter, standVan, STANDEN };
+  return { mag, vereis, beoordeel, meter, standVan, STANDEN };
 }
 
 module.exports = { maakDoelpoort, standVan, STANDEN };

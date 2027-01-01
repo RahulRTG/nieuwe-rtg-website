@@ -89,7 +89,7 @@ module.exports = (actx) => {
     const bewijs = await zwaar.eis(u, 'passkey-weg', zwaar.sessieSleutel(req), req,
       'Het verwijderen van een passkey');
     if (bewijs.error) return zwaar.stuur(res, bewijs);
-    stuur(res, webauthn.weg(u, String(req.body.id || '')));
+    stuur(res, await webauthn.weg(u, String(req.body.id || '')));
   });
 
   /* ---- inloggen met een passkey (zonder wachtwoord) ---- */

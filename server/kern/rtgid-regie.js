@@ -3,6 +3,7 @@
    (tijdelijk, per dienst, herroepbaar). Afgesplitst uit rtgid.js zodat elk
    deel klein blijft; de gedeelde interne helpers komen via het context-object
    binnen (S, logVan, cap, ... blijven zo een bron van waarheid). */
+const { contextGeldig, geweigerd } = require('./consent');
 module.exports = (ctx) => {
   const { metStaat, nu, iso, schoon, keyVanCodenaam, crypto, codenaamUit,
     accountVanKey, logVan, cap, ATTRIBUTEN, MAX_LOG } = ctx;
@@ -39,7 +40,8 @@ module.exports = (ctx) => {
   }
 
   /* ---- machtigen (mantelzorg): tijdelijk, per dienst, herroepbaar ---- */
-  async function machtig(key, b) {
+  async function machtig(key, b, context) {
+    if (!contextGeldig(context)) return geweigerd();
     const dienst = schoon(b.dienst, 60);
     const dagen = Math.round(Number(b.dagen));
     if (!dienst) return { status: 400, error: 'Voor welke dienst geldt de machtiging?' };
@@ -52,7 +54,8 @@ module.exports = (ctx) => {
       /* De codenaamzoeker liep vóór het collectieslot. Controleer daarom de
          gevonden identiteit opnieuw in de autoritatieve fase; verdwijnen of
          blokkeren tijdens die await mag nooit alsnog een machtiging maken. */
-      if (typeof accountVanKey === 'function' && !accountVanKey(doelKey))
+      if (!contextGeldig(context)) return geweigerd();
+      if (!accountVanKey(key) || !accountVanKey(doelKey))
         return { status: 404, error: 'Geen lid gevonden met die codenaam.' };
       const m = { id: 'm' + crypto.randomBytes(16).toString('hex'), vanKey: key, naarKey: doelKey,
         dienst, gemaakt: iso(), tot: nu() + dagen * 86400000, ingetrokken: false };

@@ -33,7 +33,7 @@ for (const [naam, doe, endpoint, aantalLive] of routes) {
     assert.deepEqual(o.verzonden, []);
     context.voer(goed, () => context.draaiNaCommit(goed)); context.sluit(goed);
     assert.equal(o.verzonden.length, 1); assert.equal(o.verzonden[0].endpoint, endpoint);
-    assert.equal(o.verzonden[0].body.title, 'vast'); assert.equal(o.live.length, aantalLive);
+    assert.deepEqual(o.verzonden[0].body, { title: 'RTG', body: 'Er staat een nieuw bericht voor u klaar.', icon: '/icon.svg' }); assert.equal(o.live.length, aantalLive);
     context.draaiNaCommit(goed); assert.equal(o.verzonden.length, 1, 'de vrijgave herhaalt geen effect');
   });
   test(naam + ': achtergrondcommit wacht; annulering bezorgt niets', () => {
@@ -44,7 +44,7 @@ for (const [naam, doe, endpoint, aantalLive] of routes) {
       assert.deepEqual(o.verzonden, []);
       context.beginAchtergrond(); doe(o.meldingen, { title: 'vast' });
       assert.deepEqual(o.verzonden, []); context.voltooiAchtergrond();
-      assert.equal(o.verzonden.length, 1); assert.equal(o.verzonden[0].body.title, 'vast');
+      assert.equal(o.verzonden.length, 1); assert.deepEqual(o.verzonden[0].body, { title: 'RTG', body: 'Er staat een nieuw bericht voor u klaar.', icon: '/icon.svg' });
       assert.equal(o.live.length, aantalLive);
     } finally { context.annuleerAchtergrond(); }
   });
@@ -71,8 +71,8 @@ for (const persoonlijk of [true, false]) test((persoonlijk ? 'account' : 'pas') 
   if (persoonlijk) m.sendPushToUser(ontvanger, note); else m.sendPush(ontvanger, note);
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(ontvangen.map(x => x.endpoint), ['goed', '404', '410', '500']);
-  assert.deepEqual(ontvangen[0].payload, { title: 'Kop', body: 'Inhoud', icon: '/icon.svg',
-    tag: persoonlijk ? note.tag : note.id });
+  for (const { payload } of ontvangen) assert.deepEqual(payload,
+    { title: 'RTG', body: 'Er staat een nieuw bericht voor u klaar.', icon: '/icon.svg' });
   assert.deepEqual(data[verzameling][ontvanger].map(s => s.endpoint), ['goed', '500']);
   assert.strictEqual(data[verzameling].ander, ander, 'geen opruiming bij een andere ontvanger');
   assert.equal(subs.length, 4, 'de originele lijst blijft intact tijdens de bezorging');

@@ -75,9 +75,28 @@
     b.setAttribute('aria-expanded', 'false');
     b.addEventListener('click', function () {
       if (!blad.hidden) return sluitBlad();
-      openBlad(titel, b, vul());
+      var inhoud = vul();
+      openBlad(titel, b, inhoud);
+      volg(inhoud, vul);
     });
     return b;
+  }
+  /* Een open blad volgt het scherm, maar alleen bij echt verschil: een knop
+     mag niet onder een tik verdwijnen. */
+  function volg(inhoud, vul) {
+    if (!w.RTGAdaptief) return;
+    var begonnen = false, stop = w.RTGAdaptief.opContext(function () {
+      if (!begonnen) return;
+      if (inhoud.parentNode !== blad) return stop();
+      var vers = vul();
+      if (vers.innerHTML === inhoud.innerHTML) return;
+      var had = inhoud.contains(d.activeElement);
+      blad.replaceChild(vers, inhoud);
+      inhoud = vers;
+      var eerste = had && inhoud.querySelector('a,button,input,textarea');
+      if (eerste) eerste.focus({ preventScroll: true });
+    });
+    begonnen = true;
   }
 
   function openBlad(titel, bron, inhoud) {

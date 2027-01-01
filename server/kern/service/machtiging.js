@@ -28,10 +28,6 @@
       fail-closed klaar voor een recht dat mét zijn echte lezer terugkomt;
       nooit de aanvrager zelf en nooit een AI.
 
-   WAT DEZE MODULE NIET IS: een tweede rollenmodel. Zij bakent tijdelijk en met
-   een reden af wat iemand binnen DEZE zaak aanraakt, en levert de zin die het
-   inzagejournaal altijd miste: niet "medewerker bekeek lid X" maar "medewerker
-   opende de betaalstand omdat SUP-382 over een ontbrekende uitbetaling ging".
    ========================================================================== */
 'use strict';
 
@@ -44,10 +40,9 @@ const router = require('./router');
 const { ZWAAR, AI_VOOR, isAi, versmalService } = require('./machtiging-grenzen');
 /* Om dezelfde reden apart: de stand en de naar-buiten-vorm (geen levensloop,
    geen opslag), en het spoor dat VOOR de toegang wordt vastgelegd. */
-const { stand, kortM } = require('./machtiging-vorm');
+const { stand, kortM, MAX_MINUTEN } = require('./machtiging-vorm');
 const { legSpoorVast } = require('./machtiging-spoor');
 
-const MAX_MINUTEN = 60;
 const STANDAARD_MINUTEN = 20;
 
 module.exports = function maakMachtigingen({ db, save, crypto, zaken, inzagelog }) {
@@ -137,16 +132,20 @@ module.exports = function maakMachtigingen({ db, save, crypto, zaken, inzagelog 
   /* DE VRAAG DIE ERTOE DOET. Mag deze mens, in deze zaak, nu, dit? Geeft altijd
      een reden mee: een nee zonder reden laat een medewerker raden of hij een
      fout maakt of een grens raakt. */
-  function magNu(id, capability, { zaakId } = {}) {
+  function magNu(id, capability, { zaakId, mens } = {}) {
     const m = vind(id);
     if (!m) return { mag: false, waarom: 'Deze machtiging bestaat niet.' };
     const s = stand(m);
     if (s !== 'geldig') return { mag: false, waarom: 'Deze machtiging is ' + s + '.' };
-    if (zaakId && String(zaakId).toUpperCase() !== m.zaak) {
+    if (typeof zaakId !== 'string' || !zaakId || zaakId.toUpperCase() !== m.zaak) {
       return { mag: false, waarom: 'Deze machtiging hoort bij ' + m.zaak + ' en opent niets bij een andere zaak.' };
     }
+    if (typeof mens !== 'string' || !mens || mens !== m.mens) {
+      return { mag: false, waarom: 'Deze machtiging staat op naam van een andere mens of machine.' };
+    }
+    if (!zaken.vind(zaakId)) return { mag: false, waarom: 'Deze zaak bestaat niet meer.' };
     const c = String(capability || '');
-    if (!m.capabilities.includes(c)) return { mag: false, waarom: 'Deze machtiging draagt "' + c + '" niet.' };
+    if (!Array.isArray(m.capabilities) || !m.capabilities.includes(c)) return { mag: false, waarom: 'Deze machtiging draagt "' + c + '" niet.' };
     if (ZWAAR[c] && !m.tweedeMens) return { mag: false, waarom: 'Dit vraagt een tweede mens. ' + ZWAAR[c] };
     m.gebruikt.push({ at: nu(), capability: c });
     if (m.gebruikt.length > 200) m.gebruikt.shift();

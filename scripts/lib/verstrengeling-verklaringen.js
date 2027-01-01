@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:naamlaag', naar: 'domein:naamdeling', soort: 'DOMEINRELATIE',
+    reden: 'De bestaande naamlaag bezit de E2E naamaflevering via haar deelmodule naamdeling; die bewaakt contact, toestel, toestemming en ciphertext onder dezelfde collectietransactie. Geen tweede identiteitslaag.' },
   { van: 'ingang:stuur', naar: 'ingang:edge-plan', soort: 'ORKESTRATIE',
     reden: 'De bestaande stuurrouter monteert de begrensde planroute met dezelfde geverifieerde ledenidentiteit en isolatiecontext. Edge-plan controleert capabilities via de bestaande stuurkaart en Rust-motor; plannen voert geen domeinmutatie uit.' },
   { van: 'ingang:stuur', naar: 'ingang:edge-eap', soort: 'ORKESTRATIE',
@@ -128,6 +130,7 @@ module.exports = [
     'mediaos': 'zijn publieke naam in Media OS en zijn eigen lijsten',
     'metier': 'zijn werkprofiel en wat hij over een ander schreef',
     'muziek-vergeten': 'zijn muziek, uitgaven en bestanden',
+    'naamdeling': 'zijn verzonden en ontvangen naamafleveringen, inclusief toestemming en ciphertext',
     'neiging': 'wat RTG over zijn smaak bijhield',
     'notities-vergeten': 'zijn notities en zijn plek op een gedeelde lijst',
     'ov': 'zijn draaiboeken voor een reis met het openbaar vervoer',

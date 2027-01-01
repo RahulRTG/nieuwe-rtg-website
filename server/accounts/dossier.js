@@ -1,19 +1,9 @@
-/* Accounts, deel "dossier": alles wat OM een account heen hangt in plaats van het
-   account zelf. De ledeninhoud per persoon (het dossier: gesprekken, boekingen,
-   facturen, geboortedatum), de identiteitsverificatie, de twee lijsten die het
-   kantoor eruit leest, en de AVG-vergetelheid.
-
-   ./users.js exporteert deze functies door; aanroepers merken de knip niet.
-
-   De kluiskolom member_state gaat via ./gebonden de database in: versleuteld EN
-   gebonden aan de rij, zodat een dossier niet naar een ander lid te verplaatsen
-   is. Selecteer daarom altijd `id` mee bij een member_state-query -- dat id is de
-   helft van de context. */
+/* Accountdossiers blijven versleuteld en rijgebonden; selecteer id mee bij elke lezing. */
 const S = require('./state');
 const gebonden = require('./gebonden');
 const mirror = require('./mirror');
 const duurzaamheid = require('./duurzaamheid');
-const CONTINUITY = Symbol('workspace-continuity');
+const CONTINUITY = Symbol('workspace-continuity'), GESPREK = Symbol('gespreksrevisie');
 
 function maakDossier(getUserById) {
   /* ---------- ledeninhoud per persoon (eigen boekingen/betalingen) ---------- */
@@ -49,6 +39,9 @@ function maakDossier(getUserById) {
   function bewaarMemberState(userId, obj, vergunning) {
     // Streng: wat geen sleutel opent las de aanroeper als leeg, en dat mag het dossier niet vervangen.
     const vorige = getMemberState(userId, { streng: true });
+    if (vergunning !== GESPREK && vorige?.aiGesprekVersie !== obj?.aiGesprekVersie)
+      throw Object.assign(new Error('Het gesprek is gewijzigd. Lees het dossier opnieuw.'),
+        { code: 'AI_CONTEXT_GEWIJZIGD', status: 409 });
     if (vergunning !== CONTINUITY && !require('node:util').isDeepStrictEqual(
       vorige?.interface?.continuityIntents, obj?.interface?.continuityIntents))
       throw Object.assign(new Error('De overdrachtsstaat is gewijzigd; lees het account opnieuw.'),
@@ -85,6 +78,11 @@ function maakDossier(getUserById) {
       throw e;
     }
   }
+  function wijzigGesprek(userId, werk) {
+    if (process.env.DATABASE_URL || process.env.PG_URL) require('./transactie').bindUserLezing(userId);
+    return wijzigMemberState(userId, werk, GESPREK);
+  }
+
   function wijzigWorkspaceContinuity(userId, werk) {
     // Revocation and receipts cannot be published to a local cache before the
     // shared request commit, including a non-production PostgreSQL pilot.
@@ -180,7 +178,7 @@ function maakDossier(getUserById) {
     return u.id_doc || null;
   }
 
-  return { getMemberState, saveMemberState, wijzigMemberState, wijzigWorkspaceContinuity, setVerification, wijzigVerificatie, listByVerification, verificatieWiswerk,
+  return { getMemberState, saveMemberState, wijzigMemberState, wijzigGesprek, wijzigWorkspaceContinuity, setVerification, wijzigVerificatie, listByVerification, verificatieWiswerk,
     conversations, ledenRegisterRijen, deleteUser, wisDoetMee };
 }
 

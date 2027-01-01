@@ -109,6 +109,18 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rtgstaging
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 10s
+          --health-timeout 5s --health-retries 5
     env:
       CANDIDATE_SHA: ${{ inputs.candidate }}
       WORKFLOW_SHA: ${{ github.sha }} # geen RUNNER_*: die naam geeft scripts/ci-lokaal.js nooit door
@@ -134,11 +146,23 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           mkdir -p .release
-          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,startedAt:new Date().toISOString(),node:process.version}))'
+          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,startedAt:new Date().toISOString(),node:process.version,opslag:"sqlite"}))'
       - name: Trio, belasting, failover en Sentinel in wegwerpdata
         run: node scripts/lokale-toetsomgeving.js node scripts/staging-repetitie.js 2>&1 | tee .release/staging-run.log
-      - name: Bewijs aan de exacte kandidaat binden
-        run: node scripts/staging-ci-bewijs.js
+      - name: SQLite-bewijs aan de exacte kandidaat binden
+        run: |
+          node scripts/staging-ci-bewijs.js
+          cp .release/staging-bewijs.json .release/staging-sqlite-bewijs.json
+      - name: Dezelfde keten met een eigen PostgreSQL-database
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rtgstaging
+        run: |
+          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,startedAt:new Date().toISOString(),node:process.version,opslag:"postgres"}))'
+          node scripts/staging-repetitie.js --postgres 2>&1 | tee .release/staging-postgres-run.log
+      - name: PostgreSQL-bewijs en opruiming aan de exacte kandidaat binden
+        run: |
+          node scripts/staging-ci-bewijs.js
+          cp .release/staging-bewijs.json .release/staging-postgres-bewijs.json
       - name: Bewaar stagingbewijs en foutlogs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

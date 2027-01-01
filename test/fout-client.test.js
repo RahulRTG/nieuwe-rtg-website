@@ -44,7 +44,7 @@ let srv, base, stderrTekst = '';
 /* De velden die de route mag loggen, en niets erbuiten. Deze lijst is de
    afspraak zelf: komt er een veld bij, dan hoort iemand daar bewust over te
    beslissen in plaats van het per ongeluk mee te laten liften. */
-const TOEGESTANE_VELDEN = ['bestand', 'ingelogd', 'melding', 'pad', 'regel', 'soort', 'ua'];
+const TOEGESTANE_VELDEN = ['bestand', 'ingelogd', 'melding', 'pad', 'regel', 'soort'];
 
 function meld(lijf, kop) {
   return fetch(base + '/api/fout/client', {
@@ -67,7 +67,7 @@ function logRegels() {
 async function wachtOpLog(merk, ms) {
   const eind = Date.now() + (ms || 5000);
   for (;;) {
-    const g = logRegels().find(r => JSON.stringify(r).includes(merk));
+    const g = logRegels().find(r => typeof merk === 'number' ? r.regel === merk : JSON.stringify(r).includes(merk));
     if (g || Date.now() > eind) return g || null;
     await new Promise(r => setTimeout(r, 25));
   }
@@ -89,8 +89,8 @@ async function wachtOpTekst(merk, ms) {
    staat er dan ook -- of staat er nooit. */
 let spoelnr = 0;
 async function spoel() {
-  const merk = 'SPOELING' + (++spoelnr);
-  const r = await meld({ soort: 'fout', melding: merk });
+  const merk = 10000 + (++spoelnr);
+  const r = await meld({ soort: 'fout', melding: 'Error', regel: merk });
   assert.equal(r.status, 204);
   assert.ok(await wachtOpLog(merk), 'de spoelmelding zelf kwam niet in het logboek; zonder die zekerheid zegt "niets gelogd" niets');
 }
@@ -108,94 +108,83 @@ test.after(() => {
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
 });
 
-test('1. de melder mag zonder inlog naar binnen, en krijgt een leeg antwoord terug', async () => {
-  const r = await meld({ soort: 'fout', melding: 'OPEN1 kan eigenschap van null niet lezen', bestand: 'app.js', regel: 12, pad: '/apps/app/' });
-  assert.equal(r.status, 204, 'geen inlog nodig: een fout die het inloggen sloopt moet juist binnenkomen');
-  assert.equal(await r.text(), '', '204 draagt geen lijf');
-
-  const gelogd = await wachtOpLog('OPEN1');
-  assert.ok(gelogd, 'de melding staat in het logboek -- daar is de hele route voor');
-  assert.equal(gelogd.bestand, 'app.js');
-  assert.equal(gelogd.regel, 12);
-  assert.equal(gelogd.pad, '/apps/app/');
-
-  /* De open deur is een KEUZE, geen vergeten grendel. Naast hem zit een deur
-     van hetzelfde huis die zonder inlog gewoon dichtblijft; zonder dat contrast
-     zou "204 zonder token" net zo goed betekenen dat er nergens iets dichtzit. */
+test('1. de open foutingang meldt categorie en bronpositie zonder vrije tekst', async () => {
+  const r = await meld({ soort: 'fout', melding: 'OPEN1 PRIVE-NAAM', bestand: 'foutmelder.js', regel: 12, pad: '/apps/app.html' });
+  assert.equal(r.status, 204);
+  assert.equal(await r.text(), '');
+  const g = await wachtOpLog(12);
+  assert.ok(g);
+  assert.equal(g.melding, 'Error');
+  assert.equal(g.bestand, 'foutmelder.js');
+  assert.equal(g.pad, '/apps/app.html');
+  assert.ok(!stderrTekst.includes('PRIVE-NAAM'));
   const dicht = await fetch(base + '/api/techniek/fouten/wis', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
   });
-  assert.equal(dicht.status, 401, 'de storingslijst wissen kan alleen ingelogd');
+  assert.equal(dicht.status, 401);
 });
 
-test('2. alleen de zeven afgesproken velden gaan het logboek in', async () => {
-  const r = await meld({
-    soort: 'fout', melding: 'VELD2 iets ging stuk', bestand: 'app.js', regel: 3, pad: '/apps/app/', ingelogd: true,
-    // alles hieronder hoort NERGENS terecht te komen
-    token: 'GEHEIM-TOKEN-abc123', codenaam: 'ARCTURUS', naam: 'Anna Aardenburg',
-    email: 'anna@voorbeeld.nl', body: { wachtwoord: 'geheim123' }, stack: 'at geheim (app.js:1:1)'
-  });
+test('locaties bewaren alleen bekende bronbestanden en schermen, zonder URL-invoer', async () => {
+  const gevallen = [
+    { bestand: 'https://PRIVE-HOST.test/shared/foutmelder.js?naam=PRIVE-NAAM#PRIVE-FRAGMENT',
+      pad: '/apps/app.html?token=PRIVE-TOKEN#PRIVE-NAAM', verwacht: ['foutmelder.js', '/apps/app.html'] },
+    { bestand: 'PRIVE-PERSOON.js', pad: '/persoon/PRIVE-PERSOON', verwacht: ['', ''] },
+    { bestand: '/uploads/PRIVE-DOSSIER.js', pad: '/uploads/PRIVE-DOSSIER.html', verwacht: ['', ''] }
+  ];
+  for (const [i, geval] of gevallen.entries()) {
+    assert.equal((await meld({ ...geval, soort: 'fout', melding: 'TypeError', regel: 1200 + i })).status, 204);
+    const g = await wachtOpLog(1200 + i);
+    assert.ok(g);
+    assert.deepEqual([g.bestand, g.pad], geval.verwacht);
+  }
+  assert.ok(!stderrTekst.includes('PRIVE-'));
+});
+
+test('2. fouttekst, extra velden en user-agent gaan niet het logboek in', async () => {
+  const r = await meld({ soort: 'PRIVE-SOORT', melding: 'PRIVE-NAAM Anna Aardenburg', regel: 3002,
+    ingelogd: true, token: 'GEHEIM-TOKEN-abc123', codenaam: 'ARCTURUS',
+    email: 'anna@voorbeeld.nl', body: { wachtwoord: 'geheim123' }, stack: 'PRIVE-STACK'
+  }, { 'User-Agent': 'PRIVE-USER-AGENT' });
   assert.equal(r.status, 204);
-
-  const gelogd = await wachtOpLog('VELD2');
-  assert.ok(gelogd, 'de melding is gelogd');
-  assert.deepEqual(Object.keys(gelogd).sort(), TOEGESTANE_VELDEN,
-    'geen enkel meegestuurd extra veld liftte mee: ' + JSON.stringify(Object.keys(gelogd)));
-
-  for (const geheim of ['GEHEIM-TOKEN-abc123', 'ARCTURUS', 'Aardenburg', 'anna@voorbeeld.nl', 'geheim123']) {
-    assert.ok(!stderrTekst.includes(geheim), 'niets van "' + geheim + '" in het logboek');
+  const g = await wachtOpLog(3002);
+  assert.ok(g);
+  assert.deepEqual(Object.keys(g).sort(), TOEGESTANE_VELDEN);
+  assert.equal(g.soort, 'fout');
+  for (const geheim of ['PRIVE-', 'GEHEIM-TOKEN', 'ARCTURUS', 'Aardenburg', 'anna@voorbeeld.nl', 'geheim123']) {
+    assert.ok(!stderrTekst.includes(geheim), geheim + ' lekte');
   }
 });
 
-test('3. lange invoer wordt afgekapt, ook de user-agent', async () => {
-  const r = await meld({
-    soort: 'KAP3' + 'S'.repeat(40),
-    melding: 'KAP3M' + 'm'.repeat(400) + 'STAART',
-    bestand: 'KAP3B' + 'b'.repeat(120) + 'STAART',
-    pad: '/KAP3P' + 'p'.repeat(200) + 'STAART'
-  }, { 'User-Agent': 'KAP3U' + 'u'.repeat(200) + 'STAART' });
-  assert.equal(r.status, 204);
-
-  const g = await wachtOpLog('KAP3M');
-  assert.ok(g, 'de melding is gelogd');
-  assert.equal(g.soort.length, 20, 'soort tot 20');
-  assert.equal(g.melding.length, 300, 'melding tot 300 -- hij kan bevatten wat iemand intypte');
-  assert.equal(g.bestand.length, 80, 'bestand tot 80');
-  assert.equal(g.pad.length, 120, 'pad tot 120');
-  assert.equal(g.ua.length, 120, 'user-agent tot 120');
-  assert.ok(!stderrTekst.includes('STAART'), 'geen enkel veld ging in zijn geheel mee');
+test('3. alleen letterlijke foutcategorieen blijven behouden, geen voorvoegsels', async () => {
+  for (const [n, melding] of ['TypeError', 'TypeError: PRIVE-INVOER', 'ErrorPRIVE-INVOER'].entries()) {
+    assert.equal((await meld({ soort: 'belofte', melding, regel: 3100 + n })).status, 204);
+    const g = await wachtOpLog(3100 + n);
+    assert.ok(g);
+    assert.equal(g.melding, n === 0 ? 'TypeError' : 'Error');
+  }
+  assert.ok(!stderrTekst.includes('PRIVE-INVOER'));
 });
 
-test('4. regel is altijd een getal, ingelogd altijd een echte ja of nee', async () => {
-  // een string die met cijfers begint is nog geen getal, en "ja" is geen ja
-  const a = await meld({ soort: 'fout', melding: 'TYPE4A', regel: '77', ingelogd: 'ja' });
-  assert.equal(a.status, 204);
-  const ga = await wachtOpLog('TYPE4A');
-  assert.ok(ga, 'de eerste melding is gelogd');
-  assert.equal(ga.regel, 77, 'een cijferstring wordt een getal');
-  assert.strictEqual(ga.ingelogd, false, 'alleen een echte true telt als ingelogd, geen waarheidsachtige string');
-
-  const b = await meld({ soort: 'fout', melding: 'TYPE4B', regel: 'zeven', ingelogd: true });
-  assert.equal(b.status, 204);
-  const gb = await wachtOpLog('TYPE4B');
-  assert.ok(gb, 'de tweede melding is gelogd');
-  assert.equal(gb.regel, 0, 'onzin in regel wordt 0 en niet NaN of de tekst zelf');
-  assert.strictEqual(gb.ingelogd, true);
+test('4. regel is eindig en ingelogd is uitsluitend een echte boolean', async () => {
+  await meld({ soort: 'fout', melding: 'Error', regel: '77', ingelogd: 'ja' });
+  const a = await wachtOpLog(77);
+  assert.ok(a);
+  assert.equal(a.ingelogd, false);
+  await meld({ soort: 'fout', melding: 'RangeError', regel: 'Infinity', ingelogd: true });
+  const b = await wachtOpLog('RangeError');
+  assert.ok(b);
+  assert.equal(b.regel, 0);
+  assert.equal(b.ingelogd, true);
 });
 
-test('5. een melding kan geen tweede logregel vervalsen', async () => {
-  /* Iedereen mag hier tekst insturen. Kwam die tekst rauw in het logboek, dan
-     schrijft een aanvaller met een enkele regelovergang zijn eigen "storing" in
-     het logboek van dit huis -- en daarmee is het logboek als bewijs weg. */
+test('5. een melding kan geen logregel of loginhoud injecteren', async () => {
   const nep = 'INJECTIE5\n2026-01-01T00:00:00Z ERROR uitzondering {"serverfout":true} verzonnen';
-  const r = await meld({ soort: 'fout', melding: nep });
-  assert.equal(r.status, 204);
-  assert.ok(await wachtOpLog('INJECTIE5'), 'de melding is gelogd');
-
-  const raakt = stderrTekst.split('\n').filter(l => l.includes('INJECTIE5'));
-  assert.equal(raakt.length, 1, 'de hele melding staat op EEN regel; de regelovergang is ontsnapt in plaats van doorgegeven');
-  assert.ok(raakt[0].includes('\\n'), 'de regelovergang staat er als ontsnapte tekst in');
-  assert.ok(!/^\s*2026-01-01T00:00:00Z ERROR/m.test(stderrTekst), 'er is geen verzonnen ERROR-regel in het logboek gekomen');
+  assert.equal((await meld({ soort: 'fout', melding: nep, regel: 5005 })).status, 204);
+  const g = await wachtOpLog(5005);
+  assert.ok(g);
+  assert.equal(g.melding, 'Error');
+  assert.ok(!stderrTekst.includes('INJECTIE5'));
+  assert.ok(!/^\s*2026-01-01T00:00:00Z ERROR/m.test(stderrTekst));
 });
 
 test('6. een onleesbaar lijf wordt geweigerd en belandt niet in het logboek', async () => {
@@ -257,6 +246,6 @@ test('9. wat niet als JSON is aangeboden, wordt niet meegelogd', async () => {
 
   await spoel();
   assert.ok(!stderrTekst.includes('PLATTETEKST9'), 'een niet-ontleed lijf lekt niet alsnog het logboek in');
-  const leeg = logRegels().filter(g => g.melding === '' && g.soort === '');
+  const leeg = logRegels().filter(g => g.melding === 'Error' && g.soort === 'fout');
   assert.ok(leeg.length >= 1, 'er staat een lege melding in het logboek: het spoor blijft, de inhoud niet');
 });

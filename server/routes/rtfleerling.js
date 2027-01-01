@@ -18,6 +18,18 @@ module.exports = (kern) => {
     if (!rechten.leerling)
       return res.status(403).json({ error: 'Het leerpaspoort hoort bij een leerlingprofiel.' });
     req.rtfLeerling = { sleutel: sess.handle, sess, rechten };
+    /* De bijles vraagt bij elke modelstap opnieuw of deze leerling er nog bij mag
+       (../ai-context.js). Zonder deze controle blijft zij dicht, ook zonder model. */
+    const { code, token } = req.body, pas = JSON.stringify(rechten);
+    let dicht = false;
+    req.schoolAuthority = () => {
+      try {
+        const nu = rtf.verifieerProfiel(code, token);
+        dicht = dicht || !nu || nu.handle !== sess.handle || req.body.code !== code || req.body.token !== token ||
+          JSON.stringify(rtf.leerlingPassen(nu)) !== pas;
+      } catch (_) { dicht = true; }
+      return !dicht;
+    };
     next();
   }
   const veilig = (res, werk) => Promise.resolve().then(werk).then(r => stuur(res, r))

@@ -48,13 +48,13 @@ test('beide echte sessies bevestigen; inspectie verleent niets en de bon claimt 
   const f = await fixture(), ref = { intentId: f.draft.intentId };
   const availability = await api('/api/ik/workspace', {}, f.sender);
   assert.deepEqual(availability.body.continuity, { enabled: true });
-  assert.equal(availability.headers.get('cache-control'), 'no-store');
+  assert.ok(availability.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.equal((await api(routes.inspect, ref, f.recipient)).status, 404);
   assert.equal((await api(routes.accept, confirm(f.draft), f.recipient)).status, 404);
   const offered = await ok(routes.offer, confirm(f.draft), f.sender);
   const inspected = await api(routes.inspect, ref, f.recipient);
   assert.equal(inspected.status, 200); assert.equal(inspected.body.checkpoint, undefined);
-  assert.equal(inspected.headers.get('cache-control'), 'no-store');
+  assert.ok(inspected.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.equal((await api(routes.read, ref, f.recipient)).status, 409);
   assert.equal((await api(routes.accept, confirm(offered), f.sender)).status, 403);
   const accepted = await ok(routes.accept, confirm(offered), f.recipient);
@@ -141,7 +141,7 @@ test('Link inspecteert alleen het actuele aanbod voor de exacte doelsessie', asy
   assert.equal((await scan(f.sender)).status, 404);
   const inspected = await scan(f.recipient);
   assert.equal(inspected.status, 200, JSON.stringify(inspected.body));
-  assert.equal(inspected.headers.get('cache-control'), 'no-store');
+  assert.ok(inspected.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.deepEqual(inspected.body.intenties.map(x => x.id), ['continuity.inspectie'], 'alleen inspectie, geen generieke acceptatieknop');
   assert.deepEqual(inspected.body.onderwerp.continuity, reference);
   for (const hidden of ['checkpoint', 'sourceReference', 'revocationHash', 'sourceSession', 'targetSession', 'receipt'])
@@ -211,7 +211,7 @@ test('de bestaande werkruimtepoort meldt een gesloten pilot zonder overdrachtskn
     password: 'continuity-test-123', phone: '0612456789', geboortedatum: '1990-01-01', tier: 'rtg' });
   assert.equal(registration.status, 200); const { token } = await registration.json();
   const result = await post('/api/ik/workspace', {}, token);
-  assert.equal(result.status, 200); assert.equal(result.headers.get('cache-control'), 'no-store');
+  assert.equal(result.status, 200); assert.ok(result.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.deepEqual((await result.json()).continuity, { enabled: false });
   assert.equal((await post('/api/ik/workspace/continuity/prepare', {}, token)).status, 403);
 });
@@ -221,7 +221,7 @@ test('herladen vindt eigen actuele intenties zonder checkpoint; een review blijf
   const f = await fixture(), third = (await ok('/api/auth/login', { email: f.email, password: f.password })).token;
   const retryKey = randomUUID(), ref = confirm(f.draft);
   const before = await api('/api/ik/workspace/continuity/list', {}, f.sender, retryKey);
-  assert.equal(before.status, 200); assert.equal(before.headers.get('cache-control'), 'no-store');
+  assert.equal(before.status, 200); assert.ok(before.headers.get('cache-control').split(/\s*,\s*/).includes('no-store'));
   assert.deepEqual(before.body.items.map(x => x.intentId), [f.draft.intentId]);
   assert.doesNotMatch(JSON.stringify(before.body), /"(?:checkpoint|composition|sourceReference|operationId)"\s*:/);
   assert.deepEqual((await ok('/api/ik/workspace/continuity/list', {}, f.recipient)).items, []);

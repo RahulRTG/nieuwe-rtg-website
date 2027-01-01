@@ -26,6 +26,7 @@ module.exports = (kern) => {
   /* De meldinterface haalt de latere serviceteller pas bij aanroep op. */
   // log komt uit de module zelf: hij zit niet in de kern-bundel die routes krijgen
   const { log } = require('../log');
+  const locatie = require('../lib/browserfout-locatie');
 
   /* DE GRENS VAN 4 kB STOND HIER, EN DEED NIETS. Er staat een globale
      express.json({limit:'8mb'}) voor alle routes (server/opzet/lijfpoort.js);
@@ -43,26 +44,21 @@ module.exports = (kern) => {
     // een kapot scherm meldt hooguit drie keer; wie meer stuurt is geen scherm
     if (tooManyTries && tooManyTries(res, 'clientfout:' + req.ip, 30, 60000)) return;
     const b = req.body || {};
-    const kort = (v, n) => String(v == null ? '' : v).slice(0, n);
-    /* Alleen deze velden, en afgekapt. Een foutmelding kan zelf bevatten wat
-       iemand typte, dus hij gaat kort mee en nooit met het lichaam van een
-       verzoek eraan. Geen token, geen codenaam, geen naam. */
+    // Vrije fouttekst kan namen, tokens of invoer bevatten. Ook oude clients
+    // gaan door deze gesloten projectie voordat logboek of teller iets krijgt.
+    const soorten = ['fout', 'belofte', 'leeg-scherm'];
+    const categorieen = ['Error', 'TypeError', 'ReferenceError', 'RangeError', 'SyntaxError',
+      'URIError', 'EvalError', 'AggregateError', 'leeg-scherm'];
+    const regel = Number(b.regel);
     const gemeld = {
-      soort: kort(b.soort, 20),
-      melding: kort(b.melding, 300),
-      bestand: kort(b.bestand, 80),
-      regel: Number(b.regel) || 0,
-      pad: kort(b.pad, 120)
+      soort: soorten.includes(b.soort) ? b.soort : 'fout',
+      melding: categorieen.includes(b.melding) ? b.melding : 'Error',
+      bestand: locatie.bestand(b.bestand),
+      regel: Number.isSafeInteger(regel) && regel >= 0 ? regel : 0,
+      pad: locatie.scherm(b.pad)
     };
-    log.warn('clientfout', Object.assign({}, gemeld, {
-      ingelogd: b.ingelogd === true,
-      ua: kort(req.headers['user-agent'], 120)
-    }));
-    /* En tellen. `ingelogd` en de user-agent gaan NIET mee: die staan in het
-       logboek voor een diagnose, maar in een teller die blijft staan zijn ze
-       een profiel in wording. De teller mag nooit de reden zijn dat deze route
-       omvalt -- een kapot scherm dat zijn fout niet kwijt kan, is stiller dan
-       een kapot scherm. */
+    log.warn('clientfout', Object.assign({}, gemeld, { ingelogd: b.ingelogd === true }));
+    // Dezelfde minimale projectie voedt de bestaande serviceteller.
     try { kern.hulpBrowserFout.meld(gemeld); }
     catch (e) { console.error('[fout] foutsignaal', e && e.message); }
     res.status(204).end();

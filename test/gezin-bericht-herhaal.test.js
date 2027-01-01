@@ -60,3 +60,46 @@ test('dezelfde sleutel na een herstart is hetzelfde bericht; een nieuwe sleutel 
   assert.deepEqual(los.body.state.foundation?.gekoppeld || [], [], 'na intrekken verdwijnt de binding ook uit de eigen projectie');
   assert.equal((await api('/api/rtf/kanaal', { code: s.code }, oppas)).status, 403, 'de projectie geeft geen blijvend gezinsrecht');
 });
+
+test('sociale gezinsantwoorden worden na intrekking niet uit een herhaalkast gehaald', async () => {
+  const maak=async naam => {
+    const r=await api('/api/foundation/gezin/maak',{ gezinsnaam:naam,naam:'Ouder',pin:'2468',bevoegdGezin:true,privacyAkkoord:true });
+    assert.equal(r.status,200); return { code:r.body.code,token:r.body.token };
+  };
+  const a=await maak('Cachehuis A'), b=await maak('Cachehuis B');
+  const mij=(await api('/api/rtf/social/connections',a)).body.me;
+  const ander=(await api('/api/rtf/social/connections',b)).body.me;
+  assert.equal((await api('/api/rtf/social/connect',{ ...a,key:ander })).status,200);
+  assert.equal((await api('/api/rtf/social/respond',{ ...b,key:mij,action:'accept' })).status,200);
+  const gevallen=[];
+  const vraag=async (pad,body,vorm,sleutel) => {
+    const r=await fetch(srv.base+pad,{ method:'POST',headers:{ 'Content-Type':'application/json',
+      ...(vorm==='header' ? { 'Idempotency-Key':sleutel } : {}) },
+    body:JSON.stringify({ ...a,...body,...(vorm==='header' ? {} : { [vorm]:sleutel }) }) });
+    return { status:r.status,body:await r.json() };
+  };
+  for (const vorm of ['idem','idempotentieSleutel','idempotencyKey','header']) {
+    for (const [pad,body] of [
+      ['/api/rtf/social/connections',{}], ['/api/rtf/social/find',{ q:'Valk' }],
+      ['/api/rtf/social/pin',{}], ['/api/rtf/link/koppelingen',{}],
+      ['/api/rtf/social/dm',{ withKey:ander }],
+      ['/api/rtf/social/dm/send',{ toKey:ander,text:'privébericht '+vorm }]
+    ]) {
+      const sleutel='gezinscache-'+vorm+'-'+pad;
+      assert.equal((await vraag(pad,body,vorm,sleutel)).status,200,pad);
+      if (pad==='/api/rtf/social/dm/send') {
+        const herhaald=await vraag(pad,body,vorm,sleutel);
+        assert.equal(herhaald.status,200);
+        assert.equal(herhaald.body.messages.filter(m=>m.text===body.text).length,1);
+        assert.equal((await vraag(pad,{ ...body,text:'gewijzigde inhoud' },vorm,sleutel)).status,409);
+      }
+      gevallen.push({ pad,body,vorm,sleutel });
+    }
+  }
+  assert.equal((await api('/api/foundation/gezin/sessie/intrek',a)).status,200);
+  for (const { pad,body,vorm,sleutel } of gevallen) {
+    const r=await vraag(pad,body,vorm,sleutel);
+    assert.equal(r.status,403,pad+' via '+vorm+' moet opnieuw de gezinsdeur passeren');
+    assert.doesNotMatch(JSON.stringify(r.body),/privébericht|connections|messages|results/);
+  }
+});

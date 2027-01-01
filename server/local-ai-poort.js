@@ -115,6 +115,7 @@ class Poort {
       this._openTot = 0;
       return uit;
     } catch (e) {
+      if (e && e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
       this._storingen += 1;
       if (this._storingen >= this.storingsgrens) this._openTot = klok.nu() + this.herstelMs;
       throw e;

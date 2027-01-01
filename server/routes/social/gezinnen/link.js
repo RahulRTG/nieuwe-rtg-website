@@ -40,7 +40,9 @@ const alsGezin = (req) => ({ soort: 'gezin', key: req.gezinslid.handle });
 
 // wat is dit, en wat kan ik ermee? (kijken; er gebeurt niets)
 app.post('/api/rtf/link/los', gezinsPoort, nietBeschermd, async (req, res) => {
+  const context = { authority: req.socialAuthority };
   const r = await kern.linkLos(alsGezin(req), req.body && req.body.tekst);
+  if (!require('../../../kern/consent').contextGeldig(context)) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
   if (r.error) return res.status(r.status || 400).json({ error: r.error, soort: r.soort || undefined });
   res.json({ type: r.type, wat: r.wat, vorm: r.vorm, onderwerp: r.onderwerp,
     bevestiging: r.bevestiging, bevestigingVervalt: r.bevestigingVervalt,

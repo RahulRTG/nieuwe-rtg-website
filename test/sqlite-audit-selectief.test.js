@@ -520,7 +520,7 @@ test('een eigen melding bewaart vóór publicatie uitsluitend notifications; de 
   assert.equal(p.lees('ander').waarde, 1, 'de melding schrijft geen vreemd pending domein');
   assert.deepEqual(p.lees('notifications').lid, [n]);
   assert.equal(gezien.length, 1); assert.equal(pushes.length, 1);
-  assert.equal(pushes[0].tag, n.id);
+  assert.deepEqual(pushes[0], { title: 'RTG', body: 'Er staat een nieuw bericht voor u klaar.', icon: '/icon.svg' });
   m.notify('lid', { title: 'Gewone melding' });
   assert.ok(scans > 0); assert.equal(p.lees('ander').waarde, 7);
   assert.equal(p.lees('notifications').lid.length, 2);

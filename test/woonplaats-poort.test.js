@@ -55,7 +55,7 @@ function keten() {
       ({ id: 7 + i, key: 'user-7', tier: 'rtg', codename: 'Anemoon', geslacht: 'v', land: 'NL' }))
   };
   const onboarding = maakOnboarding({ db, save: () => {}, crypto: nodeCrypto, accounts, anthropic: null, schoon });
-  const gegevenspoort = maakGegevenspoort({ accounts, getMemberState: accounts.getMemberState });
+  const gegevenspoort = maakGegevenspoort({ doelpoort: require('../server/kern/identiteit/doelpoort').maakDoelpoort({}), accounts, getMemberState: accounts.getMemberState });
   const gesprek = maakGegevensgesprek({ accounts, gegevenspoort,
     saveMemberState: accounts.saveMemberState, getMemberState: accounts.getMemberState, schoon, onboarding });
   const { ledenregister } = maakLedenregister({ accounts, onboarding,

@@ -21,7 +21,7 @@ test('assetfee: twee workers boeken één ticketjaar, retries en herstart behoud
     kluis: require('../server/kluis'), log: { warn() {} } });
   const workers = [], barrier = path.join(tmp, 'barriere');
   const jaar = require('../server/kern/tijdzone').jaarIn();
-  let passkey;
+  let eerstePasskey;
   const env = { DATABASE_URL: iso.url, PG_URL: '', REDIS_URL: '', RTG_STORE: 'postgres',
     RTG_SIMULATIEBANK: '1', OFFICE_CODE: 'RTG-ASSET-PROEF', SMTP_URL: '',
     STRIPE_SECRET_KEY: '', MOLLIE_API_KEY: '', ADYEN_API_KEY: '' };
@@ -35,10 +35,16 @@ test('assetfee: twee workers boeken één ticketjaar, retries en herstart behoud
     const w = await startServer({ script: path.join(__dirname, 'fixtures/assets-fee-worker.cjs'),
       env: { ...env, RTG_DATA_DIR: path.join(tmp, naam), RTG_ASSET_BARRIER: samen ? barrier : '' } });
     workers.push(w);
-    // innen vraagt een mens op naam met een passkey; die ene passkey geldt op elke werker
-    const mens = await require('./kantoorpasskey').kantoorPasskey(w.base).eigenaar(passkey);
-    passkey = mens.sleutel;
-    w.token = mens.kantoor; w.innen = async () => api(w, 'office/asset/fees', await mens.vinger('asset/fees/opties', {}));
+    // Twee toestellen van dezelfde bevoegde mens mogen tegelijk innen. Gebruik
+    // afzonderlijke credentials: een race om één authenticator-teller is een
+    // andere proef (webauthn-intrekking.pg), vóór de financiële grens.
+    const pk = require('./kantoorpasskey').kantoorPasskey(w.base);
+    const mens = await pk.eigenaar(eerstePasskey);
+    const eigen = eerstePasskey ? await pk.zet(mens.lid, 'Imran', eerstePasskey) : mens.sleutel;
+    eerstePasskey ||= mens.sleutel;
+    w.token = mens.kantoor;
+    w.innen = async () => api(w, 'office/asset/fees',
+      await pk.ceremonie(eigen, '/api/office/asset/fees/opties', {}, w.token));
     return w;
   }
   async function controle() {
@@ -79,14 +85,17 @@ test('assetfee: twee workers boeken één ticketjaar, retries en herstart behoud
     for (const [key, value] of Object.entries(fixture)) assert.deepEqual(ingezaaid[key], value, 'fixture duurzaam: ' + key);
     const a = await start('a', true), b = await start('b', true);
     assert.notEqual(a.child.pid, b.child.pid);
-    const beide = Promise.all([a.innen(), b.innen()]);
+    const beide = Promise.allSettled([a.innen(), b.innen()]);
     const eind = Date.now() + 15000;
     while (![a, b].every(w => fs.existsSync(barrier + '.' + w.child.pid))) {
       if (Date.now() > eind) throw new Error('niet beide fee-rondes bereikten de echte huisbetaling');
       await wacht(25);
     }
     fs.writeFileSync(barrier + '.vrij', 'ga');
-    const antwoorden = await beide;
+    const resultaten = await beide;
+    assert.ok(resultaten.every(r => r.status === 'fulfilled'),
+      'beide financiële verzoeken geven een HTTP-antwoord: ' + JSON.stringify(resultaten));
+    const antwoorden = resultaten.map(r => r.value);
     assert.ok(antwoorden.some(r => r.status === 200 && r.body.geind === 1), JSON.stringify(antwoorden));
     assert.ok(antwoorden.every(r => [200, 409, 503].includes(r.status)), JSON.stringify(antwoorden));
     await controle();

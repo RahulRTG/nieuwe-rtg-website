@@ -76,3 +76,42 @@ test('de echte zakelijke adapter werkt alleen binnen de serverafgeleide scope', 
   });
   assert.equal(Object.keys(g.w.taken).length, 1);
 });
+
+function commitStand() {
+  const req = { session: { key: 'user-42', account: { actief: 1 } }, documentAuthority: () => true };
+  let vrij, aangekomen, writes = 0, calls = 0;
+  const wacht = new Promise(r => { aangekomen = r; }), slot = new Promise(r => { vrij = r; });
+  const commit = require('../server/bedrijf/experience-commit')({
+    kern: { accounts: { isActief: a => a.actief === 1 } },
+    werkPoort: () => ({ l: { rtgKey: 'user-42' } })
+  }, { productie: true, metCollectieContext: (q, _r, _v, f) => f(q) },
+  async (_vorm, fn) => { calls++; aangekomen(); await slot; return fn({ tenants: {}, werkruimtes: {} }); });
+  return { req, vrij, wacht, run: () => commit(req, () => { writes++; return { ok: true }; }),
+    telling: () => ({ calls, writes }) };
+}
+const ongeldigeBronnen = [undefined, null, false, () => false, () => ({}), () => 'ja', async () => true,
+  () => { throw Error('bron onbereikbaar'); }];
+for (const [i, bron] of ongeldigeBronnen.entries()) test('zakelijke commit weigert onbekend of niet expliciet gezag ' + i, async () => {
+  const h = commitStand(); h.req.documentAuthority = bron; h.vrij();
+  assert.equal((await h.run()).status, 401);
+  assert.deepEqual(h.telling(), { calls: 0, writes: 0 }, 'geen opslagwerk zonder expliciete actuele bevoegdheid');
+});
+for (const [naam, wijzig] of [
+  ['controle ontbreekt', q => { delete q.documentAuthority; }],
+  ['nieuwe controle', q => { q.documentAuthority = () => true; }],
+  ['nieuwe sessie', q => { q.session = structuredClone(q.session); }],
+  ['andere sleutel', q => { q.session.key = 'user-99'; }],
+  ['ander account', q => { q.session.account = { actief: 1 }; }]
+]) test('zakelijke commit bindt oorspronkelijke bevoegdheid tijdens wachten: ' + naam, async () => {
+  const h = commitStand(), uit = h.run(); await h.wacht; wijzig(h.req); h.vrij();
+  assert.equal((await uit).status, 401);
+  assert.deepEqual(h.telling(), { calls: 1, writes: 0 }, 'geen domeineffect na verwisselde bevoegdheid');
+});
+test('zakelijke commit behoudt expliciet gezag en heropent een geconstateerde intrekking niet', async () => {
+  const h = commitStand(); h.vrij();
+  assert.equal((await h.run()).body.ok, true); assert.equal(h.telling().writes, 1);
+  let open = true; h.req.documentAuthority = () => open;
+  const guard = require('../server/bedrijf/experience-commit').bindBevoegdheid(h.req);
+  assert.equal(guard(), true); open = false; assert.equal(guard(), false);
+  open = true; assert.equal(guard(), false);
+});

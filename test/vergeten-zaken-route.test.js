@@ -130,12 +130,17 @@ const NIET_IN_UITVOER = { SCHAALDIER: /in de Mall/, HULPHOND: /in de Mall/, BRUI
    ook over wat deze wandeling niet aanraakt: een rit, een datingapp, een saldo. Valt er een
    regel weg terwijl die gegevens er nog steeds niet in zitten, dan lijkt het alsof RTG ze niet heeft. */
 const ONTBREEKT_NOG = [/RTMAIL/, /Voorstellen die zaken/, /in de Mall/, /Notities die een zaak/, /De Salon/, /identiteitsbewijs/, /favoriete adressen/, /wallet/, /Pulse/, /RTDocs/,
-  /Vonk en Rendez-vous/, /Leren/, /Mijn loopbaan/, /RTG iD/, /reisverzekering/, /ritten.*gezamenlijke reis/, /uw toestellen/,
+  /Vonk en Rendez-vous/, /Leren/, /Mijn loopbaan/, /RTG iD/, /reisverzekering/, /ritten.*gezamenlijke reis/, /volledige toestelhistorie/,
   /Uw eigen website/, /werkruimtes van Werk OS/];
 
 test('1b. de uitvoer belooft niet meer dan erin zit, en noemt elke soort die ontbreekt', async () => {
   const uit = await lukt('/api/privacy/export', {}, wilma.token);
   assert.equal(/alle gegevens|volledig/i.test(uit.note), false, uit.note);
+  assert.equal(uit.identiteit.volledig, false);
+  const toestellen = uit.identiteit.bronnen.toestellen;
+  assert.equal(toestellen.beschikbaar, true);
+  assert.ok(Array.isArray(toestellen.gegevens));
+  assert.match(toestellen.bereik, /geen private sleutels of ingetrokken toestelhistorie/);
   assert.match(uit.note, /nietInDezeUitvoer/);
   for (const soort of ONTBREEKT_NOG) assert.ok(uit.nietInDezeUitvoer.some((r) => soort.test(r)), 'de uitvoer zegt niet meer dat dit ontbreekt: ' + soort);
   assert.deepEqual(uit.nietInDezeUitvoer.filter((r) => !ONTBREEKT_NOG.some((soort) => soort.test(r))), [], 'een nieuwe regel hoort ook hierboven te staan');

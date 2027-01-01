@@ -55,5 +55,19 @@ function maakOpenstaandOverzicht(rij) {
   return uit;
 }
 
-module.exports = { STATUS, OVERGANG, AF, OPEN, DEFINITIEF, MISLUKT_RAIL, BACKOFF_MS,
+/* Wat van een opdracht naar buiten mag; de rest van de rij is van deze laag. */
+const publiek = o => ({
+  id: o.id, soort: o.soort, rail: o.rail, status: o.status, centen: o.centen, valuta: o.valuta,
+  bron: o.bron, bestemming: o.bestemming, oms: o.oms, ledgerRef: o.ledgerRef,
+  economicIntentId: o.economicIntentId || null, settlementId: o.settlementId || null,
+  claimId: o.claimId || null,
+  tariefCenten: o.tariefCenten || 0, settlementRef: o.settlementRef || null,
+  pogingen: o.pogingen, volgendeAt: o.volgendeAt || null, laatsteFout: o.laatsteFout || null,
+  misschienVerstuurd: !!o.misschienVerstuurd, verschil: o.verschil || null,
+  afwikkelingNodig: !!o.afwikkelingNodig, afwikkelingVerwerktAt: o.afwikkelingVerwerktAt || null,
+  afwikkelFout: o.afwikkelFout || null,
+  at: o.at, klaarAt: o.klaarAt || null
+});
+
+module.exports = { publiek, STATUS, OVERGANG, AF, OPEN, DEFINITIEF, MISLUKT_RAIL, BACKOFF_MS,
   MAX_POGINGEN, RAM_MAX, maakOpenstaandOverzicht };

@@ -22,6 +22,7 @@ function verplichteStap(job, zoek, voorwaarde = '') {
 }
 
 const INGANGEN = {
+  'identity-key-service.yml': { candidate: '${{ github.sha }}' },
   'desktop-standard.yml': { candidate: '${{ github.sha }}' },
   'codeql.yml': { candidate: '${{ github.sha }}' },
   'kwalificatie-lokaal.yml': { candidate: '${{ github.sha }}' },

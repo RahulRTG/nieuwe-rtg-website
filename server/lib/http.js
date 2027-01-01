@@ -60,6 +60,9 @@ function vraag(opties) {
   return belofte;
 
   function probeer(poging) {
+    // Een autorisatiefout is definitief: ook na back-off geen nieuwe verzending.
+    try { if (typeof opties.voorPoging === 'function') opties.voorPoging(); }
+    catch (e) { reject(e); return; }
     const u = new URL(opties.url);
     const mod = u.protocol === 'http:' ? http : https;
     const headers = Object.assign({}, opties.headers);

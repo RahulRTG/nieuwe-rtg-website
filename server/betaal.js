@@ -125,6 +125,9 @@ const maakUitbetaling = require('./betaal/uitbetaling')({ betalenUit: BETALEN_UI
   demoBetalen: DEMO_BETALEN, aanbieder, eisBetaalrail, crypto,
   uitgaandBewustDicht: UITGAAND_BEWUST_DICHT, simulatie: SIMULATIE_AAN ? simulatie : null });
 
+// wat is er met die uitbetaling gebeurd: vragen in plaats van nog eens versturen
+const haalUitbetaling = require('./betaal/uitbetaling-naslag')({ simulatie: SIMULATIE_AAN ? simulatie : null });
+
 /* De webhook van buiten woont in ./betaal/webhook.js -- dat is de kant die
    BINNENKOMT, en die snede houdt dit bestand onder de grens van keuringsregel 13.
    De regel die daar geldt is de belangrijkste van de hele betaalkant en staat er
@@ -139,7 +142,7 @@ function verifieerAdyenMelding(item) {
 }
 
 module.exports = { AANBIEDER, BETALEN_AAN: !BETALEN_UIT && AANBIEDER !== 'uit',
-  maakBetaling, haalBetaling, maakTerugbetaling, haalTerugbetaling, maakUitbetaling,
+  maakBetaling, haalBetaling, maakTerugbetaling, haalTerugbetaling, maakUitbetaling, haalUitbetaling,
   maakBetaalafspraak: ontvangst.maakBetaalafspraak, haalBetaalafspraak: ontvangst.haalBetaalafspraak,
   haalKlantactie: ontvangst.haalKlantactie,
   verifieerWebhook, koppelStore, tekenDemo, mogelijkheden, kiesAanbieder,

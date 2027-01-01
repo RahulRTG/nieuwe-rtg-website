@@ -14,8 +14,9 @@ const { startServer, stop } = require('./helper');
 let srv, base, office, lidCodenaam;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kantoren2-'));
 
-function api(pad, body, token) {
+function api(pad, body, token, idem) {
   const h = { 'Content-Type': 'application/json' };
+  if (idem) h['Idempotency-Key'] = idem;
   if (token) h.Authorization = 'Bearer ' + token;
   return fetch(base + pad, { method: 'POST', headers: h, body: JSON.stringify(body || {}) })
     .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
@@ -101,7 +102,8 @@ test('4. de identiteitskluis: kamers met inzagerecht zien de naam, andere niet, 
   const nood = await api('/api/command/recht/nood', { recht: 'kluis-inzage',
     reden: 'De toets vraagt de naam van een testlid op om de kluispoort te bewijzen.' }, office);
   assert.equal(nood.status, 200, JSON.stringify(nood.body));
-  const ok = await api('/api/office/inzage', { kamer: 'klantenservice', codenaam: lidCodenaam, naam: 'Noor' }, office);
+  const vraag = { kamer: 'klantenservice', codenaam: lidCodenaam, naam: 'Noor', idem: 'inzage-herhaling' };
+  const ok = await api('/api/office/inzage', vraag, office, 'inzage-herhaling');
   assert.equal(ok.status, 200);
   assert.equal(ok.body.inzage.naam, 'Kluis Testlid');
   assert.equal(ok.body.inzage.codenaam, lidCodenaam);
@@ -116,20 +118,17 @@ test('4. de identiteitskluis: kamers met inzagerecht zien de naam, andere niet, 
   assert.equal((await api('/api/office/inzage', { kamer: 'nepkamer', codenaam: lidCodenaam }, office)).status, 404);
   const mis = await api('/api/office/inzage', { kamer: 'support', codenaam: 'bestaat-vast-niet-123' }, office);
   assert.equal(mis.status, 404);
+  assert.equal((await api('/api/command/recht/introk', { id: nood.body.recht.id }, office)).status, 200);
+  const retry = await api('/api/office/inzage', vraag, office, 'inzage-herhaling');
+  assert.equal(retry.status, 403, 'een retry herhaalt geen naam na intrekking');
+  assert.equal(retry.body.inzage, undefined);
   // ELKE opvraging staat in het auditlog, ook die zonder treffer
   const board = await api('/api/office/boardroom', {}, office);
   const kluisRegels = board.body.audit.filter(a => /Identiteitskluis/.test(a.wat));
   assert.ok(kluisRegels.length >= 3, 'de opvragingen staan in het auditlog (nu: ' + kluisRegels.length + ')');
   assert.ok(kluisRegels.some(a => /geen treffer/.test(a.wat)), 'ook de misgreep is gelogd');
   assert.ok(kluisRegels.some(a => /GEWEIGERD/.test(a.wat)), 'ook de geweigerde poging is gelogd');
-  /* HET AUDITSPOOR IS NIET IN TE VULLEN DOOR WIE ERIN STAAT.
-     De eerste opvraging hierboven stuurde `naam: 'Noor'` mee. Kwam die waarde
-     in het log, dan kon iedereen met de gedeelde kantoorcode de zwaarste
-     handeling van dit huis -- de echte naam achter een codenaam -- onder de
-     naam van een collega zetten. De actor komt nu uit de sessie: hier logt de
-     eigenaar met zijn eigen account in, dus staat er zijn identiteitssleutel
-     (user-N); met alleen de gedeelde code staat er dat het de gedeelde code
-     was. Nooit iets uit de body. */
+  // De actor komt uit de sessie, nooit uit de ingestuurde naam.
   assert.ok(!kluisRegels.some(a => a.wie === 'Noor'), 'de naam uit de body komt NIET in het auditlog');
   assert.ok(kluisRegels.every(a => /^user-\d+$/.test(a.wie) || a.wie === 'backoffice (gedeelde code)'),
     'de actor komt uit de sessie (nu: ' + kluisRegels.map(a => a.wie).join(', ') + ')');

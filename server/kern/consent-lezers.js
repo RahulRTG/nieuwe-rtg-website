@@ -1,23 +1,7 @@
-/* ============================================================================
-   HET CONSENT CENTER, deel "lezers": de negen lagen uitlezen en naast elkaar
-   zetten.
-
-   Afgesplitst van ./consent.js op de 10 kB-grens, en op een echte naad -- dezelfde
-   die accounts/tokens.js van accounts/intreklijst.js scheidt. Dit bestand LEEST
-   negen lagen en maakt er rijen van; ./consent.js beslist wat er met een rij mag
-   gebeuren en stuurt het intrekken door. Twee soorten werk: een fout hier is een
-   rij die ontbreekt of dubbel staat, een fout daar is een toestemming die niet
-   wordt ingetrokken terwijl het scherm zegt van wel.
-
-   ELKE RIJ HEEFT DEZELFDE VORM, en dat is wat de firewall
-   (./consent-relaties.js) mogelijk maakt:
-
-     { laag, id, wie, partij, wat, tot, richting, intrekbaar }
-
-   `wie` is tekst voor een mens; `partij` is de stabiele sleutel om op te
-   groeperen. Zie de uitleg bij `sleutel` hieronder waarom dat twee velden
-   moeten zijn.
-   ========================================================================== */
+/* Consent Center: projecties van de bestaande toestemmingseigenaren.
+   Rijen bevatten laag, id, wie, partij, wat, tot, richting en intrekbaar.
+   Deze laag bewaart niets. Ontbrekende eigenaren worden als storing gemeld;
+   intrekken blijft bij consent.js en de betreffende broneigenaar. */
 'use strict';
 
 const klok = require('../lib/klok');
@@ -58,6 +42,11 @@ module.exports = ({ kern, LAGEN, NIET_GEDEKT }) => {
     const uit = [];
     const storingen = [];
     const pak = (naam, fn) => { const r = lees(naam, fn); if (r.fout) storingen.push(r.fout); return r.waarde; };
+
+    const namen = pak('Sociale naam', kern.naamlaag?.delen && (() => kern.naamlaag.delen.uitvoer(key)));
+    for (const n of namen || []) if (n.van === key && n.status === 'actief' && Date.parse(n.tot) > klok.datum().getTime())
+      uit.push({ laag: 'sociale-naam', id: n.id, wie: kern.codenaamVan?.(n.naar) || 'Uw contact', partij: sleutel(n.naar),
+        wat: 'Mag uw persoonlijke naam op geautoriseerde toestellen ontvangen', tot: stipVan(n.tot), richting: 'ziet', intrekbaar: true });
 
     const care = pak('Zorg', kern.careOverzicht && (() => kern.careOverzicht(key)));
     uit.push(...require('./care/consentprojectie')(care, sleutel));

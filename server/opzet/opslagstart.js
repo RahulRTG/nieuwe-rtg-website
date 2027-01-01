@@ -32,7 +32,7 @@
 'use strict';
 
 module.exports = function opslagStart(deps) {
-  const { log, accounts, initRealtime, startGedeeld, startSqliteSync, startPostgres,
+  const { db, log, accounts, initRealtime, startGedeeld, startSqliteSync, startPostgres,
     DEMO, STORE, zetEigenaarsAccount, demoPapieren, ruimDemo } = deps;
 
   initRealtime();
@@ -92,7 +92,9 @@ module.exports = function opslagStart(deps) {
     await startSqliteSync();
     if (STORE !== 'postgres') { opslagGestart = true; naBeide(); }
   });
-  blijfProberen('startPostgres', async () => {
+  async function herstartPostgres() {
+    // Een standby migreert pas nadat de clusterbeheerder schrijfrecht geeft.
+    if (STORE !== 'postgres' || !db.writable) return false;
     await startPostgres(async () => {
       if (STORE !== 'postgres' || !DEMO) return;
       await accountsGereed;
@@ -101,8 +103,10 @@ module.exports = function opslagStart(deps) {
       zetEigenaarsAccount();
       zaaiPapieren();
     });
-    if (STORE === 'postgres') { opslagGestart = true; naBeide(); }
-  });
+    opslagGestart = true; naBeide();
+    return true;
+  }
+  blijfProberen('startPostgres', herstartPostgres);
   // Accounts eveneens delen via PostgreSQL (zodat een registratie op instance A ook
   // op instance B werkt); zonder DATABASE_URL blijft dit inert.
   blijfProberen('accounts.startPostgres', () => accounts.startPostgres()
@@ -112,5 +116,5 @@ module.exports = function opslagStart(deps) {
        staan. Alleen in demostand; in productie draait dit nooit. */
     .then(() => { accountsGestart = true; meldAccountsGereed(); naBeide(); }));
 
-  return { blijfProberen };
+  return { blijfProberen, herstartPostgres };
 };

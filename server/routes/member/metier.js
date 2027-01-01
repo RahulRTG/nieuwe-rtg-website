@@ -116,7 +116,8 @@ module.exports = (kern) => {
      met een geldige toestemming van dat lid, en het komt in zijn inzagelog. */
   app.post('/api/supplier/metier/naam', supplierAuth, async (req, res) => {
     try {
-      const r = await metierBewijs.naamVoorZaak(req.supplier.code, req.body.codenaam);
+      const r = await metierBewijs.naamVoorZaak(req.supplier.code, req.body.codenaam,
+        { authority: () => req.zaakAuthority({ manager: true }) });
       res.status(r.status || 200).json(r);
     } catch (e) { fout(res, e); }
   });

@@ -347,7 +347,7 @@ function lokaalRoute(root, waarden, opties) {
           /* cargo: `npm test` in de afbouw bouwt eerst de Rust-motor (pretest,
              scripts/lib/werkstroom.js hakenVan); de laag van de Slotsuite eist
              hem (`eist` hieronder), net als docker en de browser. */
-          const vreemd = (g.voorzieningen || []).filter(v => !['docker', 'browser', 'postgres', 'redis', 'cargo'].includes(v));
+          const vreemd = (g.voorzieningen || []).filter(v => !['docker', 'browser', 'postgres', 'redis', W.rustVan('')].includes(v));
           if (vreemd.length) weiger('"' + o.opdracht + '" vraagt ' + vreemd.join(', ') + ', en dat levert de route niet.');
           const buiten = require('./lib/diensten').bereikt(env, g.voorzieningen, diensten);
           if (buiten) weiger(buiten);

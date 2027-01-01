@@ -34,6 +34,7 @@ function toestel() {
 }
 
 function huis() {
+  let authority = () => true;
   const { db, save, bewerkCollectie } = require('./lib/los-geheugen')();
   const toestellen = maakToestellen({ db, save, bewerkCollectie });
   const sessieregister = maakSessieregister({ db, save });
@@ -50,9 +51,9 @@ function huis() {
   const roep = (pad, body) => new Promise((klaar, fout) => {
     const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { klaar({ status: this.code, body: b }); return this; },
       set() { return this; } };
-    Promise.resolve(routesVan[pad]({ session: sessie(), body: body || {}, get: () => '' }, res, fout)).catch(fout);
+    Promise.resolve(routesVan[pad]({ session: sessie(), body: body || {}, get: () => '', documentAuthority: () => authority() }, res, fout)).catch(fout);
   });
-  return { toestellen, sessieregister, sid, roep };
+  return { toestellen, sessieregister, sid, roep, bevoegdheid: f => { authority = f; } };
 }
 
 test('twee gelijktijdige eerste bindingen: een wint, en de verliezer laat geen toestel achter', async () => {
@@ -62,12 +63,9 @@ test('twee gelijktijdige eerste bindingen: een wint, en de verliezer laat geen t
      krijgt: A pakt zijn uitdaging en wacht op zijn controle, de tweede
      uitdaging wordt uitgegeven, B pakt haar en wacht ook. Beide zagen bij hun
      start een ongebonden sessie. */
-  let ua, ub;
-  h.roep('/api/mijn/toestel/uitdaging').then(r => { ua = r; });
-  await null;
+  const ua = await h.roep('/api/mijn/toestel/uitdaging');
   const bindA = h.roep('/api/mijn/toestel/bind', { jwk: a.jwk, handtekening: a.teken(ua.body.nonce), naam: 'A' });
-  h.roep('/api/mijn/toestel/uitdaging').then(r => { ub = r; });
-  await null;
+  const ub = await h.roep('/api/mijn/toestel/uitdaging');
   const bindB = h.roep('/api/mijn/toestel/bind', { jwk: b.jwk, handtekening: b.teken(ub.body.nonce), naam: 'B' });
   const [ra, rb] = await Promise.all([bindA, bindB]);
   const statussen = [ra.status, rb.status].sort();
@@ -93,4 +91,28 @@ test('een gewone eerste binding schrijft nog steeds toestel en sessie samen', as
   const r2 = await h.roep('/api/mijn/toestel/bind', { jwk: a.jwk, handtekening: a.teken(u2.body.nonce) });
   assert.equal(r2.status, 200);
   assert.equal(h.toestellen.lijst('user-7').length, 1);
+});
+
+for (const [label, authority] of [
+  ['ingetrokken', () => false], ['onbekend', () => undefined],
+  ['storing', () => { throw new Error('autorisatie onbereikbaar'); }],
+  ['asynchroon oordeel', () => Promise.resolve(true)]
+]) test('binding weigert gewijzigde bevoegdheid tijdens handtekeningcontrole: ' + label, async () => {
+  const h = huis(), a = toestel();
+  const u = await h.roep('/api/mijn/toestel/uitdaging');
+  const wacht = h.roep('/api/mijn/toestel/bind', { jwk: a.jwk, handtekening: a.teken(u.body.nonce) });
+  h.bevoegdheid(authority);
+  const r = await wacht;
+  assert.equal(r.status, 401);
+  assert.deepEqual(h.toestellen.lijst('user-7'), []);
+  assert.equal(h.sessieregister.lees(h.sid).context.sleutelbinding, undefined);
+});
+
+test('geweigerde sessieregistratie laat geen toestel achter', async () => {
+  const h = huis(), a = toestel();
+  const u = await h.roep('/api/mijn/toestel/uitdaging');
+  h.sessieregister.vulIn = () => ({ ok: false, reden: 'gesloten' });
+  const r = await h.roep('/api/mijn/toestel/bind', { jwk: a.jwk, handtekening: a.teken(u.body.nonce) });
+  assert.equal(r.status, 401);
+  assert.deepEqual(h.toestellen.lijst('user-7'), []);
 });

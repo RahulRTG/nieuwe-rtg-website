@@ -77,6 +77,8 @@ class Gemini {
     this.timeout = opts.timeout || 600000;
     const zelf = this;
     this.messages = { async create(params) {
+      const bevoegd = require('./ai-context').bevoegdheidswacht();
+      bevoegd();
       const model = kiesModel(params.model);
       const body = { contents: naarGemini(params), generationConfig: { maxOutputTokens: params.max_tokens || 1024 } };
       if (params.system) {
@@ -87,16 +89,17 @@ class Gemini {
         if (sysTekst) body.system_instruction = { parts: [{ text: sysTekst }] };
       }
       if (params.tools) body.tools = toolsNaarGemini(params.tools);
-      const r = await http.vraag({
+      const r = await http.vraag({ voorPoging: bevoegd,
         url: zelf.baseURL + '/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
         json: body, maxRetries: zelf.maxRetries, timeout: zelf.timeout,
         headers: { 'x-goog-api-key': zelf.apiKey, 'user-agent': 'rtg-gemini/1' }
       });
+      bevoegd();
       if (r.status >= 200 && r.status < 300) {
         try { return naarClaude(r.json()); } catch (e) { throw new Error('Ongeldig JSON-antwoord van de Gemini-API.'); }
       }
-      const fout = new Error('Gemini-API-fout ' + r.status + ': ' + r.tekst.slice(0, 300));
-      fout.status = r.status; fout.body = r.tekst;
+      const fout = new Error('Gemini-API-fout ' + r.status);
+      fout.status = r.status;
       throw fout;
     } };
   }

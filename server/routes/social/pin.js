@@ -14,6 +14,8 @@ module.exports = (sctx) => {
   const { pinClusterRem, pinBeveiliging } = sctx;
   const { app, auth, geenGast, appUrl } = kern;
   const { pinKaart, pinVernieuw, pinUit, pinZoek, pinVerbind, liveMaak, liveKijk, liveVerbind, liveTrekIn } = kern.sociaalRoutes;
+  const { contextGeldig, geweigerd } = require('../../kern/consent');
+  const actueel = req => contextGeldig({ authority: req.documentAuthority });
   const PIN_ACTIES = new Set(['rtg-pin-vernieuw', 'rtg-pin-noodslot-uit', 'rtg-pin-vast-aan']);
   const oorsprong = req => { try { return new URL(appUrl(req)).origin; } catch (e) { return ''; } };
   const gastheer = req => { try { return new URL(oorsprong(req)).hostname; } catch (e) { return req.hostname; } };
@@ -40,15 +42,8 @@ app.post('/api/member/pin/actie/opties', auth, async (req, res) => {
   res.json(r);
 });
 
-/* DE BON WORDT GESCHREVEN WAAR DE HANDELING WORDT BEVESTIGD, en dat is hier:
-   deze twee loketten zijn de plek waar een verzoek echt de deur uitgaat. Niet
-   bij het opzoeken -- een bon per scan zou een register zijn van iedereen die je
-   ooit tegenkwam (LINK.md par. 3.8), en niet bij socialVerbind, want die wordt
-   ook langs het gewone zoeken op codenaam bereikt en dat is geen link-handeling.
-
-   De schrijver zelf staat in ../social.js, want de gezinskant doet hetzelfde bij
-   dezelfde handeling; twee kopieen zouden betekenen dat "mijn koppelingen" aan
-   de ene kant wel en aan de andere kant niet vertelt wat je gedaan hebt. */
+/* Schrijf de linkbon bij bevestiging, niet bij opzoeken: een scan is nog geen
+   verzoek. De gedeelde schrijver in social.js bedient ook de gezinskant. */
 
 // mijn eigen pin (wordt bij de eerste keer opvragen gemaakt)
 app.post('/api/member/pin', auth, (req, res) => {
@@ -63,6 +58,7 @@ app.post('/api/member/pin/nieuw', auth, async (req, res) => {
   if (geenGast(req, res)) return;
   const b = await bewijs(req, 'rtg-pin-vernieuw');
   if (b.error) return res.status(b.status || 401).json({ error: b.error });
+  if (!actueel(req)) return res.status(401).json(geweigerd());
   const r = pinVernieuw(req.session.key);
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json({ pin: r.pin, toon: r.toon, uit: r.uit, versie: r.versie,
@@ -84,6 +80,7 @@ app.post('/api/member/pin/uit', auth, async (req, res) => {
   if (actie) {
     const b = await bewijs(req, actie);
     if (b.error) return res.status(b.status || 401).json({ error: b.error });
+    if (!actueel(req)) return res.status(401).json(geweigerd());
   }
   const r = pinUit(req.session.key, req.body.uit !== false, opties);
   if (r.error) return res.status(r.status).json({ error: r.error });
@@ -101,6 +98,7 @@ app.post('/api/member/pin/zoek', auth, async (req, res) => {
   if (geenGast(req, res)) return;
   const deur = await pinClusterRem.voor({ actor: req.session.key, bron: req.ip });
   if (!deur.ok) return res.status(deur.status).json({ error: deur.error });
+  if (!actueel(req)) return res.status(401).json(geweigerd());
   const r = pinZoek(req.session.key, req.body.pin, { bron: req.ip });
   if (r.error) {
     if (r.status === 404) {
@@ -116,7 +114,8 @@ app.post('/api/member/pin/zoek', auth, async (req, res) => {
 // en dan pas: het verzoek versturen
 app.post('/api/member/pin/connect', auth, async (req, res) => {
   if (geenGast(req, res)) return;
-  const r = await pinVerbind(req.session.key, req.body.pin, req.body.bevestiging);
+  const r = await pinVerbind(req.session.key, req.body.pin, req.body.bevestiging,
+    { authority: req.documentAuthority });
   if (r.error) return res.status(r.status).json({ error: r.error });
   bon(req.session.key, 'vast', r.key);
   res.json({ ok: true, status: r.st, key: r.key, codename: r.codename });
@@ -129,6 +128,7 @@ app.post('/api/member/pin/connect', auth, async (req, res) => {
 app.post('/api/member/pin/live', auth, async (req, res) => {
   if (geenGast(req, res)) return;
   const r = await liveMaak(req.session.key);
+  if (!actueel(req)) return res.status(401).json(geweigerd());
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json({ token: r.token, exp: r.exp, ttlMs: r.ttlMs, doel: r.doel });
 });
@@ -145,6 +145,7 @@ app.post('/api/member/pin/live', auth, async (req, res) => {
 app.post('/api/member/pin/live/kijk', auth, async (req, res) => {
   if (geenGast(req, res)) return;
   const r = await liveKijk(req.session.key, req.body.livecode);
+  if (!actueel(req)) return res.status(401).json(geweigerd());
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json({ codename: r.codename, tier: r.tier, status: r.st,
     bevestiging: r.bevestiging, bevestigingVervalt: r.bevestigingVervalt });
@@ -153,7 +154,8 @@ app.post('/api/member/pin/live/kijk', auth, async (req, res) => {
 // en dan pas versturen; nu is de code op
 app.post('/api/member/pin/live/verbind', auth, async (req, res) => {
   if (geenGast(req, res)) return;
-  const r = await liveVerbind(req.session.key, req.body.livecode, req.body.bevestiging);
+  const r = await liveVerbind(req.session.key, req.body.livecode, req.body.bevestiging,
+    { authority: req.documentAuthority });
   if (r.error) return res.status(r.status).json({ error: r.error });
   /* Zonder `naar`, en dat is geen vergeten veld. De levende weg geeft met opzet
      geen sleutel terug (zie kern/sociaal/pin-live.js: het scherm hoeft niet te

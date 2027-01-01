@@ -47,8 +47,10 @@ function leesBestand(bestand) {
 }
 
 function lees(bestand, vault) {
+  if (process.env.RTG_KEY_PROVIDER && fs.existsSync(bestand))
+    throw new Error('Lokale sleutelring aanwezig; migratie naar de beheerde voorziening is niet afgerond.');
   const env = process.env.RTG_VAULT_RING || '';
-  const uit = env.trim() ? ontleed(env.split(','), 'RTG_VAULT_RING', 'plek') : leesBestand(bestand);
+  const uit = env.trim() ? ontleed(env.split(','), 'RTG_VAULT_RING', 'plek') : process.env.RTG_KEY_PROVIDER ? [] : leesBestand(bestand);
   // de oorspronkelijke sleutel sluit de rij; nooit dubbel
   if (!uit.some(k => k.equals(vault))) uit.push(vault);
   return uit;
@@ -69,6 +71,7 @@ function mist(bestand, ring) {
    liggen, en dit is dan de enige plek waar hij nog is. Hij komt achteraan. Is het bestand
    niet te lezen, dan gaat er niets overheen. */
 function schrijf(bestand, ring) {
+  if (process.env.RTG_KEY_PROVIDER) throw new Error('Beheerde sleutelring: voer rotatie uit via de externe sleutelvoorziening.');
   const alles = ring.concat(leesBestand(bestand).filter(k => !ring.some(r => k.equals(Buffer.from(r)))));
   const tekst = alles.map(k => Buffer.from(k).toString('hex')).join('\n') + '\n';
   const tmp = bestand + '.tmp';

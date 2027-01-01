@@ -54,6 +54,10 @@ test('Office weigert gewijzigde modelbronnen tussen PostgreSQL-processen', { tim
       goed(await post(a, 'office/kantoorpakket/bewaar', { id, inhoud: { tekst: 'PRIVE-BRON' } }, ta));
       geval.push(id);
     }
+    const gezin = goed(await post(a, 'foundation/gezin/maak', { gezinsnaam: 'Office-proef', naam: 'Ouder', pin: '1234' }));
+    const gezinsBody = { code: gezin.code, token: gezin.token };
+    const gezinsDoc = goed(await post(a, 'rtf/kantoorpakket/maak', { ...gezinsBody, soort: 'tekst', titel: 'Gezinsbron' })).id;
+    goed(await post(a, 'rtf/kantoorpakket/bewaar', { ...gezinsBody, id: gezinsDoc, inhoud: { tekst: 'PRIVE-GEZINSBRON' } }));
     // B krijgt eerst een geldige bron. De latere wijziging mag niet via
     // notificaties of de uurpoll in die oude verzoekkopie terechtkomen.
     b = await start('b');
@@ -76,6 +80,21 @@ test('Office weigert gewijzigde modelbronnen tussen PostgreSQL-processen', { tim
       assert.equal(uit.status, 403, JSON.stringify(uit));
       assert.doesNotMatch(JSON.stringify(uit.body), /PRIVE|voorstel|werkkaart/);
       assert.deepEqual(await opgeslagen(), voor, 'oude modelaanvraag overschreef de actuele documentbron');
+    });
+    await t.test('Foundation-profielintrekking tijdens Office-modelantwoord', async () => {
+      const vraag = { ...gezinsBody, id: gezinsDoc, opdracht: 'herschrijven' };
+      assert.equal(goed(await post(b, 'rtf/kantoorpakket/ai', vraag)).voorstel, 'PRIVE-MODELANTWOORD');
+      const aantal = model.verzoeken.length;
+      pauze = Promise.withResolvers();
+      const bezig = post(b, 'rtf/kantoorpakket/ai', vraag); bezig.catch(() => {});
+      await wachtOpWaarde(() => model.verzoeken.length > aantal, { ms: 15000, wat: 'Foundation Office-model op server B' });
+      assert.equal(goed(await post(a, 'foundation/gezin/sessie/intrek', gezinsBody)).gesloten, 1);
+      const voor = await opgeslagen();
+      pauze.resolve(); pauze = null;
+      const uit = await bezig;
+      assert.equal(uit.status, 403, JSON.stringify(uit));
+      assert.doesNotMatch(JSON.stringify(uit.body), /PRIVE|voorstel|werkkaart/);
+      assert.deepEqual(await opgeslagen(), voor, 'ingetrokken gezinsaanvraag veranderde documentopslag');
     });
   } finally {
     pauze?.resolve();

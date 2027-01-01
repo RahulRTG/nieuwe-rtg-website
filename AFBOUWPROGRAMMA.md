@@ -14927,3 +14927,39 @@ consolidatie gebruikt documenteigenaarschap, werkstroomVersie, bindContext,
 metBroncontrole en de bestaande opslagverversing; retirement vervangt de
 uitsluitend eenmalige modeltoets zonder een tweede documentopslag of
 privacypoort te bouwen. Normen en testdeadlines blijven ongewijzigd.
+
+### Foundation Office: actuele profielgrens tijdens schrijfhulp (1 januari 2027)
+
+Basis 0f2ea8c46. De Foundation Office-ingang controleerde het profiel eenmaal
+bij binnenkomst. De geregistreerde-routeproef geeft op die bron na intrekking,
+gastrol, andere profielidentiteit of vervangen verzoek nog 200; ook zonder
+actuele bron begint hij de uitvoering. Vijf negatieve proeven falen op de
+oude code, de positieve controle slaagt. Dit is een routeproef met een
+synthetische Office-kern, geen bewijs dat de echte provider voorheen die
+uitvoer gaf: de bestaande providerwacht vereiste al een authority-callback.
+
+De bestaande actuele profielcontrole van het leerpaspoort woont nu bij de
+Foundation-eigenaar, in profiel-authority. Het leerpaspoort behoudt zijn eigen
+leeftijds- en leerlinggrens. Office bindt profielidentiteit, rol en authenticatie
+aan dezelfde aanvraag. Voor en na schrijfhulp herleest bindContext het gezag;
+ook provideruitval en een expliciet intrekkingssignaal geven geen oud antwoord.
+De providerwacht gebruikt de gebonden aiAuthority voor pogingen en uitvoer.
+Gasten behouden het bestaande voorleespad; andere Office-mutaties zijn hiermee
+niet als intrekkingsveilig gekwalificeerd.
+
+De uitgebreide bestaande PostgreSQL-proef laat twee echte servers met één
+opslag samenwerken, zonder Redis, zonder notificatieverwerking op B en met een
+uurpoll. Een geldig Foundation-profiel bereikt eerst echt het model. Vervolgens
+wacht B op een antwoord terwijl A via de sessie-intrekroute de sessie sluit.
+B geeft 403 zonder voorstel en de documentopslag blijft gelijk. De zes
+PostgreSQL-tests, inclusief de bestaande twee leerlingingangen en de drie
+Office-documentwijzigingen, slagen zonder skips. Daarnaast slagen 149 gerichte
+regressies. Onbekende en onbereikbare profielbronnen starten geen schrijfhulp.
+
+CURE: schuldreductie sluit de eenmalige profielcontrole op deze wachtende
+Office-ingang; consolidatie verplaatst de bestaande leerpaspoortcontrole naar
+Foundation en hergebruikt bindContext en de bestaande providerwacht; retirement
+verwijdert de dubbele inline profielbinding uit de leerlingroute. Geen tweede
+sessieopslag, nieuwe bevoegdheid of versoepelde norm. Volledige platform-CI,
+alle vijf Office-ingangen en de overige lifecyclecontracten blijven apart te
+kwalificeren; dit is geen productieverklaring.

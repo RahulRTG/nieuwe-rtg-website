@@ -10,6 +10,7 @@
 
    Gemount vanuit routes/kantoorpakket.js. */
 const envelop = require('../opzet/envelop');
+const { bindContext } = require('../kern/consent');
 
 module.exports = (kern, gedeeld) => {
   const { app, rtf, werkplek, boardroomWie, boardroomBaas, office } = kern;
@@ -28,6 +29,8 @@ module.exports = (kern, gedeeld) => {
     if (!sess) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
     const code = String(req.body.code || '').toUpperCase();
     req.drive = { key: 'rtf:' + code + ':' + sess.handle, kring: 'rtfgezin:' + code, gast: !!sess.gast };
+    require('../foundation/profiel-authority')({ req, rtf, sess, grens: s => s && !s.gast && s.handle
+      ? JSON.stringify([s.handle, s.p?.id, s.p?.rol, s.authenticatie]) : null });
     /* Een oppas of familielid leest mee maar bewerkt niet; dat verschil zit in
        de rol en niet in de identiteit -- hij is wel degelijk bekend. */
     envelop.zet(req, { soort: 'gezinslid', id: req.drive.key, rol: sess.gast ? 'gast' : 'gezinslid',
@@ -40,7 +43,17 @@ module.exports = (kern, gedeeld) => {
     const s = req.drive;
     const alleenVoorlezen = opties && opties.voorlezen && req.body && req.body.opdracht === 'voorlezen';
     if (opties && opties.schrijf && s.gast && !alleenVoorlezen) return res.status(403).json({ error: 'Als oppas of familielid lees je mee; maken en bewerken doet het gezin zelf.' });
-    stuur(res, await fn(s, req.body || {}));
+    if (!opties?.actueel || alleenVoorlezen) return stuur(res, await fn(s, req.body || {}));
+    const controle = bindContext({ authority: req.aiAuthority });
+    const weiger = () => res.status(403).json({ error: 'Je toegang is gewijzigd. Log opnieuw in bij je gezin.' });
+    if (!await controle.actueel()) return weiger();
+    try {
+      const uit = await fn(s, req.body || {});
+      return await controle.actueel() ? stuur(res, uit) : weiger();
+    } catch (e) {
+      if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN' || !await controle.actueel()) return weiger();
+      throw e;
+    }
   };
   app.post('/api/rtf/kantoorpakket/mijn', rtfPoort, rtfDoe((s) => office.mijn(s.key, s.kring)));
   app.post('/api/rtf/kantoorpakket/maak', rtfPoort, rtfDoe((s, b) => office.maak(s.key, b, s.kring, b.idem), { schrijf: true }));
@@ -50,7 +63,7 @@ module.exports = (kern, gedeeld) => {
   app.post('/api/rtf/kantoorpakket/ster', rtfPoort, rtfDoe((s, b) => office.ster(s.key, b.id, b.aan), { schrijf: true }));
   app.post('/api/rtf/kantoorpakket/versies', rtfPoort, rtfDoe((s, b) => office.versies(s.key, b.id, s.kring)));
   app.post('/api/rtf/kantoorpakket/terug', rtfPoort, rtfDoe((s, b) => office.terug(s.key, b.id, b.nr, b.herstelVersie), { schrijf: true }));
-  app.post('/api/rtf/kantoorpakket/ai', rtfPoort, rtfDoe((s, b) => office.ai(s.key, b.id, b.opdracht, b.vraag, s.kring), { schrijf: true, voorlezen: true }));
+  app.post('/api/rtf/kantoorpakket/ai', rtfPoort, rtfDoe((s, b) => office.ai(s.key, b.id, b.opdracht, b.vraag, s.kring), { schrijf: true, voorlezen: true, actueel: true }));
   app.post('/api/rtf/kantoorpakket/fase', rtfPoort, rtfDoe((s, b) => office.fase(s.key, b.id, b, s.kring), { schrijf: true }));
   app.post('/api/rtf/kantoorpakket/gezin', rtfPoort, rtfDoe((s, b) => office.kring(s.key, b.id, b.rechten), { schrijf: true }));
   // invullen mag ook een oppas of familielid (gast): antwoorden is geen bewerken

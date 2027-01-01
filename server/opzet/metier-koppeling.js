@@ -11,7 +11,7 @@ module.exports = (kern, hulp) => {
 kern.metier = require('../kern/metier')({ db, save, liveCodename, codenaamVan: kern.codenaamVan, findSupplier });
 kern.metierZoek = require('../kern/metier/zoek')({ codenaamVan: kern.codenaamVan, metier: kern.metier, PAGINA: kern.metier.PAGINA });
 kern.metier.zoek = kern.metierZoek.zoek;
-kern.metierBewijs = require('../kern/metier/bewijs')({ db, save, accounts, codenaamVan: kern.codenaamVan,
+kern.metierBewijs = require('../kern/metier/bewijs')({ db, bewerkCollectie: hulp.bewerkCollectie, accounts, codenaamVan: kern.codenaamVan,
   keyVanCodenaam, findSupplier, notifySupplier, notify });
 kern.metierNetwerk = require('../kern/metier/netwerk')({ db, save, codenaamVan: kern.codenaamVan,
   keyVanCodenaam, zijnVrienden: kern.sociaalRelaties.zijnVrienden, liveCodename, notify, metier: kern.metier });

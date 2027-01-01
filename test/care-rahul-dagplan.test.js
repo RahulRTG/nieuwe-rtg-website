@@ -1,17 +1,20 @@
 'use strict';
+// Expliciete toestemming voor de synthetische bron; bestaande HTTP-controles blijven gelden.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister');
 
 function omgeving() {
-  const db = { data: { suppliers: [] }, writable: true };
+  // De synthetische bron is direct actueel; de echte PG-proef gebruikt gedeelde herlezing.
+  const db = { async verversVerzoekCollectie() {}, data: { suppliers: [] }, writable: true };
   const modellen = [];
   let zorgLezingen = 0;
   const k = maak({ db, save() {}, schoon: (v, n) => String(v || '').slice(0, n),
     zorgVoor() { zorgLezingen++; return { allergenen: ['SYNTHETISCH-ZORGGEHEIM'] }; },
     anthropic: { messages: { async create(p) { modellen.push(structuredClone(p)); return { content: [{ text: 'Synthetisch modelantwoord.' }] }; } } },
     acties: {} });
-  const zeg = q => k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' });
+  const zeg = q => metBroncontrole(() => true, () => k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' }));
   return { db, k, modellen, zeg, zorgLezingen: () => zorgLezingen };
 }
 

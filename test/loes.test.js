@@ -1,3 +1,5 @@
+// Synthetische unitbronnen zijn expliciet toegestaan; HTTP/intrekkingsproeven behouden hun eigen context.
+const { metBroncontrole } = require('../server/ai-context');
 /* Loes als externe aanbieder (server/loes.js). Getest tegen een nagemaakt
    OpenAI-compatibel eindpunt: geen echte API, geen sleutel. Wat hier vastligt:
    Loes doet alleen mee als adres, sleutel en model alle drie gezet zijn; Loes
@@ -35,7 +37,7 @@ function nepServer(afhandelaar) {
 const antwoord = (tekst) => () => ({ json: { model: 'loes-test', choices: [{ message: { content: tekst }, finish_reason: 'stop' }],
   usage: { prompt_tokens: 12, completion_tokens: 4 } } });
 
-test('1. Loes spreekt OpenAI-vorm met het ingestelde model en de sleutel', async () => {
+test('1. Loes spreekt OpenAI-vorm met het ingestelde model en de sleutel', async () => metBroncontrole(() => true, async () => {
   const s = await nepServer(antwoord('Goedemiddag.'));
   try {
     const c = new Loes({ apiKey: 'loes-test', baseURL: s.base + '/v1', model: 'loes-nl' });
@@ -49,7 +51,7 @@ test('1. Loes spreekt OpenAI-vorm met het ingestelde model en de sleutel', async
     assert.equal(v.headers.authorization, 'Bearer loes-test');
     assert.equal(v.body.messages[0].role, 'system');
   } finally { s.srv.close(); }
-});
+}));
 
 test('2. zonder adres, sleutel of model: geen Loes, en geen gegokt standaardadres', () => {
   assert.throws(() => new Loes({ apiKey: 'k', baseURL: 'https://voorbeeld.invalid' }), /LOES_MODEL/);
@@ -65,7 +67,7 @@ test('3. alleen https naar buiten; http mag uitsluitend naar dit apparaat', () =
   assert.equal(norm('http://127.0.0.1:8080'), 'http://127.0.0.1:8080');
 });
 
-test('4. lokaal eerst, dan Loes; Loes maakt de stand hybride en heeft een eigen rail', async () => {
+test('4. lokaal eerst, dan Loes; Loes maakt de stand hybride en heeft een eigen rail', async () => metBroncontrole(() => true, async () => {
   const local = await nepServer(() => ({ status: 500, json: { error: 'uit' } }));
   const loes = await nepServer(antwoord('Loes sprong bij.'));
   try {
@@ -78,7 +80,7 @@ test('4. lokaal eerst, dan Loes; Loes maakt de stand hybride en heeft een eigen 
     assert.equal(ai.actief, 'loes');
     assert.equal(modelrailNaam({ aanbieders: ['loes'] }), 'LOES');
   } finally { local.srv.close(); loes.srv.close(); }
-});
+}));
 
 test('5. RTG_EXTERNE_AI_UIT houdt Loes buiten de keten', () => {
   const ai = maakAI({ localUrl: 'http://127.0.0.1:11434', local: { model: 'rtg-local' }, externUit: true,

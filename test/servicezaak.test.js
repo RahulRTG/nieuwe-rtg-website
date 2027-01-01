@@ -212,9 +212,10 @@ test('een AI krijgt alleen de actieve capability; verwijderde namen maken geen m
        de sleutel van een MENS uit de sessie, en juist daarom kan niemand zich
        voordoen als machine. */
     const crypto = require('crypto');
-    const db = { data: {} };
+    const db = { data: {}, writable: true };
+    const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, saveDuurzaam: () => ({ duurzaam: true }) });
     const zaken = require('../server/kern/service/zaak')({ db, save: () => {}, crypto });
-    const mach = require('../server/kern/service/machtiging')({ db, save: () => {}, crypto, zaken, inzagelog: { noteerVast: async () => ({ ok: true }) } });
+    const mach = require('../server/kern/service/machtiging')({ db, save: () => {}, crypto, zaken, bewerkCollectie, inzagelog: { noteerVast: async () => ({ ok: true }) } });
     const zz = zaken.open({ melder: 'zaak-X', doelgroep: 'zaak', onderwerp: 'zaak', titel: 'Werkruimte' }).zaak;
 
     const v = await mach.verleen({ zaakId: zz.id, mens: 'ai:onderzoeker',
@@ -245,10 +246,10 @@ test('de AI-onderzoeker opent pas iets nadat het lid heeft bevestigd, en leent n
   const crypto = require('crypto');
   const db = { data: {}, writable: true };
   const save = () => {};
-  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save });
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save, saveDuurzaam: () => ({ duurzaam: true }) });
   const zaken = require('../server/kern/service/zaak')({ db, save, crypto });
   const loop = require('../server/kern/service/loop')({ zaken, save });
-  const mach = require('../server/kern/service/machtiging')({ db, save, crypto, zaken, inzagelog: { noteerVast: async () => ({ ok: true }) } });
+  const mach = require('../server/kern/service/machtiging')({ db, save, crypto, zaken, bewerkCollectie, inzagelog: { noteerVast: async () => ({ ok: true }) } });
   const bev = require('../server/kern/service/bevestiging')({ db, save, crypto, zaken, machtigingen: mach, bewerkCollectie });
   const ond = require('../server/kern/service/onderzoeker')({ zaken, loop, machtigingen: mach, bevestiging: bev, save });
 
@@ -275,17 +276,17 @@ test('de AI-onderzoeker opent pas iets nadat het lid heeft bevestigd, en leent n
 
   /* VOOR de bevestiging is er geen machtiging, dus is er niets te openen. */
   assert.equal(v.bevestiging.machtiging, null, 'er ontstond een machtiging zonder het lid');
-  assert.equal(ond.poort(null, cap, { zaakId: z.id }).mag, false);
+  assert.equal((await ond.poort(null, cap, { zaakId: z.id })).mag, false);
 
   const b = await bev.bevestig(v.bevestiging.id, { melder: 'lid-77' });
   assert.ok(b.ok, JSON.stringify(b));
-  assert.equal(ond.poort(b.machtiging.id, cap, { zaakId: z.id }).mag, true, 'de poort ging niet open na bevestiging');
+  assert.equal((await ond.poort(b.machtiging.id, cap, { zaakId: z.id })).mag, true, 'de poort ging niet open na bevestiging');
 
   /* En hij leent niet: een machtiging op naam van een mens opent voor de AI
      niets, ook al draagt hij exact dezelfde capability. */
   const vanMens = await mach.verleen({ zaakId: z.id, mens: 'nadia', capabilities: [cap], bevestigd: [cap],
     reden: 'nadia kijkt zelf naar dit werkruimteprobleem' });
-  const geleend = ond.poort(vanMens.machtiging.id, cap, { zaakId: z.id });
+  const geleend = await ond.poort(vanMens.machtiging.id, cap, { zaakId: z.id });
   assert.equal(geleend.mag, false, 'de AI leende de machtiging van een mens');
   assert.match(geleend.waarom, /mens/i);
   assert.equal(mach.vind(vanMens.machtiging.id).gebruikt.length, 0, 'een geweigerde AI-lening telt niet als toegang');

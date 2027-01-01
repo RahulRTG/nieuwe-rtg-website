@@ -18,6 +18,8 @@ const crypto = require('node:crypto');
 const { maakCommand } = require('../server/kern/command');
 const maakInzage = require('../server/kern/afdelingen/inzage');
 
+// Synthetische accountsessies leveren expliciet een gedeelde herlezing.
+const sessiecontext = (authority = () => true) => ({ authority: Object.assign(authority, { ververs: async () => true }) });
 const A = 'mw-a', B = 'mw-b', GEDEELD = 'kantoor (gedeelde code)';
 
 function wereld() {
@@ -54,7 +56,7 @@ const HANDELINGEN = {
   },
   'kluis-inzage': {
     doe: (w, door) => maakInzage({ AFDELINGEN: { ks: { naam: 'Klantenservice', naamInzage: true } }, accounts: {},
-      keyVanCodenaam: async () => null, audit() {} }).naamInzage('ks', 'Amberen Vos', door, w.t.vereist, { authority: () => true })
+      keyVanCodenaam: async () => null, audit() {} }).naamInzage('ks', 'Amberen Vos', door, w.t.vereist, sessiecontext())
   }
 };
 
@@ -114,7 +116,7 @@ test('inzage stopt na ' + wijziging + ' tijdens ' + fase, async t => {
   const k = maakInzage({ AFDELINGEN: {}, audit() {},
     keyVanCodenaam: async () => { await pauze('zoeken'); return { key: 'user-7', codename: 'Amberen Vos', tier: 'guest' }; },
     accounts: { getUserById: () => ({ id: 7 }), realNameOf() { gelezen++; return 'Prive naam'; }, emailOf() { gelezen++; return 'privaat@example.test'; } } });
-  const lopend = k.naamInzage('boardroom', 'Amberen Vos', A, w.t.vereist, { authority: () => geldig });
+  const lopend = k.naamInzage('boardroom', 'Amberen Vos', A, w.t.vereist, sessiecontext(() => geldig));
   await binnen;
   if (wijziging === 'sessie') geldig = false;
   else if (wijziging === 'verlopen') g.tot = new Date(Date.now() - 1000).toISOString();
@@ -139,6 +141,28 @@ test('inzage leest na het journaal het actuele account, niet de oude rij', async
   const k = maakInzage({ AFDELINGEN: {}, audit() {},
     keyVanCodenaam: async () => ({ key: 'user-7', codename: 'Amberen Vos' }),
     accounts: { getUserById: () => account, realNameOf: u => u.naam, emailOf: () => '' } });
-  const uit = await k.naamInzage('boardroom', 'Amberen Vos', A, w.t.vereist, { authority: () => true });
+  const uit = await k.naamInzage('boardroom', 'Amberen Vos', A, w.t.vereist, sessiecontext());
   assert.equal(uit.inzage.naam, 'Actueel');
+});
+
+for (const fase of ['begin', 'zoeken', 'journaal']) for (const fout of ['ingetrokken', 'storing', 'ontbreekt', 'vervangen'])
+test('kluis herleest gedeelde sessie: ' + fase + ' / ' + fout, async t => {
+  const w = wereld(); w.t.geef('kluis-inzage', A, B, 'een geldige reden');
+  let geldig = true, gelezen = 0;
+  const authority = () => true; // De lokale cache loopt bewust achter.
+  authority.ververs = async () => {
+    if (!geldig && fout === 'storing') throw Error('PRIVE-BRONFOUT');
+    if (!geldig && fout === 'vervangen') { authority.ververs = async () => true; return true; }
+    return geldig;
+  };
+  const verander = moment => { if (moment === fase) { geldig = false; if (fout === 'ontbreekt') delete authority.ververs; } };
+  verander('begin');
+  t.mock.method(require('../server/inzagelog'), 'noteerVast', async () => { verander('journaal'); return { ok: true }; });
+  const k = maakInzage({ AFDELINGEN: {}, audit() {},
+    keyVanCodenaam: async () => { verander('zoeken'); return { key: 'user-7', codename: 'Amberen Vos' }; },
+    accounts: { getUserById: () => ({ id: 7 }), realNameOf() { gelezen++; return 'PRIVE-NAAM'; },
+      emailOf() { gelezen++; return 'PRIVE-EMAIL'; } } });
+  const uit = await k.naamInzage('boardroom', 'Amberen Vos', A, w.t.vereist, { authority });
+  assert.equal(uit.status, 403); assert.equal(gelezen, 0);
+  assert.equal(uit.inzage, undefined); assert.doesNotMatch(JSON.stringify(uit), /PRIVE/);
 });

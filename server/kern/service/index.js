@@ -24,7 +24,7 @@ module.exports = function maakService({ db, save, crypto, inzagelog, notify, sse
   const rahul = require('./rahul');
   const zaken = require('./zaak')({ db, save, crypto, rahul });
   const loop = require('./loop')({ zaken, save, notify });
-  const machtigingen = require('./machtiging')({ db, save, crypto, zaken, inzagelog });
+  const machtigingen = require('./machtiging')({ db, crypto, zaken, inzagelog, bewerkCollectie });
   const bevestiging = require('./bevestiging')({ db, save, crypto, zaken, machtigingen, bewerkCollectie });
   /* De patroonlaag kijkt vanaf de MELDERS en maakt geen incident: die woont in
      kern/command. Zij levert een vermoeden, een mens beslist. En de persoonlijke

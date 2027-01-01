@@ -103,6 +103,8 @@ test('het boek: mensen toevoegen, leeftijd berekenen, en op aankomend sorteren',
   // Opa Piet (morgen) staat vooraan; hij wordt de juiste leeftijd
   assert.equal(d.mensen[0].naam, 'Opa Piet');
   assert.equal(d.mensen[0].dagenTot, 1);
+  assert.equal(d.mensen[1].naam, 'Tante An');
+  assert.equal(d.mensen[1].dagenTot, 40);
   // hij wordt de leeftijd horend bij het jaar van de eerstvolgende verjaardag
   assert.equal(d.mensen[0].wordt, Number(d.mensen[0].opDatum.slice(0, 4)) - 1950);
   // koppelbaar: gezinsleden die nog niet in het boek staan (geen gast)

@@ -71,8 +71,10 @@ test('RTG Move weegt twee echte boekingen tot een oordeel en brengt de reiziger 
     /* Een afspraak van 09:00 en een charter van 10:30: twee onderdelen op twee
        plekken, en de tweede is een vlucht. Eerst moet de reiziger naar de afspraak,
        daarna naar de luchthaven en niet rechtstreeks naar de bestemming. */
+    await require('./lib/reis-vakuren')(base, 'KAITO', '09:00', '18:00');
     const d = morgen();
-    await require('./lib/zaakopen')((p, b, t) => post(base, p, b, t), 'KAITO');
+    const vrij = await post(base, '/api/booking/slots', { supplierCode: 'KAITO', serviceId: 's1', date: d }, tok);
+    assert.equal(vrij.status, 200); assert.ok(vrij.data.tijden.includes('09:00'));
     const bk = await post(base, '/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: d, time: '09:00' }, tok);
     assert.equal(bk.status, 200, 'boeking: ' + JSON.stringify(bk.data));
     assert.equal((await post(base, '/api/booking/pay', { ref: bk.data.boeking.ref }, tok)).status, 200, 'boeking betaald');

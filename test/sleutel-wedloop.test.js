@@ -154,8 +154,8 @@ test('elke sleutelschrijver onder server/ gaat langs server/lib/sleutelbestand.j
      kan een variabele missen die anders heet, deze regels niet. */
   const verplicht = {
     'server/accounts/index.js': /sleutelbestand\.uitOmgevingOfBestand\(SECRET_FILE[\s\S]*sleutelbestand\.uitOmgevingOfBestand\(VAULT_FILE/,
-    'server/kern/rechterhand/index.js': /sleutelbestand'\)\.sleutel\(f, 32\)/,
-    'server/foundation/basis.js': /sleutelbestand'\)\.sleutel\(f, 32\)/,
+    'server/kern/rechterhand/index.js': /sleutelbestand'\)\.uitOmgevingOfBestand\(f, 'RTG_LIFESTYLE_KEY'\)/,
+    'server/foundation/basis.js': /sleutelbestand'\)\.uitOmgevingOfBestand\(f, 'RTG_FOUNDATION_KEY'\)/,
     'server/db/geheugen-kluis.js': /leesOfPubliceer\(kf,/,
     'server/kern/dyncode.js': /sleutelbestand'\)\.sleutel\(keyPad, 32\)/,
     'server/kern/tafelticket.js': /sleutelbestand'\)\.sleutel\(keyPad, 32\)/,

@@ -14,7 +14,8 @@ function router() {
       const antwoord = new Promise(resolve => { klaar = resolve; });
       const res = { code: 200, status(c) { this.code = c; return this; },
         json(b) { this.body = b; klaar(this); return this; } };
-      await routes.get(pad)(req, res);
+      req.documentAuthority = () => true; // Alleen deze synthetische routefixture.
+      await require('../server/ai-context').inContext({ req }, () => routes.get(pad)(req, res));
       return antwoord;
     } };
 }

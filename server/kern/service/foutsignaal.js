@@ -36,6 +36,7 @@
 const crypto = require('crypto');
 const klok = require('../../lib/klok');
 const { eigenVeld } = require('../util');
+const locatie = require('../../lib/browserfout-locatie');
 
 const MAX_SIGNALEN = 2000;
 
@@ -43,15 +44,12 @@ module.exports = function maakFoutsignalen({ db, save }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/service-foutsignaal', bezit: { serviceFoutsignalen: 'kaart' } });
   const S = () => eigen.bak('serviceFoutsignalen');
   const nu = () => klok.datum().toISOString();
-  const kort = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').slice(0, n);
 
-  /* DE VINGERAFDRUK. Getallen in de melding worden weggehaald voordat er wordt
-     gehasht: "kan 12847 niet laden" en "kan 12848 niet laden" zijn dezelfde
-     fout met een ander id, en zonder deze regel zijn het twee signalen. Dat is
-     de klassieke manier waarop een foutgroepering alsnog een lange lijst wordt. */
-  function afdruk({ soort, melding, bestand, regel, pad }) {
-    const kaal = kort(melding, 300).replace(/\d+/g, '#').replace(/\s+/g, ' ').trim().toLowerCase();
-    const sleutel = [kort(soort, 20), kaal, kort(bestand, 80), Number(regel) || 0].join('|');
+  // Ook directe aanroepers mogen geen vrije tekst in de vingerafdruk stoppen.
+  // Alleen categorie en meegeleverde bronlocatie bepalen de diagnosevorm.
+  function afdruk(b) {
+    const { soort, melding, bestand, regel } = locatie.projecteer(b);
+    const sleutel = [soort, melding.toLowerCase(), bestand, regel].join('|');
     return 'ERR-' + crypto.createHash('sha256').update(sleutel).digest('hex').slice(0, 8);
   }
 
@@ -59,12 +57,8 @@ module.exports = function maakFoutsignalen({ db, save }) {
      nieuw is -- routes/fout.js gebruikt dat niet, maar een scherm dat straks
      "dit is bekend" wil zeggen wel. */
   function meld(b) {
-    const soort = kort(b.soort, 20) || 'onbekend';
-    const melding = kort(b.melding, 300);
-    if (!melding) return null;
-    const bestand = kort(b.bestand, 80);
-    const regel = Number(b.regel) || 0;
-    const pad = kort(b.pad, 120);
+    if (!b || b.melding == null || b.melding === '') return null;
+    const { soort, melding, bestand, regel, pad } = locatie.projecteer(b);
     const id = afdruk({ soort, melding, bestand, regel, pad });
 
     const bak = S();
@@ -92,8 +86,10 @@ module.exports = function maakFoutsignalen({ db, save }) {
   }
 
   function kortS(s) {
-    return { id: s.id, soort: s.soort, melding: s.melding, bestand: s.bestand, regel: s.regel,
-      schermen: s.schermen.slice(), aantal: s.aantal, eerst: s.eerst, laatst: s.laatst,
+    // Oude opslag is hiermee niet gewist; de leesgrens beschermt wel de uitvoer.
+    const { soort, melding, bestand, regel } = locatie.projecteer(s);
+    return { id: s.id, soort, melding, bestand, regel,
+      schermen: [...new Set(s.schermen.map(locatie.scherm).filter(Boolean))].slice(0, 20), aantal: s.aantal, eerst: s.eerst, laatst: s.laatst,
       zaken: s.zaken.slice() };
   }
 
@@ -128,10 +124,10 @@ module.exports = function maakFoutsignalen({ db, save }) {
      zaak binnenkomt met `betrokken: { soort: 'scherm', code: ... }`: dan staat
      er meteen bij of er op dat scherm iets kapot is. */
   function bijScherm(pad, { max = 5 } = {}) {
-    const p = kort(pad, 120);
+    const p = locatie.scherm(pad);
     if (!p) return [];
-    return Object.values(S()).filter(s => s.schermen.includes(p))
-      .sort((a, b) => b.aantal - a.aantal).slice(0, max).map(kortS);
+    return Object.values(S()).map(kortS).filter(s => s.schermen.includes(p))
+      .sort((a, b) => b.aantal - a.aantal).slice(0, max);
   }
 
   const tel = () => {

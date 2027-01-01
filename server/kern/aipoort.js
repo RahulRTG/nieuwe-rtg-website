@@ -28,7 +28,7 @@
    er nooit een toets op stond. */
 'use strict';
 
-function maakAiPoort({ resolveSession }) {
+function maakAiPoort({ resolveSession, accounts }) {
   if (typeof resolveSession !== 'function')
     throw new Error('aipoort: resolveSession ontbreekt; zonder sessiecontrole is de AI-weg publiek.');
 
@@ -54,6 +54,10 @@ function maakAiPoort({ resolveSession }) {
           (nu.account && nu.account.id) === id;
       } catch (_) { return false; }
     };
+    if (sess.account) {
+      const ref = accounts?.maakSessiereferentie?.(token);
+      req.aiAuthority.ververs = () => ref?.accountId === id && accounts.controleerSessiereferentie(ref);
+    }
     return true;
   }
 

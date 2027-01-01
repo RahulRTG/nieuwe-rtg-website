@@ -53,9 +53,7 @@ app.post('/api/supplier/event/allergy/alt', supplierAuth, async (req, res) => {
   const geraakt = dishes.filter(d => (d.allergens || []).some(x => String(x).toLowerCase().includes(al.allergen)));
   let alt = null;
   let viaModel = false;
-  /* `anthropic` kan in een al draaiende kern nog bestaan terwijl de strikte
-     AI-vrije stand is aangezet. Die stand is een verbod op inference, niet een
-     voorkeur voor de vaste kaart: sla de provider dus expliciet over. */
+  // De actuele AI-vrije stand geldt ook voor een bestaande provider.
   if (anthropic && !isAiVrij()) {
     try {
       const msg = await anthropic.messages.create({
@@ -66,14 +64,15 @@ app.post('/api/supplier/event/allergy/alt', supplierAuth, async (req, res) => {
       alt = JSON.parse((msg.content[0].text.match(/\{[\s\S]*\}/) || ['{}'])[0]);
       if (!alt || typeof alt.name !== 'string' || !alt.name.trim()) alt = null;
       else viaModel = true;
-    } catch (err) { alt = null; }
+    } catch (err) {
+      if (err.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor dit advies is vervallen.' });
+      alt = null;
+    }
   }
   if (!alt) {
     const idee = ALT_IDEE[al.allergen] || ['aangepaste bereiding zonder ' + al.allergen];
     const basis = geraakt[0] ? geraakt[0].name : 'het hoofdgerecht';
-    /* Dit is een vaste regelkaart, geen bevestiging dat een gerecht veilig is.
-       De waarschuwing staat vooraan zodat de begrensde omschrijving hem nooit
-       wegknipt en wordt ook als structuur en schermlabel doorgegeven. */
+    // De waarschuwing staat vooraan: afkappen mag haar niet verwijderen.
     alt = { name: basis + ', variant zonder ' + al.allergen,
       desc: 'Regelkaart, geen veiligheidsbevestiging: de verantwoordelijke chef controleert ingrediënten, etiketten en kruisbesmetting vóór uitgifte. Idee: zelfde opbouw als ' + basis.toLowerCase() + ', met ' + idee[0] + '.' };
   }
@@ -110,7 +109,10 @@ app.post('/api/supplier/event/mep', supplierAuth, async (req, res) => {
       });
       const arr = JSON.parse((msg.content[0].text.match(/\[[\s\S]*\]/) || ['[]'])[0]);
       if (Array.isArray(arr) && arr.length) items = arr.slice(0, 18).map(x => runItem(x.time, 'keuken', x.task, x.daysBefore, true));
-    } catch (err) { items = null; }
+    } catch (err) {
+      if (err.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor dit advies is vervallen.' });
+      items = null;
+    }
   }
   const ai = !!items;
   if (!items) {

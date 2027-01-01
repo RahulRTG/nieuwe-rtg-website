@@ -1,4 +1,6 @@
 'use strict';
+// Expliciete toestemming voor de synthetische bron; bestaande HTTP-controles blijven gelden.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister');
@@ -13,7 +15,7 @@ function omgeving(soort) {
     ] }] }),
     async boekBehandeling(sess, body) { boekingen.push({ sess, body }); return { ok: true, boeking: { ref: 'TEST-BOEKING' } }; }
   } });
-  const zeg = q => k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' });
+  const zeg = q => metBroncontrole(() => true, () => k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' }));
   return { zeg, boekingen };
 }
 for (const soort of ['medisch', 'wellness']) {

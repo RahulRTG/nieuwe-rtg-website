@@ -307,3 +307,76 @@ test('13. elk huis verkoopt van zijn eigen plank', async () => {
   assert.equal((await post('/api/werkplek/plank', { bedrijf: 'rtf' }, medewerker)).status, 403);
   assert.equal((await post('/api/werkplek/plank', { bedrijf: 'bestaatniet' }, eigenaar)).status, 404);
 });
+
+// Een routeproef met een wachtende Office-kern: geen claim over modeltransport.
+function wachtendeOffice({ provider = false } = {}) {
+  const routes = new Map(), begonnen = Promise.withResolvers(), vrij = Promise.withResolvers();
+  const bron = { identiteit: true, toegang: true }; let aanroepen = 0;
+  const authority = () => bron.identiteit;
+  authority.ververs = async () => bron.identiteit;
+  const werkplek = { kent: c => ['rtg', 'rtf'].includes(c), magIn: () => true,
+    bindToegang: () => async () => bron.toegang };
+  require('../server/routes/kantoorpakket-huis')({ app: { post: (pad, ...h) => routes.set(pad, h) },
+    boardroomWie: { bindGezag: () => ({ key: 'user-7', baas: false, authority }) }, werkplek,
+    office: { ai: async () => { const wacht = provider && require('../server/ai-context').bevoegdheidswacht();
+      if (wacht) await wacht.actueel(); aanroepen++; begonnen.resolve(); await vrij.promise;
+      if (wacht) await wacht.actueel(); return { voorstel: 'PRIVE-WERKPLEK' }; } }
+  }, { stuur: (res, r) => res.status(r.status || 200).json(r), ruim: () => {} });
+  const req = { body: { bedrijf: 'rtf', id: 'doc', opdracht: 'herschrijven' } };
+  const res = { statusCode: 200, status(s) { this.statusCode = s; return this; }, json(b) { this.body = b; return this; } };
+  async function doe() { const [poort, handler] = routes.get('/api/werkplek/kantoorpakket/ai'); let mag = false;
+    poort(req, res, () => { mag = true; });
+    if (mag) await require('../server/ai-context').inContext({ req }, () => handler(req, res)); return res; }
+  return { bron, req, werkplek, authority, begonnen, vrij, doe, aanroepen: () => aanroepen };
+}
+test('Office-werkplek geeft een antwoord bij geldige actuele bronnen', async () => {
+  const x = wachtendeOffice(); x.vrij.resolve(); assert.equal((await x.doe()).body.voorstel, 'PRIVE-WERKPLEK');
+});
+for (const [naam, wijzig] of [
+  ['sessie ingetrokken', x => { x.bron.identiteit = false; }],
+  ['werkplektoegang ingetrokken', x => { x.bron.toegang = false; }],
+  ['bedrijf vervangen', x => { x.req.body.bedrijf = 'rtg'; }],
+  ['broncontrole vervangen', x => { x.werkplek.bindToegang = () => async () => true; }]
+]) test('Office-werkplek weigert wachtend antwoord: ' + naam, async () => {
+  const x = wachtendeOffice(), bezig = x.doe(); await x.begonnen.promise; wijzig(x); x.vrij.resolve();
+  const r = await bezig; assert.equal(r.statusCode, 403); assert.doesNotMatch(JSON.stringify(r.body), /PRIVE|voorstel/);
+});
+for (const bron of [undefined, async () => false, async () => { throw new Error('onbereikbaar'); }])
+  test('Office-werkplek weigert onzekere bron voor uitvoering', async () => {
+    const x = wachtendeOffice(); x.werkplek.bindToegang = bron === undefined ? undefined : () => bron; x.vrij.resolve();
+    assert.equal((await x.doe()).statusCode, 403); assert.equal(x.aanroepen(), 0);
+  });
+test('Office-werkplek bereikt de bestaande providerwacht met actueel gezag', async () => {
+  const x = wachtendeOffice({ provider: true }); x.vrij.resolve(); assert.equal((await x.doe()).statusCode, 200);
+});
+test('Office-werkplek stopt de providerwacht na intrekking', async () => {
+  const x = wachtendeOffice({ provider: true }), bezig = x.doe();
+  await x.begonnen.promise; x.bron.toegang = false; x.vrij.resolve();
+  assert.equal((await bezig).statusCode, 403);
+});
+
+function toegangsBron() {
+  const db = { data: { werkplekToegang: { rtf: [{ key: 'user-7', at: 1 }] } },
+    verversVerzoekCollectie: async () => true };
+  const { werkplek } = require('../server/kern/werkplek')({ db, save() {}, crypto: require('node:crypto') });
+  return { db, werkplek };
+}
+test('oude werkplektoekenning blijft geldig totdat zij wordt vervangen', async () => {
+  const { werkplek, db } = toegangsBron(), oud = werkplek.bindToegang('rtf', 'user-7', false);
+  assert.equal(await oud(), true);
+  werkplek.toegangGeef('rtf', 'user-7'); assert.equal(await oud(), true, 'nogmaals geven vervangt een bestaande toekenning niet');
+  werkplek.toegangWeg('rtf', 'user-7'); werkplek.toegangGeef('rtf', 'user-7');
+  assert.match(db.data.werkplekToegang.rtf[0].toekenning, /^[a-f0-9]{32}$/);
+  assert.equal(await oud(), false, 'een nieuwe toekenning heropent het oude verzoek niet');
+  assert.equal(await werkplek.bindToegang('rtf', 'user-7', false)(), true, 'een nieuw verzoek mag de nieuwe toekenning gebruiken');
+});
+test('werkplekbron blijft na een leesfout gesloten, ook als de opslag terugkomt', async () => {
+  const { werkplek, db } = toegangsBron(), controle = werkplek.bindToegang('rtf', 'user-7', false);
+  assert.equal(await controle(), true);
+  db.verversVerzoekCollectie = async () => { throw new Error('proefuitval'); }; assert.equal(await controle(), false);
+  db.verversVerzoekCollectie = async () => true; assert.equal(await controle(), false);
+});
+test('onbekende toekenningsidentiteit valt niet terug op oude tijdstempels', async () => {
+  const { werkplek, db } = toegangsBron(); db.data.werkplekToegang.rtf[0].toekenning = 'onbekend';
+  assert.equal(await werkplek.bindToegang('rtf', 'user-7', false)(), false);
+});

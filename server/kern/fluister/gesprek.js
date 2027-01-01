@@ -10,7 +10,7 @@ const { voorModel, bewaak } = require('./gesprekscontext');
 module.exports = (ctx) => {
   const { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
     assetGebruik, zorgVoor, pay, acties, nu, wieBen, lijsten, van, kijk,
-    fluisterOnthoud, fluisterVergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
+    geheugenBron, modelContextBron, fluisterOnthoud, fluisterVergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
     rahulExtra, voerReisUit, voerKledingUit, voerUit, sparHouding, sparParkeer, zaakAntwoord } = ctx;
   // sparren: waaraan Rahul herkent dat je wil meedenken over een idee
   const SPAR = /\b(spar(ren)?|brainstorm|denk (even )?met me mee|wat vind je van (mijn |het )?idee|help me (na)?denken)\b/i;
@@ -24,6 +24,7 @@ module.exports = (ctx) => {
     const q = String(qIn || '').trim().slice(0, 600);
     if (!q) return { status: 400, error: 'Zeg iets.' };
     if (teSnel(key)) return { status: 429, error: 'Even op adem komen: te veel berichten achter elkaar. Probeer het over een minuutje weer.' };
+    const gedeeld = geheugenBron(key);
     const p = van(key);
     const bron = bewaak(p, key, kijk);
     const geheugen = () => { bevoegd(); return bron(); };
@@ -95,6 +96,8 @@ module.exports = (ctx) => {
       if (gedaan) return gedaan;
     }
 
+    const metModel = !isAiVrij() && !!anthropic;
+    const context = metModel ? modelContextBron(key) : null;
     const stand = standVan(key);
     const seintjes = fluisterSeintjes(key);
     // EDGE.md 14.4, niet bewaard
@@ -108,15 +111,20 @@ module.exports = (ctx) => {
     if (sch && sch.stuurEerst && !sparModus) return { ok: true, pakte: false, stuurEerst: true };
     if (geheugen()) return geheugen();
     let tekst;
+    const modelBron = () => !geheugen() && (!metModel || (gedeeld() && context()));
+    modelBron.ververs = async () => !geheugen() && (!metModel || (await gedeeld.actueel() && await context.actueel()));
+    const gewijzigd = () => ({ status: 409, error: 'Uw geheugen is gewijzigd. Stel uw vraag opnieuw.' });
     try {
-      tekst = await metBroncontrole(() => !geheugen(),
+      tekst = await metBroncontrole(modelBron,
         () => modelAntwoord({ key, codenaam, q, p, stand, seintjes, sch }));
     } catch (e) {
       const gewist = geheugen();
       if (gewist) return gewist;
+      if (!await modelBron.ververs()) return gewijzigd();
       throw e;
     }
     if (geheugen()) return geheugen();
+    if (!await modelBron.ververs()) return gewijzigd();
     // Alleen deze laag weet of het model antwoordde; de routermeting leest viaModel.
     if (tekst !== null) return Object.assign(klaar(tekst), { viaModel: true });
     // de eigen regels: persoonlijk waar het kan, eerlijk waar het moet

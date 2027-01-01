@@ -42,11 +42,11 @@ module.exports = ({ GROEPEN, GROEP_INFO, F, geboorteInfo, groepVan }) => {
      browser zelf mag zetten. Foundation is de geldige gezinssessie, Leeftijd
      komt uitsluitend uit de geboortedatum en School uitsluitend uit een echte
      klasinschrijving. Daardoor opent een gekopieerde URL geen leerlingenscherm. */
-  function leerlingPassen(sess) {
+  function leerlingPassen(sess, foundation) {
     if (!sess || !sess.p || !sess.g) return null;
     const geboorte = geboorteInfo(sess.p.geboren);
     const sleutel = sess.g.code + ':' + sess.p.id;
-    const f = F();
+    const f = foundation === undefined ? F() : foundation || {};
     const klassen = Object.values(f.klassen || {}).filter(k => (k.leerlingen || []).some(l => l.sleutel === sleutel));
     const scholen = f.scholen || {};
     const actieveKlassen = klassen.filter(k => !k.schoolCode || !scholen[k.schoolCode] || (scholen[k.schoolCode].status || 'actief') === 'actief');

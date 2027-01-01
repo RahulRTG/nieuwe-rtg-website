@@ -100,10 +100,11 @@ test('service: wat het lid niet bevestigde, valt af met de gever als reden', () 
 });
 
 test('service: de route weigert zonder bevestiging en schrijft dan geen machtiging', async () => {
-  const db = { data: {} };
+  const db = { data: {}, writable: true };
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, saveDuurzaam: () => ({ duurzaam: true }) });
   const zaken = require('../server/kern/service/zaak')({ db, save: () => {}, crypto });
   // het spoor staat vast voor de toegang (D16): een journaal dat bevestigt
-  const mach = require('../server/kern/service/machtiging')({ db, save: () => {}, crypto, zaken,
+  const mach = require('../server/kern/service/machtiging')({ db, save: () => {}, crypto, zaken, bewerkCollectie,
     inzagelog: { noteerVast: async () => ({ ok: true }) } });
   const z = zaken.open({ melder: 'user-1', onderwerp: 'zaak', titel: 'Werkruimte reageert niet' }).zaak;
   const v = await mach.verleen({ zaakId: z.id, mens: 'nadia', capabilities: ['organisatie.stand'],

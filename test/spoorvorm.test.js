@@ -139,6 +139,9 @@ test('8. BESTURINGSPROEF: de referentie haalt vier van vier op de ECHTE boom', (
 test('9. elke rij noemt een BESTAAND bestand en een gevonden ingang, of zegt waarom niet', () => {
   const uit = S.meet();
   assert.equal(uit.rijen.length, 7, 'zeven mechanismen, dezelfde als in NAMENSVORM.json');
+  const service = uit.rijen.find(r => r.mechanisme === 'servicemachtiging');
+  assert.equal(service.ingangGevonden, true, 'de bestaande servicepoort blijft meetbaar na verplaatsing');
+  assert.equal(service.gelezenIn, 'server/kern/service/machtiging-gebruik.js');
   for (const r of uit.rijen) {
     assert.ok(r.bestandenGevonden.length > 0, r.mechanisme + ': geen van de opgegeven bestanden bestaat');
     if (!r.ingangGevonden) {

@@ -44,7 +44,10 @@ app.post('/api/supplier/kitchen/coach', supplierAuth, async (req, res) => {
       });
       const arr = JSON.parse((msg.content[0].text.match(/\[[\s\S]*\]/) || ['[]'])[0]);
       if (Array.isArray(arr) && arr.length) lines = arr.slice(0, 6).map(x => String(x).slice(0, 160));
-    } catch (err) { lines = null; }
+    } catch (err) {
+      if (err.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor dit advies is vervallen.' });
+      lines = null;
+    }
   }
   const ai = !!lines;
   if (!lines) lines = coachRules(s, open, lang);

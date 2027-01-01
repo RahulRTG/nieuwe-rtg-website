@@ -16370,3 +16370,1668 @@ opruiming een eerdere fout maskeert met een onbehandelde fetch-afwijzing.
 De twee PG-tests slagen, inclusief ongewijzigde eenmalige boeking, retries en
 herstart. De precieze oorzaak van de eerdere incidentele fetch-fout blijft
 onbewezen; dit vervangt geen volledige herhaling op de nieuwe kandidaat.
+
+### Servicemachtiging beslist op bevestigde actuele opslag (1 januari 2027)
+
+De bestaande eigenaar gebruikt voor uitgifte, gebruik, tweede handtekening en
+intrekking nu de getypeerde duurzame collectiepoort. De lokale save-mutaties
+verdwijnen. De gebruiksfuncties zijn verplaatst naar machtiging-gebruik; er is
+geen tweede autorisatieregister. Kantoor en AI wachten op de beslissing. De
+kantoorroute controleert na de opslagwacht opnieuw dezelfde sessie en baliezetel
+voordat de operationele leveranciergegevens gelezen of teruggegeven worden.
+
+De eerdere implementatie faalt aantoonbaar op de achterlopende PG-cache. De
+nieuwe proef gebruikt onafhankelijke processen: intrekking blijft na herstart
+gelden, twee werkelijk op het databaseslot wachtende verzoeken laten inzage
+geen eerdere intrekking passeren en een uitgestelde SQL-commitfout geeft geen
+toestemming. Samen met de bestaande eenmalige-codeketen slagen vijf PG-tests.
+69 serviceregressies slagen; de aanvullende JSON-commitfoutproef slaagt ook
+binnen de achttien machtigingstests. De testjournaalfixture kwalificeert niet
+het audittransport. De expliciete grens is de duurzame autorisatiecommit: een
+reeds toegestane verwerking wordt niet achteraf ongedaan gemaakt.
+
+De zaak zelf gebruikt nog de bestaande opslag en levenscyclus. Deze wijziging
+bewijst geen platformbrede intrekking, volledige zaakverwijdering of vrije
+identiteitsinzage. De brede kandidaatvalidatie loopt afzonderlijk op f08d13817;
+haar uitslagen gelden niet automatisch voor deze nieuwere wijziging.
+
+### Bijstand weigert onbepaalbare sessies en andermans afsluiting (1 januari)
+
+De gedeelde standfunctie van zakelijke bijstand weigert ontbrekende of
+onleesbare tijden, een toekomstige start, een omgekeerd of te lang venster,
+onbekende niveaus en onbekende actieve toestanden. Alle bestaande klant- en
+kantoorpoorten die levend toetsen krijgen dezelfde weigering. Afsluiten vraagt
+de werkelijk verbonden medewerker; die kan ook na intrekking nog het verslag
+afronden, zonder opnieuw toegang tot de diagnose te krijgen.
+
+Beide nieuwe negatieve proeven falen op de vorige bron. Na de reparatie slagen
+de achttien kern- en berichttests en de negen bestaande echte HTTP-ketentests.
+De oude vervalfixture had een eindtijd vóór de start; zij gebruikt nu een echt
+verstreken venster van vijf minuten. Geen norm of autorisatie-eis is versoepeld.
+De lokale save-opslag van bijstand en actuele intrekking over onafhankelijke
+processen zijn hiermee nog niet opgelost.
+
+De afzonderlijke brede PG-ronde op f08d13817 is afgerond: alle 113 bestanden
+slagen, inclusief assets-fee-workers. Huis- en registercontroles zijn daar ook
+groen. Dit resultaat kwalificeert geen latere bronwijziging en vervangt geen
+volledige remote CI, browser- en stagingvalidatie.
+
+### Wachtend marketingmodel blijft aan zijn dossierbron gebonden (1 januari)
+
+De bestaande dossiereigenaar levert nu de broncontrole voor de schrijvende
+agents en het afdelingsproza. Iedere dossieropslag krijgt een unieke revisie,
+ook als na verwijderen opnieuw versie 1 ontstaat. De controle vergelijkt ook
+de inhoud en blijft dicht nadat zij een verschil heeft waargenomen. Zij reist
+via de bestaande AI-broncontext mee naar providerpogingen en wordt na wachten
+en binnen de bestaande baliehandeling opnieuw uitgevoerd. Er ontstaat geen
+tweede dossierregister.
+
+Zes proeven falen op de vorige bron: vervangen, wissen en opnieuw aanmaken
+tijdens modelwerk, elk met een antwoord en met een modelfout. Nu slagen alle
+53 gerichte kern-, proza-, schrijver- en HTTP-proeven. Twee extra prozaproeven
+bewaken zowel de modelwacht als de wacht vóór de balieaanpassing. De bestaande
+twee PG-ketens slagen eveneens: gelijktijdig werk op de balie en schrijven op
+een lege database met herstart. Deze PG-proeven bewijzen nog geen verse
+dossierintrekking vanuit een andere servercache. Die bron gebruikt nog de
+bestaande dossieropslag; herstel van oude snapshots blijft afzonderlijk open.
+
+### Brede marketingregressies en twee-server bronproeven (1 januari)
+
+Alle 401 tests uit de 37 marketingbestanden slagen op de vastgelegde bron. De
+bestaande PG-modelproef krijgt twee aanvullende scenario's met positieve
+controle en rechtstreekse databaselezing. Bij de schrijvende agent blokkeert
+de requestcommit de gelijktijdige wijziging van het marketingjournaal (409);
+er komt geen voorstel uit de oude bron bij. Bij afdelingsproza stopt de
+broncontrole het modelantwoord; de eerder vastgelegde opzetten blijven intact.
+Deze twee-serverproeven gebruiken het normale notificatiepad. Vertraagde of
+verloren notificaties zijn hiermee niet zelfstandig gekwalificeerd.
+
+De huiscontrole op 0144c0409 vond één overschrijding: service-kantoor.js was
+10.524 bytes. Herhaalde toelichting is ingekort; geen uitvoerbare code of norm
+is veranderd. De volledige huiscontrole en norm moeten opnieuw afronden.
+
+Een bekende intrekking van AI-bevoegdheid krijgt in de marketingroute nu 403
+met een vaste melding om opnieuw te laden. Een echte technische fout blijft
+500. De PG-proef eist de toegangsweigering én ongewijzigde opgeslagen opzetten.
+
+### CI-terugkoppeling en leerlingpoort (1 januari)
+
+De volledige 113-bestanden-PG-proef op f08d13817 slaagde met een schone
+bronboom; de opvolger bevat 114 bestanden en vereist een nieuwe volledige
+meting. De 79 huisregels slagen op 9141c752d. De eerdere lokale herhaling en
+de brede Experience-a11yproef strandden op schijfgebrek; hun onvolledige
+uitkomsten zijn geen groen bewijs. Norm en volledige CI zijn nog open.
+
+CI op f08d13817 vond twee leerlingregressies: de bestaande bijlesmotor
+weigerde een HTTP-aanroep zonder actuele autorisatiecallback. De leerlingdeur
+bindt nu dezelfde gezinstokenverificatie en leeftijdspas aan de AI-aanroep.
+Intrekking, veranderde rol/geboortedatum, tokenwisseling, vervangen callback
+of een onleesbare bron geven 403 vóór antwoord en geheugenopslag. De
+ongebruikte persoonlijke naam gaat niet meer mee naar de bijlesmotor. Geen
+versoepeling van de centrale poort of tweede identiteitsbron. 27 tests slagen,
+inclusief de bestaande volledige HTTP-ketens en een gecontroleerd wachtende
+modelprovider. Dit kwalificeert nog geen cross-process leerlingintrekking.
+
+De CI-contrastfout op Mijn gegevens betrof het label `Niet vast te stellen`
+bij de versleutelde sociale naam: 2,99:1. De bestaande tekstkleur vervangt
+daar de accentkleur. De echte a11y-scanner meet dit scherm opnieuw in alle
+bestaande toestanden, thema's, telefoonhanden en tablet: nul contrast- en
+structuurfouten; 1291/1291 tekstelementen gewogen. Dit is één scherm, geen
+volledige platform-a11yvrijgave. Elf aanvullende bijles- en gegevenskaarttests
+slagen. Volledige CI, browser- en stagingkwalificatie blijven kandidaatgebonden.
+
+### Kalendergrenzen uit de volledige CI (1 januari)
+
+De nieuwejaarsrun vond naast de privacyregressies drie kalenderafhankelijkheden.
+De btw-keuze werd in de browser uit UTC afgeleid terwijl facturen de huisdatum
+dragen. De bestaande aangifte-eigenaar levert nu het lopende kwartaal aan de
+bestaande lijst-API; het scherm bouwt zijn keuzelijst daarvan en raadt geen
+periode als die bron ontbreekt. De grens 31 december 22:59:59 naar 23:00 UTC
+wordt expliciet getest. De aansluitingstest gebruikt de bestaande huisperiode.
+
+De Move-schermproef liet de manager geen uren aanbieden en veronderstelde dat
+morgen een werkdag is. Zij biedt nu via de echte managerdeur uren aan en eist
+vooraf dat het exacte tijdvak beschikbaar is. De verjaardagenproef vergeleek
+morgen met 1 januari, dat op de CI-dag vandaag was; zij vergelijkt nu morgen
+met overmorgen en blijft beide exacte afstanden en de volgorde eisen. De
+productieregels voor boekbaarheid en verjaardagen blijven gelijk. De 22
+btw-/Move-kern-, HTTP- en browsertests en zes verjaardagentests slagen.
+
+### Métier: naamtoestemming over procesgrenzen (1 januari)
+
+De onafhankelijke tweewerkertest gaf vóór de reparatie de naam terug (200)
+terwijl een ander PostgreSQL-proces de toestemming al had ingetrokken.
+De bestaande bewijs-eigenaar gebruikt nu de getypeerde, duurzame collectiepoort
+voor verlenen, intrekken en beide controles rond het centrale inzagejournaal.
+De laatste controle, kluislezing en lokale audit delen hetzelfde databaseslot
+met intrekking; het antwoord verlaat de eigenaar pas na bevestigde commit.
+Een intrekking die eerst commit blokkeert de inzage. Een al gecommitteerde
+inzage kan niet achteraf worden teruggenomen. Herverlening draagt een nieuwe
+revisie en kan een eerder begonnen aanvraag niet hervatten. De echte naam
+wordt niet naar de operationele collectie gekopieerd.
+
+De bestaande HTTP-routes wachten de commit af. De werkgeversroute bindt de
+bevoegdheidsfunctie aan de oorspronkelijke aanvraag; vervanging tijdens een
+wachtmoment wordt geweigerd. De oude cache dient alleen overzichtsschermen.
+De centrale doelpoort blijft onderdeel van iedere naamvrijgavebeslissing.
+Er is geen tweede toestemmingsregister of permissieve opslagfallback gebouwd.
+
+34 gerichte intrekkings- en auditregressies slagen. De echte PostgreSQL-proef
+controleert de oude cache, herstart, intrekking tijdens audit, herverlening,
+een achter intrekking wachtend verzoek en een op COMMIT falende transactie.
+Kluis en centraal audittransport zijn daarin synthetische fixtures; deze proef
+kwalificeert die voorzieningen niet. De proef is toegevoegd aan de bestaande
+verplichte PostgreSQL-lijst. Volledige CI, browser- en stagingkwalificatie,
+back-upherstel en platformbrede sleutelvoorziening blijven afzonderlijke eisen.
+
+### Werkelijke browserstappen uit CI (1 januari)
+
+Mijn relaties houdt na het wissen van privé-DOM bij afmelden de aanmeldmelding
+zichtbaar; parallelle laadfuncties wissen die melding niet meer. Deelmenu en
+Mijn relaties slagen in de echte browser. De passkeyproef doorloopt nu de
+ontbrekende onboardingvelden en de overeenkomst voordat zij de PIN-knop
+werkelijk aanklikt. De optionele kanaalvraag wordt afgehandeld als de bron
+haar aanbiedt. Métier wacht in zijn schermproef op het vervangen formulier
+na bewaren voordat de volgende invoer wordt ingevuld. Beide schermproeven
+slagen; er wordt geen onboardinglaag verborgen om een klik te laten passeren.
+
+De reisproeven delen één fixture voor aangeboden vakuren via de echte
+managerdeur. Move, Move DS, de reisketen en veilig reizen blijven werkelijke
+boekbaarheid eisen. De Lima-marketingproef vergelijkt het jaar in de
+browserzone, naast het ongewijzigde exacte tijdstip. De gerichte batch had
+30 geslaagde toetsen en één passkey-onboardingfout; die laatste is daarna
+via het volledige schermpad opgelost en opnieuw geslaagd. Dit is geen
+verklaring dat de gehele platformbrowsermatrix al groen is.
+
+### Crashproef gericht op de bedoelde commit (1 januari)
+
+De SQLite-aanvraagherstelproef gebruikt de bestaande RTG_VERRAAD_DOEL-grens
+met mallAanvragen. Zonder dat doel kon sterf-na-commit een achtergrondcommit
+raken voordat de aanvraag werd uitgevoerd. De volledige proef slaagt met
+dit expliciete doel: personeelsintrekking, verloren/gooiende opslag, SIGKILL
+na aanvraagcommit, herstart en herhaling zonder dubbele gevolgen. De helper
+herkent daarnaast een door SIGKILL beëindigd kind tijdens opstarten: hij noemt
+dat niet langer een levend proces of drukte. Een echte kindprocesproef bewijst
+die diagnose. Wachttijden, bestandsrechten en opslaggaranties zijn niet versoepeld.
+
+### Publieke e-mailbevestiging naast de gesloten sessieclient (1 januari)
+
+De volledige CI vond dat Mijn sessies zonder token iedere clientaanroep
+weigerde, ook de bestaande publieke mailwisselbevestiging. Alleen die
+specifieke bewijsroute wordt nu zonder cookies of Authorization aangeroepen.
+De server valideert en verbruikt de eenmalige mailtoken; de privé-sessieclient
+blijft ongewijzigd gesloten. De echte browser bewijst tweede factor aan/uit,
+mailwissel in een nieuwe sessieloze context, succesvolle inlog op het nieuwe
+adres en afwijzing van hergebruik van de link. De sessielijstproef en
+Move-gevolg met expliciet aangeboden uren slagen daarnaast: drie schermproeven.
+
+### AI-bronrevisie en afleiding delen de databasegrens (1 januari)
+
+De volledige PostgreSQL-run op b1dbe48 vond alsnog een schrijver die na een
+wijziging op de andere server 200 gaf en een nieuwe afleiding bewaarde.
+Een geslaagde eerdere tweeserverproef kwalificeerde dus niet iedere volgorde:
+de broncontrole vertrouwde nog op de bezorging van een cacheverversing.
+
+De bestaande marketingbaliepoort neemt nu merkdossiers mee onder hetzelfde
+slot. De dossier-eigenaar leest tijdens die korte transactie de verse werkkopie.
+Een agent leest zijn beginbron onder het slot, laat het model buiten het slot
+werken en controleert de bron opnieuw binnen de transactie die het voorstel
+bewaart. Afdelingsproza gebruikt de bron van zijn eerste vastlegging en dezelfde
+laatste controle, ook wanneer het model terugvalt naar een basisopzet. Er is
+geen tweede slotregister toegevoegd en er blijft geen slot tijdens inference
+vastgehouden.
+
+Drie nieuwe tegenproeven met een bewust achterlopende dossiercache falen vóór
+de reparatie en slagen erna, naast 49 bestaande kern-/schrijver-/prozaproeven.
+De echte tweeserverproef en de lege-database/herstartproef slagen opnieuw.
+De oude ruime verwachting 403/409/500 is aangescherpt tot de daadwerkelijke
+403-weigering. Dit bewijst deze bron- en opslaggrens; het kwalificeert niet
+alle overige AI-bronnen, gastberichten, geheugenlagen of achtergrondprocessen.
+De aansluitende brede regressie over 26 marketingbestanden slaagt 328/328,
+inclusief Werk OS-koppeling, intrekking, accountverwijdering en vernietiging
+van een werkruimte. De volledige eerdere b1dbe48-run blijft rood: 112 van
+114 PostgreSQL-bestanden slaagden; de marketingbronrace is hierboven hersteld,
+de aanvraagcrashproef overschreed haar tijdslimiet en moet opnieuw worden
+gekwalificeerd. Die oude run wordt niet achteraf groen verklaard.
+
+
+### Centrale loggrens en interne tenantondertekenaar (1 januari 2027)
+
+De bestaande logredactor gaf objecten voorbij zijn dieptegrens ongewijzigd
+terug en beschermde geheime velden uitsluitend wanneer ze tekst bevatten.
+Drie synthetische tegenproeven tonen numerieke OTP, samengestelde tokenwaarde
+en diepe wachtwoordwaarde op de oude bron in de uitvoer. Dezelfde eigenaar
+redigeert nu iedere niet-lege geheime veldwaarde en kapt diepe objecten af.
+Console, gestructureerde logger en fouttrackerhaak gebruiken deze grens al;
+er is geen tweede loglaag toegevoegd. De bronobjecten blijven intact.
+
+De technische tenantroute gebruikte voor de ondertekenaar `realNameOf` en
+kopieerde zo een persoonlijke naam naar contract, levensloopbewijs en logs.
+Zij gebruikt nu dezelfde interne `user-<id>` als de bestaande techniek-authority.
+De sessie blijft de bron; `door` uit het verzoek blijft zonder gezag. De proef
+weigert iedere kluislezing en verifieert de vier betrokken kernhandelingen.
+Bestaande historische vermeldingen worden niet zonder migratiebewijs gewijzigd.
+
+Validatie: drie oude rode logproeven zijn groen; 19 gerichte redactietests en
+56 log-/geheimkanarie-/tenantregressies slagen, inclusief echte procesuitvoer
+naar console/logger/fouttracker en daadwerkelijke HTTP-tenantketens. De nieuwe
+uitvoerproef is daarna in het bestaande redactietestbestand geconsolideerd.
+Dit bewijst geen persoonsgegevensvrije willekeurige tekst, historische logs,
+vrije redenvelden, alle auditbronnen of platformbrede productiegeschiktheid.
+De eigen technische schuld vermindert door het verwijderen van twee onveilige
+redactie-uitzonderingen en de onnodige kluislezing. Normen blijven ongewijzigd.
+
+
+De brede vervolgkeuring vond daarnaast drie verouderde afgeleide bestanden
+(bundelindex, taalbewijs, partnerbeeld), twee nog ongemeten nieuwe toetsbestanden
+en één extra bestand vlak onder de omvanggrens. De lange toelichting van de
+bestaande btw-aangiftemodule is ingekort met behoud van bron, correctie- en
+indiengrenzen; de uitvoerbare code is ongewijzigd. De ontbrekende metingen en
+generatoren worden daadwerkelijk uitgevoerd; geen verhoging van de normen.
+
+De twee ontbrekende mutatiemetingen zijn uitgevoerd. De Métier-PG-proef
+weigert een mechanische fout in de opslagmodule; dit is generieke gevoeligheid,
+geen nieuw bewijs van de specifieke autorisatiegrens. De opstartproef werd
+onterecht als HTTP-proef behandeld en overleefde een lege API-respons: zij doet
+geen HTTP-aanroep. De bestaande expliciete bronkoppeling wijst nu naar
+`test/helper.js`; een bronmutatie daar laat haar zakken. Beide bronnen zijn
+na de proef hersteld. De eerdere ongerichte overlever blijft in het lokale
+bewijs bewaard. Geen testuitzondering of normverruiming is toegevoegd.
+
+Op de schone kandidaat `aef14756c580608c0ddad66127b05da207684009`
+slaagt de volledige PostgreSQL-ronde: 115 bestanden, 489 tests, nul fouten en
+nul overgeslagen. De geïsoleerde diensten zijn opgeruimd. Het bewijs blijft
+bij die kandidaat; de latere logprivacywijzigingen zijn afzonderlijk getest.
+De volledige lokale Experience-ronde op `b1dbe48db` is `PROVEN_IN_SCOPE`,
+inclusief 1.557 toegankelijkheidstests. Dit is geen productieautorisatie.
+
+De remote voorcontrole op `aef14756c` wees naast de drie inmiddels vernieuwde
+afgeleide bestanden op 15 extra inline CSS-bytes in Mijn gegevens. Het
+niet-noodzakelijke extra lettergewicht is verwijderd; de contrastrijke
+bestaande tekstkleur blijft behouden. De ontwerpsysteemcontrole slaagt nu
+zonder uitzondering of ruimere erfenisgrens. De nieuwe schermmeting
+controleert alle 1.291 zichtbare tekstelementen en vindt geen structuur-,
+contrast- of raakvlakfouten. Eerdere volledige uitslagen worden niet op de
+gewijzigde bron overgeschreven.
+
+### AI-bronbevoegdheid buiten HTTP (1 januari 2027)
+
+De bestaande providerwacht liet zonder verzoekcontext iedere aanroep door.
+Drie directe tegenproeven en loopbackproeven bij de vier modelclients tonen
+het gat. Dezelfde wacht vereist nu ook bij achtergrondwerk een expliciete
+broncontrole. Geen context, alleen een IP of een leeg verzoek verleent geen
+modelrecht. De bestaande `metBroncontrole` bindt toestemming aan de bron;
+zij vervangt geen HTTP-controle. Intrekking, callbackvervanging en gesloten
+verzoeken blijven ook tijdens wachtrijen, streaming en uitwijking afgedwongen.
+
+De synthetische transport- en domeinproeven geven hun eigen testbron nu
+expliciet toestemming. De echte HTTP-proeven houden hun bestaande sessiepad;
+de geïsoleerde PostgreSQL-bijlesproef verklaart haar synthetische leerlingbron
+via dezelfde contextmiddleware. Geen runtime-aanroeper krijgt automatisch
+publieke status, een fictieve sessie of een algemene achtergrondvrijstelling.
+Scripts en taken zonder aangesloten bron-eigenaar worden geweigerd totdat
+die bevoegdheid is aangesloten. Dit is een functionele beperking, geen bewijs
+dat alle bestaande achtergrondtaken al zijn gekwalificeerd.
+
+De gerichte controles tonen geen providerverzending zonder bron, behoud van
+transport-/kosten-/wachtrijgedrag met toegestane synthetische bron, en behoud
+van wis- en intrekkingsgrenzen. De echte PostgreSQL-bijlesproef slaagt inclusief
+wissen vanuit een onafhankelijk Node-proces. De volledige capabilitycontracten,
+doelbinding van alle contextbouwers, achtergrondtaakregistratie en onafhankelijke
+productiekwalificatie blijven open. CURE vermindert hier schuld door één
+permissieve uitzondering bij de bestaande eigenaar weg te nemen; geen nieuwe
+beveiligingslaag, ruimere norm of parallelle contact-/identiteitsimplementatie.
+
+De gezamenlijke AI-vervolgselectie slaagt: 690 tests, zonder fouten of skips;
+de afzonderlijke PostgreSQL-bijlesproef slaagt 5/5. De remote kandidaat
+`def6f15c2` slaagt voor huisregels en ontwerp, maar faalt op twee registerproeven.
+Het verouderde btw-commentaarcitaat is vervangen door de actuele kop, met
+behoud van de eis dat proza nooit als uitvoerbare projectie telt. De verklaarde
+spoorvormbron volgt nu de werkelijk verplaatste servicemachtigingsfunctie;
+een ontbrekende meetingang wordt niet als verbetering geregistreerd.
+
+### Technische AI en onboarding behouden hun actuele beheergrens (1 januari 2027)
+
+Technische sessies leverden geen controle aan de centrale AI-wacht. Met de
+controle aangesloten toonden drie echte HTTP-tegenproeven een tweede fout:
+na logout gaf Boardroom-AI, moderniseren of onboarding nog een terugvalantwoord.
+De bestaande technische poort controleert nu opnieuw hetzelfde account, token
+en toegangsrecht; eigenaar-only voegt de actuele eigenaareis toe. De bestaande
+AI-wacht erkent deze controle naast de andere sessiebronnen.
+
+De model- en regelpaden controleren vóór uitvoer en opslag opnieuw. Een
+intrekkingsfout wordt nooit een aanleiding om lokale beheerwijzigingen toe
+te passen. De gewone onboardingroutes binden bovendien eigenaar- of managerrecht
+via de bestaande broncontrole, ook wanneer de onderliggende sessie geldig blijft.
+Moderniseringsvoorstellen bewaren de bestaande interne actor-ID in plaats van
+een gekopieerde kluisnaam. Historische vermeldingen worden hiermee niet gewist.
+
+Validatie: drie HTTP-modelpaden weigeren na werkelijk logout met 403, zonder
+naam/antwoord of nieuwe beheeropslag; de controle leest daadwerkelijk de
+beschermde beheerstand. Acht route/kernproeven combineren actuele/ingetrokken
+beheerrechten met geslaagd/mislukt modelantwoord. De oude route faalt op de
+vier intrekkingsgevallen. Alle 134 gerichte provider-, techniek-, Boardroom-,
+onboarding- en leeszuiverheidsregressies slagen zonder skips. Dit kwalificeert
+lokale actuele bevoegdheid en deze aangesloten paden, niet alle technische
+handelingen, alle PostgreSQL-processen, gewijzigde bronconfiguraties tijdens
+modelwachten of platformbrede productiegeschiktheid. Bestaande commentaren zijn
+beknopt met behoud van hun veiligheidsgrenzen; geen ruimere omvangnorm.
+
+### AI-intakevoorstellen respecteren tussentijdse configuratiewijzigingen (1 januari 2027)
+
+De bestaande onboardingbeheerder vergelijkt vóór toepassing van een AI- of
+terugvalvoorstel de actuele velden en contractinhoud/-versie met de gelezen bron.
+Een gewijzigde bron geeft HTTP 409 via de eigenaar-, leverancier- en
+boardroomroute; een ingetrokken bevoegdheid blijft eerst HTTP 403 geven. Er is
+geen automatische samenvoeging van intakevereisten of contractvoorwaarden.
+De vluchtige standaardtijd bij een nog niet opgeslagen scope geldt niet als
+inhoudelijke wijziging; lezen initialiseert nog steeds geen opslag.
+
+Bewijs: 24 combinaties van eigenaar/manager, actuele/ingetrokken rechten,
+modelantwoord/modelstoring en ongewijzigde/gewijzigde velden/gewijzigd contract.
+Acht bronconflicten falen op de vorige implementatie. Na herstel slagen alle
+150 gerichte techniek-, boardroom-, onboarding-, lees- en AI-intrekkingsproeven,
+met een echte HTTP/modelketen als positieve controle. De lokale vergelijking en
+synchrone schrijver bewijzen nog geen serialisatie tussen PostgreSQL-processen;
+daarvoor blijft een duurzame transactie op actuele bron en bevoegdheid vereist.
+
+### Boardroom-persoonslabels verlaten de naamkluis (1 januari 2027)
+
+Technische persoonschakelaars gebruiken de bestaande codenaam en interne
+accountsleutel. Zoeken via interne sleutel, login en codenaam ontsleutelt niet
+langer de persoonlijke naam; ook het overzicht van beperkingen gebruikt deze
+labels. Ontbreekt een codenaam, dan verschijnt de interne sleutel. De beheerder
+behoudt de eigen profielnaam. Dit verandert geen verificatie- of wettelijke
+identiteitsverwerking en is geen bewijs voor alle overige naamlezers.
+
+De nieuwe regressie faalt op de oude naamvrijgave en controleert alle drie
+zoekwegen, het overzicht en de ontbrekende codenaam, inclusief nul kluislezingen
+voor het doelaccount. De 151 techniek-, boardroom-, onboarding- en
+AI-intrekkingsregressies slagen, inclusief bestaande HTTP-persoonschakelaars.
+
+### Technische meldingen en besluiten gebruiken de bestaande actor (1 januari 2027)
+
+De alarmzelfproef, besluiten van De Wacht en betaalproviderregie nemen de actor
+uit de door techAuth gevulde identiteitsenvelop. Deze acht routepaden lezen geen
+persoonlijke kluisnaam meer voor een operationeel spoor. Dit ruimt drie lokale
+naamresolvers op; er is geen nieuwe identiteitstabel. De regressie toont eerst
+acht persoonlijke naamwaarden op de oude code, daarna uitsluitend de bewezen
+interne actor en nul kluislezingen. De 47 techniek-/alarm-/wachtproeven en 21
+betaalregie-/techniek-HTTP-regressies slagen. Historische sporen en overige
+naamlezers zijn hiermee niet opgeschoond.
+
+De volledige voorcontrole op kandidaat 00db561d7 vond daarnaast twee losse
+Authorization-lezers in de nieuwe technische AI-aanvraagbinding. De tokenlezing
+staat nu eenmaal naast de bestaande verifier en wordt door zowel authenticatie
+als aanvraagbinding gebruikt. De regel blijft ongewijzigd; er is geen uitzondering
+toegevoegd. De 96 techniek-, Boardroom- en AI-intrekkingsproeven slagen na deze
+consolidatie, waaronder echte modelaanroepen en afmelding tijdens wachten.
+De volledige huisregelcontrole moet deze volgende kandidaat nog bevestigen.
+
+### SSO-beheer en technische papierantwoorden registreren interne actoren (1 januari 2027)
+
+De bestaande identiteitsenvelop levert nu ook de actor voor SSO-beheerlogs en
+voor technische papierantwoorden. Twee lokale kluisnaamresolvers vervallen.
+De antwoordinhoud en eigenaarspoorten blijven bij dezelfde modules.
+
+De twee nieuwe HTTP-proeven falen op de oude code met een persoonlijke naam
+als actor. De SSO-proef vangt de werkelijk geschreven standaarduitvoer van het
+serverproces op; de papierproef leest het nieuwste opgeslagen spoor terug.
+Alle 34 SSO-, passkey- en papierregressies slagen na herstel. De eerste
+proefinrichting gebruikte ten onrechte stdout als pipe en vervolgens een
+wrapperbestand in de datamap; die mislukte proeflogs zijn geen inhoudelijk
+negatief bewijs. De uiteindelijke proef scheidt wrapper/log en database en
+behoudt de bestaande weigering van een onvolledige SQLite-opslag.
+
+Dit sluit nog niet alle technische persoonsgegevens: functieaanvragen,
+eigendomsoverdracht en toegangsoverzichten hebben afzonderlijke naam-/adres-
+lezers. Eigen profielweergave en geadresseerde communicatie hebben bovendien
+een ander doel dan het operationele auteursveld en worden niet gelijkgesteld.
+
+### Centrale leden-AI leest alleen pseudonieme profielvelden (1 januari 2027)
+
+De bestaande accountprofielmodule levert nu een beperkte projectie voor
+codenaam en lidmaatschapsdatum. De centrale AI-prompt gebruikt die projectie;
+het volledige, geautoriseerde eigen profiel hergebruikt dezelfde datumweergave.
+Er is geen nieuwe identiteitstabel of kluis toegevoegd.
+
+De nieuwe gedragsproef faalt op de oude prompt doordat naam, e-mail en telefoon
+alle drie worden ontsleuteld voordat twee velden worden gekozen. Na herstel
+zijn er nul kluislezingen, met behoud van de juiste codenaam en datum. Het
+volledige eigen profiel blijft beschikbaar. Alle 48 account-, prompt-,
+AI-router- en HTTP-contextbesmettingsproeven slagen. Dit bewijst deze centrale
+samensteller, niet de inhoudelijke kwalificatie van alle AI-contexten.
+
+### Functie-assistent respecteert intrekking ook bij terugval (1 januari 2027)
+
+De technische functie-assistent gebruikt de bestaande bevoegdheidswacht voor
+modelwerk en vóór uitlevering. Een ingetrokken bevoegdheid wordt niet meer
+omgezet in een ingebouwd voorstel. Gewone modelstoringen houden hun bestaande
+lokale terugval zolang de oorspronkelijke beheerbevoegdheid geldig blijft.
+Functieaanvragen bewaren de actor uit dezelfde bewezen identiteitsenvelop;
+de naamkluis wordt niet meer voor dat auteursveld geopend.
+
+De oude code levert in de echte HTTP-proef na logout nog 200 in plaats van 403.
+Twee aanvullende gevallen tonen hetzelfde gat bij modelantwoord en modelstoring;
+de opgeslagen aanvraag bevat op de oude code een persoonlijke naam. Na herstel
+slagen alle 107 techniek-, Boardroom- en AI-intrekkingsregressies. De negatieve
+run heeft daarnaast een afgeleide fout door een eerder afgebroken aanvraagtest
+en een falende oudertest; die zijn geen extra onafhankelijke privacybevindingen.
+Dit bewijs gaat over de aangesloten technische routes en is geen bewijs voor
+alle AI-contexten of gelijktijdige PostgreSQL-autoriteitswijzigingen.
+
+### Actuele intrekking na overdracht van PostgreSQL naar Redis (1 januari 2027)
+
+De bestaande gedeelde hercontrole leest nu zowel de pending PostgreSQL-outbox
+als de bevestigde Redis-intrekking. De Redis-bus leest uitsluitend de gevraagde
+tokenvinger en sessie-id in één MGET; hij scant niet alle credentials. Een
+verdwenen outboxrij is daardoor geen bewijs dat een credential nog geldig is.
+De interne sessiereferentie gebruikt deze hercontrole ook bij Redis zonder PG.
+Dit voegt geen intrekkingsregister, credential of cryptografisch algoritme toe.
+
+De proef met een afzonderlijk Node-proces, echte PostgreSQL en echte Redis
+schakelt alleen de snelle notificatieaflevering uit. De schrijver bewaart en
+publiceert via de bestaande route en voltooit de PG-outbox. De ontvanger ziet
+op de oude code zowel token- als sessie-intrekking niet; na herstel wel. Ook een
+onleesbaar record en JSON-null worden geweigerd, terwijl Redis-nil een werkelijk
+ontbrekende sleutel blijft. Misvormde of verkeerd gerichte PG-resultaten en een
+bronwissel tijdens lezen geven geen geldig oordeel. Alle zes infrastructuur-
+proeven en 29 afzonderlijke unitregressies slagen zonder skips.
+
+De eerste unitfixture miste de publish-methode en koppelde daardoor geen bus;
+het negatieve bewijs is herhaald met aantoonbaar gekoppelde, gereede bron.
+Een gecombineerde proefinrichting gaf pure unitfixtures ten onrechte de echte
+PG-/Redis-omgeving mee; de definitieve runner scheidt die omgevingen. Deze
+mislukte inrichtingsruns zijn geen aanvullend beveiligingsbewijs.
+
+De garantie geldt aan de gerichte leesgrens. Dit bewijst niet dat iedere
+AI-samensteller deze asynchrone hercontrole al vóór uitlevering aanroept, en
+vervangt geen actuele rol-, doel-, bronrevisie- of commitcontrole. Die aansluiting
+blijft afzonderlijk te kwalificeren; herstel uit backups blijft eveneens open.
+
+### AI-aanroepen lezen de actuele gedeelde sessiebron (1 januari 2027)
+
+De leden- en technische auth-eigenaar binden hun oorspronkelijke accountsessie
+nu aan de bestaande interne sessiereferentie. De AI-bevoegdheidswacht bewaart
+ook de identiteit van die asynchrone hercontrole. Wegnemen, vervangen, een
+onbekend antwoord of een storing sluit de lopende aanvraag blijvend.
+
+De bestaande provideradapters wachten op hercontrole vóór verzending en retries
+en vóór uitlevering, ook na een transportfout. De orchestrator hercontroleert
+vóór provideruitwijk. Streaming verwerkt regels sequentieel met tegendruk en
+leest de bron vóór ieder volgend tekststuk. Een verlopen transport levert na
+een trage controle geen laat stuk alsnog af. De technische functie-assistent
+gebruikt de hercontrole ook bij zijn lokale terugval. Er is geen nieuw
+sessieregister of parallel autorisatiesysteem toegevoegd.
+
+Tien negatieve providerproeven falen op de oude code met een achterlopende
+lokale cache. De eerste LocalAI-fixture miste een modelnaam; de negatieve ronde
+is daarom herhaald met expliciete synthetische providerconfiguratie. Na herstel
+slagen 129 provider-, queue-, stream- en AI-intrekkingsproeven, 106 autorisatie-
+en technische regressies en 29 transport-/TLS-/ledencontextproeven. Deze reeksen
+overlappen en worden niet opgeteld tot één platformscore.
+
+De echte HTTP-proef draait twee serverprocessen, met PostgreSQL en eenmaal met
+en eenmaal zonder Redis. B ontvangt bewust geen snelle intrekkingsmelding.
+Voor zowel de leden-AI als de technische assistent wordt op A uitgelogd terwijl
+B op een model wacht, met zowel een modelantwoord als een modelstoring. Alle
+acht scenario's worden geweigerd. De meetwrapper voert de echte hercontrole
+uit en bewijst dat de lokale cache daarvoor nog geldig was. De oude operationele
+aansluiting geeft in dezelfde technische proef nog 200 in plaats van 403.
+
+Dit bewijst actuele sessie-intrekking voor de aangesloten leden-/techniekweg.
+Andere bevoegdheidseigenaren zonder asynchrone broncontrole, wijzigingen van
+rollen of doeltoestemming, bronrevisies en afgeleide opslag hebben hun eigen
+bewijs nodig. Deze sessiegrens vervangt die controles niet en kwalificeert
+niet automatisch alle capabilities of AI-geheugenlagen.
+
+### Vertaalpoort en vrije berichten (1 januari 2027)
+
+De afzonderlijke AI-poort voor onder meer `/api/translate` bindt echte accounts
+nu aan dezelfde gedeelde sessiereferentie als de ledenpoort. Intrekking tijdens
+het modelverzoek blijft een weigering en wordt niet meer door de vertaalmotor
+of deze HTTP-route als een geslaagde terugval behandeld. De openbare lokale
+woordenboekroute blijft zonder account beschikbaar.
+
+De procesbrede cache voor vrije berichtteksten is verwijderd. Zij had geen
+persoons-, doel-, intrekkings- of bewaartermijngrens: een volgende aanroeper kon
+via dezelfde brontekst een eerder modelantwoord terugkrijgen, ook met AI uit
+voor dat verzoek. Vrije vertalingen blijven nu binnen hun verwerking. De
+bestaande expliciete UI-kast blijft eigenaar van toegelaten interfacevertalingen;
+ook het lezen daarvan toetst de bronselectie. Dit is geen verwijderbewijs voor
+historische afleidingen in andere opslag of externe modelproviders.
+
+Vier gerichte negatieve proeven faalden vóór de reparatie en slagen erna.
+De definitieve gecombineerde regressiereeks slaagt met 135 tests zonder skips,
+inclusief de ledenpoort en de geweigerde UI-kastlezing.
+De echte tweeserverproef omvat nu techniek, leden-AI en vertaling, telkens met
+modelantwoord en modelstoring, met én zonder Redis: twee tests, twaalf scenario's.
+Alle scenario's meten eerst een nog geldige lokale cache en vervolgens een
+weigering door de gedeelde bron. Alleen de oude vertaalpoort terugplaatsen laat
+in beide infrastructuurstanden het vertaalantwoord ten onrechte met HTTP 200
+terugkomen waar 403 is vereist. Deze bewijzen staan onder
+`.release/platform-identiteit/ai-vertaal-*.log` en vervangen geen volledige CI.
+
+CURE: schuldreductie sluit deze sessie- en afleidingsgaten; consolidatie houdt de
+bestaande accountcontrole en UI-kast aan; retirement verwijdert de gedeelde
+vrije-berichtencache. De ledenpoort kreeg alleen kortere, actuele toelichting
+na een omvangregressie (212 tegenover norm 211); de norm is niet aangepast.
+Andere bevoegdheidseigenaren, alle capabilitycontracten, historische verwijdering,
+backupherstel en volledige productie-infrastructuur blijven afzonderlijk te bewijzen.
+
+### Office-advies stopt na intrekking van de eigenaarsessie (1 januari 2027)
+
+De bestaande `officeAuthority` bindt directe eigenaarsaccounts aan de gedeelde
+accountsessiereferentie. Kameradvies en Office-boardroomadvies controleren de
+bestaande AI-wacht vóór verwerking en vóór uitlevering, ook als de advieslaag
+zonder model een lokale terugval maakt. Intrekkingsfouten worden in de advieslaag
+niet meer opgevangen om daarna opnieuw een model of lokale cijfers te leveren.
+De HTTP-routes antwoorden dan met 403 zonder adviesinhoud.
+
+De echte tweeserverproef omvat nu vijf routes: techniek, leden-AI, vertaling,
+kantoorkamer en Office-boardroom. Elke route is gemeten met modelantwoord en
+modelstoring, met en zonder Redis: twee tests, twintig scenario's. De lokale
+cache is aantoonbaar nog geldig vóór de gedeelde hercontrole. Beide oude
+infrastructuurproeven geven bij kameradvies ten onrechte 200; de nieuwe weigeren.
+Een afzonderlijke unitproef toont de ontbrekende gedeelde eigenaarcontrole aan.
+De twee adviesfuncties weigeren intrekking zonder tweede modelpoging; beide
+negatieve proeven falen op de oorspronkelijke advieslaag. De gecombineerde
+kantoor-, werkplek-, identiteits- en AI-reeks slaagt met 127 tests zonder skips;
+de twee aanvullende terugvalproeven zijn daarnaast uitgevoerd.
+
+CURE: schuldreductie sluit uitlevering na intrekking voor deze eigenaarbron;
+consolidatie gebruikt de bestaande accountreferentie, Office-poort en AI-wacht;
+retirement behoudt het noodzakelijke lokale advies bij gewone modeluitval maar
+verwijdert terugval na expliciet ingetrokken bevoegdheid. Gedeelde kantoorsessies,
+procesoverschrijdende rolwijzigingen en overige advies-/geheugenroutes zijn niet
+met deze eigenaarsessieproef gekwalificeerd. Geen uitbreiding van productieclaims.
+
+### Werksessies en keukenafleidingen respecteren gedeelde intrekking (1 januari 2027)
+
+De bestaande kantoor- en leverancierspoorten binden hun AI-bevoegdheid aan de
+oorspronkelijke sessie-id en herlezen de bestaande gedeelde token-/sessiebron.
+De recepten- en gerechtenkennisroutes stoppen bij ingetrokken AI-bevoegdheid
+met 403, vóór lokale terugval, opslag en audit. Gewone modeluitval behoudt
+de bestaande lokale werkmodus. Er is geen tweede intrekkingsregister.
+
+Vier negatieve poortproeven tonen ontbrekende herlezing en gewijzigde sessie-id;
+twee negatieve keukenproeven tonen ongewenste terugval en opslag. De gecombineerde
+regressiereeks slaagt met 168 tests zonder skips. De echte tweeserverproef
+omvat kantoorrecords, leveranciersmarketing, recepten en gerechtenkennis,
+telkens met modelantwoord en modelstoring, met en zonder Redis: twee tests,
+zestien scenario's, zonder skips. Snelle notificaties zijn onderdrukt; de
+gedeelde herlezing meet de overgang vanuit een nog geldige lokale cache.
+Marketingconcepten en het menu blijven na de ingetrokken aanvraag ongewijzigd.
+
+De oude kantoorpoort levert in de negatieve infrastructuurproef ten onrechte
+200. Met alleen de oude keukenroutes teruggeplaatst levert de receptenroute
+opnieuw 200 in plaats van 403. Marketing had al een aanvullende opslagcontrole;
+de extra gedeelde herlezing is daar niet de enige beschermingsgrens. Een eerste
+keukenproef las de verkeerde toestandssleutel; die testopstelling is hersteld
+en geldt niet als bewijs van een productfout. Originele logs blijven bewaard
+onder `.release/platform-identiteit/werksessie-*.log`.
+
+CURE: schuldreductie verbindt deze recordsessies aan de bestaande actuele
+AI-wacht; consolidatie hergebruikt de gedeelde intreksignaalbron; retirement
+verwijdert terugval na intrekking. Deze proeven kwalificeren token-/sessie-
+intrekking, niet alle procesoverschrijdende rolwijzigingen, gelijktijdige
+menuwijzigingen of de overige AI-contexten. Productievrijgave blijft gesloten.
+
+### Horecaterugval stopt na ingetrokken AI-bevoegdheid (1 januari 2027)
+
+Vijf aanvullende routes weigeren expliciete AI-intrekking vóór lokale terugval:
+allergie-alternatieven, event-MEP, dagelijkse MEP, draaiboeken en keukencoaching.
+De negatieve routeproeven geven vóór de correctie alle vijf HTTP 200; erna
+volgt 403 zonder opslag, audit, synchronisatie, coachcache of inkoopvoorstel.
+De volledige leveranciersdata blijft in deze proeven ongewijzigd. De bestaande
+horeca- en modelvrije regressiereeks slaagt met 53 tests zonder skips.
+
+CURE: schuldreductie sluit deze vijf foutpaden; consolidatie gebruikt het
+bestaande intrekkingsfoutcontract; retirement verwijdert uitsluitend terugval
+na intrekking. Gewone modeluitval behoudt lokale werkbaarheid. Dit is gericht
+routebewijs, geen aanvullende tweeserverproef of volledige AI-kwalificatie.
+
+### Doelpoortdiagnostiek blijft categoriegebonden (1 januari 2027)
+
+Onbekende doel- en gegevenwaarden worden niet langer letterlijk opgenomen in
+weigeringen en metertellers. Alleen bestaande registercategorieën en vaste
+onbekendcategorieën blijven zichtbaar. Daardoor kan vrije invoer geen steeds
+groeiende lijst met persoonsgegevens in de procesmeter vormen. Twee negatieve
+proeven tonen de eerdere blootstelling en lijstgroei; de doelmatrix en de
+operationele gegevenspoort slagen daarna samen met 26 tests zonder skips.
+
+CURE: schuldreductie begrenst deze diagnostiek; consolidatie gebruikt de
+bestaande doelen- en gegevenssoortenregisters; retirement verwijdert vrije
+invoer uit foutmeldingen en meters. Dit verandert geen grondslag, toestemming
+of autorisatieregel en kwalificeert geen andere log- of analyticsopslag.
+
+### Kluisinzage herleest gedeelde sessie vóór ontsleuteling (1 januari 2027)
+
+De bestaande naam-inzagefunctie controleert de Office-sessie nu via de gedeelde
+ververscallback vóór zoeken, na zoeken en na het duurzame inzagejournaal. De
+oorspronkelijke callback blijft aan de aanvraag gebonden. Ontbrekende, vervangen,
+negatieve of falende broncontrole weigert zonder naam of e-mail te ontsleutelen.
+Het tijdelijke zware recht en de controle op herverlening blijven gelden.
+
+Twaalf negatieve proeven tonen het gat met een nog geldige lokale cache in
+drie fasen. De gewijzigde zware-rechten-, audit-, HTTP-kantoor- en kluispoortreeks
+slaagt met 67 tests zonder skips. De echte tweeserverproef pauzeert de opzoeking
+of het journaal op B en meldt af op A, met onderdrukte snelle notificaties:
+twee tests, vier scenario's, met en zonder Redis. Alle scenario's weigeren;
+de lokale cache is aantoonbaar nog geldig vóór de gedeelde herlezing. Alleen
+de oude inzagefunctie terugplaatsen levert weer 200 waar 403 is vereist, in
+beide infrastructuurstanden. De oorspronkelijke negatieve logs blijven bewaard.
+
+CURE: schuldreductie sluit deze sessiegrens; consolidatie gebruikt dezelfde
+Office-authority en accountreferentie; retirement verwijdert kluisinzage zonder
+gedeelde herlezing. Dit kwalificeert geen procesoverschrijdende wijziging van
+zware rechten of binding van een inzage aan een concrete zaak en verwerkingsdoel.
+
+### CI-fixture voor Fluister gebruikt expliciet sessiegezag (1 januari 2027)
+
+Remote CI op fce830182 vond een directe routeproef zonder bevoegdheidscontext
+in `pestgrens.test.js`. Dezelfde fout is lokaal gereproduceerd. De fixture
+gebruikt nu de bestaande AI-context met expliciete synthetische sessiecontrole,
+en toetst eerst dat een negatieve bevoegdheid geen uitvoering start. De vijf
+verdachte beurten en de toegestane vervolgvraag houden hun oorspronkelijke
+asserties. Samen met de AI-intrekkingsreeks slagen 100 tests zonder skips.
+
+CURE: schuldreductie herstelt de onvolledige testopstelling; consolidatie gebruikt
+de productiecontext; retirement verwijdert impliciet gezag uit de fixture.
+Er is geen productiepoort, norm, timeout of inhoudelijke assertie versoepeld.
+De afzonderlijke remote containerfout was een Docker Hub HTTP 502; die blijft
+een mislukte job totdat een echte containerbouw opnieuw is geslaagd.
+
+### Procesopruiming herleest een verdwenen groepsleider (1 januari 2027)
+
+De volledige voorbereiding op 3d720a3f3 stopte in de Slotsuite-onderbrekingsproef
+met een onzekere procesidentiteit. De losse herproef slaagde; die uitslag wist
+de mislukte volledige ronde niet. Broninspectie en twee deterministische
+negatieve proeven tonen een concrete race: de leider kan verdwijnen tussen
+de groepslijst en de afzonderlijke starttijdlezing, ook als een kind nog leeft.
+
+De bestaande groepscontrole leest bij uitsluitend een ontbrekende actuele
+starttijd één keer de volledige groep opnieuw. Ontbrekende oorspronkelijke
+startbinding, blijvende onzekerheid en een andere startidentiteit blijven
+weigeren zonder signaal en behouden het slot. De 40 proces-/slotregressies
+en de echte onderbrekingsproef slagen. Geen timeout of beveiligingsnorm is
+verruimd. Dit is bewijs van het beschreven racepad, geen reconstructie van
+elke tijdelijke procesmeting uit de eerdere mislukte ronde.
+
+CURE: schuldreductie voorkomt een verouderd opruimoordeel; consolidatie houdt
+de bestaande groeps- en starttijdcontrole; retirement verwijdert uitsluitend
+het verouderde lijstresultaat wanneer een verse controle de groep kwalificeert.
+
+### 1 januari 2027 — aanvullende AI-bronverversing behouden
+
+`ai-context` bindt nu ook de verversingscallback van aanvullende broncontroles.
+Geneste controles behouden die callback en controleren de oorspronkelijke
+functie vóór en na het wachten; onbekende uitslagen, storingen en vervanging
+sluiten de aanroep. Het merkdossier leest zijn bestaande balieslot opnieuw.
+De marketingschrijver vraagt die actuele controle vóór modelwerk, na het
+antwoord en vóór een terugval bij een gewone modelstoring. De synchrone
+commitcontrole onder hetzelfde balieslot blijft bestaan.
+
+Bewijs: acht nieuwe bronproeven falen op de oude contextpoort; drie nieuwe
+merkdossierproeven falen zonder de operationele aansluiting. De gezamenlijke
+reeks slaagt met 142 tests, inclusief vier extra onzekerheids-/wachtvarianten.
+De bredere AI- en marketingreeks slaagt met 545 tests zonder skips.
+Twee bestaande echte PostgreSQL-marketingproeven slagen; hun instrumentatie
+controleert nu ook dat ingetrokken antwoorden de providergrens niet passeren.
+Dezelfde PostgreSQL-proef blijft echter groen met alleen de oude contextpoort:
+andere bestaande controles sluiten daar ook. Dat is regressiebewijs, geen
+zelfstandig causaal bewijs voor deze wijziging. Alle data zijn synthetisch.
+
+CURE: schuldreductie verwijdert verloren bronverversing; consolidatie gebruikt
+`ai-context`, de dossierhouder en het bestaande balieslot; retirement vervangt
+de lokale controleaanname bij modelwerk zonder een tweede autorisatielaag.
+Niet alle achtergrondbronnen hebben hiermee een gedeelde controle, en dit
+kwalificeert geen doelbinding, bewaartermijn of alle AI-contexten. De extra
+bronlezingen zijn geen nieuwe schrijfhandelingen; de balieproef onderscheidt
+lezingen van vastgelegde wijzigingen en behoudt haar journaalcontrole.
+
+### 1 januari 2027 — School en leerlingbijles lezen gedeeld gezag
+
+De bestaande Foundation-bron ververst via `db.verversVerzoekCollectie` en
+beoordeelt klas- en profielgezag buiten de mogelijk oude verzoekkopie. De
+commitbasis blijft gebonden. Profielhelpers krijgen alleen een losse kopie van
+het betrokken gezin, zodat hun bestaande normalisatie geen gedeelde bron
+verandert. School en de leerlingdeur behouden hun bestaande tokens, rollen,
+leeftijdsbesluiten en afmeldroute. De bijlesmotor hercontroleert ook bij een
+herhaald antwoord, na modelwacht en vóór opslag of een lokale terugval.
+
+Bewijs: de eerste tien School-bronproeven falen zonder herlezing (acht
+weigeringen en twee positieve leescontroles); twee aanvullende bijlesvarianten
+geven op de oude motor HTTP 200 in plaats van 403. De gerichte reeks slaagt
+met 41 tests. Twee echte servers op PostgreSQL bewijzen beide bijlesingangen:
+eerst een geldig modelantwoord, daarna intrekking op A tijdens modelwacht op B,
+HTTP 403 en geen nieuwe gesprekbeurten. B verwerkt bewust geen notificaties en
+pollt niet tijdens de proef. Herstel van alleen de oude School-poort respectievelijk
+leerlingdeur maakt de bijbehorende proef rood met HTTP 200. Beide bronbestanden
+zijn na die mutatieproeven teruggezet. Dit toetst geen alle-routesclaim.
+
+De eerste tweeserverfixture deelde alleen de database, niet de sleutel voor
+sessieverificatie, en weigerde daardoor al de positieve controle. De gecorrigeerde
+fixture gebruikt één tijdelijke testsleutel voor beide servers. Een eerdere
+proef met notificaties bleef ook op de oude poort groen en geldt daarom niet
+als causaal bewijs voor de nieuwe herlezing. Productierechten zijn niet versoepeld.
+
+CURE: schuldreductie vervangt lokale gezagsaannames; consolidatie gebruikt de
+bestaande Foundation-poorten, verzoekbron en bijlesmotor; retirement verwijdert
+geen profielen of opgeslagen gesprekken. Accountplicht over meerdere processen,
+alle Schoolrollen, alle gezinsroutes, contextdoelen en bewaartermijnen blijven
+apart te kwalificeren. Deze wijziging is geen volledige School- of platformvrijgave.
+
+Aanvullende verificatie: 404 School-, bijles- en Foundation-regressies slagen
+zonder skips. Drie nieuwe proeven tonen dat de leerlingdeur ook een eerdere
+bronherlezing moet behouden: intrekking, storing en vervanging gaven eerst
+HTTP 200, na herstel HTTP 403 zonder gesprekopslag. De gerichte herproef
+slaagt met 34 tests. De normale mutatiemotor meet beide nieuwe testbestanden
+als gevoelig, ook de PostgreSQL-proef met open toegangsdeuren. De afzonderlijke
+oude-bronproeven hierboven blijven het causale bewijs voor intrekking.
+
+### 1 januari 2027 — Gegevensuitvoer herleest gedeeld sessiegezag
+
+De bestaande consentmodule bindt voor persoonlijke uitvoer de oorspronkelijke
+bevoegdheidsfunctie en haar gedeelde herlezing. Onbekend, ontbrekend, vervangen,
+ingetrokken of onbereikbaar gezag sluit de aanvraag blijvend. De zeven bestaande
+identiteitsbronhouders blijven eigenaar; vóór en na hun lezingen wordt opnieuw
+getoetst. De HTTP-export bewaakt bovendien de oorspronkelijke sessie en de grens
+vóór uitlevering. Demo-personas krijgen alleen hun bestaande lokale controle als
+herlezing; accountverzoeken gebruiken uitsluitend de accounteigenaar en de
+bestaande duurzame intrekkingsbron. Dit voegt geen toestemmingsregister toe.
+
+Bewijs: zeven nieuwe bronproeven falen op de vorige uitvoer. De gerichte
+contextreeks slaagt met 23 tests; de brede privacy-, consent-, gegevens- en
+verwijderingsreeks met 444 tests, zonder skips. Twee echte servers bewijzen
+intrekking tijdens een bronlezing en na samenstelling vóór HTTP-uitlevering,
+met en zonder Redis. Alle vier scenario's weigeren met 401 zonder dossier.
+De vorige bron- en routecode geeft in dezelfde proef nog 200; die negatieve
+proef blijft bewaard. Een aanvraag die al is uitgeleverd kan niet worden gewist.
+
+De volledige PostgreSQL-ronde op aa2d12b51 vond twee fouten in de bestaande
+horeca-intrekkingsproef: die vergeleek de mogelijk oude leeskopie op A met een
+later bijgewerkte kopie. De proef leest nu de opgeslagen PostgreSQL-kaart en eist
+expliciet dat het eerdere geldige modelantwoord duurzaam aanwezig is voordat
+intrekking wordt gestart. Zestien werksessiescenario's slagen daarop opnieuw;
+productieregels zijn niet versoepeld. De afzonderlijk bewezen School-bronproef
+is ook toegevoegd aan de expliciete volledige PostgreSQL-toetslijst.
+
+CURE: schuldreductie vervangt lokale exportaannames; consolidatie bindt de
+bestaande consent- en accountcontrole; retirement vervangt geen bronhouder,
+verwijderingsbeleid of opgeslagen gegevens. Dit kwalificeert niet alle
+uitvoerbronnen, doelbindingen, bewaartermijnen, herstelpaden of AI-contexten.
+Volledige kandidaatvoorbereiding en remote releasebewijs blijven verplicht.
+
+### 1 januari 2027 — Beheerde veldsleutels voor Foundation, Lifestyle en Care
+
+De bestaande OpenBao-startadapter laadt nu acht velden uit zes gescheiden
+Transit-sleutels. Foundation, Lifestyle en Care intake gebruiken hun bestaande
+sleutelbestandhelper met een eigen beheerde sleutel. Een ontbrekende sleutel
+of achtergebleven lokale kopie sluit de beheerde start. Ook een alleen lezend
+geheugenproces weigert een lokale geheugen.key; geheugen behoudt de bestaande
+opslagkring. De envelop krijgt versie 2; versie 1 wordt expliciet geweigerd.
+Migratie moet bestaande sleutelbytes bewaren, geen vervangende sleutels maken.
+
+Bewijs: tien nieuwe negatieve proeven falen op de vorige bron; alle dertien
+gerichte sleutelproeven slagen op de wijziging. De brede reeks slaagt op
+77 van 78 tests; de resterende structurele verwachting vroeg nog de oude
+helperaanroep. Na aanpassing aan de beheerde helper slagen alle vier tests
+van dat bestand. De echte TLS/OpenBao-reeks slaagt met 24 tests, inclusief
+rotatie en herverzegeling voor alle zes compartimenten en een Foundation
+schrijf- en leesactie via een gestart RTG-proces zonder lokale sleutelbestanden.
+Een eerdere lokale OpenBao-startproef faalde; de oorzaak is niet vastgesteld.
+De mislukte meting blijft bewaard, zonder verruiming van timeout of TLS-beleid.
+
+CURE: schuldreductie verwijdert lokale sleutelterugval in beheerde stand;
+consolidatie gebruikt de bestaande startupadapter en sleutelhelper; retirement
+weigert de onvolledige oude envelop. De runtime kan nog alle acht velden openen.
+Dit bewijst geen isolatie bij volledige runtimeovername, productie-installatie,
+herstel na quorumverlies of datasleutelrotatie van bestaande veldgegevens.
+De voorafgaande kandidaat 2718c8aff heeft afzonderlijk een groene volledige
+voorbereiding en 503 PostgreSQL-tests in 116 bestanden zonder skips. Dat bewijs
+kwalificeert deze latere sleutelwijziging niet automatisch.
+
+### 1 januari 2027 — Veldsleutels tellen mee in de bestaande herstelvergelijking
+
+De bestaande app-, sidecar- en herstelvergelijking nemen Foundation-, Lifestyle-
+en Care-intakesleutels mee. Daardoor meldt het techniekbord een ontbrekende
+actuele veldsleutel in een oudere sleutelset. Herstel vergelijkt ontbrekende
+of afwijkende veldsleutels expliciet, zonder een niet-bestaande sleutelring of
+sessiesleutelmigratie aan te raden. Alleen ENC en VAULT hebben hier een ring.
+
+De nieuwe veldsleutelproef faalt op de vorige helper doordat de eerste sleutel
+niet wordt vergeleken. Alle 19 backupketentests slagen na de wijziging; de brede
+reeks met het echte standschrijfpad, techniekbord, herstelkit en sleutelregressies
+slaagt met 63 tests zonder skips. Dit zijn vergelijkings- en herstelkitproeven,
+geen productieherstel of herstel van een vernietigde OpenBao-dienst. De sidecar
+leest geen beheerde sleutelwaarden uit OpenBao; de beheerde herstelceremonie en
+de actuele intrekkings-/verwijderingsgrens blijven afzonderlijk noodzakelijk.
+
+CURE: schuldreductie sluit drie blinde vlekken in dezelfde herstelvergelijking;
+consolidatie behoudt de bestaande controlegetallen; retirement vervangt alleen
+het onjuiste algemene ringadvies. Geen extra herstelmotor of sleutelopslag.
+
+### 1 januari 2027 — Echte OpenBao-snapshot in nieuwe testopslag hersteld
+
+De bestaande verplichte sleutelvoorzieningsproef gebruikt nu Raft en een
+2-uit-3 testquorum. Eén deel of tweemaal hetzelfde deel opent niet. Na rotatie
+van alle zes compartimenten en intrekking van het runtime-token wordt een echte
+snapshot gemaakt. De tijdelijke kluis wordt gestopt en haar opslag verwijderd;
+de snapshot wordt in een nieuwe testkluis hersteld. De gewone herstelroute
+weigert de afwijkende sleutelset; de expliciete beheerdersherstelhandeling
+wordt uitsluitend in deze wegwerpkluis uitgevoerd. Na herstart en het originele
+quorum blijven ingetrokken tokens geweigerd. Een nieuw beperkt token levert
+precies de acht oorspronkelijke sleutelwaarden en een herstart RTG-proces
+leest het eerder geschreven Foundation-bericht. De runtime mag geen snapshot
+lezen.
+
+De volledige sleutelvoorzieningsreeks slaagt met 24 tests zonder skips. Eerdere
+metingen blijven bewaard: initialisatie overschreed de verzoekdeadline onder de
+standaard Raft-timing; performance_multiplier=1 volgt de gedocumenteerde
+productieaanbeveling zonder langere deadlines. Na een geweigerde restore en
+expliciete restore gaf de nog draaiende kluis 500; de herstelproef herstart nu
+expliciet vóór ontsluiten en lezen. De interne oorzaak van die 500 is niet
+vastgesteld; er is geen bewering dat herstartloos herstel gekwalificeerd is.
+
+CURE: schuldreductie vervangt vluchtige opslag en enkelvoudige ontsluiting in de
+bestaande dienstproef; consolidatie gebruikt OpenBao snapshotbeheer; retirement
+verwijdert de oude 1-uit-1 testaanname. Dit bewijst geen multi-node failover,
+onafhankelijk menselijk sleutelbeheer of toepassing van intrekkingen en
+verwijderingen die nieuwer zijn dan de snapshot. Productie-inrichting blijft
+open; de lokale wegwerpomgeving is geen productievoorziening.
+
+### 1 januari 2027 — Overheidsadvies slikt ingetrokken AI-gezag niet in
+
+Het Belastingkantoor en de Rechtspraak behandelen de bestaande fout
+AI_BEVOEGDHEID_INGETROKKEN niet meer als een gewone modelstoring. Zij leveren
+in die situatie geen handmatige werkkaart met de eerder gelezen cockpit.
+De bestaande HTTP-routes geven 403 met een vaste melding, zonder foutinhoud of
+cockpit. Bij een gewone modelstoring blijft de bestaande handmatige route
+beschikbaar; de modelvrije opdrachten blijven ongewijzigd.
+
+Drie nieuwe proeven falen op de vorige bron: twee kernfuncties slikken de fout
+in, de route geeft 500 in plaats van 403. De gerichte overheids-, rechtbank-,
+belastingkantoor- en AI-contextreeks slaagt na herstel met 51 tests zonder skips.
+De routeproef roept de geregistreerde handlers aan en kwalificeert geen eigen
+authenticatiemiddleware; de bestaande HTTP-toegangsregressies blijven groen.
+Dit bewijst foutdoorgifte, niet volledige bron-, doel- of opslagkwalificatie
+van beide cockpits of alle AI-contexten.
+
+CURE: schuldreductie verwijdert twee terugvalpaden na intrekking; consolidatie
+behoudt het bestaande bevoegdheidssignaal en de bestaande routes; retirement
+verwijdert alleen het inslikken van dat signaal, geen handmatige functionaliteit.
+
+### 1 januari 2027 — Remote CI: expliciete vertaalkast en gedeelde proefbarrieres
+
+De volledige CI op 208294e20 vindt twee problemen in de fixtures. De taaltest
+verwachtte nog een gedeelde vertaalcache zonder expliciete UI-bewaaropdracht.
+Zij sluit nu de bestaande vertaalkast aan en vraagt expliciet bronselectie en
+bewaring. De proef eist daarnaast dat dezelfde tekst zonder die toestemming
+niet uit de gedeelde kast wordt gelezen of daarin wordt bijgehouden. De twee
+kindprocesbarrieres in de PostgreSQL-intrekkingsproef gebruiken nu de bestaande
+wachtOpWaarde met dezelfde vierseconden-grens en tienmilliseconden-cadans.
+De klokwacht-ratel blijft ongewijzigd; geen nieuwe uitzonderingen toegevoegd.
+
+Alle 32 taal-, vertaalkast- en klokwachttests slagen. De echte tweeserver-
+intrekkingsreeks slaagt met 14 tests zonder skips, inclusief kluisinzage en
+gegevensuitvoer tijdens een gepauzeerde bronlezing. Op c10958290 slagen beide
+echte Chromium-proeven voor naamdeling en toestelherstel. De sleutelkandidaat
+170a553ea heeft afzonderlijk een groene volledige voorbereiding en volledige
+PostgreSQL-ronde: 503 tests in 116 bestanden zonder skips. De desktop-, mobiele,
+WebKit- en Experience-ronde op de gepubliceerde 208294e20 is ook geslaagd;
+de twee genoemde algemene CI-jobs blijven op die oude kandidaat rood.
+
+CURE: schuldreductie verwijdert verouderde cacheaannames en eigen proefpolls;
+consolidatie gebruikt vertaalkast en wachtOpWaarde; retirement voegt geen
+productiecode, gedeelde berichtcache of ruimere testlimieten toe. Deze uitslagen
+zijn per kandidaat gebonden en worden niet opgeteld tot platformvrijgave.
+
+### 1 januari 2027 — Doelpoort beoordeelt ook lege lijstposities
+
+Basis 880eb82d0. De operationele vereis-ingang gebruikte Array.some direct op
+de gegevenslijst. JavaScript slaat daarin lege posities over: een lijst met
+alleen een lege positie kreeg zelfs bij een onbekend doel toestemming. De
+bestaande poort materialiseert nu iedere positie voordat zij beoordeelt; een
+ontbrekende categorie weigert met de bestaande DOEL_GEWEIGERD / 403-grens.
+Dit is een interne JavaScript-invoerproef, geen aangetoonde HTTP-aanvalsroute.
+
+Drie negatieve proeven falen op de vorige bron en slagen na herstel. Geldige
+volledige lijsten blijven werken; lege, ontbrekende en ongeldige categorieen
+blijven geweigerd. Alle 135 gerichte tests voor doelbinding, gegevenspoort,
+naamdeling, RTG iD en werkgeversnaamdeling slagen zonder skips. De zes remote
+kwalificatieronden lopen afzonderlijk op de gepubliceerde 880eb82d0 en bewijzen
+deze latere correctie niet. Platformbrede integratie blijft open.
+
+CURE: schuldreductie sluit toestemming zonder categoriebeoordeling;
+consolidatie behoudt de bestaande beslisser, registers en foutcode;
+retirement vervangt alleen de overslaande iteratie, zonder nieuwe autorisatie-
+laag, normuitzondering of gegevensmigratie.
+
+### 1 januari 2027 — RTF-kantoor stopt advies bij ingetrokken AI-gezag
+
+Basis 4738fa4c6. Kameradvies en huisadvies van het RTFoundation-kantoor
+slikten AI_BEVOEGDHEID_INGETROKKEN in en gaven de eerder gelezen kamerpunten
+als handmatige terugval terug. Beide bestaande functies geven dat signaal nu
+door. De twee adviesroutes antwoorden met 403 en vaste tekst, zonder het
+intrekkingsfoutobject te loggen. Een gewone providerstoring blijft de bestaande
+handmatige punten opleveren; er is geen nieuwe beslis- of uitvoeringsmacht.
+
+Met geldige fixtures falen drie negatieve proeven op de oude bron: beide
+kernfuncties weigeren niet en de route geeft 500 in plaats van 403. De eerste
+routefixture ontbrak db.data; die ongeldige proef is geen gedragsbewijs. De
+herstelde bron slaagt met 120 tests in de RTF-, AI-intrekkings-, rechtbank- en
+kantoorroutesreeks, zonder skips. De nieuwe routeproef roept geregistreerde
+handlers aan, niet hun authenticatiemiddleware; de bestaande HTTP-toetsen
+blijven afzonderlijk groen. Dit bewijst foutdoorgifte en gegevensarme weigering,
+geen volledige doelbinding of actuele bronkwalificatie van alle kantoorcontexten.
+
+CURE: schuldreductie sluit twee terugvalpaden na intrekking; consolidatie
+behoudt de bestaande AI-foutcode en verenigt de twee adviesfoutafhandelingen;
+retirement verwijdert het inslikken van intrekking, zonder gewone handmatige
+functionaliteit of toestemmingshistorie te verwijderen.
+
+### 1 januari 2027 — Gedeelde Office-schrijfhulp weigert AI-intrekking
+
+Basis 30450f509. De bestaande schrijfhulp slikte iedere providerfout in en
+leverde een handmatige kaart. AI_BEVOEGDHEID_INGETROKKEN geeft nu de bestaande
+Office-foutantwoordvorm met status 403 en vaste tekst, zonder voorstel,
+werkkaart, brontekst of eigen wens. De vijf bestaande ingangen (lid,
+leverancier, RTG-kantoor, Foundation en werkplek) gebruiken dezelfde kernfunctie
+en sturen de status van dit foutantwoord door. Geen parallelle autorisatielaag.
+
+Drie negatieve kernproeven voor herschrijven, Engels en doorschrijven geven
+op de oude bron 200 in plaats van 403. Ze bewijzen eerst dat gewone provider-
+uitval de handmatige kaart blijft geven en dat beide verzoeken de modelgrens
+bereiken. De herstelde bron slaagt met 144 regressies zonder skips: bestaande
+HTTP-classificatieproeven, kantoorpakket, leveranciersdrive, werkplekken en
+AI-intrekking. De nieuwe intrekkingsproeven gebruiken een gecontroleerde
+providerfout; dit is geen volledige vijf-ingangenproef met gelijktijdige
+PostgreSQL-intrekking of herkwalificatie van alle documentbronrevisies.
+
+CURE: schuldreductie verwijdert succes na het intrekkingssignaal; consolidatie
+herstelt de bestaande gedeelde schrijfhulp en statusafhandeling; retirement
+verwijdert uitsluitend de blinde terugval bij intrekking. Lokale opdrachten,
+strikte documentclassificatie en handmatige hulp bij gewone storing blijven.
+
+### 1 januari 2027 — Office-modelcontext gebonden aan de actuele documentbron
+
+Basis 3a3e36ac0. Alleen het intrekkingssignaal doorgeven bleek onvoldoende:
+de Office-schrijfhulp las rechten en classificatie eenmaal, voor de model-
+aanroep. De bestaande documenteigenaar herleest nu officeDocs via
+verversVerzoekCollectie, met behoud van de oorspronkelijke verzoek-/commitbasis.
+De bestaande werkstroomVersie bindt de gelezen inhoud en classificatie; de
+bestaande schrijfrechten blijven daarnaast verplicht. bindContext houdt een
+onzekere of negatieve controle gesloten. metBroncontrole koppelt die eis aan
+de providerpogingen. De schrijfhulp controleert actueel voor de modelaanroep,
+na het antwoord en bij gewone provideruitval voor een handmatige terugval.
+Ontbrekende of onbereikbare broncontrole geeft 403 zonder modelaanroep.
+
+Vijf lokale negatieve proeven falen op de vorige bron. De tweeserverproef
+begint met een positief modelantwoord en pauzeert vervolgens het model op B.
+A wijzigt classificatie, wijzigt inhoud of verwijdert het document. Zonder
+Redis, met uitgeschakelde notificatieverwerking op B en een uurpoll geeft de
+oude code in alle drie gevallen 200 met het oude modelantwoord. Na herstel
+geeft B 403 en blijft de op A gewijzigde opslag exact behouden. De eerste
+proefopzet gaf B nog geen geldige beginbron (404); die is gecorrigeerd voordat
+de negatieve vergelijking is gemaakt. De vier PostgreSQL-tests (ouder plus
+drie scenario's) slagen, evenals 155 gerichte regressies zonder skips.
+Die omvatten ook gewone modelstoring na bronwijziging en workflowversies.
+De nieuwe PG-proef staat in beide bestaande runnerlijsten; niets overgeslagen.
+
+De aantoonbare grens is de laatste actuele broncontrole voor uitlevering,
+niet het terughalen van reeds afgegeven informatie. Schrijfrechtintrekking
+is lokaal met de echte rechtenfunctie beproefd; de procesoverschrijdende proef
+gebruikt de RTG-kantooringang en de drie genoemde bronwijzigingen. Dit is geen
+kwalificatie van alle vijf ingangen, alle Office-mutaties of alle AI-contexten.
+
+CURE: schuldreductie sluit modeluitvoer en terugval op een verouderde bron;
+consolidatie gebruikt documenteigenaarschap, werkstroomVersie, bindContext,
+metBroncontrole en de bestaande opslagverversing; retirement vervangt de
+uitsluitend eenmalige modeltoets zonder een tweede documentopslag of
+privacypoort te bouwen. Normen en testdeadlines blijven ongewijzigd.
+
+### Foundation Office: actuele profielgrens tijdens schrijfhulp (1 januari 2027)
+
+Basis 0f2ea8c46. De Foundation Office-ingang controleerde het profiel eenmaal
+bij binnenkomst. De geregistreerde-routeproef geeft op die bron na intrekking,
+gastrol, andere profielidentiteit of vervangen verzoek nog 200; ook zonder
+actuele bron begint hij de uitvoering. Vijf negatieve proeven falen op de
+oude code, de positieve controle slaagt. Dit is een routeproef met een
+synthetische Office-kern, geen bewijs dat de echte provider voorheen die
+uitvoer gaf: de bestaande providerwacht vereiste al een authority-callback.
+
+De bestaande actuele profielcontrole van het leerpaspoort woont nu bij de
+Foundation-eigenaar, in profiel-authority. Het leerpaspoort behoudt zijn eigen
+leeftijds- en leerlinggrens. Office bindt profielidentiteit, rol en authenticatie
+aan dezelfde aanvraag. Voor en na schrijfhulp herleest bindContext het gezag;
+ook provideruitval en een expliciet intrekkingssignaal geven geen oud antwoord.
+De providerwacht gebruikt de gebonden aiAuthority voor pogingen en uitvoer.
+Gasten behouden het bestaande voorleespad; andere Office-mutaties zijn hiermee
+niet als intrekkingsveilig gekwalificeerd.
+
+De uitgebreide bestaande PostgreSQL-proef laat twee echte servers met één
+opslag samenwerken, zonder Redis, zonder notificatieverwerking op B en met een
+uurpoll. Een geldig Foundation-profiel bereikt eerst echt het model. Vervolgens
+wacht B op een antwoord terwijl A via de sessie-intrekroute de sessie sluit.
+B geeft 403 zonder voorstel en de documentopslag blijft gelijk. De zes
+PostgreSQL-tests, inclusief de bestaande twee leerlingingangen en de drie
+Office-documentwijzigingen, slagen zonder skips. Daarnaast slagen 149 gerichte
+regressies. Onbekende en onbereikbare profielbronnen starten geen schrijfhulp.
+
+CURE: schuldreductie sluit de eenmalige profielcontrole op deze wachtende
+Office-ingang; consolidatie verplaatst de bestaande leerpaspoortcontrole naar
+Foundation en hergebruikt bindContext en de bestaande providerwacht; retirement
+verwijdert de dubbele inline profielbinding uit de leerlingroute. Geen tweede
+sessieopslag, nieuwe bevoegdheid of versoepelde norm. Volledige platform-CI,
+alle vijf Office-ingangen en de overige lifecyclecontracten blijven apart te
+kwalificeren; dit is geen productieverklaring.
+
+### Widgetactualiteit: bestaande controle ook in lokale voorbereiding (1 januari 2027)
+
+Basis 24cb508dc; aanleiding remote CI 53116829472 op 880eb82d0. Eén
+inhoudelijke toets faalt: widget-afbouw vergelijkt de opgeslagen inventaris met
+een verse afleiding. De eerdere generatieronde schreef de widgetinventaris
+vóór Experience, terwijl haar inputhash juist het volledige Experience-register
+bindt. De fout is lokaal gereproduceerd; uitsluitend die inputhash wijkt af.
+De samengestelde CI-eindpoort weigerde vervolgens terecht de mislukte scherf.
+
+De bestaande npm-opdracht experience:coverage:write voert nu eerst de bestaande
+Experience-schrijver en daarna de bestaande widgetschrijver uit. Beide blijven
+zelf eigenaar van hun bestand. Een tweede uitvoering levert byte-identieke
+registers op. De widgettoets meldt zich via de bestaande expliciete marker aan
+bij registerklopt; de bestaande selectieproef bewaakt die deelname. Die proef
+faalde vóór de marker en slaagt erna. Er zijn 30 gerichte widget-, selectie- en
+Experience-tests geslaagd; de strikte inhoudsvergelijking, historische
+nulmeting en NOT_AUDITED-kwalificaties blijven behouden.
+
+CURE: schuldreductie herstelt de generatorvolgorde en het lokale detectiegat;
+consolidatie gebruikt uitsluitend de bestaande schrijvers en selectierunner;
+retirement vervangt de onvolledige npm-schrijfopdracht. De oude groene lokale
+voorbereiding op 24cb508dc bevatte deze widgettoets niet en is dus geen bewijs
+van deze registeractualiteit. Haar afzonderlijke 508 PostgreSQL-tests blijven
+brongebonden aan die kandidaat; geen nieuw runtimegedrag is in deze correctie
+gewijzigd. Volledige CI op de uiteindelijke kandidaat blijft vereist.
+
+### Werkplek Office: medewerker en werkplekrecht blijven brongebonden (1 januari 2027)
+
+De werkplekingang van Office controleerde het bedrijf en de medewerker bij
+binnenkomst. De gedeelde modelwacht ontving hier geen eigen actuele
+identiteitsbron. De bestaande boardroom-identiteitsdeur levert nu een gebonden
+controle van het oorspronkelijke bearer-token en de bestaande sessie. De
+werkplekeigenaar herleest zijn eigen toegangscollectie buiten de oude
+verzoekkopie, met behoud van de oorspronkelijke commitbasis. Het kantoorpakket
+gebruikt beide bronnen voor en na de AI-uitvoering en via de bestaande
+providerwacht. Een gewijzigde identiteit, gewijzigd bedrijf, vervangen
+broncontrole of onbereikbare bron sluit het verzoek. Er komt geen tweede
+sessie-, toestemmings- of toegangsregister bij.
+
+CURE: de schuld was een eenmalige controle bij een asynchrone uitvoering.
+Consolidatie hergebruikt boardroom, werkplek, Consent en de modelwacht. Alleen
+voor deze AI-ingang vervalt de eenmalige routecontrole als voldoende bewijs;
+gewone werkplekmutaties krijgen hiermee geen bewezen actuele commitgrens.
+De expliciete domeingrens registreert de nieuwe interne identiteitscontrole;
+zij verleent geen nieuwe rechten aan medewerkers.
+
+De oude route geeft in zeven negatieve synthetische routeproeven ten onrechte
+200 terug; de positieve referentie slaagt. Deze proef vervangt de Office-kern
+en bewijst dus geen vroeger uitlekken via de echte provider, die onbekend
+gezag al weigert. De uitgebreide route-, boardroom-, Foundation- en
+kantoorpakketproeven worden samen uitgevoerd. De PostgreSQL-proef gebruikt
+twee echte servers, uitgeschakelde notificaties en een uurpoll: eerst een
+werkend modelantwoord, daarna intrekking op server A terwijl server B wacht.
+De eerste integratiepogingen ontdekten ontbrekende serverbedrading en de nog
+niet geregistreerde domeinafhankelijkheid; die fouten blijven in het lokale
+bewijs bewaard. Na herstel slagen 57 gerichte regressies en zeven PostgreSQL-tests zonder
+overgeslagen proeven. De test neemt na de demo-seed van B een verse
+eigenaarsessie op B; de oude sessie en accountcache op A mochten terecht niet
+als actueel bewijs dienen. Definitieve uitslagen staan in het commitgebonden bewijs.
+
+De grens blijft de laatste actuele controle vóór uitvoer. Reeds verstrekte
+gegevens worden hiermee niet teruggehaald. Alle overige AI-contexten,
+werkplekrollen, capabilitycontracten en productieherstel blijven afzonderlijk
+te kwalificeren; dit is geen platformbrede vrijgave.
+
+### Office-toetsen ook door de bestaande mutatiemeter (1 januari 2027)
+
+De remote normcontrole op b36f451bd vond 284 ongemeten toetsbestanden bij een
+bestaande grens van 282. De twee nieuwe Office-bestanden ontbraken in
+MUTATIES.json; de lokale voorbereiding toetst deze volledige norm niet.
+De norm is niet gewijzigd. De bestaande motor heeft beide bestanden gemeten:
+een gerichte uitschakeling van de Foundation-routecontrole veroorzaakt negen
+falende tests, met groene nul- en herstelmeting. De PostgreSQL-test zakt op de
+liegpoort, ook wanneer de inlogdeuren open blijven. Dat laatste bewijst
+gevoeligheid voor foutieve inhoud in de echte keten, niet specifiek iedere
+intrekkingsassertie.
+
+De eerste mechanische proef op ai-context wijzigde de contextoverdracht en
+bleef wachten op een niet bereikte testbarrière. Zij is afgebroken, de
+bestaande opruimwacht heeft de bron teruggezet en die run telt niet als bewijs.
+De gerichte proef gebruikt dezelfde motor met exacte bron- en testhashes en
+eist een inhoudelijke assertiefout plus geslaagde herstelproef. Beide echte
+metingen staan in het bestaande register; geen handmatig ingevulde uitslagen
+of nieuwe uitzonderingen. Volledige CI op de nieuwe kandidaat blijft vereist.
+
+### Office-identiteitsresultaat en uitvoercontrole geconsolideerd (1 januari 2027)
+
+De nieuwe normmeting wees twee concrete schulden aan: een extra losse
+kernafhankelijkheid en de gegroeide huisrouter. De drie Office-deelrouters
+(huis, samenwerking en formaten) lezen nu dezelfde gebonden identiteit met
+sleutel, eigenaarsrol en actuele controle. Zij lezen niet daarnaast losse
+boardroomWie/boardroomBaas-functies; die blijven beschikbaar voor andere
+domeinen. De oorspronkelijke eigenaarsrol is onderdeel van de blijvend
+sluitende controle. Er is geen nieuwe bevoegdheid toegekend.
+
+De dubbele asynchrone antwoordcontrole is vervangen door één kleine
+Office-routehelper op de bestaande Consent-controle. De huisrouter is nu
+9324 bytes, onder de bestaande waarschuwing van 9400. De volledige norm en
+afleidingen moeten opnieuw worden gemeten; geen ratel is gewijzigd.
+59 regressies en zeven PostgreSQL-tests slagen zonder skips. Samenwerking en
+formaatuitvoer delen hiermee de identiteit bij binnenkomst, maar krijgen geen
+claim van een nieuwe actuele commitgrens. Intrekking gevolgd door hernieuwde
+toekenning binnen hetzelfde lopende verzoek vraagt nog een afzonderlijke
+proef op de toekenningsidentiteit.
+
+### Werkplektoekenning blijft aan dezelfde modelaanroep gebonden (1 januari 2027)
+
+Actuele toegang alleen onderscheidt intrekken en direct opnieuw geven niet.
+De PostgreSQL-tegenproef op d9db0a22b gaf hierbij 409 door de bestaande
+opslagbotsingscontrole, niet 200 met een antwoord: dit bewijst geen oude
+gegevenslekroute. De toegangscontrole zelf herkende de vervangende toekenning
+nog niet en mag niet uitsluitend op die volgende opslaggrens vertrouwen.
+
+De bestaande werkplekeigenaar geeft nieuwe toekenningsrijen daarom een intern
+willekeurig ID. Dit is geen credential en verleent geen recht. Zijn gebonden
+herlezing bewaart de eerste verse toekenning vóór modelverwerking en weigert
+elke andere toekenning, ontbrekende bron of leesfout blijvend. Historische
+rijen met een geldig tijdstempel blijven bruikbaar; opnieuw toekennen geeft
+altijd een nieuw ID. Nogmaals geven zonder intrekking verandert de bestaande
+toekenning niet. Er is geen tweede toegangsregister of herstelsysteem gebouwd.
+
+62 regressies slagen. De echte Office-keten met twee PostgreSQL-processen
+slaagt ook voor intrekken-en-opnieuw-geven: het oude antwoord krijgt 403, een
+nieuw verzoek werkt met de nieuwe toekenning en latere intrekking weigert
+weer. In die parallel gestarte ronde slaagden de zeven Office-tests, terwijl
+de afzonderlijke School-test na 90 seconden werd afgebroken. Die ronde is
+niet volledig groen; de seriële herproef houdt dezelfde tijdslimiet. Een
+bronherlezing is geen garantie tegen terugzetten van een oude backup zonder
+actueel intrekkingsregister; die productievoorwaarde blijft open.
+
+De seriële herproef van Office en School op 41a0c0fb1 slaagt: acht tests,
+geen skips of annuleringen, ongewijzigde tijdslimieten. Beide bestaande
+mutatiemetingen zijn na de consolidatie en toekenningsbinding opnieuw
+uitgevoerd: Foundation 11 groen / 9 assertiefouten met mutant / 11 groen na
+herstel; PostgreSQL gezakt op de liegpoort, ook met open inlogdeuren.
+De volledige eerdere PostgreSQL-ronde op e3644c1de (509 tests, 117 bestanden)
+bevat deze latere wijzigingen niet en blijft als afzonderlijk bewijs bewaard.
+
+### Foundation Office: voorlezen respecteert actuele profieltoegang — 1 januari 2027
+
+De voorleesopdracht sloeg in de gezinsroute de actuele profiel- en antwoordgrens
+expliciet over. Dat was ook bij lokale spraaksynthese onjuist: tijdens het wachten
+kan het oorspronkelijke profieltoken worden ingetrokken. De uitzondering is
+verwijderd. De bestaande Foundation-bron blijft eigenaar van de controle en de
+bestaande Office-antwoordgrens controleert vóór uitvoering en vóór uitlevering.
+De oorspronkelijke gaststatus is onderdeel van de gebonden identiteit. Een
+leesgast blijft voorlezen gebruiken, maar krijgt geen schrijfhulp.
+
+Gericht ontwikkelbewijs: dezelfde 19 routetoetsen geven op de oude route vijf
+fouten (ongewenste status 200 bij intrekking, bronuitval of gewijzigde gaststatus)
+en na de wijziging geen fouten. Samen met de werkplek-, boardroom- en bestaande
+Office-ingangstoetsen slagen 70 tests, zonder skips. Deze routeproeven gebruiken
+een wachtende Office-stub en bewijzen geen daadwerkelijke spraaksynthese of
+PostgreSQL-race. De brede kwalificatie van deze nieuwe bronversie staat nog open.
+
+Schuldreductie: geen uitlevering van het wachtende gezinsantwoord na een
+waargenomen intrekking. Consolidatie: hergebruik van profiel-authority en
+kantoorpakket-gezag, zonder tweede sessiebron. Verwijdering: de voorleesbypass is
+weg. Resterend: actuele documentrechten en documentrevisies voor voorlezen en
+andere lokale bewerkingen, export, en de commitgrenzen van overige mutaties
+moeten afzonderlijk worden bewezen. Dit is geen platformbrede vrijgave.
+
+### Werkplekidentiteit terug binnen de bestaande kantoorinterface
+
+De volledige normproef op `2139d0b95` weigerde de kandidaat: kernBreedte was 1320
+bij norm 1318, kernGedeeld 194 bij norm 193. De gebonden identiteitslezer is daarom
+ondergebracht bij de bestaande `boardroomWie.bindGezag`; de afzonderlijke
+`boardroomAuthority`-export en kernbedrading zijn verwijderd. Alle drie
+Office-routefragmenten gebruiken dezelfde aansluiting. Bestaande aanroepers
+van `boardroomWie(req)` behouden hun gedrag. De methode is niet overschrijfbaar.
+De operationele drive wordt expliciet uit sleutel en kring opgebouwd; de
+interne identiteitsbron gaat niet mee via een restobject. De grensmeter telt
+lokale destructureringen ruim mee, dus de daling is geen zelfstandige uitspraak
+over beveiliging. Actueel gemeten: kernBreedte 1318, kernGedeeld 193, nul
+ongebruikte kernnamen. NORM.json en de meetcode zijn niet veranderd.
+
+De eerdere kandidaat `2139d0b95` slaagde wel voor alle 510 PostgreSQL-tests in
+117 bestanden, zonder skips of annuleringen, op een schone bron met Node
+26.15.1. Dat bewijs wordt niet overgedragen aan deze gewijzigde aansluiting.
+De 70 betrokken regressietests slagen op de gewijzigde aansluiting; herhaalde
+brongebonden norm-, register- en PostgreSQL-kwalificatie blijft vereist.
+
+### Office-voorlezen: actuele sessie en documentbron aan beide kanten
+
+De gedeelde Office-kern controleert voor voorlezen nu de oorspronkelijke
+sessiecontext, actuele leesrechten en oorspronkelijke documentrevisie, vóór de
+lokale spraakverwerking en opnieuw vóór het antwoord. Een gewijzigde inhoud,
+classificatie, deling, verwijdering, ingetrokken sessie of onbereikbare bron
+geeft geen audio of transcript vrij. Het foutpad controleert dezelfde bronnen.
+Een storing bij ongewijzigd gezag wordt niet stil als intrekking vermomd.
+De bestaande bevoegdheidswacht en bronverversing blijven eigenaar; dezelfde
+interne documentbinder bedient modelwerk en voorlezen.
+
+Gericht ontwikkelbewijs: negen van 25 proeven falen op de oude kern; 61 tests
+slagen na uitbreiding, inclusief vijf soorten Office-identiteiten met leesrecht
+zonder schrijfrecht. Die kernproeven vervangen de spraakuitvoering door een
+wachtende stub. De canonieke browserproef slaagt daarnaast met echte lokale
+WAV-audio. Elf seriële PostgreSQL-tests slagen, waaronder drie nieuwe gevallen
+waarin server A de bron verandert terwijl een lokale child-processvoorlezer op
+server B wacht. B weigert het antwoord en laat de actuele opslag intact, zonder
+Redis of snelle notificaties. De spraakfixture in de PostgreSQL-proef produceert
+een synthetische WAV en bewijst geen stemkwaliteit.
+
+Schuldreductie: de onbewaakte voorleesuitlevering verdwijnt. Consolidatie: dezelfde
+bronbinder, documentrechten en bevoegdheidswacht, zonder extra toestemming of
+identiteitsregister. Verwijdering: de directe terugkeer uit de voorleesfunctie
+en de dubbele model-bronbinding zijn vervangen. De afdwingbare grens ligt vóór
+verwerking en vóór antwoorduitlevering; dit bewijst geen onmiddellijke beëindiging
+van een al lopend synthesewerkproces. Andere lokale documentbewerkingen, exports
+en mutatiecommits blijven afzonderlijke open grenzen. Volledige kandidaat- en
+productiekwalificatie van deze vervolgwijziging staat nog open.
+
+### 1 januari 2027 — Privacy integreren met main 177026111
+
+De privacykandidaat `544e6cfb9` en main `177026111` zijn in een afzonderlijke
+checkout samengebracht. De 37 conflictbestanden omvatten bron, contracten en
+afgeleid bewijs. Foundation-leerlingtoegang houdt de gedeelde verse profielbron;
+e-mailbevestiging behoudt cookie-vrije tokenuitwisseling en neemt de afhandeling
+van onleesbare foutantwoorden over. Alle onafhankelijke PostgreSQL-proeven blijven
+in de bestaande toetslijst. Office krijgt geen verouderde `boardroomBaas`-toekenning
+terug. De inkomende designsysteemmigratie vervangt de oude losse gegevenspagina-CSS.
+
+De procesgroepcontrole uit main is strenger bij een verdwenen leider tussen twee
+lezingen: alleen een volledig verdwenen groep heft die onzekerheid op. Een
+achtergebleven kindproces mag dan niet worden gesignaleerd en het bewijs blijft
+staan. De oude positieve verwachting is vervangen door een weigeringstoets;
+een afzonderlijk positief geval bewaakt cleanup van een reeds gebonden groep
+zonder die identiteitsrace. De gecombineerde gerichte reeks slaagt met 91 tests,
+zonder overgeslagen of geannuleerde tests. Dat is ontwikkelbewijs, geen volledige
+kwalificatie van de geïntegreerde kandidaat.
+
+Schuldreductie: conflicterende beveiligingsverwachtingen zijn expliciet gemaakt.
+Consolidatie: bestaande Foundation-, domein-, herstel- en procesgroepeigenaren
+blijven leidend; geen parallel register. Verwijdering: oude losse pagina-CSS en de
+minder strikte procesraceverwachting verdwijnen. Afgeleide registers en beeld- en
+taalbewijs worden uit de gecombineerde bron opnieuw gegenereerd. NORM blijft exact
+de inkomende main-versie; er is geen norm verruimd om de integratie groen te maken.
+De volledige norm, kandidaatvoorbereiding, PostgreSQL-, browser- en remotekwalificatie
+moeten op de geïntegreerde kandidaat opnieuw worden vastgesteld. Alle eerder
+openstaande platformprivacy- en productievoorwaarden blijven onverminderd open.
+
+Integratiebewijs vóór de schone kandidaat: 17 browserproeven in zeven bestanden,
+48 register-/websitebronproeven, 27 vernieuwde taalproeven en de test voor een
+vroegtijdig gestopte testserver slagen. De automatisch samengevoegde dubbele
+`signalCode`-controle is geconsolideerd. De volledige norm weigert deze tussenstand
+uitsluitend wegens vijf registers met `boomVuil: true`; die moeten na vastlegging
+van de bron opnieuw worden gemeten. Dit rode tussenresultaat blijft bewaard en
+wordt niet als een geslaagde norm of productievrijgave gepresenteerd.
+
+### 1 januari 2027 — Kandidaatinspectie na de privacy-integratie
+
+Op `cbfeeb49d` slaagt de volledige norm. De nieuwe bronvoorbereiding uit main
+weigert de kandidaat terecht: `docs/proof-envelope.json` bevat nog zestien taken
+van een andere integratie op basis `700bc624`, terwijl deze privacydelta 249 paden
+tegen `177026111` bevat. Remote schermrun 53153223318 stopt daardoor vóór enige
+schermtest. Dit is geen geslaagde schermronde en geen reden om de bewaker te wijzigen.
+
+De bestaande Envelope wordt voor deze kandidaat opnieuw samengesteld uit de
+cumulatieve privacywijzigingen, de besproken conflictbesluiten en hun bestaande
+domeineigenaren. Voor- en nablobs en de inspectiecommit worden afzonderlijk gebonden.
+Het rapport verantwoordt achteraf wat is onderzocht en gewijzigd; het bewijst geen
+vroegere inspectiedatum, onafhankelijke goedkeuring of platformbrede veiligheid.
+Historische tests en mutaties houden hun oorspronkelijke bronbinding. De lopende
+PostgreSQL-reeks en lokale voorbereiding op cbfeeb49d worden niet stil toegeschreven
+aan een latere rapportcommit.
+
+Schuldreductie: verouderde kandidaatbinding wordt vervangen door controleerbare
+actuele bronbinding. Consolidatie: uitsluitend het bestaande Proof Envelope-formaat,
+geen nieuw rapportregister of alternatieve poort. Verwijdering: de niet-toepasselijke
+taakprojectie verdwijnt uit de actuele kandidaat maar blijft in Git bewaard.
+Volledige CI, browser- en stagingvalidatie en alle open privacyvoorwaarden blijven
+vereist. Het invullen van dit inspectierapport kwalificeert geen capabilitycontract.
+
+### 1 januari 2027 — Diagnoseprivacy bij de bestaande bronhouder
+
+Basis `fb3ba56f6`. De HTTP-route projecteerde browserdiagnoses al naar vaste
+categorieën, maar directe aanroepen van de Service-bronhouder konden vrije tekst
+opslaan en teruggeven. De bestaande locatieprojectie draagt nu dezelfde gesloten
+vorm voor route, opslag, groepering en leesuitvoer. Bekende foutcategorieën en
+meegeleverde bronlocaties blijven bruikbaar; vrije tekst en URL-parameters niet.
+
+Vier gerichte proeven falen op de oorspronkelijke bron en slagen na de reparatie.
+De gecombineerde route-, client- en Service-reeks slaagt met 30 tests, zonder
+skips of annuleringen. De gerichte opslagmutatie en kandidaatkwalificatie volgen
+afzonderlijk. Historische opslag en backups zijn hiermee nadrukkelijk niet
+opgeschoond: de historische proef bewaart dat onderscheid expliciet.
+
+Schuldreductie: privacyhandhaving geldt ook bij de bronhouder. Consolidatie:
+de bestaande browserfoutprojectie wordt gedeeld, geen tweede diagnose-engine.
+Verwijdering: dubbele categoriecontrole en vrije-tekstnormalisatie verdwijnen.
+Bewaartermijnen, historische opschoning, volledige platformvalidatie en alle
+eerder openstaande privacyvoorwaarden blijven open.
+
+Gerichte bronmutatie op `0995d76eb`: vier tests groen, twee falende tests wanneer
+alleen de opslagprojectie verdwijnt, vier groen na herstel. Route- en leesfilters
+blijven tijdens deze mutatie actief. Geen skips of timeouts; de bestaande motor
+registreert de bron-, toets- en loghashes in MUTATIES.json.
+
+De volledige voorbereiding van voorganger `fb3ba56f6` strandt op één van 905
+registertests: uitsluitend de bronvingerafdruk van EXPERIENCEWERKT.json wijkt af.
+Beide schone checkouts (`bron` en `ai-achtergrond`) berekenen dezelfde nieuwe hash.
+De overige registerinhoud is identiek. De canonieke producent wordt na de huidige
+bronwijziging opnieuw uitgevoerd; geen validatie of hashberekening wordt gewijzigd.
+
+Na canonieke regeneratie slagen alle 31 Experience-, widget- en registerproeven.
+De drie taalrapporten passen bij de actuele getoetste bron. Ook ROUTEBRON en de
+daaruit afgeleide EXECUTION_MAP zijn opnieuw vanuit de schone kandidaat gemeten;
+oude ongecommitte-invoerlabels zijn niet handmatig weggehaald.
+
+### 1 januari 2027 — Actuele bevoegdheid aan vijf Office-exportuitgangen
+
+Basis `c9cfa90c1`. De leden-, leveranciers-, kantoor-, gezins- en werkplekexport
+herlezen hun bestaande bevoegdheidsbron vóór uitvoering en vóór het teruggeven
+van het bestand. Intrekking, bronuitval, ontbrekende herlezing en vervanging van
+het gebonden handvat weigeren uitvoer. Het foutpad krijgt dezelfde grens.
+De bestaande gezins- en werkplekdeuren zijn samengevoegd voor Office en formaten;
+Foundation, kantoor, leden en werkplek blijven eigenaar van hun bevoegdheden.
+
+De nieuwe reeks heeft 41 proeven: de oude bron slaagt voor zes geldige exports
+maar faalt voor alle 35 negatieve gevallen. De nieuwe bron slaagt voor alle 41.
+Met bestaande gezin-, werkplek- en formatenproeven slagen 101 tests, zonder skips
+of annuleringen. De echte browserproef voor Office-formaten slaagt eveneens.
+De broncontrole meldt uitsluitend drie te regenereren projecties: ARCHITECTUUR,
+BEWIJS en FUNCTIES. Gerichte mutatie, canonieke regeneratie en kandidaatvalidatie
+volgen afzonderlijk; dit is geen volledige CI- of productiekwalificatie.
+
+Schuldreductie: actuele autorisatie wordt operationeel gebruikt bij exports.
+Consolidatie: dezelfde Office-antwoordgrens gebruikt het domeineigen handvat.
+Verwijdering: de tweede gezinsdeur en werkplekdeur verdwijnen uit formaten.
+Grens: deze proeven bewijzen de actorcontrole bij antwoordafgifte, geen herstel
+van reeds ontvangen bestanden, geen importtransactiegarantie en geen volledige
+versheid van documentrechten/classificatie bij gelijktijdige processen. Die
+bron- en commitgrenzen en alle overige platformvoorwaarden blijven open.
+
+De eerste gerichte mutatieronde op `938bc1553` vindt 15 fouten en herstelt naar
+41 groen, maar wordt terecht als onvolledig geregistreerd: de foutclaim verwees
+naar de testtitel in plaats van de assertiediagnose. De oorspronkelijke ronde
+blijft bewaard. De assertie krijgt een expliciete inhoudelijke foutmelding voor
+de bestaande strikte bewijsparser; parser en norm blijven ongewijzigd.
+
+De herhaalde gerichte ronde op `fd98e5033` is geldig: 41 groen, 15 falende
+asserties na uitsluitend het verwijderen van de herlezing vóór bestandsafgifte,
+41 groen na herstel. De bestaande mutatiemotor bewaart bron-, toets- en loghashes.
+Er zijn geen skips, timeouts of annuleringen.
+
+
+### 1 januari 2027 — Actuele Office-documentbron tot de exportcommit
+
+Basis `eaadba83f`. De gezamenlijke exportmotor herleest het document vóór bouwen
+en vóór afgifte: leesrecht, eigenaar, inhoud en classificatie moeten nog bij
+dezelfde bronversie horen. Ontbrekende of falende herlezing weigert de export.
+De bestaande Office-documentbinding wordt gedeeld met schrijfhulp, zonder
+parallelle registratie. De bestaande regel blijft: de eigenaar mag strikt
+exporteren, met de classificatie in het bestand en het exportspoor.
+
+De nieuwe 16 gedragsproeven falen op de oude bron en slagen na herstel. Met
+bestaande CSV-, Office-, AI- en werkplekproeven slagen 170 tests; de echte
+Office-formatenbrowserproef slaagt. De tweeserverproef gebruikt gedeelde
+PostgreSQL-opslag zonder notificaties of snelle poll. Wijzigingen vóór de
+laatste bronlezing weigeren de export zonder bron- of auditmutatie. Wijzigingen
+ná die lezing botsen onder de bestaande PostgreSQL-leessloten bij commit.
+
+De eerste commitgrensproef verwachtte uitsluitend 409 en faalde: de bestaande
+herkansingsmotor draait het hele verzoek opnieuw op de actuele bron. De
+aangescherpte proef telt daarom expliciet de twee uitvoeringen en controleert
+de actuele bestandsinhoud/classificatie, het ontbreken van de oude inhoud,
+precies één nieuwe auditregel en behoud van alle overige brongegevens. Een
+verwijderd document geeft na herbeoordeling 404 zonder bestand of auditregel.
+Met de bestaande Office-AI-procesproeven slagen 17 tests. De mislukte eerste
+verwachting blijft als log bewaard; productiecode, conflictregels en normen
+zijn daarvoor niet versoepeld. De nieuwe procesproef staat in beide bestaande
+PostgreSQL-toetslijsten.
+
+Schuldreductie: geen export op uitsluitend een lokale documentkopie.
+Consolidatie: Office-basis, consentbinding en PostgreSQL-commit blijven eigenaar.
+Verwijdering: de dubbele bronbinding in schrijfhulp vervalt. Geen garantie over
+reeds ontvangen bestanden, importcommits of alle overige AI-contexten. Gerichte
+mutatie, nieuwe volledige kandidaat-CI en platformkwalificatie volgen apart.
+
+Gerichte bronmutatie op `d6875afbe`: 16 groen vóór mutatie, 9 falende
+asserties wanneer uitsluitend de tweede bronlezing vervalt, 16 groen na
+herstel. Zes negatieve brongevallen ontdekken de fout; drie positieve
+gevallen bewaken daarnaast de twee lezingen. Bron-, toets- en loghashes zijn
+gebonden in het bewijs van de bestaande mutatiemotor.
+
+De volledige norm op `66f54547d` weigert één omvangstoename: formaten.js
+komt vlak onder de modulelimiet, teller 212 bij een norm van 211. De pure
+bestandsopbouw is daarom mechanisch afgesplitst naar formaatbouw.js; actuele
+broncontrole, exportaudit, afgifte en import blijven in formaten.js. Geen
+beleidswijziging, tweede exportengine of verhoging van de norm. De oorspronkelijke
+rode normmeting blijft bewaard; de nieuwe kandidaat wordt opnieuw getoetst.
+
+Na de splitsing slagen opnieuw 170 regressies. De herhaalde bronmutatie op
+`fa15800a8` bevestigt 16 groen, 9 falende asserties zonder tweede bronlezing en
+16 groen na herstel. De functie-inhoud van de verplaatste bestandsbouwer is
+bovendien letterlijk vergeleken met de voorafgaande Git-bron.
+
+
+### 1 januari 2027 — Lokale schrijfhulp deelt actuele bronautorisatie
+
+Basis `7faf1d338`. Alle tien schrijfopdrachten lopen vóór verwerking en vóór
+antwoord door dezelfde actuele documentbinding. Dit geldt ook voor samenvatten,
+inkorten, actiepunten, kwaliteitscontrole, brief- en formulebouw, vaste vertaling
+en handmatige terugval. De oorspronkelijke modelcontrole is naar die gedeelde
+grens verplaatst; modelclassificatie en providerbronbinding blijven gelden.
+Voorlezen houdt zijn eigen leesrecht en actorcontrole. Lokale taken blijven
+beschikbaar voor strikte documenten zonder een model te vereisen.
+
+De leden-, zaak- en kantoor-AI-ingang gebruiken nu dezelfde bestaande
+kantoorpakket-gezag-antwoordgrens als gezin en werkplek. Zij herlezen hun eigen
+actorbron vóór uitvoering en vóór afgifte; intrekking, ontbrekende herlezing,
+bronuitval en een vervangen handvat weigeren ook het foutpad. Geen nieuwe
+toestemmingslaag of wijziging van de identiteitseigenaar.
+
+De eerste nieuwe reeks heeft 174 tests: op de oude bron slagen drie positieve
+actorgevallen en falen 171 gevallen; na herstel slagen alle 174. De bredere
+reeks slaagt met 388 tests. De eerste regressieronde strandde terecht op twaalf
+positieve brief-/vertalingsfixtures zonder herleesinterface. Alleen die twee
+testopslagen bieden nu expliciet hun actuele officeDocs-bron; rechten-, inhoud-,
+bewaar- en modelvrijheidsasserties blijven behouden. De oorspronkelijke
+regressie-uitslag blijft bewaard.
+
+Vier echte browserproeven slagen: export/import, modelvrije brief met bewaren
+en heropenen plus lokale audio, en formulebouw op twee schermbreedten. De
+gecombineerde PostgreSQL-reeks slaagt met 21 tests. De nieuwe tweeserverproef
+pauzeert een lokale samenvatting vóór haar laatste documentherlezing, terwijl
+de andere server de classificatie of inhoud wijzigt of het document verwijdert.
+Het voorstel wordt geweigerd zonder bron- of auditmutatie. Dit kwalificeert de
+laatste bronherlezing als grens voor deze leesuitvoer, niet een terugroepgarantie
+na aflevering. De exportproef bewijst afzonderlijk de beschreven commitgrens.
+
+Schuldreductie: lokale vroege returns kunnen de broncontrole niet overslaan.
+Consolidatie: modelwerk en lokale voorstellen delen één bron- en antwoordgrens.
+Verwijdering: de uitsluitend voor modellen geldende duplicaatbinding vervalt.
+De nieuwe procesproef staat in beide bestaande PostgreSQL-toetslijsten.
+Gerichte mutatie, canonieke registers en volledige nieuwe kandidaatvalidatie
+volgen afzonderlijk. Alle overige platformvoorwaarden blijven open.
+
+Gerichte mutatie op `a587a70c2`: 150 groen, 80 falende asserties na uitsluitend
+het verwijderen van de laatste documentherlezing, 150 groen na herstel.
+Zestig negatieve brongevallen ontdekken de fout; twintig positieve gevallen
+bewaken daarnaast de twee lezingen. Geen skips, timeouts of annuleringen.
+
+De remote CI op `eaadba83f` weigert in testscherf 4 de positieve generatieve
+Office-proef: de oude lokaal-eerst-fixture heeft geen actuele documentbron.
+Op `ed16ebaf8` reproduceren twee lokaal-eerst- en twee formulegevallen dezelfde
+fixturegrens. Beide oorspronkelijke rode logs blijven bewaard. De twee
+fixtures bieden nu expliciet een actuele kopie van hun document aan. Alle
+bestaande asserties over rechten, modelgebruik, inhoud en ongewijzigde opslag
+blijven intact. Samen met de nieuwe negatieve bron-/routeproeven slagen 187
+tests. Productiecode, normen en deadlines zijn hiervoor niet gewijzigd.
+
+### Fluister: gedeeld geheugen vóór modelverzending (1 januari 2027)
+
+Basis `22545914b`. Die kandidaat heeft inmiddels een geslaagde volledige lokale
+voorbereiding, brede remote CI, desktop/mobiel, buildkwalificatie, CodeQL,
+OpenBao en geïsoleerde staging. Dat bewijs blijft aan die kandidaat gebonden.
+
+De nieuwe proef met twee PostgreSQL-servers, zonder snelle poll of notificatie,
+bewijst een eerdere grens: na wissen op server A verstuurde B nog een oude
+geheugenprompt. De bestaande commit-/gesprekscontrole hield de uiteindelijke
+uitvoer tegen, maar niet deze eerdere verzending. De mislukte oorspronkelijke
+proef blijft bewaard in `fluister-bron-voor-pg.log` onder de lokale taakbewijzen.
+
+Fluister bindt nu zijn bestaande weetjes, gesprek, focus en wisontvangst aan
+een gedeelde leesbasis. De bestaande DB-ververser leest buiten de werkkopie
+en bewaart de lezing voor de PostgreSQL-commit. De bestaande consentbinding
+sluit blijvend bij gewijzigde, ontbrekende of onbereikbare bron. AI-context
+geeft deze grens door aan providerpogingen; de modelaanroep herleest ook vóór
+opbouw en na antwoord. Lokale geheugencontrole blijft bestaan. Handmatige
+opdrachten en de modus zonder model vereisen geen modelaanroep.
+
+Bewijs op de gewijzigde bron: tien gerichte brongevallen, drie tests in de
+proef met twee echte servers, 261 gecombineerde geheugen/providerregressies
+en elf browsercontroles slagen zonder skips. De oorspronkelijke procesproef
+faalde op één ongeoorloofde extra verzending. Vier synthetische DB-fixtures
+kregen expliciet hun actuele herleesinterface; hun inhoudelijke asserties
+bleven intact. De eerste regressieronde is als afgebroken bewaard omdat de
+wachtfixture haar modelstart daardoor niet bereikte, niet als geslaagd geteld.
+De procesproef is aan beide bestaande PG-testlijsten toegevoegd.
+
+Schuldreductie: actuele gedeelde geheugencontrole vóór modelverzending.
+Consolidatie: eigencollectie, DB-ververser, consent en AI-context behouden hun
+bestaande verantwoordelijkheid; geen tweede geheugen of intrekkingsregister.
+Code retirement: de lokale referentiecontrole blijft nodig voor wijzigingen
+in de eigen werkkopie en wordt niet verwijderd. De taakinspectie blijft
+INSUFFICIENT_CONTEXT wegens ontbrekende waargenomen routegegevens/PR-snapshot;
+de expliciete HTTP-proef vult dit niet automatisch als volledige routekaart in.
+
+Dit kwalificeert geen andere stand-/seintjesbronnen, alle AI-geheugens,
+historische verwijdering, backupheropening of productie. Reeds verzonden
+gegevens worden niet teruggenomen. De nieuwe kandidaat vereist eigen
+register-, norm-, volledige CI- en stagingcontroles; de vorige uitslag wordt
+niet overgedragen. Geen main-merge of uitrol.
+
+Integratievervolg: main `883803369` is lokaal samengevoegd. Er waren uitsluitend
+conflicten in afgeleide registers, bewijs en websitebeelden; de 4.353 bestaande
+mutatievermeldingen zijn drieweg samengevoegd zonder dubbel gewijzigde rij.
+Canonieke producenten hebben registers en echte appbeelden opnieuw afgeleid;
+27 taalproeven slagen. De eerste registercontrole vond een verouderde
+Experience-bronhash ná het bouwen van de websitebeelden. Die bron is daarna
+opnieuw canoniek afgeleid; het oorspronkelijke falende bewijs blijft bewaard.
+
+Normherstel na kandidaat `da9ff4d67`: de volledige norm wees één extra
+omvangsoverschrijding en vijf uit de vuile mergeboom afgeleide registers af.
+Onthouden en wissen zijn mechanisch verplaatst naar de bestaande Fluister-
+modulemap, met dezelfde eigenaar, collectie en transactie. Op deze bron
+slagen 261 regressies en drie PostgreSQL-proeven zonder skips. Registers
+worden opnieuw uit de schone commit afgeleid. Normgrenzen blijven intact;
+dit is nog geen volledige kandidaatkwalificatie.
+
+
+### Fluister: actuele seintjesbron bij herkansing (1 januari 2027)
+
+De ronde behield haar index van vóór de klokbeurt ook na een commitbotsing
+met gedeelde herlezing. Een deterministische proef met de echte seintjes-,
+klokbeurt- en na-commitlogica toont twee fouten: een verwijderde reservering
+gaf alsnog een melding en een gewijzigde bestemming gaf de oude tekst.
+De databaseverbinding is in deze proef een double; dit bewijst geen volledige
+keten met twee echte PostgreSQL-processen. Een eerste fixture initialiseerde
+de DB na haar testkoppeling; die ongeldige eerste uitslag is apart bewaard.
+De correcte fixture faalt vóór reparatie op beide inhoudelijke asserties.
+
+De index selecteert voortaan alleen kandidaten. Iedere schrijfpoging leest
+haar bron via de bestaande seintjeshouder binnen de eigen klokbeurt. Er is
+geen tweede cache, wachtrij, geheugen of opslagdeur toegevoegd. De drie
+gevallen (verwijderd, gewijzigd, ongewijzigd) en de gecombineerde regressies
+slagen: 282 tests, geen skips of annuleringen. De oorspronkelijke
+notificatie-, deduplicatie- en commitgrenzen blijven behouden.
+
+Schuldreductie: een herkansing gebruikt geen index van vóór de herlezing.
+Consolidatie: bronhouder en klokbeurt houden hun bestaande verantwoordelijkheden.
+Code retirement: de oude indexparameter is verwijderd uit de schrijfpoging;
+de selectie-index blijft behouden. Actieve kandidaten scannen hun bronnen
+nu binnen de beurt; schaalgedrag van grote rondes is nog niet gekwalificeerd.
+Dit is geen actuele autorisatie van alle seintjesbronnen, geen oplossing
+voor elke verwijdering ná een lezing en geen volledige AI-/backupkwalificatie.
+De taakvoorcontrole meldt nog INSUFFICIENT_CONTEXT (waargenomen routes,
+require-graaf en PR-snapshot); dat wordt niet als groene inspectie geteld.
+
+
+### Fluister: bronbinding van stand en seintjes (1 januari 2027)
+
+De modelbeurt bindt nu ook de eigen bronrijen voor bestellingen, reserveringen,
+verblijven, assetgebruik, tickets en terugkoop, de gebruikte paspoortvervaldatum
+en gekoppelde assetgegevens. De bestaande selecties van seintjes en de
+orderhouder blijven leidend. Rij-identiteit reist mee in de vluchtige vergelijking:
+een vervangende rij met dezelfde samenvatting heropent de oorspronkelijke beurt
+niet. Deze leesbasis wordt niet bewaard of naar het model gestuurd.
+
+De bestaande gedeelde binder en providercontrole weigeren bij bronverandering
+vóór verzending en vóór antwoord, zonder opnieuw te proberen met de oude context.
+De verzoekbron kan meerdere collecties met één herlezing aan dezelfde
+PostgreSQL-commit binden. Geheugen en handelsbronnen behouden aparte momenten:
+handmatige onthoud-/wisopdrachten lezen geen onnodige handelscontext.
+
+Bewijs: achttien gerichte modelproeven; de twee nieuwe reserveringsgevallen in
+de bestaande echte twee-server-PG-proef slagen na herstel en falen op de oude
+runtimebron (die geeft het oude modelantwoord nog vrij). De bestaande twee
+wisgevallen blijven slagen. De uitgebreide procesproef gebruikt geverifieerde
+synthetische leden via de bestaande keuringshelper, echte reserverings- en
+annuleringsroutes, vertraagde poll en uitgeschakelde notificaties op de lezer.
+Twee aanvullende commitproeven met de echte verzoeklaag en een nagespeelde
+DB-verbinding weigeren afgeleid geheugen na een latere bronwijziging. Dit laatste
+is geen bewijs van twee echte PostgreSQL-processen op de allerlaatste commitgrens.
+
+De eerste testfixture gebruikte een niet-beschikbare mockfunctie en is geen
+reparatiebewijs. De eerste procesfixtures ontbrak de vereiste identiteitskeuring;
+de autorisatie is behouden en de fixture is langs de bestaande route gekeurd.
+De vroege variant las handelsbronnen ook bij handmatige opdrachten; die regressie
+is hersteld door de bronbinding pas bij het algemene modelpad te maken. De
+originele afgewezen metingen blijven onder `.release/platform-identiteit/`.
+
+CURE: schuldreductie sluit de bewezen bronrace; consolidatie hergebruikt de
+bronhouders, bindContext en verzoekbron en breidt de bestaande lees-/PG-proeven
+uit; retirement vervangt de onvolledige modelbinding, zonder historische data
+te verwijderen. De broninspectie blijft onvoldoende op ontbrekende route-/PR-
+context. Dit is geen onafhankelijke goedkeuring. Open blijven schermcontext,
+algemene domeinrechten en doelcontracten, modelvrije antwoorden, overige AI-
+contexten en meting van de extra herlezingen onder platformbelasting. Volledige
+kandidaat-CI en browsertests worden afzonderlijk aan een commit gebonden.
+
+Op de uiteindelijke bronvariant slagen 307 gecombineerde regressies, vijf
+PG-testresultaten (vier scenario’s plus de oudertest) en elf browserproeven.
+De volledige lokale norm en kandidaatvoorbereiding staan voor deze uitbreiding
+nog open; eerdere volledige uitslagen horen bij kandidaat 7963bdaa9.
+
+### Boekingsgezag: herstelde bronfixture na brede CI (1 januari 2027)
+
+CI 53189996462 op 7963bdaa9 vindt vier falende boekingsgezagtests: de
+synthetische gespreksfixture mist de inmiddels verplichte geheugenBron.
+Dezelfde vier fouten zijn lokaal gereproduceerd op edcd1153e. Zij traden
+vóór de betaalasserties op en zijn geen bewijs van een betaalautorisatiefout.
+
+De fixture gebruikt nu de bestaande bindGedeeld met haar synthetische profiel
+en een expliciete lokale ververser. Een extra harde fixturegrens verbiedt het
+opbouwen van modelcontext bij deze handmatige ticketpaden. Alle bestaande
+asserties over ontbrekend, ingetrokken en opnieuw aangeleverd verzoekgezag
+blijven intact. De vier tests en aangrenzende bronproeven slagen (32 tests).
+Ook de gecombineerde reeks slaagt: 311 tests, zonder skips of annuleringen.
+Geen productiecode, bevoegdheidsregel of deadline is versoepeld. Dit is geen
+echte betaling of PostgreSQL-proef. De oorspronkelijke CI-foutlog blijft bewaard.
+
+CURE: schuldreductie herstelt uitvoerbaar betaalgezagbewijs; consolidatie
+hergebruikt de bestaande bronbinder; retirement verwijdert geen productiecode
+of gegevens. De voorcontrole blijft INSUFFICIENT_CONTEXT wegens ontbrekende
+waargenomen routes, dynamische require-context en PR-snapshot. Volledige CI
+op de nieuwe kandidaat blijft vereist; schermcontext is hiermee niet gesloten.

@@ -1,4 +1,6 @@
 'use strict';
+// Expliciete toestemming voor de synthetische bron; bestaande HTTP-controles blijven gelden.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister');
@@ -8,12 +10,13 @@ function omgeving(t, gesprek) {
   process.env.RTG_AI_UIT = '0';
   t.after(() => { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; });
   t.mock.method(require('../server/db'), 'ordersVanKlant', () => []);
-  const db = { data: { suppliers: [], fluister: { 'user-17': { weetjes: [], focus: {}, gesprek } } }, writable: true };
+  // De synthetische bron is direct actueel; de echte PG-proef gebruikt gedeelde herlezing.
+  const db = { async verversVerzoekCollectie() {}, data: { suppliers: [], fluister: { 'user-17': { weetjes: [], focus: {}, gesprek } } }, writable: true };
   const modellen = [];
   const bouw = () => maak({ db, save() {}, schoon: (v, n) => String(v || '').slice(0, n), acties: {},
     anthropic: { messages: { async create(p) { modellen.push(structuredClone(p)); return { content: [{ text: 'Synthetisch antwoord.' }] }; } } } });
   let k = bouw();
-  return { db, modellen, zeg: q => k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' }),
+  return { db, modellen, zeg: q => metBroncontrole(() => true, () => k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' })),
     herlaad() { db.data = JSON.parse(JSON.stringify(db.data)); k = bouw(); } };
 }
 const beurt = (u, a, extra = {}) => ({ u, a, at: '2026-01-01T10:00:00Z', ...extra });

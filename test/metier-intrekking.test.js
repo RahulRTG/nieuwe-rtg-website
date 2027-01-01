@@ -1,7 +1,12 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const maak = require('../server/kern/metier/bewijs');
+const maak = opties => {
+  opties.db.writable = true;
+  return require('../server/kern/metier/bewijs')({ ...opties,
+    bewerkCollectie: require('../server/db/collectie-bewerken')({ store: 'json', db: opties.db,
+      saveDuurzaam: () => ({ duurzaam: true }) }) });
+};
 
 for (const opnieuw of [false, true]) test('intrekking tijdens inzage blokkeert de oude aanvraag, herverlening=' + opnieuw, { timeout: 10000 }, async () => {
   let hervat, begonnen;
@@ -13,11 +18,11 @@ for (const opnieuw of [false, true]) test('intrekking tijdens inzage blokkeert d
     accounts: { getUserById: () => ({ id: 1 }), realNameOf() { naamLezingen++; return 'PRIVE-NAAM'; } },
     keyVanCodenaam: async () => ({ key: 'user-1', codename: 'Valk' }),
     inzagelog: { async noteerVast() { begonnen(); await wacht; return { ok: true }; } } });
-  assert.equal(k.geefVrij('user-1', 'ZAAK', 'Sollicitatie').ok, true);
+  assert.equal((await k.geefVrij('user-1', 'ZAAK', 'Sollicitatie')).ok, true);
   const bezig = k.naamVoorZaak('ZAAK', 'Valk', { authority: () => true });
   await gestart;
-  k.trekIn('user-1', 'ZAAK');
-  if (opnieuw) k.geefVrij('user-1', 'ZAAK', 'Andere sollicitatie');
+  await k.trekIn('user-1', 'ZAAK');
+  if (opnieuw) await k.geefVrij('user-1', 'ZAAK', 'Andere sollicitatie');
   hervat();
   const uit = await bezig;
   assert.equal(uit.status, 403);
@@ -37,20 +42,21 @@ for (const context of [undefined, null, {}, { authority: () => false },
     assert.equal(zoek, 0);
   });
 
-for (const grens of ['zoek', 'audit']) test('werkgeversbevoegdheid ingetrokken tijdens ' + grens, { timeout: 10000 }, async () => {
+for (const grens of ['zoek', 'audit', 'vervanging']) test('werkgeversbevoegdheid ingetrokken tijdens ' + grens, { timeout: 10000 }, async () => {
   let hervat, begonnen, actief = true, naamLezingen = 0;
   const wacht = new Promise(r => { hervat = r; });
   const gestart = new Promise(r => { begonnen = r; });
-  const pauze = async waar => { if (grens === waar) { begonnen(); await wacht; } };
+  const pauze = async waar => { if ((grens === 'vervanging' ? 'audit' : grens) === waar) { begonnen(); await wacht; } };
   const k = maak({ db: { data: {} }, save() {}, findSupplier: () => ({ name: 'Zaak' }),
     accounts: { getUserById: () => ({ id: 1 }), realNameOf() { naamLezingen++; return 'PRIVE-NAAM'; } },
     keyVanCodenaam: async () => { await pauze('zoek'); return { key: 'user-1', codename: 'Valk' }; },
     inzagelog: { async noteerVast() { await pauze('audit'); return { ok: true }; } } });
-  assert.equal(k.geefVrij('user-1', 'ZAAK', 'Sollicitatie').ok, true);
+  assert.equal((await k.geefVrij('user-1', 'ZAAK', 'Sollicitatie')).ok, true);
   const context = { authority: () => actief };
   const bezig = k.naamVoorZaak('ZAAK', 'Valk', context);
   await gestart;
   actief = false;
+  if (grens === 'vervanging') context.authority = () => true;
   hervat();
   const uit = await bezig;
   assert.equal(uit.status, 403);

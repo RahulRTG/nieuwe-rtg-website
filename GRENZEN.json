@@ -767,7 +767,6 @@
     "kantoorpakket": [
       "app",
       "auth",
-      "boardroomBaas",
       "boardroomWie",
       "express",
       "office",

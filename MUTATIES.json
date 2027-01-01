@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2027-01-01T12:37:35.618Z",
-    "commit": "f56c3c0c07",
+    "op": "2027-01-01T16:35:50.875Z",
+    "commit": "a587a70c2",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
-    "node": "v24.24.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -4183,6 +4183,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "browserdiagnose-brongrens.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/service/foutsignaal.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/diagnosebron-mutatie-0995d76eb/browserdiagnose-brongrens.test.js.evidence.json",
+        "sha256": "9048e59d3b8b93a8ba9899ccb2fe2cd601cc2e5b2dce5a096af021d43ae8b9d7",
+        "commit": "0995d76ebcba54294c7da1851698708593cebfc2",
+        "sourceSha256": "6981025f9f7e5274e2314289386f9705b7734616d572b0cc05f91827945f5c00",
+        "testSha256": "6d8ec4a5f1f746793d8aed0fb0016900f36f076ec0ebdb224a900ddcef05c3d4"
+      }
     },
     "browserpoort.e2e.js": {
       "soort": "puur",
@@ -11498,6 +11513,14 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "helper-opstart.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "test/helper.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "helper-veegdoor.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -17967,6 +17990,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "metier-intrekking.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/pg/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "metier-intrekking.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -18294,12 +18325,19 @@
       "geprobeerd": 1
     },
     "modelvrije-proeven.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/office.js",
-      "operator": "!==->===#0",
-      "gezakt": 6,
-      "geprobeerd": 1
+      "module": "server/kern/office/schrijfhulp.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 10,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/voorleesbron-mutatie-4c735b899/modelvrije-proeven.test.js.evidence.json",
+        "sha256": "bed7da553879fc47eaa7daf490b16fc00aca7a1991397cce354bb6238ec7eca3",
+        "commit": "4c735b899c6d80679f54c1d2caa184bef3d69149",
+        "sourceSha256": "5ec592bba8497d9c856d003155b2e82c3a15042b9648dcbeae9ac1e7bbad0585",
+        "testSha256": "cf2e3e62c371cc2845ffe0d550e75a934157b3619cdcfe89fe64922509731a53"
+      }
     },
     "moderatie.test.js": {
       "soort": "server",
@@ -19256,6 +19294,13 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "office-ai-bronverversing.pg.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "office-ai-classificatie.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -19353,6 +19398,36 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
+    "office-export-bron.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/office/formaten.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 9,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/office-documentbron-mutatie-fa15800a8/office-export-bron.test.js.evidence.json",
+        "sha256": "06768736e7806010141701a1fc1645be98e590195548b99a21643d4a8736af7b",
+        "commit": "fa15800a84941377b58d0c63c1b81639257ae7ff",
+        "sourceSha256": "35393701483d6f1351edfedca34d42595956b24e42d330dd8a2f6d043c9adb8d",
+        "testSha256": "19060c8e9c307e25efe424d7ab1376eaa1245a2076756f17901eb6f7507262fc"
+      }
+    },
+    "office-export-intrekking.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/routes/kantoorpakket-gezag.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 15,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/office-export-mutatie-fd98e5033/office-export-intrekking.test.js.evidence.json",
+        "sha256": "e41a4448a35cbbe084304dd4423efc0bf1835b0029939c3d9b17c6579fe5fc3c",
+        "commit": "fd98e50331fbc66ab2812980601d685fca7f2f97",
+        "sourceSha256": "75d29e35a7fa8717fa10da11103d06adac4b1be1943eb0f8eb139d07dcc59496",
+        "testSha256": "75b930092cfbac02550adacff09a7270c91b8622e05b8147d3155efb1aafafa7"
+      }
+    },
     "office-formaten-eenheid.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -19390,6 +19465,21 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "office-gezin-intrekking.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/routes/kantoorpakket-huis.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 14,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/office-mutatie-cb558c286/office-gezin-intrekking.test.js.evidence.json",
+        "sha256": "9b0a75da3b0285bd97394f98f0d028522bf67e2c153e266b6a0948710edc3243",
+        "commit": "cb558c28675fc251805d1dde957378cd09b9f4c3",
+        "sourceSha256": "3870b99cbe56a941b22a04d208a844243444c216b618387ef84865cc1fd62881",
+        "testSha256": "ce1215ca02896489533f05afa8bc7f1d9fd8df3f9c4b7ad93a423b0be194b640"
+      }
+    },
     "office-herstelversie.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -19397,6 +19487,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "office-lokale-bron.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/office/schrijfhulp.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 80,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-31/ik-vind-dit-te-simpel-nog/office-lokaal-mutatie-a587a70c2/office-lokale-bron.test.js.evidence.json",
+        "sha256": "43861d61c651f698a86db86f8bcdd3ab6fe7ba8b7a8691084d9c344a51775694",
+        "commit": "a587a70c267c55e81dc116aebaaf8e25cc3e618d",
+        "sourceSha256": "dd5acca7d2968fdb3102c527bd2409a5aea42445403ade62852a27c9623e4bc2",
+        "testSha256": "0559bef947e8c0cc5d2af66e517179af1532fa5f0c099c210bfe07f1c554fd2e"
+      }
     },
     "office-payroll-dekking.test.js": {
       "soort": "server",
@@ -26452,6 +26557,21 @@
       "staat": "al rood",
       "gezakteZonderMutatie": 2
     },
+    "school-ai-bronverversing.pg.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "school-ai-bronverversing.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/school/poorten.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 8,
+      "geprobeerd": 1
+    },
     "school-ds.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -27119,6 +27239,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "service-machtiging.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/pg/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "service-routes.test.js": {
       "soort": "server",

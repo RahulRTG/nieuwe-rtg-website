@@ -54,7 +54,10 @@ app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
       });
       const arr = JSON.parse((msg.content[0].text.match(/\[[\s\S]*\]/) || ['[]'])[0]);
       if (Array.isArray(arr) && arr.length) tasks = arr.slice(0, 10).map(x => ({ id: crypto.randomBytes(3).toString('hex'), time: /^\d{2}:\d{2}$/.test(x.time) ? x.time : '12:00', task: String(x.task).slice(0, 160), done: false, doneBy: null }));
-    } catch (err) { tasks = null; }
+    } catch (err) {
+      if (err.code === 'AI_BEVOEGDHEID_INGETROKKEN') return res.status(403).json({ error: 'De bevoegdheid voor dit advies is vervallen.' });
+      tasks = null;
+    }
   }
   const ai = !!tasks;
   if (!tasks) {

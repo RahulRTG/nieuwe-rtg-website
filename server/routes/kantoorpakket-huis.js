@@ -9,11 +9,12 @@
    dezelfde dertien dingen, alleen de sleutel en de kring verschillen.
 
    Gemount vanuit routes/kantoorpakket.js. */
-const envelop = require('../opzet/envelop');
 
 module.exports = (kern, gedeeld) => {
-  const { app, rtf, werkplek, boardroomWie, boardroomBaas, office } = kern;
+  const { app, office } = kern;
+  const { rtfPoort, huisPoort } = require('./kantoorpakket-toegang')(kern);
   const { stuur, ruim } = gedeeld;
+  const actueelDoe = require('./kantoorpakket-gezag')(stuur);
 
   /* RTF-leden: elk gezinsprofiel een eigen map (gezinscode + profieltoken in
      de body, zoals alle RTF-routes), met een kring per gezin: de maker kan
@@ -23,24 +24,14 @@ module.exports = (kern, gedeeld) => {
      welke deur hij heeft, voor een lezer en voor scripts/check.js regel 28
      (die het venster na de route leest en een poort in een wrapper dus niet
      ziet). De drive reist mee op req. */
-  function rtfPoort(req, res, next) {
-    const sess = rtf && rtf.verifieerProfiel(req.body.code, req.body.token);
-    if (!sess) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
-    const code = String(req.body.code || '').toUpperCase();
-    req.drive = { key: 'rtf:' + code + ':' + sess.handle, kring: 'rtfgezin:' + code, gast: !!sess.gast };
-    /* Een oppas of familielid leest mee maar bewerkt niet; dat verschil zit in
-       de rol en niet in de identiteit -- hij is wel degelijk bekend. */
-    envelop.zet(req, { soort: 'gezinslid', id: req.drive.key, rol: sess.gast ? 'gast' : 'gezinslid',
-      identiteit: 'bewezen', tenantSoort: 'gezin', tenantId: code });
-    next();
-  }
   /* Voluit. `schrijf: true` betekent: een gast leest mee maar maakt en
      bewerkt niet -- die grens hoort zichtbaar bij de route. */
   const rtfDoe = (fn, opties) => async (req, res) => {
     const s = req.drive;
     const alleenVoorlezen = opties && opties.voorlezen && req.body && req.body.opdracht === 'voorlezen';
     if (opties && opties.schrijf && s.gast && !alleenVoorlezen) return res.status(403).json({ error: 'Als oppas of familielid lees je mee; maken en bewerken doet het gezin zelf.' });
-    stuur(res, await fn(s, req.body || {}));
+    if (!opties?.actueel) return stuur(res, await fn(s, req.body || {}));
+    return actueelDoe(req, res, () => fn(s, req.body || {}), 'Je toegang is gewijzigd. Log opnieuw in bij je gezin.');
   };
   app.post('/api/rtf/kantoorpakket/mijn', rtfPoort, rtfDoe((s) => office.mijn(s.key, s.kring)));
   app.post('/api/rtf/kantoorpakket/maak', rtfPoort, rtfDoe((s, b) => office.maak(s.key, b, s.kring, b.idem), { schrijf: true }));
@@ -50,7 +41,7 @@ module.exports = (kern, gedeeld) => {
   app.post('/api/rtf/kantoorpakket/ster', rtfPoort, rtfDoe((s, b) => office.ster(s.key, b.id, b.aan), { schrijf: true }));
   app.post('/api/rtf/kantoorpakket/versies', rtfPoort, rtfDoe((s, b) => office.versies(s.key, b.id, s.kring)));
   app.post('/api/rtf/kantoorpakket/terug', rtfPoort, rtfDoe((s, b) => office.terug(s.key, b.id, b.nr, b.herstelVersie), { schrijf: true }));
-  app.post('/api/rtf/kantoorpakket/ai', rtfPoort, rtfDoe((s, b) => office.ai(s.key, b.id, b.opdracht, b.vraag, s.kring), { schrijf: true, voorlezen: true }));
+  app.post('/api/rtf/kantoorpakket/ai', rtfPoort, rtfDoe((s, b) => office.ai(s.key, b.id, b.opdracht, b.vraag, s.kring), { schrijf: true, voorlezen: true, actueel: true }));
   app.post('/api/rtf/kantoorpakket/fase', rtfPoort, rtfDoe((s, b) => office.fase(s.key, b.id, b, s.kring), { schrijf: true }));
   app.post('/api/rtf/kantoorpakket/gezin', rtfPoort, rtfDoe((s, b) => office.kring(s.key, b.id, b.rechten), { schrijf: true }));
   // invullen mag ook een oppas of familielid (gast): antwoorden is geen bewerken
@@ -66,27 +57,10 @@ module.exports = (kern, gedeeld) => {
      De deur is die van de werkplek zelf: de eigenaar mag in beide huizen, een
      medewerker alleen in het zijne. Wie geen sleutel heeft ziet de map niet,
      laat staan de inhoud. */
-  const huisDrive = req => {
-    const key = boardroomWie(req);
-    const baas = boardroomBaas(key);
-    const code = String((req.body || {}).bedrijf || '').toLowerCase();
-    if (!werkplek.kent(code)) return { fout: { status: 404, error: 'Dit bedrijf kennen we niet.' } };
-    if (!werkplek.magIn(code, key, baas)) return { fout: { status: 403, error: 'Deze werkplek is niet van u. Vraag de eigenaar om toegang tot dit bedrijf.' } };
-    // de kring is het huis zelf: collega's van hetzelfde bedrijf delen de map
-    return { key: code + ':kantoor', kring: 'werkplek:' + code };
+  const huisDoe = (fn, opties) => async (req, res) => {
+    if (!opties?.actueel) return stuur(res, await fn(req.drive, req.body || {}));
+    return actueelDoe(req, res, () => fn(req.drive, req.body || {}), 'Uw toegang tot deze werkplek is gewijzigd.');
   };
-  // voluit, zelfde reden (scripts/check.js regel 45)
-  /* Ook hier de deur als middleware: welke werkplek dit is, en of u erin
-     mag, hoort zichtbaar bij de route te staan (scripts/check.js regel 28). */
-  function huisPoort(req, res, next) {
-    const s = huisDrive(req);
-    if (s.fout) return res.status(s.fout.status).json({ error: s.fout.error });
-    req.drive = s;
-    envelop.zet(req, { soort: 'werkplek', id: s.key || null, identiteit: s.key ? 'bewezen' : 'anoniem',
-      tenantSoort: 'werkplek', tenantId: s.kring || null });
-    next();
-  }
-  const huisDoe = (fn) => async (req, res) => stuur(res, await fn(req.drive, req.body || {}));
   app.post('/api/werkplek/kantoorpakket/mijn', huisPoort, huisDoe((s) => office.mijn(s.key, s.kring)));
   app.post('/api/werkplek/kantoorpakket/maak', huisPoort, huisDoe((s, b) => office.maak(s.key, b, s.kring, b.idem)));
   app.post('/api/werkplek/kantoorpakket/open', huisPoort, huisDoe((s, b) => office.open(s.key, b.id, s.kring)));
@@ -95,7 +69,7 @@ module.exports = (kern, gedeeld) => {
   app.post('/api/werkplek/kantoorpakket/ster', huisPoort, huisDoe((s, b) => office.ster(s.key, b.id, b.aan)));
   app.post('/api/werkplek/kantoorpakket/versies', huisPoort, huisDoe((s, b) => office.versies(s.key, b.id, s.kring)));
   app.post('/api/werkplek/kantoorpakket/terug', huisPoort, huisDoe((s, b) => office.terug(s.key, b.id, b.nr, b.herstelVersie)));
-  app.post('/api/werkplek/kantoorpakket/ai', huisPoort, huisDoe((s, b) => office.ai(s.key, b.id, b.opdracht, b.vraag, s.kring)));
+  app.post('/api/werkplek/kantoorpakket/ai', huisPoort, huisDoe((s, b) => office.ai(s.key, b.id, b.opdracht, b.vraag, s.kring), { actueel: true }));
   app.post('/api/werkplek/kantoorpakket/fase', huisPoort, huisDoe((s, b) => office.fase(s.key, b.id, b, s.kring)));
   app.post('/api/werkplek/kantoorpakket/vul', huisPoort, huisDoe((s, b) => office.vul(s.key, b.id, b, s.kring)));
   app.post('/api/werkplek/kantoorpakket/uitslag', huisPoort, huisDoe((s, b) => office.uitslag(s.key, b.id, s.kring)));

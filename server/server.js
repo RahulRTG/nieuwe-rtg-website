@@ -1387,7 +1387,6 @@ const { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, lidGe
       return id != null ? geloof.promptRegel(id, null) : null;
     } });
 
-// Kantoorlaag + beleidsmotor: ./opzet/kantoordeur.js (na maakAi).
 const { officeAuth, kluisAuth, naamAuth, boardroomAuth, beleidsmotor, boardroomLijst, boardroomBaas, boardroomWie, magBoardroom, officeState, pendingVerifications, mensdeurStand } = require('./opzet/kantoordeur')(app, () => kern, {
   db, save, bewerkCollectie, sessionFor, eigenaar, accounts, findSupplier, connectedSupplierCodes,
   publicSupplier, conciergeInbox, beveilig, archief, grootAantal, ledenAantal

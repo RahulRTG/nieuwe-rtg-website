@@ -35,3 +35,37 @@ test('modelvrije rolcontrole controleert alleen expliciete planningsvelden in be
     }
   } finally { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; }
 });
+
+
+for (const domein of ['kantoor', 'rechtbank']) {
+  test(domein + ': ingetrokken modelgezag geeft geen handmatig cockpitantwoord', async () => {
+    const oud = process.env.RTG_AI_UIT; process.env.RTG_AI_UIT = '0';
+    try {
+      let ingetrokken = false;
+      const fout = Object.assign(new Error('niet uitleveren'), { code: 'AI_BEVOEGDHEID_INGETROKKEN', status: 403 });
+      const cockpit = () => ({ perStatus: {}, signalen: [{ tekst: 'PRIVE-COCKPIT', soort: 'intern' }] });
+      const ai = require('../server/kern/overheid/' + (domein === 'kantoor' ? 'kantoor-ai' : 'rechtbank-ai'))({
+        bdCockpit: cockpit, rbCockpit: cockpit, schoon: String,
+        anthropic: { messages: { create: async () => { throw ingetrokken ? fout : new Error('model onbereikbaar'); } } }
+      });
+      const handmatig = await ai('overzicht');
+      assert.equal(handmatig.handmatig, true); assert.match(handmatig.antwoord, /PRIVE-COCKPIT/);
+      ingetrokken = true;
+      await assert.rejects(ai('overzicht'), e => e === fout);
+    } finally { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; }
+  });
+}
+
+test('overheidsadviesroutes leveren bij ingetrokken modelgezag 403 zonder cockpit', async () => {
+  const routes = new Map(), app = new Proxy({}, { get: () => (pad, ...handlers) => routes.set(pad, handlers.at(-1)) });
+  const fout = Object.assign(new Error('PRIVE-COCKPIT'), { code: 'AI_BEVOEGDHEID_INGETROKKEN', status: 403 });
+  require('../server/routes/overheid')({ app, supplierAuth(){}, overheid: {
+    bdAI: async () => { throw fout; }, rbAI: async () => { throw fout; }
+  } });
+  for (const pad of ['/api/overheid/bd/ai', '/api/overheid/rb/ai']) {
+    let status = 200, antwoord;
+    await routes.get(pad)({ body: { vraag: 'overzicht' } }, { status(n){ status=n; return this; }, json(r){ antwoord=r; } });
+    assert.equal(status, 403, pad);
+    assert.doesNotMatch(JSON.stringify(antwoord), /PRIVE-COCKPIT/);
+  }
+});

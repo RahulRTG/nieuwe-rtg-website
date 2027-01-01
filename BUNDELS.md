@@ -276,7 +276,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 130 delen, 10960 regels in de delen
+`public/apps/leverancier/` -- 130 delen, 10961 regels in de delen
 
 | deel | onderwerp |
 |---|---|

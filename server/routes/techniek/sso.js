@@ -25,13 +25,10 @@ const { certificaatBezwaar } = require('../../sso/saml/handtekening');
 const { log } = require('../../log');
 
 const { veiligeFout } = require('../../kern/util');
+const { wie } = require('../../opzet/envelop');
 module.exports = (tctx) => {
-  const { app, accounts, techAuth, eigenaarAlleen } = tctx;
+  const { app, techAuth, eigenaarAlleen } = tctx;
 
-  const wie = (req) => {
-    try { return req.techUser ? accounts.realNameOf(req.techUser) : null; }
-    catch (e) { return null; }
-  };
 
   // het geheim zetten, roteren met overlap en de overlap sluiten (B16, B22)
   const geheimDeel = require('./sso-geheim')(tctx, wie);

@@ -85,7 +85,7 @@ require('../kern/isolatie/sessiedragers').zetSessieOplosser(resolveSession);
 
 /* De AI-poort deelt resolveSession met auth hieronder: een vertaalverzoek en een
    gewone API-aanroep horen dezelfde sessies te herkennen. */
-const aiPoort = require('../kern/aipoort').maakAiPoort({ resolveSession });
+const aiPoort = require('../kern/aipoort').maakAiPoort({ resolveSession, accounts });
 
   return { aiPoort, sessieregister, toestellen, bezitsbewijs, tweefactor,
     commercieel, doelpoort, contractStandVoor, resolveSession };

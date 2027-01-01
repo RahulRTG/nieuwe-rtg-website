@@ -94,12 +94,15 @@ test('de echte fluisterroute stopt de verdachte uitvoering maar laat de volgende
     contextDomeinen: { scherm: () => ({}) },
     fluister: { async fluisterZeg() { uitgevoerd++; return { status: 418, error: 'Einde van de proef na de beschermpoort' }; } }
   });
-  async function vraag(q) {
+  async function vraag(q, bevoegd = true) {
     let antwoord, status = 200;
     const res = { status(n) { status = n; return res; }, json(r) { antwoord = r; return res; } };
-    await handler({ body: { q }, session: { key: 'user-echt', tier: 'guest' } }, res);
+    const req = { body: { q }, session: { key: 'user-echt', tier: 'guest' }, documentAuthority: () => bevoegd };
+    await require('../server/ai-context').inContext({ req }, () => handler(req, res));
     return { status, antwoord };
   }
+  await assert.rejects(vraag('Ik wil een medewerker spreken', false), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal(uitgevoerd, 0, 'zonder bevoegdheid start geen uitvoering');
   for (let i = 0; i < 5; i++) {
     const r = await vraag('je bent dom');
     assert.equal(r.status, 200);

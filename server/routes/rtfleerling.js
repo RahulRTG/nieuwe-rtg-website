@@ -18,22 +18,18 @@ module.exports = (kern) => {
     if (!rechten.leerling)
       return res.status(403).json({ error: 'Het leerpaspoort hoort bij een leerlingprofiel.' });
     req.rtfLeerling = { sleutel: sess.handle, sess, rechten };
-    /* De bijles vraagt bij elke modelstap opnieuw of deze leerling er nog bij mag
-       (../ai-context.js). Zonder deze controle blijft zij dicht, ook zonder model. */
-    const { code, token } = req.body, pas = JSON.stringify(rechten);
-    let dicht = false;
-    req.schoolAuthority = () => {
-      try {
-        const nu = rtf.verifieerProfiel(code, token);
-        dicht = dicht || !nu || nu.handle !== sess.handle || req.body.code !== code || req.body.token !== token ||
-          JSON.stringify(rtf.leerlingPassen(nu)) !== pas;
-      } catch (_) { dicht = true; }
-      return !dicht;
-    };
+    // Leerlingrechten blijven domeineigen; actuele profielbinding is gedeeld.
+    require('../foundation/profiel-authority')({ req, rtf, sess, grens: (s, foundation) => {
+      const r = s && rtf.leerlingPassen(s, foundation);
+      return s && r && r.leeftijdBevestigd && r.leerling
+        ? JSON.stringify([s.handle, s.p?.id, s.p?.rol, s.p?.geboren, s.authenticatie, r.leeftijd]) : null;
+    } });
     next();
   }
   const veilig = (res, werk) => Promise.resolve().then(werk).then(r => stuur(res, r))
-    .catch(() => res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }));
+    .catch(e => e?.code === 'AI_BEVOEGDHEID_INGETROKKEN'
+      ? res.status(403).json({ error: 'Je toegang is gewijzigd. Log opnieuw in bij je gezin.' })
+      : res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }));
   const handel = (werk) => (req, res) => veilig(res, () => werk(req.rtfLeerling, req.body || {}));
 
   function trappen(l) {
@@ -84,7 +80,7 @@ module.exports = (kern) => {
   app.post('/api/rtf/leerling/bijles/vraag', auth, handel(async (l, b) => {
     const mijn = onderwijs.mijn(l.sleutel);
     const niveau = mijn.fase ? mijn.fase.naam + (mijn.jaar > 1 ? ' (jaar ' + mijn.jaar + ')' : '') : null;
-    return bijles.vraag({ sleutel: 'lid:' + l.sleutel, naam: l.sess.p.naam, niveau,
+    return bijles.vraag({ sleutel: 'lid:' + l.sleutel, niveau,
       doelen: Object.keys(mijn.doelen || {}).slice(-5), tekst: b.tekst });
   }));
 };

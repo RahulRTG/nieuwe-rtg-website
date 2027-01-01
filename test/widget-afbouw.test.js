@@ -1,3 +1,4 @@
+// @rtg-registercontrole
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
 const { sourceMap, reconcile, build, controleerStructuur } = require('../scripts/widget-afbouw');
@@ -45,7 +46,8 @@ test('de actuele inventaris blijft afgeleid en bewaart de historische nulmeting'
   const { afbouw, ...baseline } = built, { afbouw: previous, ...old } = original;
   controleerStructuur(afbouw, baseline);
   assert.deepEqual(baseline, old); assert.equal(new Set(afbouw.apps.map(x => x.id)).size, afbouw.apps.length);
-  assert.equal(fs.readFileSync('docs/widget-inventaris.json', 'utf8'), text);
+  assert.equal(fs.readFileSync('docs/widget-inventaris.json', 'utf8'), text,
+    'Widgetinventaris is verouderd; draai npm run experience:coverage:write voor beide afhankelijke registers.');
   for (const row of afbouw.apps) assert.ok(row.nextAudit && row.widgetQualification === 'NOT_AUDITED');
 });
 

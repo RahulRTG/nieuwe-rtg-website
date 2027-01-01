@@ -11,6 +11,7 @@
 module.exports = (kern) => {
   const { app, auth, supplierAuth, officeAuth, express, office } = kern;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json(r) : res.json(r);
+  const actueelDoe = require('./kantoorpakket-gezag')(stuur);
   const ruim = express.json({ limit: '600kb' });
 
   /* Dezelfde acties voor elke ingang; alleen de sleutel verschilt. */
@@ -22,7 +23,9 @@ module.exports = (kern) => {
      te zetten en niet per stad te sluiten (scripts/check.js regel 45). De
      acties zijn dezelfde als hieronder en roepen dezelfde kern aan; alleen de
      SLEUTEL verschilt, en die staat nu per ingang zichtbaar in de wrapper. */
-  const supDoe = (fn) => async (req, res) => {
+  const supDoe = (fn, actueel = false) => async (req, res) => {
+    if (actueel) return actueelDoe(req, res, () => fn('sup:' + req.supplier.code, req.body || {}),
+      'Uw toegang is gewijzigd. Open RTG Office opnieuw.', 'zaakAuthority');
     stuur(res, await fn('sup:' + req.supplier.code, req.body || {}));
   };
   app.post('/api/supplier/kantoorpakket/mijn', supplierAuth, supDoe((key) => office.mijn(key)));
@@ -34,7 +37,7 @@ module.exports = (kern) => {
   app.post('/api/supplier/kantoorpakket/ster', supplierAuth, supDoe((key, b) => office.ster(key, b.id, b.aan)));
   app.post('/api/supplier/kantoorpakket/versies', supplierAuth, supDoe((key, b) => office.versies(key, b.id)));
   app.post('/api/supplier/kantoorpakket/terug', supplierAuth, supDoe((key, b) => office.terug(key, b.id, b.nr, b.herstelVersie)));
-  app.post('/api/supplier/kantoorpakket/ai', supplierAuth, supDoe((key, b) => office.ai(key, b.id, b.opdracht, b.vraag)));
+  app.post('/api/supplier/kantoorpakket/ai', supplierAuth, supDoe((key, b) => office.ai(key, b.id, b.opdracht, b.vraag), true));
   app.post('/api/supplier/kantoorpakket/fase', supplierAuth, supDoe((key, b) => office.fase(key, b.id, b)));
   app.post('/api/supplier/kantoorpakket/vul', supplierAuth, supDoe((key, b) => office.vul(key, b.id, b)));
   app.post('/api/supplier/kantoorpakket/uitslag', supplierAuth, supDoe((key, b) => office.uitslag(key, b.id)));
@@ -47,7 +50,9 @@ module.exports = (kern) => {
      te zetten en niet per stad te sluiten (scripts/check.js regel 45). De
      acties zijn dezelfde als hieronder en roepen dezelfde kern aan; alleen de
      SLEUTEL verschilt, en die staat nu per ingang zichtbaar in de wrapper. */
-  const kantoorDoe = (fn) => async (req, res) => {
+  const kantoorDoe = (fn, actueel = false) => async (req, res) => {
+    if (actueel) return actueelDoe(req, res, () => fn('rtg:kantoor', req.body || {}),
+      'Uw toegang is gewijzigd. Open RTG Office opnieuw.', 'officeAuthority');
     stuur(res, await fn('rtg:kantoor', req.body || {}));
   };
   app.post('/api/office/kantoorpakket/mijn', officeAuth, kantoorDoe((key) => office.mijn(key)));
@@ -59,7 +64,7 @@ module.exports = (kern) => {
   app.post('/api/office/kantoorpakket/ster', officeAuth, kantoorDoe((key, b) => office.ster(key, b.id, b.aan)));
   app.post('/api/office/kantoorpakket/versies', officeAuth, kantoorDoe((key, b) => office.versies(key, b.id)));
   app.post('/api/office/kantoorpakket/terug', officeAuth, kantoorDoe((key, b) => office.terug(key, b.id, b.nr, b.herstelVersie)));
-  app.post('/api/office/kantoorpakket/ai', officeAuth, kantoorDoe((key, b) => office.ai(key, b.id, b.opdracht, b.vraag)));
+  app.post('/api/office/kantoorpakket/ai', officeAuth, kantoorDoe((key, b) => office.ai(key, b.id, b.opdracht, b.vraag), true));
   app.post('/api/office/kantoorpakket/fase', officeAuth, kantoorDoe((key, b) => office.fase(key, b.id, b)));
   app.post('/api/office/kantoorpakket/vul', officeAuth, kantoorDoe((key, b) => office.vul(key, b.id, b)));
   app.post('/api/office/kantoorpakket/uitslag', officeAuth, kantoorDoe((key, b) => office.uitslag(key, b.id)));
@@ -73,7 +78,9 @@ module.exports = (kern) => {
   {
     /* Voluit, zelfde reden als hierboven: `ruim` staat nu zichtbaar bij de
        routes die een groot lijf aannemen. */
-    const doe = (fn) => async (req, res) => {
+    const doe = (fn, actueel = false) => async (req, res) => {
+      if (actueel) return actueelDoe(req, res, () => fn(req.session.key, req.body || {}),
+        'Uw toegang is gewijzigd. Open RTG Office opnieuw.', 'documentAuthority');
       stuur(res, await fn(req.session.key, req.body || {}));
     };
     app.post('/api/kantoorpakket/mijn', ...ledenAuth, doe((key) => office.mijn(key)));
@@ -85,7 +92,7 @@ module.exports = (kern) => {
     app.post('/api/kantoorpakket/ster', ...ledenAuth, doe((key, b) => office.ster(key, b.id, b.aan)));
     app.post('/api/kantoorpakket/versies', ...ledenAuth, doe((key, b) => office.versies(key, b.id)));
     app.post('/api/kantoorpakket/terug', ...ledenAuth, doe((key, b) => office.terug(key, b.id, b.nr, b.herstelVersie)));
-    app.post('/api/kantoorpakket/ai', ...ledenAuth, doe((key, b) => office.ai(key, b.id, b.opdracht, b.vraag)));
+    app.post('/api/kantoorpakket/ai', ...ledenAuth, doe((key, b) => office.ai(key, b.id, b.opdracht, b.vraag), true));
     app.post('/api/kantoorpakket/fase', ...ledenAuth, doe((key, b) => office.fase(key, b.id, b)));
     app.post('/api/kantoorpakket/vul', ...ledenAuth, doe((key, b) => office.vul(key, b.id, b)));
     app.post('/api/kantoorpakket/uitslag', ...ledenAuth, doe((key, b) => office.uitslag(key, b.id)));

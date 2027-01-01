@@ -65,6 +65,7 @@ function officeMet(model, soort, inhoud) {
   const doc = { id: 'doc1', key: 'eigenaar', soort, inhoud };
   const basis = {
     nu: () => new Date().toISOString(), docMet: id => id === doc.id ? doc : null,
+    verversDocument: async (id, controle) => controle(id === doc.id ? structuredClone(doc) : null),
     naamVan: x => x, magSchrijven: () => true, magLezen: () => true,
     faseVan: () => 'concept', schrijfAudit() {}
   };

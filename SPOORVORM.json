@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-12T05:04:38.717Z",
-    "commit": "fd0953d7a",
+    "op": "2027-01-01T01:39:56.101Z",
+    "commit": "3b81370f6",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 0,
     "instrument": "scripts/spoorvorm.js",
-    "node": "v26.15.0",
+    "node": "v26.15.1",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
@@ -14,6 +14,7 @@
       "bestanden": [
         ".release/afbouw-slot/eigenaar.json",
         "scripts/afbouw-slot.js",
+        "scripts/lib/basis.js",
         "scripts/lib/bron.js",
         "scripts/lib/stempel.js",
         "scripts/spoorvorm.js",
@@ -22,6 +23,7 @@
         "server/kern/fiscaal/gateway/mandaat-geldigheid.js",
         "server/kern/fiscaal/gateway/mandaat.js",
         "server/kern/machtiging.js",
+        "server/kern/service/machtiging-gebruik.js",
         "server/kern/service/machtiging.js",
         "server/kern/stuur/mandaat.js",
         "server/kern/vertegenwoordiging/handelen.js"
@@ -29,8 +31,7 @@
       "bestaat": [
         "server/kern/appstore/brugweigering.js",
         "server/kern/command/bijstand-klant.js",
-        "server/kern/command/bijstand.js",
-        "server/kern/service/machtiging-poort.js"
+        "server/kern/command/bijstand.js"
       ],
       "mappen": [],
       "omgevingGekopieerd": false,
@@ -96,10 +97,11 @@
       "ingang": "magNu",
       "waarom": "magNu() is de poort die per moment beslist of een medewerker in het dossier mag",
       "bestandenGevonden": [
-        "server/kern/service/machtiging.js"
+        "server/kern/service/machtiging.js",
+        "server/kern/service/machtiging-gebruik.js"
       ],
       "ingangGevonden": true,
-      "gelezenIn": "server/kern/service/machtiging.js",
+      "gelezenIn": "server/kern/service/machtiging-gebruik.js",
       "V1": false,
       "V2": false,
       "V3": false,

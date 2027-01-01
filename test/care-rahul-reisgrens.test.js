@@ -1,4 +1,6 @@
 'use strict';
+// Expliciete toestemming voor de synthetische bron; bestaande HTTP-controles blijven gelden.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister');
@@ -8,7 +10,8 @@ function omgeving(t, storing = false) {
   process.env.RTG_AI_UIT = '0';
   t.after(() => { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; });
   t.mock.method(require('../server/db'), 'ordersVanKlant', () => []);
-  const db = { data: { suppliers: [{ code: 'TEST', type: 'restaurant', name: 'Testzaak' }] },
+  // De synthetische bron is direct actueel; de echte PG-proef gebruikt gedeelde herlezing.
+  const db = { async verversVerzoekCollectie() {}, data: { suppliers: [{ code: 'TEST', type: 'restaurant', name: 'Testzaak' }] },
     writable: true, capsVan: () => [] };
   const modellen = [], reserveringen = [];
   let zorgLezingen = 0;
@@ -16,7 +19,7 @@ function omgeving(t, storing = false) {
     zorgVoor() { zorgLezingen++; if (storing) throw new Error('Synthetische bronstoring'); return { allergenen: ['SYNTHETISCH-GEHEIM'] }; },
     reserveerTafel(sess, naam, body) { reserveringen.push({ sess, naam, body }); return { reservering: { id: 'TEST-1' } }; },
     anthropic: { messages: { async create(p) { modellen.push(structuredClone(p)); return { content: [{ text: 'Synthetisch modelantwoord.' }] }; } } } });
-  const zeg = q => k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' });
+  const zeg = q => metBroncontrole(() => true, () => k.fluisterZeg('user-17', 'Testlid', q, { key: 'user-17', tier: 'rtg' }));
   return { db, zeg, modellen, reserveringen, zorgLezingen: () => zorgLezingen };
 }
 const gezondheid = /allergenen|SYNTHETISCH-GEHEIM|reizen overal automatisch mee/i;

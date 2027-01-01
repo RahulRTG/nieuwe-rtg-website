@@ -2,10 +2,9 @@
    ingetrokken. In een cluster is Redis de gedeelde, vervallende autoriteit;
    lokaal blijft SQLite het herstelbewijs voor een enkele instance.
 
-   Alleen een SHA-256-vingerafdruk van het token of de niet-geheime sessie-id
-   reist over de interne bus. Lokaal leveren we eerst synchroon af. Met Redis
-   komt dezelfde gebeurtenis daarna bij de andere processen; de eigen echo
-   wordt aan de willekeurige procesbron herkend. */
+   De bus draagt alleen een tokenvinger of sessie-id. Lokaal leveren we eerst
+   synchroon af; Redis verspreidt dit naar de andere processen. De willekeurige
+   procesbron onderscheidt de eigen echo. */
 'use strict';
 
 const crypto = require('crypto');
@@ -114,10 +113,13 @@ async function bereid(rij) {
 }
 
 async function controleerGedeeld(token, sid) {
-  return require('./intreksignaal-gedeeld')({ outbox, token, sid, vingerVanToken, goedeSid, lever });
+  return controleerVingerGedeeld(vingerVanToken(token), sid);
 }
 async function controleerVingerGedeeld(vinger, sid) {
-  return require('./intreksignaal-gedeeld')({ outbox, vinger, sid, vingerVanToken, goedeSid, lever });
+  const bron = bus, opslag = outbox, versie = generatie;
+  return require('./intreksignaal-gedeeld')({ outbox, vinger, sid, goedeSid, lever,
+    bus: bron, prefix: PREFIX, geldig, gereed: () => busStand.gereed,
+    actueel: () => bus === bron && outbox === opslag && generatie === versie });
 }
 
 async function herhaalOutbox() {

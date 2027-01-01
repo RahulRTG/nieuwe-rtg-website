@@ -32,7 +32,7 @@ module.exports = ({ verifyToken, getUserById, tokenSleutelsIngetrokken, sessieIn
     const ref = { ...input };
     try {
       // Ook na herstart en zonder Redis uit de bestaande duurzame bron lezen.
-      if (process.env.DATABASE_URL || process.env.PG_URL)
+      if (process.env.DATABASE_URL || process.env.PG_URL || process.env.REDIS_URL)
         await signaal.controleerVingerGedeeld(ref.fingerprint, ref.sid);
       return sessiereferentieActueel(ref);
     } catch (_) { return false; }

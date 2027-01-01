@@ -5,6 +5,30 @@
    Los: REDIS_URL=redis://127.0.0.1:6379 node --test test/intrekking-multi-instance.pg.test.js */
 'use strict';
 
+// De ontvanger heeft een gezonde verbinding, maar verwerkt bewust geen Pub/Sub.
+// De gerichte hercontrole moet daardoor zelf de huidige autoriteit lezen.
+if (process.env.RTG_INTREK_READ_WORKER === '1') {
+  const { Pool } = require('../server/pgwire');
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+  const opslag = require('../server/pgaccounts-intrekking')(pool);
+  const signaal = require('../server/kern/intreksignaal');
+  const bus = require('../server/bus').maakBus();
+  signaal.koppelOutbox({ lijst: () => [], voltooi() {},
+    gedeeld: keys => opslag.lijst(Date.now(), keys), gedeeldVoltooi: opslag.voltooi });
+  signaal.koppelBus({ ...bus, subscribe() {} });
+  process.on('message', async m => {
+    try {
+      if (m.op === 'sluit') {
+        await pool.end(); process.send({ nummer: m.nummer, ok: true }, () => process.exit(0)); return;
+      }
+      if (m.op === 'lees') await signaal.controleerVingerGedeeld(m.vinger, m.sid);
+      process.send({ nummer: m.nummer, ok: true, gereed: signaal.stand().gereed,
+        token: signaal.vingerIngetrokken(m.vinger), sessie: signaal.sessieIngetrokken(m.sid) });
+    } catch (e) { process.send({ nummer: m.nummer, fout: e.code || e.message }); }
+  });
+  return;
+}
+
 const test = require('node:test');
 const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
@@ -125,3 +149,66 @@ test('intrekking op A sluit een bestaande persoonlijke SSE op B via Redis',
 test.after(() => {
   try { fs.rmSync(MAP, { recursive: true, force: true }); } catch (e) {}
 });
+
+test('actuele intrekking leest echte Redis na voltooide PG-outbox, ook zonder Pub/Sub-aflevering',
+  { timeout: 30000, skip: !(process.env.DATABASE_URL || process.env.PG_URL) }, async t => {
+    const iso = await require('./lib/living-world-pg-database')(process.env.DATABASE_URL || process.env.PG_URL);
+    const { Pool } = require('../server/pgwire');
+    const pool = new Pool({ connectionString: iso.url, max: 1 });
+    const opslag = require('../server/pgaccounts-intrekking')(pool);
+    const redis = require('../server/redis').createClient({ url: process.env.REDIS_URL });
+    redis.on('error', () => {});
+    let child;
+    try {
+      await opslag.schema(); await redis.connect();
+      child = require('node:child_process').fork(__filename, [], { env: {
+        ...process.env, DATABASE_URL: iso.url, RTG_INTREK_READ_WORKER: '1'
+      }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] });
+      child.stderr.on('data', () => {});
+      let nummer = 0;
+      const wachtend = new Map();
+      child.on('message', m => {
+        const p = wachtend.get(m.nummer); if (!p) return;
+        wachtend.delete(m.nummer); m.fout ? p.reject(new Error(m.fout)) : p.resolve(m);
+      });
+      child.on('exit', code => { for (const p of wachtend.values()) p.reject(new Error('werkproces gesloten: ' + code)); wachtend.clear(); });
+      const call = (op, data = {}) => new Promise((resolve, reject) => {
+        const id = ++nummer; wachtend.set(id, { resolve, reject });
+        child.send({ nummer: id, op, ...data }, e => { if (e) { wachtend.delete(id); reject(e); } });
+      });
+      let gereed = false;
+      for (let i = 0; i < 100; i++) {
+        if ((await call('stand')).gereed) { gereed = true; break; }
+        await new Promise(r => setTimeout(r, 25));
+      }
+      assert.equal(gereed, true, 'de echte Redis-leiding moet gezond zijn');
+      for (const soort of ['token', 'sessie']) await t.test(soort, async () => {
+        const crypto = require('node:crypto');
+        const vinger = crypto.randomBytes(32).toString('hex'), sid = crypto.randomBytes(9).toString('base64url');
+        const schoon = await call('lees', { vinger, sid });
+        assert.equal(schoon.token, false); assert.equal(schoon.sessie, false);
+        const waarde = soort === 'token' ? vinger : sid, sleutel = soort + ':' + waarde;
+        const verloopt = Date.now() + 60000;
+        await opslag.bewaar({ sleutel, soort, waarde, verloopt });
+        await require('../server/bus-bewaren')(redis, 'rtg:intrekking:v1', 'rtg:intrekking:v1:' + sleutel,
+          { versie: 1, bron: 'onafhankelijke-schrijver', soort, waarde, verloopt }, 60000);
+        await opslag.voltooi([sleutel]);
+        assert.deepEqual(await opslag.lijst(Date.now(), [sleutel]), [], 'de PG-outbox is werkelijk voltooid');
+        const lokaal = await call('stand', { vinger, sid });
+        assert.equal(lokaal.token, false); assert.equal(lokaal.sessie, false, 'geen snelle notificatie verwerkt');
+        const actueel = await call('lees', { vinger, sid });
+        assert.equal(actueel[soort], true, 'gerichte lezing ziet de actuele intrekking');
+      });
+      for (const inhoud of ['onleesbaar-proefrecord', 'null']) await t.test('ongeldig Redis-record is geen afwezige intrekking: ' + inhoud, async () => {
+        const vinger = require('node:crypto').randomBytes(32).toString('hex');
+        await redis.set('rtg:intrekking:v1:token:' + vinger, inhoud);
+        await assert.rejects(call('lees', { vinger, sid: 'abcdefghijkl' }), /INTREKOPSLAG_ONZEKER/);
+        await redis.del('rtg:intrekking:v1:token:' + vinger);
+      });
+      await call('sluit');
+    } finally {
+      if (child && child.exitCode === null) child.kill('SIGKILL');
+      if (child && child.exitCode === null) await new Promise(r => child.once('exit', r));
+      await redis.quit(); await pool.end(); await iso.close();
+    }
+  });

@@ -14356,3 +14356,32 @@ run heeft daarnaast een afgeleide fout door een eerder afgebroken aanvraagtest
 en een falende oudertest; die zijn geen extra onafhankelijke privacybevindingen.
 Dit bewijs gaat over de aangesloten technische routes en is geen bewijs voor
 alle AI-contexten of gelijktijdige PostgreSQL-autoriteitswijzigingen.
+
+### Actuele intrekking na overdracht van PostgreSQL naar Redis (1 januari 2027)
+
+De bestaande gedeelde hercontrole leest nu zowel de pending PostgreSQL-outbox
+als de bevestigde Redis-intrekking. De Redis-bus leest uitsluitend de gevraagde
+tokenvinger en sessie-id in één MGET; hij scant niet alle credentials. Een
+verdwenen outboxrij is daardoor geen bewijs dat een credential nog geldig is.
+De interne sessiereferentie gebruikt deze hercontrole ook bij Redis zonder PG.
+Dit voegt geen intrekkingsregister, credential of cryptografisch algoritme toe.
+
+De proef met een afzonderlijk Node-proces, echte PostgreSQL en echte Redis
+schakelt alleen de snelle notificatieaflevering uit. De schrijver bewaart en
+publiceert via de bestaande route en voltooit de PG-outbox. De ontvanger ziet
+op de oude code zowel token- als sessie-intrekking niet; na herstel wel. Ook een
+onleesbaar record en JSON-null worden geweigerd, terwijl Redis-nil een werkelijk
+ontbrekende sleutel blijft. Misvormde of verkeerd gerichte PG-resultaten en een
+bronwissel tijdens lezen geven geen geldig oordeel. Alle zes infrastructuur-
+proeven en 29 afzonderlijke unitregressies slagen zonder skips.
+
+De eerste unitfixture miste de publish-methode en koppelde daardoor geen bus;
+het negatieve bewijs is herhaald met aantoonbaar gekoppelde, gereede bron.
+Een gecombineerde proefinrichting gaf pure unitfixtures ten onrechte de echte
+PG-/Redis-omgeving mee; de definitieve runner scheidt die omgevingen. Deze
+mislukte inrichtingsruns zijn geen aanvullend beveiligingsbewijs.
+
+De garantie geldt aan de gerichte leesgrens. Dit bewijst niet dat iedere
+AI-samensteller deze asynchrone hercontrole al vóór uitlevering aanroept, en
+vervangt geen actuele rol-, doel-, bronrevisie- of commitcontrole. Die aansluiting
+blijft afzonderlijk te kwalificeren; herstel uit backups blijft eveneens open.

@@ -17,6 +17,14 @@ beide werkelijke bronmodules en neemt de nieuwe reactie-verwijderroute op.
 Afgeleide registers worden opnieuw opgebouwd; historische mutatie- en
 routewaarnemingen blijven herkenbaar als historische metingen. De aanvullende
 privacy- en uitbetaalwijzigingen vragen opnieuw lokale en remote kwalificatie.
+Op integratiecommit `28c8b20ca` slagen 21 scherm-/contracttests, 64
+uitbetalingstests, 27 taaltests, 27 websitetests, 36 privacy-/routetests en
+27 banktests, zonder skips. Build en SecurityOS-inventaris zijn vernieuwd;
+de twee gewijzigde bronbeelden zijn visueel bekeken. De routejournalen
+raken samen 6012/6012 routes met onbekende gezamenlijke broncommit en
+kwalificatie NIET_VASTGESTELD. De eerste registerronde stopt terecht op nog
+niet gecommitteerde gegenereerde websitebestanden; die worden eerst
+vastgelegd, waarna de generatoren op een vaste bron worden hervat.
 
 
 ### Opsplitsing reisboekingsmodule — 1 januari 2027

@@ -86,8 +86,10 @@ function versleutel(tekst) {
   if (!KEY) return tekst;
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
-  const enc = Buffer.concat([c.update(String(tekst), 'utf8'), c.final()]);
-  return MAGIC_TXT + Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64');
+  // Voeg de versleutelde delen direct aan het bestaande opslagformaat toe;
+  // een tussentijdse samenvoeging kopieert de volledige collectie onnodig.
+  const enc = c.update(String(tekst), 'utf8'), einde = c.final();
+  return MAGIC_TXT + Buffer.concat([iv, c.getAuthTag(), enc, einde]).toString('base64');
 }
 function ontsleutel(waarde) {
   const open = tekstOpener(waarde);

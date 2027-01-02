@@ -33,11 +33,12 @@ test('APPWERKT bedient zichtbaar formuliervervolg voordat andere navigatie het v
   }
 });
 
-test('APPWERKT bedient een afwijzende keuze voor de onomkeerbare bevestiging', { skip: geenBrowser(pw) }, async () => {
+for (const [afwijzen, bevestigen] of [['Niet opzeggen', 'Opzeggen per einddatum'], ['Opzegging laten staan', 'Ja, ik blijf lid']])
+test('APPWERKT bedient de afwijzende keuze ' + afwijzen + ' voor de bevestiging', { skip: geenBrowser(pw) }, async () => {
   const html = '<!doctype html><html data-ds="1"><body data-ds-ready="true"><main>' +
     '<button id="open" type="button" aria-controls="keuze" onclick="document.getElementById(\'keuze\').hidden=false">Opzegvoorbeeld</button>' +
-    '<section id="keuze" hidden><button id="bevestig" type="button" onclick="document.getElementById(\'keuze\').hidden=true">Opzeggen per einddatum</button>' +
-    '<button id="laat" type="button" onclick="document.getElementById(\'keuze\').hidden=true">Niet opzeggen</button></section>' +
+    '<section id="keuze" hidden><button id="bevestig" type="button" onclick="document.getElementById(\'keuze\').hidden=true">' + bevestigen + '</button>' +
+    '<button id="laat" type="button" onclick="document.getElementById(\'keuze\').hidden=true">' + afwijzen + '</button></section>' +
     '</main></body></html>';
   const srv = http.createServer((req, res) => {
     res.setHeader('content-type', 'text/html'); res.end(html);
@@ -50,7 +51,7 @@ test('APPWERKT bedient een afwijzende keuze voor de onomkeerbare bevestiging', {
     const r = await bedien(ctx, 'http://127.0.0.1:' + srv.address().port, '/apps/keuze.html');
     assert.equal(r.gevonden, 3);
     assert.equal(r.geklikt, 3, 'beide keuzes blijven in de noemer en worden werkelijk aangetikt');
-    assert.deepEqual(r.aangeraakt, ['Opzegvoorbeeld', 'Niet opzeggen', 'Opzeggen per einddatum'],
+    assert.deepEqual(r.aangeraakt, ['Opzegvoorbeeld', afwijzen, bevestigen],
       'de afwijzende keuze gaat voor de onomkeerbare bevestiging');
     await ctx.close();
   } finally {

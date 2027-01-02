@@ -186,6 +186,8 @@ test('RTG Geld, stand Lidmaatschap: zien, lezen wat opzeggen doet, opzeggen, en 
     assert.equal(await page.locator('#lmVoorbeeld').count(), 0, 'geen opzegknop meer op een opgezegd lidmaatschap');
 
     // 4b. zich bedenken, op een telefoon van 390 px
+    assert.equal(await page.locator('#lmBedenk').getAttribute('aria-controls'), 'lmIntrekGevolg',
+      'de opener verklaart het gevolg-paneel dat na afwijzen opnieuw bereikbaar blijft');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.click('#lmBedenk');
     await page.waitForSelector('#lmIntrekTekst');

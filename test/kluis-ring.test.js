@@ -71,6 +71,21 @@ test('1. de opgeslagen vormen zijn niet veranderd', () => {
   assert.equal(kaal(bestand, 7, 'rtg-bestand-v2|a.jpg'), 'nieuw');
 });
 
+test('1a. tekstblokken en grote Unicode-collecties blijven leesbaar met de bestaande indeling', () => {
+  const k = laadKluis(OUD);
+  for (const tekst of ['', 'a'.repeat(15), 'b'.repeat(16), 'c'.repeat(17),
+    'café 漢字 😀'.repeat(1024), 'grote collectie é😀'.repeat(65536)]) {
+    const waarde = k.versleutel(tekst);
+    assert.ok(waarde.startsWith('RTGENC1:'));
+    const bytes = Buffer.from(waarde.slice(8), 'base64');
+    assert.equal(bytes.length, 28 + Buffer.byteLength(tekst), 'IV, tag en volledige UTF-8-inhoud');
+    const d = crypto.createDecipheriv('aes-256-gcm', Buffer.from(OUD, 'hex'), bytes.subarray(0, 12));
+    d.setAuthTag(bytes.subarray(12, 28));
+    assert.equal(Buffer.concat([d.update(bytes.subarray(28)), d.final()]).toString('utf8'), tekst);
+    assert.equal(k.ontsleutel(waarde), tekst);
+  }
+});
+
 test('2. met de ring gaat het oude open en ligt het nieuwe onder de huidige sleutel', () => {
   const oud = laadKluis(OUD), ouder = laadKluis(OUDER);
   const nu = laadKluis(NIEUW, OUD + ', ' + OUDER);

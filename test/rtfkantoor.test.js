@@ -9,6 +9,36 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop } = require('./helper');
+
+for (const methode of ['kamerAdvies', 'huisAdvies']) test('AI-intrekking stopt RTF ' + methode, async () => {
+  const maak = fout => require('../server/kern/rtfkantoor-advies')({
+    anthropic: { messages: { create: async () => { throw fout; } } },
+    KAMER_IDS: ['proef'], AFDELINGEN: { proef: { naam: 'PRIVE-KAMER' } },
+    kamer: () => ({ naam: 'PRIVE-KAMER', missie: 'proef', kpis: [], lijsten: [] }),
+    taken: () => [{ tekst: 'PRIVE-TAAK', af: false }]
+  });
+  const normaal = await maak(new Error('provider niet bereikbaar'))[methode]('proef');
+  assert.equal(normaal.ok, true);
+  assert.match(JSON.stringify(normaal), /PRIVE-/);
+  const ingetrokken = Object.assign(new Error('PRIVE-FOUT'), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  await assert.rejects(maak(ingetrokken)[methode]('proef'), e => e === ingetrokken);
+});
+
+test('RTF-advieshandlers weigeren intrekking zonder advies of foutinhoud te loggen', async t => {
+  const routes = new Map(), gelogd = t.mock.method(console, 'error', () => {});
+  const weigert = async () => { throw Object.assign(new Error('PRIVE-FOUT'), { code: 'AI_BEVOEGDHEID_INGETROKKEN' }); };
+  require('../server/routes/rtfkantoor')({
+    app: { post: (pad, ...handlers) => routes.set(pad, handlers.at(-1)) },
+    db: { data: {} }, rtfkantoor: { kamerAdvies: weigert, huisAdvies: weigert }
+  });
+  for (const pad of ['/api/rtfkantoor/kamer/advies', '/api/rtfkantoor/advies']) {
+    const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+    await routes.get(pad)({ body: { id: 'proef' } }, res);
+    assert.equal(res.code, 403);
+    assert.doesNotMatch(JSON.stringify(res.body), /PRIVE|punten|antwoord/);
+  }
+  assert.equal(gelogd.mock.callCount(), 0);
+});
 // de codeportalen vragen een account (eigenaarsbesluit 19 oktober 2026): een gratis account per server
 require('./portaalaccount').zetPortaalAccount();
 

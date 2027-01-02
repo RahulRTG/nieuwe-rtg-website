@@ -15,7 +15,8 @@
 
 /* `marketinggewist` hoort erbij: wie zich intussen op een andere server liet vergeten, mag in
    deze handeling niet nog eens op de balie komen (./balie-vergeten.js `isGewist`). */
-const BAKKEN = Object.freeze({ marketingbalie: 'kaart', marketingjournaal: 'kaart', marketinggewist: 'kaart' });
+// Bronrevisie en afleiding worden onder hetzelfde slot beoordeeld.
+const BAKKEN = Object.freeze({ marketingbalie: 'kaart', marketingjournaal: 'kaart', marketinggewist: 'kaart', merkdossiers: 'kaart' });
 
 module.exports = ({ db, save, slot }) => {
   let nu = null;

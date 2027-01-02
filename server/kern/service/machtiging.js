@@ -45,15 +45,26 @@ const { legSpoorVast } = require('./machtiging-spoor');
 
 const STANDAARD_MINUTEN = 20;
 
-module.exports = function maakMachtigingen({ db, save, crypto, zaken, inzagelog }) {
+module.exports = function maakMachtigingen({ db, crypto, zaken, inzagelog, bewerkCollectie }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/service-machtiging', bezit: { serviceMachtigingen: 'lijst' } });
-  const M = () => eigen.bak('serviceMachtigingen');
   const lees = () => eigen.kijk('serviceMachtigingen');
   const nu = () => klok.datum().toISOString();
   const schoon = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
   const inhoud = (s) => String(s || '').replace(/[^\p{L}\p{N}]/gu, '').length;
 
   const vind = (id) => lees().find(m => m.id === String(id || '')) || null;
+
+  function bewerk(werk) {
+    if (typeof bewerkCollectie !== 'function') throw Error('De duurzame servicemachtigingspoort ontbreekt.');
+    const afwijzing = require('../../db/collectie-afwijzing');
+    const uit = bewerkCollectie({ serviceMachtigingen: 'lijst' }, s => {
+      const r = werk(s.serviceMachtigingen);
+      if (r?.error || r?.mag === false) afwijzing.weiger(r);
+      return r;
+    }, { duurzaam: true });
+    const antwoord = r => afwijzing.afgewezen(r) ? afwijzing.uitkomst(r) : r;
+    return uit && typeof uit.then === 'function' ? uit.then(antwoord) : antwoord(uit);
+  }
 
   /* DE DOORSNEDE. Gevraagd ∩ wat het team nodig heeft. Wat wegvalt komt in het
      antwoord te staan: een machtiging die stilletjes minder blijkt te zijn dan
@@ -101,65 +112,18 @@ module.exports = function maakMachtigingen({ db, save, crypto, zaken, inzagelog 
     if (!spoor.ok) return { status: spoor.status, spoor: spoor.reden,
       error: 'Het journaal kon dit niet vastleggen; er is niets geopend. Probeer het opnieuw.' };
 
-    M().unshift(machtiging);
-    if (M().length > 20000) M().pop();
-    save();
-
+    return bewerk(l => {
+    l.unshift(machtiging);
+    if (l.length > 20000) l.pop();
     return { ok: true, machtiging: kortM(machtiging), geweigerd,
       let: machtiging.zwaar.length
         ? 'Deze machtiging bevat zwaar werk (' + machtiging.zwaar.join(', ') + ') en opent pas nadat een tweede mens heeft afgetekend.'
         : null };
+    });
   }
 
 
-  /* De tweede handtekening. Nooit van de aanvrager zelf -- dat wordt hier
-     gecontroleerd, want een regel die alleen in een handleiding staat, is bij
-     drukte de eerste die sneuvelt. */
-  function tekenBij(id, { mens, reden } = {}) {
-    const m = vind(id);
-    if (!m) return { status: 404, error: 'Deze machtiging bestaat niet.' };
-    const w = schoon(mens, 60);
-    if (!w) return { status: 400, error: 'Wie tekent er bij?' };
-    if (w === m.mens) return { status: 403, error: 'De aanvrager kan niet zijn eigen tweede handtekening zijn.' };
-    if (isAi(w)) return { status: 403, error: 'Een tweede handtekening is een MENS. Een machine ernaast zetten haalt de eis leeg.' };
-    if (stand(m) !== 'geldig') return { status: 400, error: 'Deze machtiging is ' + stand(m) + '.' };
-    m.tweedeMens = w; m.tweedeAt = nu();
-    m.reden2 = schoon(reden, 300) || null;
-    save();
-    return { ok: true, machtiging: kortM(m) };
-  }
-
-  /* DE VRAAG DIE ERTOE DOET. Mag deze mens, in deze zaak, nu, dit? Geeft altijd
-     een reden mee: een nee zonder reden laat een medewerker raden of hij een
-     fout maakt of een grens raakt. */
-  function magNu(id, capability, { zaakId, mens } = {}) {
-    const m = vind(id);
-    if (!m) return { mag: false, waarom: 'Deze machtiging bestaat niet.' };
-    const s = stand(m);
-    if (s !== 'geldig') return { mag: false, waarom: 'Deze machtiging is ' + s + '.' };
-    if (typeof zaakId !== 'string' || !zaakId || zaakId.toUpperCase() !== m.zaak) {
-      return { mag: false, waarom: 'Deze machtiging hoort bij ' + m.zaak + ' en opent niets bij een andere zaak.' };
-    }
-    if (typeof mens !== 'string' || !mens || mens !== m.mens) {
-      return { mag: false, waarom: 'Deze machtiging staat op naam van een andere mens of machine.' };
-    }
-    if (!zaken.vind(zaakId)) return { mag: false, waarom: 'Deze zaak bestaat niet meer.' };
-    const c = String(capability || '');
-    if (!Array.isArray(m.capabilities) || !m.capabilities.includes(c)) return { mag: false, waarom: 'Deze machtiging draagt "' + c + '" niet.' };
-    if (ZWAAR[c] && !m.tweedeMens) return { mag: false, waarom: 'Dit vraagt een tweede mens. ' + ZWAAR[c] };
-    m.gebruikt.push({ at: nu(), capability: c });
-    if (m.gebruikt.length > 200) m.gebruikt.shift();
-    save();
-    return { mag: true, machtiging: m.id, zaak: m.zaak, mens: m.mens };
-  }
-
-  function trekIn(id, { door } = {}) {
-    const m = vind(id);
-    if (!m) return { status: 404, error: 'Deze machtiging bestaat niet.' };
-    m.ingetrokken = true; m.ingetrokkenDoor = schoon(door, 60) || null; m.ingetrokkenAt = nu();
-    save();
-    return { ok: true, machtiging: kortM(m) };
-  }
+  const { tekenBij, magNu, trekIn } = require('./machtiging-gebruik')({ bewerk, nu, schoon, zaken });
 
   const lijst = (f) => {
     const o = f || {};

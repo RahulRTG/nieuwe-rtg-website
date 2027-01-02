@@ -100,7 +100,7 @@ const { aiPoort, sessieregister, toestellen, bezitsbewijs, tweefactor, commercie
   doelpoort, contractStandVoor, resolveSession } = require('./identiteitsdiensten')({
   DEMO, PERSONAS, accounts, db, save, bewerkCollectie: deps.bewerkCollectie, kernGeef, sessionFor
 });
-const auth = require('./lid-auth')({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
+const auth = require('./lid-auth')({ DEMO, PERSONAS, accounts, resolveSession, lidBoardUit, lidPadFunctie,
   contractStandVoor, bezitsbewijs, dirTouch, sociaalDicht: require('../kern/sociaal/rust')({ db }) });
 
 /* Schoonmaakhulp voor vrije tekstvelden: knipt op lengte en haalt < en >

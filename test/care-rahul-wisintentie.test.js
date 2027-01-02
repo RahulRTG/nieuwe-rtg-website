@@ -1,4 +1,6 @@
 'use strict';
+// Expliciete toestemming voor de synthetische bron; bestaande HTTP-controles blijven gelden.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister');
@@ -15,7 +17,7 @@ function omgeving(t) {
   const k = maak({ db, save() { opgeslagen++; }, schoon: (v, n) => typeof v === 'string' ? v.slice(0, n) : '', acties: {},
     anthropic: { messages: { async create() { model++; return { content: [{ text: 'Synthetisch modelantwoord.' }] }; } } } });
   return { db, profiel, model: () => model, opgeslagen: () => opgeslagen,
-    zeg: q => k.fluisterZeg('user-17', 'Testlid', q) };
+    zeg: q => metBroncontrole(() => true, () => k.fluisterZeg('user-17', 'Testlid', q)) };
 }
 const geenOpdracht = [
   ['ontkenning', 'Vergeet alles niet'],

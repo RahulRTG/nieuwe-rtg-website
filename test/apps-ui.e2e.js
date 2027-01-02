@@ -84,6 +84,26 @@ test('Leverancier-app: de zaak-backoffice komt beveiligd op',
       const login = await api(base, '/api/supplier/login', { code: 'KIKUNOI', staffId: man.id, pin: '1234' });
       assert.ok(login.token, 'manager-login geeft een token');
       return { rtg_sup_token: login.token };
+    },
+    /* Een wijziging elders op de pagina mag de gedeelde lagen geen waarden laten
+       terugschrijven die er al stonden: elke schrijfactie dwingt een nieuwe stijl-
+       en layoutronde af, en die keten hield dit scherm na inloggen seconden vast. */
+    na: async (page) => {
+      const dubbel = await page.evaluate(async () => {
+        const gelijk = [], frame = () => new Promise(r => requestAnimationFrame(r));
+        const kijker = new MutationObserver(rijen => rijen.forEach(m => {
+          if (m.target.getAttribute(m.attributeName) === m.oldValue) gelijk.push(m.attributeName);
+        }));
+        kijker.observe(document.documentElement, { attributes: true, attributeOldValue: true, subtree: true,
+          attributeFilter: ['data-rtg-toegang', 'data-rtg-toegang-soort', 'data-rtg-toegang-veld',
+            'data-rtg-toegang-actie', 'data-rtg-toegang-hoofd', 'data-rtg-thema'] });
+        const proef = document.createElement('span');
+        document.body.appendChild(proef); await frame(); await frame();
+        document.body.setAttribute('data-rtg-eigenvlak', 'proef'); await frame(); await frame();
+        document.body.removeAttribute('data-rtg-eigenvlak'); proef.remove(); await frame(); await frame();
+        kijker.disconnect(); return [...new Set(gelijk)];
+      });
+      assert.deepEqual(dubbel, [], 'gedeelde lagen schrijven alleen echte wijzigingen');
     }
   });
 });

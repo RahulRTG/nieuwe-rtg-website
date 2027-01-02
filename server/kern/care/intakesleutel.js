@@ -32,7 +32,7 @@ module.exports = function maakIntakesleutel(opties) {
   const haal = o.haalSleutel || (() => {
     const map = require('../../db').DATA_DIR;
     fs.mkdirSync(map, { recursive: true });
-    return require('../../lib/sleutelbestand').sleutel(path.join(map, 'care-intake.key'), 32);
+    return require('../../lib/sleutelbestand').uitOmgevingOfBestand(path.join(map, 'care-intake.key'), 'RTG_CARE_INTAKE_KEY');
   });
   const k = () => (sleutel = sleutel || haal());
   const aad = (rij) => Buffer.from('rtg-care-intake|' + String(rij || ''), 'utf8');

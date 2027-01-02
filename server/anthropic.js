@@ -96,8 +96,8 @@ class Anthropic {
     this.messages = { async create(params) {
       const bevoegd = require('./ai-context').bevoegdheidswacht();
       bevoegd();
-      const r = await http.vraag({ voorPoging: bevoegd, url: zelf.baseURL + '/v1/messages', json: verrijkMetCache(params), maxRetries: zelf.maxRetries, timeout: zelf.timeout,
-        headers: { 'x-api-key': zelf.apiKey, 'anthropic-version': API_VERSIE, 'user-agent': 'rtg-anthropic/1' } });
+      const r = await http.vraag({ voorPoging: bevoegd.actueel, url: zelf.baseURL + '/v1/messages', json: verrijkMetCache(params), maxRetries: zelf.maxRetries, timeout: zelf.timeout,
+        headers: { 'x-api-key': zelf.apiKey, 'anthropic-version': API_VERSIE, 'user-agent': 'rtg-anthropic/1' } }).finally(bevoegd.actueel);
       bevoegd();
       if (r.status >= 200 && r.status < 300) {
         try { return r.json(); } catch (e) { throw new Error('Ongeldig JSON-antwoord van de Claude-API.'); }

@@ -140,14 +140,18 @@
   function haakAan(m) {
     if (!m || m._orb || !lang()) return;  // zonder drempel geen gebaar, en dus geen belofte
     m._orb = 1;
-    var klok = null, ging = false;
+    var klok = null, ging = false, x0 = 0, y0 = 0;
     m.addEventListener('pointerdown', function (e) {
-      ging = false;
+      ging = false; x0 = e.clientX; y0 = e.clientY;
       /* Houd de aanwijzer aan de orb vast. Tijdens het inschuiven van rail en
          dock kan de knop een paar pixels verplaatsen; zonder capture levert de
          browser dan pointerleave en wordt een echte lange druk geannuleerd. */
       try { m.setPointerCapture(e.pointerId); } catch (fout) {}
       klok = w.setTimeout(function () { klok = null; ging = open(); }, lang());
+    });
+    /* Wie schuift, houdt niet vast: dan is het een veeg en die hoort bij diepte.js. */
+    m.addEventListener('pointermove', function (e) {
+      if (klok && Math.hypot(e.clientX - x0, e.clientY - y0) > w.RTGGrammatica.DREMPELS.stil) { w.clearTimeout(klok); klok = null; }
     });
     ['pointerup', 'pointercancel'].forEach(function (n) {
       m.addEventListener(n, function () { if (klok) { w.clearTimeout(klok); klok = null; } });

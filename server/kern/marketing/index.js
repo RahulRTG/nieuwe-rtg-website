@@ -22,7 +22,7 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
   /* Waar de balie en haar journaal staan: in de opslag, of even in een eigen handeling. */
   const plek = require('./balie-plek')({ db, save, slot: balieSlot });
   const journaal = require('./journaal')({ db: plek.db, keten });
-  const dossier = require('./dossier')({ db, save, schoon, journaal });
+  const dossier = require('./dossier')({ db: plek.db, save: plek.save, schoon, journaal, inSlot: plek.inSlot });
   const aanmelding = require('./aanmelding')({ db, save });
   /* De balie vraagt de ontvangers pas bij goedkeuren; de draaiboeken staan daarom
      na de balie en worden hier laat gebonden. */
@@ -33,7 +33,7 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
     ontvangers: (code, regel) => (draaiboeken ? draaiboeken.ontvangers(code, regel) : []) });
   /* Een lokaal model mag de opzet van de agents herschrijven (./schrijver.js). */
   const schrijver = require('./schrijver')({ model, toets, aiVrij: () => isAiVrij() });
-  const agents = require('./agents')({ schoon, dossier, balie, schrijver });
+  const agents = require('./agents')({ schoon, dossier, balie, schrijver, inSlot: plek.inSlot });
   const fo = financeOchtend ? require('./finance-ochtend')({ bron: financeOchtend }) : null;
   const ochtend = require('./ochtend')({ balie, cijfers, extra: fo ? (code) => fo.regels(code) : null });
   /* De rem op de nieuwsbrief deelt het draaiboek met de PR-kamer (./nieuwsbrief.js). */

@@ -111,3 +111,59 @@ test('eigenaar zonder kantoorsessie behoudt actuele tokencontrole na de deur', a
   geldig = false;
   assert.equal(o.req.officeAuthority(), false);
 });
+
+test('office-eigenaar bindt AI aan de actuele gedeelde accountsessie', async () => {
+  const ctx = require('../server/ai-context');
+  const ref = { accountId: 9 }; let geldig = true, gelezen = 0;
+  const k = bouw({ accounts: {
+    verifyToken: token => token === 'tok-eigenaar' ? { id: 9 } : null,
+    getUserById: id => id === 9 ? { id: 9 } : null,
+    maakSessiereferentie: token => { assert.equal(token, 'tok-eigenaar'); return ref; },
+    controleerSessiereferentie: async r => { assert.equal(r, ref); gelezen++; return geldig; }
+  } });
+  const { req, verder } = await door(k.officeAuth, 'tok-eigenaar');
+  assert.equal(verder, true);
+  const wacht = ctx.inContext({ req }, () => ctx.bevoegdheidswacht());
+  assert.equal(await wacht.actueel(), true); geldig = false;
+  await assert.rejects(wacht.actueel(), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal(gelezen, 2);
+});
+
+for (const methode of ['kamerAdvies', 'boardroomAdvies']) {
+  test(methode + ' maakt van intrekking geen regeladvies en doet geen tweede modelpoging', async () => {
+    let calls = 0;
+    const maak = require('../server/kern/afdelingen/kameradvies');
+    const advies = maak({
+      anthropic: { messages: { create: async () => { calls++; throw Object.assign(new Error('Ingetrokken'), { code: 'AI_BEVOEGDHEID_INGETROKKEN' }); } } },
+      AFDELINGEN: { hr: { naam: 'HR' } }, kamer: () => ({ naam: 'HR', kpis: [], lijsten: [] }),
+      taken: () => [], voorstellen: () => ({ voorstellen: [] })
+    });
+    await assert.rejects(advies[methode]('hr'), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+    assert.equal(calls, 1);
+  });
+}
+
+test('kantoorrecordsessie: gedeelde herlezing sluit AI en een andere sid vervangt geen lopende bevoegdheid', async t => {
+  const ctx = require('../server/ai-context'), signaal = require('../server/kern/intreksignaal');
+  signaal._wis(); t.after(() => signaal._wis());
+  const token = 'kantoor-record-proef', sess = { role: 'office', lidKey: 'user-2', sid: 'abcdefgh1234' };
+  let ingetrokken = false, gelezen = 0;
+  signaal.koppelOutbox({ lijst: () => [], voltooi() {}, gedeeld: async keys => {
+    gelezen++; assert.deepEqual(keys, ['token:' + signaal.vingerVanToken(token), 'sessie:abcdefgh1234']);
+    return ingetrokken ? [{ sleutel: keys[0], soort: 'token', waarde: signaal.vingerVanToken(token), verloopt: Date.now() + 60000 }] : [];
+  } });
+  const k = bouw({ sessionFor: tok => tok === token && !signaal.tokenIngetrokken(tok) ? sess : null });
+  const r = await door(k.officeAuth, token); assert.equal(r.verder, true);
+  const wacht = ctx.inContext({ req: r.req }, () => ctx.bevoegdheidswacht());
+  assert.equal(await wacht.actueel(), true); ingetrokken = true;
+  await assert.rejects(wacht.actueel(), { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal(gelezen, 2);
+});
+
+test('kantoorrecordsessie houdt de sid van de oorspronkelijke aanvraag vast', async () => {
+  const sess = { role: 'office', lidKey: 'user-2', sid: 'abcdefgh1234' };
+  const k = bouw({ sessionFor: () => sess });
+  const r = await door(k.officeAuth, 'kantoor'); assert.equal(r.verder, true);
+  assert.equal(r.req.officeAuthority(), true); sess.sid = 'ijklmnop5678';
+  assert.equal(r.req.officeAuthority(), false);
+});

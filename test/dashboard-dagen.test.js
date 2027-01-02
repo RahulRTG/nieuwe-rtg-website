@@ -115,7 +115,7 @@ test('numerieke tijden en Date-objecten behouden de ongecachete tijdzoneweg', t 
   const tz = require('../server/kern/tijdzone'), dagVan = tz.omzetdagVan;
   const teller = t.mock.method(tz, 'omzetdagVan', (zaak, at) => dagVan(zaak, at));
   assert.equal(p.lees().stats.omzetVandaag, 9);
-  for (const at of [getal, datum]) assert.equal(teller.mock.calls.filter(c => c.arguments[1] === at).length, 14);
+  for (const at of [getal, datum]) assert.equal(teller.mock.calls.filter(c => c.arguments[1] === at).length, 1);
 });
 
 test('kantooroverzicht om 00:30 in Amsterdam: vandaag is de nieuwe dag, 23:30 hoort bij gisteren', () => {
@@ -223,4 +223,34 @@ test('backoffice bepaalt de zaakzone eenmaal per verzoek en leest de volgende zo
   vragen = 0;
   assert.equal(p.lees().stats.omzetVandaag, 300, 'een volgende aanvraag gebruikt de actuele zaakzone');
   assert.equal(vragen, 1);
+});
+
+test('backoffice leest elke transactiedatum eenmaal voor de hele week, zonder momentopname tussen verzoeken', t => {
+  let lezingen = 0;
+  const orders = Array.from({ length: 300 }, () => ({ paid: true, total: 1,
+    get at() { lezingen++; return '2026-01-16T04:00:00Z'; } }));
+  const p = backofficeDagFixture(t, '2026-01-16T12:00:00Z', { orders });
+  assert.equal(p.lees().stats.omzetWeek, 300);
+  assert.equal(lezingen, 300, 'de week herleest dezelfde rij niet voor elk dagbedrag en elke dagtelling');
+  orders[0].total = 17;
+  lezingen = 0;
+  assert.equal(p.lees().stats.omzetVandaag, 316, 'de volgende aanvraag leest de gewijzigde bedragen');
+  assert.equal(lezingen, 300);
+});
+
+test('backoffice groepeert alle vier bronnen met één datumlezing en behoudt hun subtotalen', t => {
+  const lezingen = [0, 0, 0, 0];
+  const rij = (bron, velden) => ({ ...velden,
+    get at() { lezingen[bron]++; return '2026-01-16T04:00:00Z'; } });
+  const p = backofficeDagFixture(t, '2026-01-16T12:00:00Z', {
+    orders: [rij(0, { paid: true, total: 0.1 }), rij(0, { paid: true, total: 0.2 })],
+    rides: [rij(1, { paid: true, supplierCode: 'DAG', quote: 0.3 })],
+    boekingen: [rij(2, { paid: true, price: 0.4 })],
+    kassa: [rij(3, { method: 'contant', total: 0.5 })]
+  });
+  const uit = p.lees();
+  assert.equal(uit.stats.omzetVandaag, 1.5);
+  assert.equal(uit.stats.transactiesVandaag, 5);
+  assert.equal(uit.stats.kassaVandaag, 0.5);
+  assert.deepEqual(lezingen, [2, 1, 1, 1], 'de kassatelling gebruikt dezelfde dagbak als het weekoverzicht');
 });

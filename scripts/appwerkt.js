@@ -2245,7 +2245,10 @@ async function kijkRonde(page, gehad, bereik, herhaald = new Set(), magHerhalen 
 const CONFIGZINNEN = /nog niet ingeladen|niet gemount|draait niet mee|is niet beschikbaar|geen model|nietGebouwd/i;
 
 function weigerZin(lijf) {
-  try { const e = JSON.parse(lijf).error; return typeof e === 'string' && e.trim().length > 3 ? e.trim() : null; }
+  try {
+    const r = JSON.parse(lijf), e = r.error || (r.ok === false ? r.reden : null);
+    return typeof e === 'string' && e.trim().length > 3 ? e.trim() : null;
+  }
   catch (x) { return null; }
 }
 
@@ -2278,7 +2281,7 @@ function luister(page, base, bak) {
     /* De rem (429) reageert hier op de PROEF: alle browsers van deze meting
        delen een adres. Dat is een eigenschap van het instrument, geen defect. */
     else if (s === 429 && bak.rem) bak.rem.push(pad);
-    /* Een weigering MET een zin (400/409/422/428 en {"error": "..."}) is pas een
+    /* Een weigering MET een zin (error, of ok:false met reden) is pas een
        defect als de gebruiker niet te zien krijgt waarom. Of hij hem ziet, kijkt
        bedien() na de tik op het scherm na. */
     else if ([400, 409, 422, 428].includes(s) && bak.weigering && weigerZin(vol)) bak.weigering.push({ s, pad, zin: weigerZin(vol), ...(poort ? { poort } : {}) });

@@ -41,7 +41,8 @@ module.exports = (kern) => {
   app.post('/api/supplier/btw/aangiftes', supplierAuth, (req, res) => {
     const door = managerOf(req, res); if (!door) return;
     const b = req.body || {};
-    res.json({ ok: true, aangiftes: btwAangifte.vanZaak(req.supplier.code, schoon(b.jaar, 4) || null) });
+    res.json({ ok: true, lopendePeriode: btwAangifte.lopendePeriode(),
+      aangiftes: btwAangifte.vanZaak(req.supplier.code, schoon(b.jaar, 4) || null) });
   });
 
   /* Een aangifte in detail. De eigendomscontrole staat hier en niet in de motor:

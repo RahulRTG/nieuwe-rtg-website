@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T12:41:09.149Z",
-    "commit": "c7b785d9cd",
+    "op": "2027-01-01T23:20:15.604Z",
+    "commit": "731ccbfcab",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 16,
     "instrument": "scripts/doorbelasting.js",
     "node": "v24.24.0"
   },
@@ -21,7 +21,7 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2500,
+    "vormenTotaal": 2501,
     "geldvormen": 344,
     "volgbaar": 111,
     "perHerkomstveld": {

@@ -56,12 +56,12 @@ function vraag(opties) {
   const inputHash = opties.inputHash || hash(opties.json !== undefined ? opties.json
     : opties.form !== undefined ? opties.form : opties.body == null ? null : String(opties.body));
   const belofte = new Promise((res, rej) => { resolve = res; reject = rej; });
-  probeer(0);
+  probeer(0).catch(reject);
   return belofte;
 
-  function probeer(poging) {
+  async function probeer(poging) {
     // Een autorisatiefout is definitief: ook na back-off geen nieuwe verzending.
-    try { if (typeof opties.voorPoging === 'function') opties.voorPoging(); }
+    try { if (typeof opties.voorPoging === 'function') await opties.voorPoging(); }
     catch (e) { reject(e); return; }
     const u = new URL(opties.url);
     const mod = u.protocol === 'http:' ? http : https;
@@ -116,7 +116,7 @@ function vraag(opties) {
     const delayMs = retry.vertraging(operationId, poging + 1, opties.retryPolicy);
     noteer({ attempt: poging + 1, outcome: 'RETRY_SCHEDULED', classification: 'RETRYABLE',
       inputHash, errorCode: code || null, delayMs });
-    setTimeout(() => probeer(poging + 1), delayMs);
+    setTimeout(() => probeer(poging + 1).catch(reject), delayMs);
   }
 }
 

@@ -36,9 +36,17 @@ module.exports = (ctx) => {
     const authority = context?.authority;
     const mag = () => typeof wacht === 'function' && typeof authority === 'function' &&
       context.authority === authority && contextGeldig(context) && wacht() === true;
-    if (!mag()) return weigering();
+    const ververs = authority?.ververs;
+    const magActueel = async () => {
+      try {
+        if (!mag() || typeof ververs !== 'function' || authority.ververs !== ververs) return false;
+        if (await ververs() !== true) return false;
+        return authority.ververs === ververs && mag();
+      } catch (_) { return false; }
+    };
+    if (!await magActueel()) return weigering();
     const tref = await keyVanCodenaam(c);
-    if (!mag()) return weigering();
+    if (!await magActueel()) return weigering();
     blijvend(() => audit(String(wie || kamer.naam).replace(/[<>]/g, '').slice(0, 30),
       'Identiteitskluis: naam opgevraagd bij codenaam "' + c + '" vanuit ' + kamer.naam + (tref ? '' : ' (geen treffer)')));
     if (!tref) return { status: 404, error: 'Geen lid gevonden met deze codenaam.' };
@@ -60,7 +68,7 @@ module.exports = (ctx) => {
     });
     if (!spoor || !spoor.ok) return { status: (spoor && spoor.status) || 503,
       error: 'Er is niets ingezien: deze opvraging kon niet aantoonbaar in het inzagejournaal worden vastgelegd. Probeer het zo opnieuw.' };
-    if (!mag()) return weigering();
+    if (!await magActueel()) return weigering();
     const actueel = accounts.getUserById(lidId);
     if (!actueel) return { status: 404, error: 'Dit account bestaat niet meer.' };
     return { ok: true, inzage: { codenaam: tref.codename, pas: tref.tier, naam: accounts.realNameOf(actueel), email: accounts.emailOf(actueel) } };

@@ -3,13 +3,10 @@
    kiest de voorkeursrail en geeft live vrij. Alle handelingen komen in het
    onveranderlijke regiejournaal, zonder geheime sleutels. */
 'use strict';
+const { wie } = require('../../opzet/envelop');
 
 module.exports = (ctx) => {
-  const { app, accounts, betaalRegie, techAuth, eigenaarAlleen, isEigenaar } = ctx;
-  const wie = req => {
-    try { return accounts.realNameOf(req.techUser); }
-    catch (e) { return 'user-' + (req.techUser && req.techUser.id || '?'); }
-  };
+  const { app, betaalRegie, techAuth, eigenaarAlleen, isEigenaar } = ctx;
   const veilig = (res, werk) => {
     try { res.json(werk()); }
     catch (e) { res.status(400).json({ error: String(e && e.message || e) }); }

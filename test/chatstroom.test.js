@@ -12,6 +12,9 @@
       bewaarde gesprek; zonder de vlag blijft het gewone JSON-antwoord. */
 'use strict';
 const test = require('node:test');
+const { metBroncontrole } = require('../server/ai-context');
+// Alleen synthetische transportproeven krijgen expliciete bronbevoegdheid.
+// HTTP-proeven en de afzonderlijke weigeringstests behouden hun eigen context.
 const assert = require('node:assert/strict');
 const http = require('http');
 const fs = require('fs');
@@ -47,7 +50,7 @@ const sse = (res, stukken, { afbreken = false } = {}) => {
 };
 const tekstStuk = (t) => ({ model: 'proef', choices: [{ index: 0, delta: { content: t } }] });
 
-test('1. de streamende client geeft stukken door en levert het gewone antwoord', async (t) => {
+test('1. de streamende client geeft stukken door en levert het gewone antwoord', async (t) => metBroncontrole(() => true, async () => {
   const s = await nepServer((body, res) => {
     assert.equal(body.stream, true);
     sse(res, [tekstStuk('Goede'), tekstStuk('morgen.'),
@@ -65,9 +68,9 @@ test('1. de streamende client geeft stukken door en levert het gewone antwoord',
   assert.equal(uit.usage.input_tokens, 12);
   assert.equal(uit.usage.output_tokens, 3);
   assert.equal(s.verzoeken[0].opTekst, undefined, 'de callback gaat nooit mee naar de server');
-});
+}));
 
-test('1b. tool-calls in stukken komen heel aan', async (t) => {
+test('1b. tool-calls in stukken komen heel aan', async (t) => metBroncontrole(() => true, async () => {
   const s = await nepServer((body, res) => sse(res, [
     { choices: [{ index: 0, delta: { tool_calls: [{ index: 0, id: 'c1', function: { name: 'zoek', arguments: '{"st' } }] } }] },
     { choices: [{ index: 0, delta: { tool_calls: [{ index: 0, function: { arguments: 'ad":"Rome"}' } }] } }] },
@@ -80,9 +83,9 @@ test('1b. tool-calls in stukken komen heel aan', async (t) => {
   assert.deepEqual(tool.input, { stad: 'Rome' });
   assert.equal(tool.id, 'c1');
   assert.equal(uit.stop_reason, 'tool_use');
-});
+}));
 
-test('2. na de eerste tekst wijkt de keten niet meer uit', async (t) => {
+test('2. na de eerste tekst wijkt de keten niet meer uit', async (t) => metBroncontrole(() => true, async () => {
   const lokaal = await nepServer((body, res) => sse(res, [tekstStuk('Half antwoord')], { afbreken: true }));
   const extern = await nepServer((body, res) => sse(res, [tekstStuk('Tweede antwoord')]));
   t.after(() => { lokaal.srv.close(); extern.srv.close(); });
@@ -92,9 +95,9 @@ test('2. na de eerste tekst wijkt de keten niet meer uit', async (t) => {
   await assert.rejects(ai.messages.create({ messages: [{ role: 'user', content: 'hoi' }], opTekst: (x) => stukken.push(x) }));
   assert.deepEqual(stukken, ['Half antwoord']);
   assert.equal(extern.verzoeken.length, 0, 'geen tweede antwoord achter het eerste');
-});
+}));
 
-test('3. voor de eerste tekst wijkt hij wel uit; wie niet stroomt, levert een stuk', async (t) => {
+test('3. voor de eerste tekst wijkt hij wel uit; wie niet stroomt, levert een stuk', async (t) => metBroncontrole(() => true, async () => {
   const lokaal = await nepServer((body, res) => { res.statusCode = 500; res.end('kapot'); });
   const claude = await nepServer((body, res) => {
     res.setHeader('content-type', 'application/json');
@@ -109,7 +112,7 @@ test('3. voor de eerste tekst wijkt hij wel uit; wie niet stroomt, levert een st
   assert.deepEqual(stukken, ['Heel antwoord.']);
   assert.equal(uit.content[0].text, 'Heel antwoord.');
   assert.equal(claude.verzoeken[0].opTekst, undefined);
-});
+}));
 
 test('4. de voorproef laat geen opener en geen sluiter zien', () => {
   let live = '';

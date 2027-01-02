@@ -61,7 +61,8 @@
           waarde: el.style.getPropertyValue('display'),
           prioriteit: el.style.getPropertyPriority('display')
         });
-        el.style.setProperty('display', 'none');
+        // alleen bij verschil: elke schrijfactie wekt de andere waarnemers van de pagina
+        if (el.style.getPropertyValue('display') !== 'none') el.style.setProperty('display', 'none');
       } else if (inhoudWeergave.has(el)) {
         const oud = inhoudWeergave.get(el);
         if (oud.waarde) el.style.setProperty('display', oud.waarde, oud.prioriteit);

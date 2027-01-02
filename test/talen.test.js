@@ -1,6 +1,6 @@
 /* Wereldtalen: het register, de Boardroom-schakelaars en het overal-in-je-eigen-
    taal-chatten. Iedereen schrijft in de eigen taal; de ander leest alles in de
-   zijne (vertaling per bericht, gecachet). NL en EN zijn de basis en blijven
+   zijne. Alleen expliciet toegelaten interfacevertalingen worden gedeeld bewaard. NL en EN zijn de basis en blijven
    altijd aan. Draai: npm test */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -90,6 +90,7 @@ test('translate: nl/en via woordenboek; vreemde taal zonder AI blijft heel', asy
 
 test('translate: een UI-scherm gaat als batch naar het model en wordt gecachet', async () => {
   let aanroepen = 0;
+  vertaal.setVertaalkast(require('../server/lib/vertaalkast').maakVertaalkast({}));
   vertaal.setAnthropic({ messages: { create: async (p) => {
     aanroepen++;
     const invoer = JSON.parse(p.messages[0].content);
@@ -97,13 +98,17 @@ test('translate: een UI-scherm gaat als batch naar het model en wordt gecachet',
   } } });
   try {
     const bron = ['Uniek schermlabel alfa', 'Unieke schermknop beta'];
-    const een = await vertaal.translateBatch(bron, 'fr', 'nl');
+    const opties = { bewaar:true, ai:t => bron.includes(t) };
+    const een = await vertaal.translateBatch(bron, 'fr', 'nl', opties);
     assert.deepEqual(een.map(x => x.text), bron.map(t => 'FR:' + t));
     assert.equal(aanroepen, 1, 'een schermgroep kost een modelaanroep');
-    const twee = await vertaal.translateBatch(bron, 'fr', 'nl');
+    const twee = await vertaal.translateBatch(bron, 'fr', 'nl', opties);
     assert.deepEqual(twee.map(x => x.text), bron.map(t => 'FR:' + t));
     assert.equal(aanroepen, 1, 'de tweede keer komt volledig uit de cache');
-  } finally { vertaal.setAnthropic(null); }
+    await vertaal.translateBatch(bron, 'fr', 'nl');
+    await vertaal.translateBatch(bron, 'fr', 'nl');
+    assert.equal(aanroepen, 3, 'zonder expliciete UI-toestemming wordt geen gedeelde cache gelezen of gevuld');
+  } finally { vertaal.setAnthropic(null); vertaal.setVertaalkast(null); }
 });
 
 test('translate: de batch stuurt alleen toegestane UI-bronnen naar het model', async () => {

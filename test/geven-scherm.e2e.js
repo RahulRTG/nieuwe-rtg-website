@@ -48,6 +48,17 @@ const pw = laadPlaywright();
 const SCHERM = '/apps/foundation/geven.html';
 const OFFICE_CODE = 'GEVEN-SCHERM';
 
+test('Geven houdt de gelddeur dicht en toont geen verzonnen stand bij een leeg antwoord',
+  { skip: geenBrowser(pw), timeout: 120000 }, async () => {
+    const rij = require('../scripts/appwerkt').rijen().find(r => r.functie === 'link:geven');
+    const uit = await require('../scripts/liegronde').meet([rij]);
+    assert.equal(uit.regels.length, 1);
+    const gemeten = uit.regels[0];
+    assert.ok(gemeten.gelogen > 0);
+    assert.deepEqual(gemeten.klachten, []);
+    assert.equal(gemeten.status, 'BEWEZEN', gemeten.reden);
+  });
+
 test('Geven: de deur, de dichte stand met reden en zonder knop, en daarna een voornemen van de server waar niets bij beweegt',
   { skip: geenBrowser(pw) }, async () => {
     const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-geven-scherm-'));

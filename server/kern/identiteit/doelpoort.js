@@ -23,6 +23,7 @@
 'use strict';
 
 const { DOELEN, GRONDEN, DOEL_IDS } = require('./doelen');
+const GEGEVEN_IDS = new Set(require('./gegevenssoorten').SOORTEN.map(s => s.id));
 
 const STANDEN = ['schaduw', 'afdwingen'];
 
@@ -39,7 +40,7 @@ function maakDoelpoort({ commercieel, naamdeling, metier, rtgid }) {
      gaat erom HOE VAAK er iets langskomt dat niet mag. Zelfde keuze als in
      kern/kosten/meterstand.js, en om dezelfde reden. */
   const tellers = { toegestaan: 0, geweigerd: 0, onbekend: 0, storing: 0 };
-  const gemist = new Map(); // "doel/gegeven" -> aantal
+  const gemist = new Map(); // Alleen registercategorieën; nooit vrije invoer.
 
   const doelVan = (id) => DOELEN.find(d => d.id === String(id)) || null;
 
@@ -47,7 +48,7 @@ function maakDoelpoort({ commercieel, naamdeling, metier, rtgid }) {
      eis; een positief doelbesluit vervangt nooit de bevoegdheidscontrole. */
   function beoordeel(lidKey, doelId, gegevenId, kanaal) {
     if (!DOEL_IDS.has(String(doelId))) {
-      return { uitkomst: 'onbekend', reden: 'Het doel "' + doelId + '" bestaat niet in het register.' };
+      return { uitkomst: 'onbekend', reden: 'Het doel bestaat niet in het register.' };
     }
     const doel = doelVan(doelId);
     if (!doel.gegevens.includes(String(gegevenId))) {
@@ -55,7 +56,7 @@ function maakDoelpoort({ commercieel, naamdeling, metier, rtgid }) {
          en toch mag het niet -- want dit doel is niet waarvoor dit gegeven er
          is. Zonder deze regel is "doel" een woord op een scherm. */
       return { uitkomst: 'geweigerd',
-        reden: 'Dit gegeven hoort niet bij dit doel: ' + doel.naam.toLowerCase() + ' raakt ' + gegevenId + ' niet.' };
+        reden: 'Dit gegeven hoort niet bij dit doel.' };
     }
     const grond = GRONDEN[doel.grond];
     if (!grond.weigerbaar) return { uitkomst: 'toegestaan', grond: doel.grond, reden: grond.naam };
@@ -117,7 +118,8 @@ function maakDoelpoort({ commercieel, naamdeling, metier, rtgid }) {
     const oordeel = beoordeel(lidKey, doelId, gegevenId, kanaal);
     tellers[oordeel.uitkomst] = (tellers[oordeel.uitkomst] || 0) + 1;
     if (oordeel.uitkomst !== 'toegestaan') {
-      const sleutel = doelId + '/' + gegevenId;
+      const sleutel = (DOEL_IDS.has(doelId) ? doelId : 'onbekend-doel') + '/' +
+        (GEGEVEN_IDS.has(gegevenId) ? gegevenId : 'onbekend-gegeven');
       gemist.set(sleutel, (gemist.get(sleutel) || 0) + 1);
     }
     // Onbekend en storing blijven afzonderlijke diagnoses, zonder uitlevering.
@@ -129,7 +131,7 @@ function maakDoelpoort({ commercieel, naamdeling, metier, rtgid }) {
   // persoonlijke gegevens of aangeleverde doeltekst in de foutmelding.
   function vereis(lidKey, doelId, gegevens, kanaal) {
     if (!lidKey || !Array.isArray(gegevens) || !gegevens.length ||
-        gegevens.some(gegeven => mag(lidKey, doelId, gegeven, kanaal).mag !== true)) {
+        Array.from(gegevens).some(gegeven => mag(lidKey, doelId, gegeven, kanaal).mag !== true)) {
       throw Object.assign(new Error('Dit gegevensgebruik is niet toegestaan.'),
         { status: 403, code: 'DOEL_GEWEIGERD' });
     }

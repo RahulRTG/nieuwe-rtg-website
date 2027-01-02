@@ -565,3 +565,31 @@ test('Zaakrol: een lege of onbekende plekrol geeft actor noch envelop managergez
     { rol: 'staff', manager: false, envelopRol: 'staff', gezag: { bron: 'zaakrol', baas: false } });
   }
 });
+
+test('zaak-AI herleest gedeelde recordsessie-intrekking en behoudt de oorspronkelijke sid', async t => {
+  const ctx = require('../server/ai-context'), signaal = require('../server/kern/intreksignaal');
+  signaal._wis(); t.after(() => signaal._wis());
+  const token = 'zaak-record-proef', sess = { role: 'supplier', code: 'AAA', manager: true, sid: 'abcdefgh1234' };
+  let ingetrokken = false, gelezen = 0;
+  const sessies = {};
+  Object.defineProperty(sessies, token, { get: () => signaal.tokenIngetrokken(token) ? null : sess });
+  signaal.koppelOutbox({ lijst: () => [], voltooi() {}, gedeeld: async keys => {
+    gelezen++; assert.deepEqual(keys, ['token:' + signaal.vingerVanToken(token), 'sessie:abcdefgh1234']);
+    return ingetrokken ? [{ sleutel: keys[0], soort: 'token', waarde: signaal.vingerVanToken(token), verloopt: Date.now() + 60000 }] : [];
+  } });
+  const { poort, db } = opstelling({ sessies }); db.data.suppliers.push({ code: 'AAA', type: VRIJ });
+  const req = { get: () => 'Bearer ' + token, path: '/state' }; let door = false;
+  poort.supplierAuth(req, antwoord(), () => { door = true; }); assert.equal(door, true);
+  const wacht = ctx.inContext({ req }, () => ctx.bevoegdheidswacht());
+  assert.equal(await wacht.actueel(), true); ingetrokken = true;
+  await assert.rejects(wacht.actueel(), { code: 'AI_BEVOEGDHEID_INGETROKKEN' }); assert.equal(gelezen, 2);
+});
+
+test('zaakbevoegdheid accepteert geen vervangende recordsessie met dezelfde actor', () => {
+  const sess = { role: 'supplier', code: 'AAA', manager: true, sid: 'abcdefgh1234' };
+  const { poort, db } = opstelling({ sessies: { token: sess } }); db.data.suppliers.push({ code: 'AAA', type: VRIJ });
+  const req = { get: () => 'Bearer token', path: '/state' }; let door = false;
+  poort.supplierAuth(req, antwoord(), () => { door = true; }); assert.equal(door, true);
+  assert.equal(req.zaakAuthority(), true); sess.sid = 'ijklmnop5678';
+  assert.equal(req.zaakAuthority(), false);
+});

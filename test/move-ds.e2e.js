@@ -16,6 +16,7 @@
 'use strict';
 const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
+const { zetVakuren } = require('./lib/vakuren');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -28,10 +29,10 @@ const BEELDEN = process.env.RTG_DS_BEELDEN || '';
 const morgen = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 let srv, browser, reiziger, leeg, vlieger, afspraak, TMP;
 
-async function post(url, data, auth) {
+async function post(url, data, auth, metStatus = false) {
   const r = await fetch(srv.base + url, { method: 'POST', headers: { 'Content-Type': 'application/json',
     ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(data || {}) });
-  const body = await r.json(); assert.equal(r.status, 200, url + ': ' + JSON.stringify(body)); return body;
+  const body = await r.json(); assert.equal(r.status, 200, url + ': ' + JSON.stringify(body)); return metStatus ? { status: r.status, data: body } : body;
 }
 async function lid(naam) {
   const u = Date.now().toString().slice(-8) + Math.floor(Math.random() * 90 + 10);
@@ -75,8 +76,10 @@ test.before(async () => {
   reiziger = await lid('Move Lid'); leeg = await lid('Move Leeg'); vlieger = await lid('Move Vlieger');
   /* Een afspraak om 09:00 en een charter om 10:30: twee plekken, en de tweede
      is een vlucht. De afspraak komt eerst; een losse charter start bij de luchthaven. */
+  await zetVakuren((_base, pad, lijf, tok) => post(pad, lijf, tok, true), srv.base, 'KAITO', '09:00', '18:00');
   const d = morgen();
-  await require('./lib/zaakopen')(async (p, b, t) => ({ status: 200, data: await post(p, b, t) }), 'KAITO');
+  const vrij = await post('/api/booking/slots', { supplierCode: 'KAITO', serviceId: 's1', date: d }, reiziger);
+  assert.ok(vrij.tijden.includes('09:00'), 'de leverancier biedt de exacte aansluiting aan');
   const bk = await post('/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: d, time: '09:00' }, reiziger);
   afspraak = bk.boeking.ref;
   await post('/api/booking/pay', { ref: bk.boeking.ref }, reiziger);

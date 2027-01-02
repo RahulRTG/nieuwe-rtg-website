@@ -6,6 +6,9 @@
    de uitwijk pakt de tweede aanbieder als de eerste 500 geeft.
    Draai los: node --test test/ai-uitwijk.test.js */
 const test = require('node:test');
+const { metBroncontrole } = require('../server/ai-context');
+// Alleen synthetische transportproeven krijgen expliciete bronbevoegdheid.
+// HTTP-proeven en de afzonderlijke weigeringstests behouden hun eigen context.
 const assert = require('node:assert/strict');
 const http = require('http');
 
@@ -35,7 +38,7 @@ function nepServer(afhandelaar) {
   });
 }
 
-test('1. OpenAI-client: Claude-vorm erin, Claude-vorm eruit (tekst en tool_use)', async () => {
+test('1. OpenAI-client: Claude-vorm erin, Claude-vorm eruit (tekst en tool_use)', async () => metBroncontrole(() => true, async () => {
   const server = await nepServer((body) => {
     // eerste ronde: vraag een tool aan; tweede ronde (na tool_result): tekst
     const heeftTool = (body.messages || []).some(m => m.role === 'tool');
@@ -65,9 +68,9 @@ test('1. OpenAI-client: Claude-vorm erin, Claude-vorm eruit (tekst en tool_use)'
     const toolMsg = tweede.messages.find(m => m.role === 'tool');
     assert.ok(toolMsg && toolMsg.tool_call_id === tu.id, 'tool_result werd een tool-bericht');
   } finally { server.srv.close(); }
-});
+}));
 
-test('2. Gemini-client: Claude-vorm erin, Claude-vorm eruit (tekst en tool_use)', async () => {
+test('2. Gemini-client: Claude-vorm erin, Claude-vorm eruit (tekst en tool_use)', async () => metBroncontrole(() => true, async () => {
   const server = await nepServer((body) => {
     const heeftAntwoord = (body.contents || []).some(c => (c.parts || []).some(p => p.functionResponse));
     if (heeftAntwoord) return { json: { candidates: [{ content: { parts: [{ text: 'Drie tafels vrij.' }] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 3 } } };
@@ -93,9 +96,9 @@ test('2. Gemini-client: Claude-vorm erin, Claude-vorm eruit (tekst en tool_use)'
     const fr = tweede.contents.flatMap(c => c.parts || []).find(p => p.functionResponse);
     assert.ok(fr && fr.functionResponse.name === 'doe', 'de functienaam is teruggevonden bij het tool_result');
   } finally { server.srv.close(); }
-});
+}));
 
-test('3. beeld blijft bij OpenAI en Gemini echt beeld, nooit alleen de vraag', async () => {
+test('3. beeld blijft bij OpenAI en Gemini echt beeld, nooit alleen de vraag', async () => metBroncontrole(() => true, async () => {
   const openai = await nepServer(() => ({ json: { choices: [{ message: { content: 'Een kopje.' }, finish_reason: 'stop' }] } }));
   const gemini = await nepServer(() => ({ json: { candidates: [{ content: { parts: [{ text: 'Een kopje.' }] }, finishReason: 'STOP' }] } }));
   const beeld = { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'iVBORw0KGgo=' } };
@@ -114,9 +117,9 @@ test('3. beeld blijft bij OpenAI en Gemini echt beeld, nooit alleen de vraag', a
     assert.deepEqual(delen.find(p => p.inlineData).inlineData, { mimeType: 'image/png', data: 'iVBORw0KGgo=' });
     assert.equal(delen.find(p => p.text).text, 'Wat is dit?');
   } finally { openai.srv.close(); gemini.srv.close(); }
-});
+}));
 
-test('4. lokale provider kiest per capability een lokaal model', async () => {
+test('4. lokale provider kiest per capability een lokaal model', async () => metBroncontrole(() => true, async () => {
   const server = await nepServer(() => ({ json: { choices: [{ message: { content: 'Lokaal.' }, finish_reason: 'stop' }] } }));
   try {
     const c = new LocalAI({ baseURL: server.base, model: 'rtg-tekst', shortModel: 'rtg-kort',
@@ -133,14 +136,14 @@ test('4. lokale provider kiest per capability een lokaal model', async () => {
     assert.equal(c.kan({ tools: [{}] }), true);
     assert.equal(c.kan({ messages: [{ role: 'user', content: [{ type: 'image' }] }] }), true);
   } finally { server.srv.close(); }
-});
+}));
 
 test('4b. de LAN-optie kan nooit een publieke host als lokaal vermommen', () => {
   assert.throws(() => new LocalAI({ baseURL: 'https://api.example.com', model: 'rtg-local', lanToestaan: true }),
     /publieke|eigen netwerk/i);
 });
 
-test('5. lokaal gaat voor extern; pas bij uitval neemt extern over', async () => {
+test('5. lokaal gaat voor extern; pas bij uitval neemt extern over', async () => metBroncontrole(() => true, async () => {
   const local = await nepServer(() => ({ status: 500, json: { error: 'uit' } }));
   const claude = await nepServer(() => ({ status: 500, json: { error: { message: 'overbelast' } } }));
   const openai = await nepServer(() => ({ json: { choices: [{ message: { content: 'OpenAI sprong bij.' }, finish_reason: 'stop' }] } }));
@@ -159,7 +162,7 @@ test('5. lokaal gaat voor extern; pas bij uitval neemt extern over', async () =>
     assert.ok(local.laatste.verzoeken.length >= 1 && claude.laatste.verzoeken.length >= 1 && openai.laatste.verzoeken.length === 1,
       'lokaal is geprobeerd, daarna pas de externe aanbieders');
   } finally { local.srv.close(); claude.srv.close(); openai.srv.close(); }
-});
+}));
 
 test('6. externe uitwijk kan hard uit terwijl lokale AI beschikbaar blijft', () => {
   const ai = maakAI({ localUrl: 'http://127.0.0.1:11434', local: { model: 'rtg-local' },
@@ -168,13 +171,15 @@ test('6. externe uitwijk kan hard uit terwijl lokale AI beschikbaar blijft', () 
   assert.equal(ai.bron, 'lokaal');
 });
 
-test('7. de uitwijk: alle aanbieders down -> de laatste fout borrelt op (aanroeper valt terug op demo)', async () => {
+test('7. de uitwijk: alle aanbieders down -> de laatste fout borrelt op (aanroeper valt terug op demo)', async () => metBroncontrole(() => true, async () => {
   const down = await nepServer(() => ({ status: 503, json: {} }));
   try {
     const ai = maakAI({ anthropicKey: 'sk-a', anthropic: { apiKey: 'sk-a', baseURL: down.base, maxRetries: 0 } });
-    await assert.rejects(() => ai.messages.create({ model: 'claude-sonnet-5', max_tokens: 10, messages: [{ role: 'user', content: 'x' }] }));
+    await assert.rejects(() => ai.messages.create({ model: 'claude-sonnet-5', max_tokens: 10, messages: [{ role: 'user', content: 'x' }] }),
+      (e) => e.status === 503 && e.code !== 'AI_BEVOEGDHEID_INGETROKKEN');
+    assert.equal(down.laatste.verzoeken.length, 1, 'de provider is werkelijk aangesproken');
   } finally { down.srv.close(); }
-});
+}));
 
 test('8. geen enkele sleutel of lokale url -> maakAI geeft null (regelstand blijft)', () => {
   const oud = { a: process.env.ANTHROPIC_API_KEY, o: process.env.OPENAI_API_KEY, g: process.env.GEMINI_API_KEY, gg: process.env.GOOGLE_API_KEY };
@@ -184,7 +189,7 @@ test('8. geen enkele sleutel of lokale url -> maakAI geeft null (regelstand blij
   finally { if (oud.a) process.env.ANTHROPIC_API_KEY = oud.a; if (oud.o) process.env.OPENAI_API_KEY = oud.o; if (oud.g) process.env.GEMINI_API_KEY = oud.g; if (oud.gg) process.env.GOOGLE_API_KEY = oud.gg; if (lokaal) process.env.LOCAL_AI_URL = lokaal; }
 });
 
-test('9. Claude-client blijft werken via de eigen HTTP-client', async () => {
+test('9. Claude-client blijft werken via de eigen HTTP-client', async () => metBroncontrole(() => true, async () => {
   const server = await nepServer(() => ({ json: { content: [{ type: 'text', text: 'Hallo van Claude.' }], stop_reason: 'end_turn', usage: { input_tokens: 2, output_tokens: 3 } } }));
   try {
     const c = new Anthropic({ apiKey: 'sk-a', baseURL: server.base });
@@ -194,4 +199,4 @@ test('9. Claude-client blijft werken via de eigen HTTP-client', async () => {
     assert.equal(server.laatste.verzoeken[0].headers['x-api-key'], 'sk-a');
     assert.equal(server.laatste.verzoeken[0].headers['anthropic-version'], '2023-06-01');
   } finally { server.srv.close(); }
-});
+}));

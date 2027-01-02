@@ -33,6 +33,10 @@
 
     async function teken() {
       stand = await api(MAAND + 'mijn', {});
+      if (!stand || typeof stand.open !== 'boolean' || !Array.isArray(stand.steden)) {
+        dicht(); toon('#maandVorm', false); $('#maandNu').replaceChildren();
+        throw new Error('De maandgiftgegevens zijn niet beschikbaar. Probeer het later opnieuw.');
+      }
       const kies = $('#maandStad'), oud = kies.value;
       kies.innerHTML = '<option value="">Kies je stad</option>' +
         stand.steden.map(s => '<option value="' + esc(s.id) + '">' + esc(s.naam) + '</option>').join('');

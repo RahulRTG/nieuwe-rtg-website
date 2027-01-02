@@ -399,3 +399,27 @@ test('voor RTG_SECRET_KEY wijst het herstel geen ring aan, want die is er niet',
   assert.match(tekst('scripts/sessiesleutel.js'), /RTG_SECRET_KEY_OUD/);
   assert.equal(typeof JSON.parse(tekst('package.json')).scripts.sessiesleutel, 'string');
 });
+
+
+test('veldsleutels hebben hetzelfde backupcontrolegetal en adviseren geen fictieve ring', () => {
+  const { controlegetallen } = require('../server/lib/sleutelbestand');
+  for (const soort of ['RTG_FOUNDATION', 'RTG_LIFESTYLE', 'RTG_CARE_INTAKE']) {
+    const naam = soort + '_KEY', sleutel = geheim(), env = { [naam]: sleutel };
+    const getallen = controlegetallen({ ...env, [soort + '_RING']: geheim() });
+    assert.equal(getallen.length, 1, soort + ' heeft precies een sleutel en geen ring');
+    assert.equal(getallen[0].naam, naam);
+    const f = path.join(TMP, soort + '.env');
+    fs.writeFileSync(f, naam + '=' + sleutel + '\n');
+    assert.deepEqual(regels(sh('ENVELOP_WERK="$2"; envelop_omgevingssleutels "$1"', f, TMP)),
+      ['omgevingssleutel=' + soort + ' ' + getallen[0].getal]);
+    const stempel = '20260815T000000Z', sets = [['20260801T000000Z', env]];
+    assert.equal(omgeving({ stempel, sets, env }).verslag, 'gelijk');
+    for (const huidig of [{}, { [naam]: geheim() }]) {
+      const uit = omgeving({ stempel, sets, env: huidig });
+      assert.equal(uit.verslag, 'afwijkend', naam + ' ontbreekt of verschilt');
+      assert.ok(uit.tekst.includes(naam));
+      assert.match(uit.tekst, /geen ring/);
+      assert.doesNotMatch(uit.tekst, /zet hem in de ring|_RING|sessiesleutel --/);
+    }
+  }
+});

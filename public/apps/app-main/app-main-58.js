@@ -69,26 +69,8 @@
         try { await API.call('/api/salon/reactie-weg', {id: post.id, reactieId: Number(b.dataset.id)}); await refreshState(); renderSalon(); }
         catch(e){ b.disabled = false; toast(e.message); }
       }));
-      el.querySelector('.cform button').addEventListener('click', async () => {
-        const inp = el.querySelector('.cform input');
-        if (!inp.value.trim()) return;
-        let c = {who: user.codename || user.full, text: inp.value.trim()};
-        if (API.live){
-          // een sleutel per reactie: een tweede tik of een nieuwe poging is dezelfde
-          if (!inp.dataset.idem) inp.dataset.idem = RTGIdem('salon-reactie');
-          try { c = (await API.call('/api/comment', {postId: post.id, text: c.text, idem: inp.dataset.idem})).comment; }
-          catch (e) { toast(e.message || T('app.salon.notallowed','Reageren niet toegestaan.')); return; }
-          delete inp.dataset.idem;
-        }
-        post.comments.push(c);
-        const d = document.createElement('div');
-        d.className = 'comment';
-        d.innerHTML = '<b>' + escT(c.who) + '</b>, ' + escT(c.text);
-        el.querySelector('.clist').appendChild(d);
-        inp.value = '';
-        commBtn.textContent = T('app.salon.comment','Reageren') + ' (' + post.comments.length + ')';
-        toast(T('app.salon.posted','Reactie geplaatst.'));
-      });
+      el.querySelector('.cform button').addEventListener('click', () =>
+        salonReactiePlaats(post.id, el.querySelector('.cform input')));
     });
   }
 

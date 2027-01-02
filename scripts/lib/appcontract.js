@@ -384,9 +384,8 @@ const CONTRACT = {
   }, voltooi('vluchten', 'het scenario loopt /api/member/vluchten/bord, /boek, /mijn, /incheck, /pass/roteer, /pass/intrek en /charter, de routes die /apps/vluchten.html zelf aanroept, met een tweede lid dat niets van de boeking ziet')),
   'link:routedossier': Object.assign({
     belofte: 'een medewerker van het kantoor ziet per schakel hoeveel routes bewezen, gezakt of ongemeten zijn, filtert en bladert, en opent een route met al zijn cellen en hun bron',
-    // het deel dat dit scherm zelf tekent; de gedeelde schil (Rahul) telt hier niet mee
     bestanden: ['public/apps/routedossier-voorzijde.js']
-  }, voltooi('routedossier', 'het scenario loopt /api/office/routedossier, de enige route die het dossier zelf aanroept, met een lid, een zaak en een vreemde die de kantoordeur dicht vinden')),
+  }, voltooi('routedossier', 'het scenario loopt /api/office/routedossier, de enige route van de werkelijk geladen dossiermodule; de assistentroutes van de gedeelde DS-schil horen niet bij deze dossierbelofte. Een lid, een zaak en een vreemde vinden de kantoordeur dicht')),
   'link:werkos': Object.assign({
     belofte: 'een toegelaten medewerker opent zijn eigen WorkOS-werkruimte, maakt werk aan en vindt dat na een herstart, netwerkherhaling en crash precies een keer terug'
   }, voltooi('werkos', 'het scenario loopt /api/bedrijf/start, /taak/maak en /taken, dezelfde routes die /apps/werk.html via zijn gedeelde modules aanroept; de beheerder laat de medewerker langs de bestaande werkruimtedeur toe')),
@@ -628,9 +627,9 @@ const CONTRACT = {
     ingang: '/apps/app.html',
     via: '#tab=salon',
     bereik: '[data-view="salon"]',
-    // app-main-58.js: de knoppen onder een Salon-bericht (waarderen, reageren)
-    bestanden: ['public/apps/app-main/app-main-58.js']
-  }, voltooi('salon', 'het scenario loopt /api/state, /api/like, /api/comment en /api/salon/reactie-weg, de routes die de stand Salon van /apps/app.html (app-main-58.js) aanroept, met een vriend, een vreemde en een gratis account')),
+    // app-main-57.js tekent het bericht en waarderen; app-main-58.js bedient reacties.
+    bestanden: ['public/apps/app-main/app-main-57.js', 'public/apps/app-main/app-main-58.js']
+  }, voltooi('salon', 'het scenario loopt /api/state, /api/like, /api/comment en /api/salon/reactie-weg, de routes die de stand Salon van /apps/app.html (app-main-57.js en app-main-58.js) aanroept, met een vriend, een vreemde en een gratis account')),
   'os:snaps': Object.assign({
     belofte: 'een lid stuurt een vriend een snap, de vriend ziet hem een keer en daarna is de foto weg, ook uit de opslag',
     ingang: '/apps/app.html',

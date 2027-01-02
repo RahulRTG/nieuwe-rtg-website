@@ -40,6 +40,7 @@
    hoeveel voorstellen herschreven werden, hoeveel er van een mens bleven, en
    waarom de rest de opzet hield. */
 'use strict';
+const { metBroncontrole, bevoegdheidswacht } = require('../../ai-context');
 const { LENGTE } = require('./uitgangregels');
 
 const PROZA = new Set(['herinnering', 'antwoord', 'opvolging', 'kickoff', 'update', 'opener', 'reactie']);
@@ -65,38 +66,46 @@ module.exports = ({ balie, dossier, schrijver, actief, inSlot }) => {
     const nieuw = !r || r.error ? [] : rij(code)
       .filter((v) => !voor.has(v.id) && v.status === 'wacht' && PROZA.has(v.soort))
       .map((v) => ({ ...v, versie: versie(v) }));
-    return { r, nieuw };
+    return { r, nieuw, bron: dossier.huidig(code) };
   }
 
-  async function herschrijfNieuwe(code, nieuw, opties) {
+  async function herschrijfNieuwe(code, nieuw, opties, d) {
     const postVan = (opties && typeof opties.post === 'function') ? opties.post : () => null;
-    const d = dossier.huidig(code);
-    const uit = { herschreven: 0, gelaten: 0, opzet: 0, redenen: [] };
-    for (const v of nieuw) {
-      const nu = rij(code).find((x) => x.id === v.id);
-      if (!nu || nu.status !== 'wacht' || versie(nu) !== v.versie) { uit.gelaten++; continue; }
-      const s = await schrijver.herschrijf({ agent: v.soort, soort: v.soort, dossier: d, opzet: v.concept,
-        klant: laatste(v.gastlijn, v.uitgang) || reactie(v.reactie), max: LENGTE[v.uitgang],
-        post: v.reactie ? postVan(code, String(v.reactie.id || '').split(':')[0]) : null, behoud: true });
-      const r = s.werkwijze === 'lokaal model'
-        ? await vast(() => balie.beslis(code, { id: v.id, actie: 'aanpassen', concept: s.concept, versie: v.versie }, DOOR, { model: true })) : null;
-      if (r && r.ok) uit.herschreven++;
-      else if (r && r.status === 409) uit.gelaten++;
-      else {
-        uit.opzet++;
-        const reden = r ? r.error : s.reden;
-        if (reden && !uit.redenen.includes(reden)) uit.redenen.push(reden);
+    if (!nieuw.length) return { herschreven: 0, gelaten: 0, opzet: 0, redenen: [] };
+    return metBroncontrole(dossier.bewaak(code, d), async () => {
+      const bevoegd = bevoegdheidswacht(); bevoegd();
+      const uit = { herschreven: 0, gelaten: 0, opzet: 0, redenen: [] };
+      for (const v of nieuw) {
+        bevoegd();
+        const nu = rij(code).find((x) => x.id === v.id);
+        if (!nu || nu.status !== 'wacht' || versie(nu) !== v.versie) { uit.gelaten++; continue; }
+        const s = await schrijver.herschrijf({ agent: v.soort, soort: v.soort, dossier: d, opzet: v.concept,
+          klant: laatste(v.gastlijn, v.uitgang) || reactie(v.reactie), max: LENGTE[v.uitgang],
+          post: v.reactie ? postVan(code, String(v.reactie.id || '').split(':')[0]) : null, behoud: true });
+        bevoegd();
+        const r = await vast(() => {
+          bevoegd();
+          return s.werkwijze === 'lokaal model'
+            ? balie.beslis(code, { id: v.id, actie: 'aanpassen', concept: s.concept, versie: v.versie }, DOOR, { model: true }) : null;
+        });
+        if (r && r.ok) uit.herschreven++;
+        else if (r && r.status === 409) uit.gelaten++;
+        else {
+          uit.opzet++;
+          const reden = r ? r.error : s.reden;
+          if (reden && !uit.redenen.includes(reden)) uit.redenen.push(reden);
+        }
       }
-    }
-    return uit;
+      return uit;
+    });
   }
 
   /* Wikkel een functie van een afdeling: eerst haar eigen werk, dan het model. */
   function na(fn, opties) {
     return (code, ...rest) => {
       if (!actief()) return fn(code, ...rest);
-      return vast(() => eerst(code, () => fn(code, ...rest))).then(({ r, nieuw }) => (!r || r.error ? r
-        : herschrijfNieuwe(code, nieuw, opties).then((model) => ({ ...r, model }))));
+      return vast(() => eerst(code, () => fn(code, ...rest))).then(({ r, nieuw, bron }) => (!r || r.error ? r
+        : herschrijfNieuwe(code, nieuw, opties, bron).then((model) => ({ ...r, model }))));
     };
   }
 

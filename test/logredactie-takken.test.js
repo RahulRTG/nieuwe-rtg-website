@@ -99,7 +99,7 @@ test('veiligeWaarde: tekst wordt geredigeerd, getallen en null blijven', () => {
 test('veiligeWaarde: een geheime veldnaam maakt de waarde geheim, welke vorm hij ook heeft', () => {
   const uit = red.veiligeWaarde({ wachtwoord: 'zomer2026', Pin: '1234', naam: 'jan', token: '', otp: 5,
     nieuwwachtwoord: 'x', herstelcode: 'y', kop: 'Bearer q' });
-  assert.deepEqual(uit, { wachtwoord: '[GEHEIM]', Pin: '[GEHEIM]', naam: 'jan', token: '', otp: 5,
+  assert.deepEqual(uit, { wachtwoord: '[GEHEIM]', Pin: '[GEHEIM]', naam: 'jan', token: '', otp: '[GEHEIM]',
     nieuwwachtwoord: '[GEHEIM]', herstelcode: '[GEHEIM]', kop: 'Bearer [GEHEIM]' });
 });
 
@@ -111,13 +111,14 @@ test('veiligeWaarde: lijsten worden afgekapt op 100 en lopen door', () => {
   assert.equal(uit[99], 99);
 });
 
-test('veiligeWaarde: onder diepte 3 wordt er niet verder gekeken', () => {
+test('veiligeWaarde: de dieptegrens kapt het restant af zonder ongeredigeerde uitvoer', () => {
   const diep = { a: { b: { c: { d: { e: 'password=x' } } } } };
   const uit = red.veiligeWaarde(diep);
-  /* Diepte 0..3 wordt gekopieerd; het object op diepte 4 komt ongewijzigd terug. */
+  /* Diepte 0..3 wordt gekopieerd; daaronder mag niets ongeredigeerd ontsnappen. */
   assert.notEqual(uit.a, diep.a);
-  assert.equal(uit.a.b.c.d, diep.a.b.c.d);
-  assert.equal(uit.a.b.c.d.e, 'password=x');
+  assert.equal(uit.a.b.c.d, '[AFGEKAPT]');
+  assert.ok(!JSON.stringify(uit).includes('password=x'));
+  assert.equal(diep.a.b.c.d.e, 'password=x', 'de bron blijft intact');
   const ondiep = red.veiligeWaarde({ a: { b: 'password=y' } });
   assert.equal(ondiep.a.b, 'password=[GEHEIM]');
 });
@@ -173,4 +174,42 @@ test('bewaakConsole: gaat een keer aan, redigeert argumenten en fouten, slaat on
     delete require.cache[PAD];
     require(PAD);
   }
+});
+
+test('veiligeWaarde: geheime getallen, arrays en objecten blijven afgeschermd', () => {
+  for (const waarde of [731947, ['kanarie'], { deel: 'kanarie' }, false]) {
+    assert.deepEqual(red.veiligeWaarde({ token: waarde }), { token: '[GEHEIM]' });
+  }
+  assert.deepEqual(red.veiligeWaarde({ token: null }), { token: null });
+});
+test('veiligeWaarde: een kring en geneste lijsten lekken geen diep restant', () => {
+  const bron = { veilig: 'diagnose' }; bron.volgende = bron;
+  const uit = red.veiligeWaarde(bron);
+  assert.doesNotThrow(() => JSON.stringify(uit));
+  assert.equal(uit.volgende.volgende.volgende.volgende, '[AFGEKAPT]');
+  assert.equal(red.veiligeWaarde([[[[{ password: 'kanarie' }]]]])[0][0][0][0], '[AFGEKAPT]');
+});
+
+test('console, logger en fouttracker ontvangen geen geheime waarden voorbij type- of dieptegrenzen', () => {
+  const r = require('node:child_process').spawnSync(process.execPath, ['-e', `
+    const { bewaakConsole } = require('./server/log-redactie');
+    const { log } = require('./server/log');
+    const bron = { event: 'diagnose-behouden', otp: 731947,
+      token: ['synthetisch-token-kanarie'],
+      a: { b: { c: { d: { password: 'synthetisch-diep-kanarie' } } } } };
+    bewaakConsole();
+    console.warn('console-proef', bron);
+    log.info('logger-proef', bron);
+    log.onError((err, context) => process.stdout.write('tracker-proef ' + JSON.stringify(context) + '\\n'));
+    log.uitzondering(new Error('synthetische storing'), bron);
+    if (bron.otp !== 731947 || bron.token[0] !== 'synthetisch-token-kanarie') process.exitCode = 1;
+  `], { cwd: require('node:path').join(__dirname, '..'), encoding: 'utf8', timeout: 30000,
+    env: { PATH: process.env.PATH, LOG_JSON: '1', LOG_LEVEL: 'info', NODE_ENV: 'test' } });
+  assert.equal(r.error, undefined);
+  assert.equal(r.status, 0, r.stderr);
+  const uit = r.stdout + r.stderr;
+  for (const teken of ['console-proef', 'logger-proef', 'tracker-proef', 'diagnose-behouden'])
+    assert.ok(uit.includes(teken), 'de uitvoergrens is daadwerkelijk geraakt: ' + teken);
+  for (const geheim of ['731947', 'synthetisch-token-kanarie', 'synthetisch-diep-kanarie'])
+    assert.ok(!uit.includes(geheim), 'geheim bleef binnen: ' + geheim);
 });

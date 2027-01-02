@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T08:50:23.365Z",
-    "commit": "3ea4166966",
+    "op": "2027-01-01T23:20:13.555Z",
+    "commit": "731ccbfcab",
     "boomVuil": false,
     "boomAnders": 14,
     "instrument": "scripts/namensvorm.js",
@@ -890,6 +890,7 @@
         "server/kern/commerce/publiekslot.js",
         "server/kern/commerce/retour.js",
         "server/kern/commerce/retourbeeld.js",
+        "server/kern/commerce/retourbezorg.js",
         "server/kern/commerce/retourcredit.js",
         "server/kern/commerce/retourgeld.js",
         "server/kern/commerce/retourlijst.js",
@@ -3238,6 +3239,7 @@
         "server/kern/service/loop-source-model.js",
         "server/kern/service/loop-source.js",
         "server/kern/service/loop.js",
+        "server/kern/service/machtiging-gebruik.js",
         "server/kern/service/machtiging-grenzen.js",
         "server/kern/service/machtiging-spoor.js",
         "server/kern/service/machtiging-vorm.js",
@@ -5577,7 +5579,7 @@
         {
           "mechanisme": "servicemachtiging",
           "wie": "een medewerker in het dossier van een melder",
-          "bestanden": 4,
+          "bestanden": 5,
           "namen": 18,
           "opNaam": [
             "verlenen",
@@ -5894,8 +5896,8 @@
     },
     {
       "woord": "authority",
-      "bestanden": 46,
-      "domeinen": 23,
+      "bestanden": 48,
+      "domeinen": 25,
       "samengesteld": 51,
       "samengesteldDomeinen": 17,
       "stand": "bezet",
@@ -5940,7 +5942,7 @@
     },
     {
       "woord": "machtiging",
-      "bestanden": 28,
+      "bestanden": 29,
       "domeinen": 9,
       "samengesteld": 56,
       "samengesteldDomeinen": 16,
@@ -6078,8 +6080,8 @@
       "woord": "bevoegdheid",
       "bestanden": 25,
       "domeinen": 17,
-      "samengesteld": 20,
-      "samengesteldDomeinen": 15,
+      "samengesteld": 23,
+      "samengesteldDomeinen": 16,
       "stand": "bezet",
       "waar": [
         "bedrijf",

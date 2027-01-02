@@ -1,4 +1,6 @@
 'use strict';
+// Expliciete toestemming voor de synthetische bron; bestaande HTTP-controles blijven gelden.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 function omgeving(opties = {}) {
@@ -18,7 +20,7 @@ function omgeving(opties = {}) {
 }
 for (const ingang of ['alles', 'individueel', 'gesprek']) test('opgeslagen Rahul-kopieën verdwijnen via ' + ingang, async () => {
   const x = omgeving(); const rest = structuredClone(x.db.data.notifications);
-  const r = ingang === 'gesprek' ? await x.k.fluisterZeg('user-17', 'Testlid', 'vergeet alles')
+  const r = ingang === 'gesprek' ? await metBroncontrole(() => true, () => x.k.fluisterZeg('user-17', 'Testlid', 'vergeet alles'))
     : x.k.fluisterVergeet('user-17', ingang === 'alles' ? 'alles' : 0, x.k.fluisterProfiel('user-17').wisVersie);
   assert.equal(r.ok, true);
   assert.deepEqual(x.bewaard().notifications['user-17'], rest['user-17'].slice(1));

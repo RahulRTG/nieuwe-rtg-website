@@ -61,7 +61,7 @@ module.exports = (ctx) => {
         });
         const t = (r && r.content && r.content[0] && r.content[0].text || '').trim();
         if (t) return { ok: true, kamer: k.naam, antwoord: t, punten: regels };
-      } catch (e) { /* de regelterugval hieronder */ }
+      } catch (e) { if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e; }
     }
     return { ok: true, kamer: k.naam, antwoord: 'Waar ik naar zou kijken (u beslist zelf): ' + regels.join(' '), punten: regels };
   }
@@ -94,7 +94,10 @@ module.exports = (ctx) => {
           return { ok: true, antwoord: blik.tekst + (noot ? '\n\n' + noot : ''), punten: regels,
             geraadpleegd: blik.geraadpleegd, staving: blik.staving };
         }
-      } catch (e) { console.error('[boardroom] registerblik', e && e.message); }
+      } catch (e) {
+        if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
+        console.error('[boardroom] registerblik', e && e.message);
+      }
       try {
         const beeld = 'Aantal kamers: ' + Object.keys(AFDELINGEN).length +
           '. Signalen uit de dagronde (per kamer): ' + (sig.length ? sig.join(' | ') : 'geen') +
@@ -108,7 +111,7 @@ module.exports = (ctx) => {
         });
         const t = (r && r.content && r.content[0] && r.content[0].text || '').trim();
         if (t) return { ok: true, antwoord: t, punten: regels };
-      } catch (e) { /* de regelterugval hieronder */ }
+      } catch (e) { if (e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e; }
     }
     return { ok: true, antwoord: 'Waar de boardroom naar zou kijken (u beslist zelf): ' + regels.join(' '), punten: regels };
   }

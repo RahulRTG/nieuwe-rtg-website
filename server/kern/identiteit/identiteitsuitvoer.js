@@ -2,19 +2,20 @@
    bestaande identiteitsbronnen. Geen tweede register of ruwe collectiedump.
    Een uitgevallen bron is zichtbaar en mag nooit een leeg dossier suggereren. */
 'use strict';
-const { contextGeldig, geweigerd } = require('../consent');
+const { bindContext, geweigerd } = require('../consent');
 module.exports = ({ kern }) => async function identiteitsuitvoer(key, context) {
-  const bevoegd = () => !!context && contextGeldig(context);
-  if (!bevoegd()) return geweigerd();
+  const bevoegd = bindContext(context);
+  if (!await bevoegd.actueel()) return geweigerd();
   const bronnen = {};
   async function lees(id, eigenaar, methode, bereik) {
-    if (!bevoegd()) return;
+    if (!await bevoegd.actueel()) return;
     if (!eigenaar || typeof eigenaar[methode] !== 'function') {
       bronnen[id] = { beschikbaar: false, reden: 'Bron niet aangesloten.', bereik };
       return;
     }
     try {
       const gegevens = await eigenaar[methode](key);
+      if (!await bevoegd.actueel()) return;
       if (gegevens == null || gegevens.error || gegevens.status >= 400) throw new Error('bron niet beschikbaar');
       bronnen[id] = { beschikbaar: true, bereik, gegevens: structuredClone(gegevens) };
     } catch (_) {
@@ -28,7 +29,7 @@ module.exports = ({ kern }) => async function identiteitsuitvoer(key, context) {
   await lees('toestellen', kern.toestellen, 'lijst', 'Actieve toestellen; geen private sleutels of ingetrokken toestelhistorie.');
   await lees('postToestemming', kern.commercieel, 'standVan', 'Huidige toestemming per postsoort en kanaal.');
   await lees('postGeschiedenis', kern.commercieel, 'geschiedenisVan', 'De maximaal 200 bij de bron bewaarde wijzigingen.');
-  if (!bevoegd()) return geweigerd();
+  if (!await bevoegd.actueel()) return geweigerd();
   return { volledig: false, bronnen,
     ontbrekendeBronnen: Object.keys(bronnen).filter(id => !bronnen[id].beschikbaar),
     toelichting: 'Dit onderdeel bundelt bestaande inzageprojecties. Hun bewaartermijnen en grenzen blijven gelden; overige gegevens staan bij nietInDezeUitvoer.' };

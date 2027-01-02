@@ -22,7 +22,7 @@ module.exports = ({ db, save, crypto, liveCodename, anthropic, DATA_DIR, bewerkC
     const f = path.join(dir, 'lifestyle.key');
     // lezen, of als eerste publiceren: nooit half, nooit twee sleutels (server/lib/sleutelbestand.js)
     fs.mkdirSync(dir, { recursive: true });
-    return require('../../lib/sleutelbestand').sleutel(f, 32);
+    return require('../../lib/sleutelbestand').uitOmgevingOfBestand(f, 'RTG_LIFESTYLE_KEY');
   }
   const SLEUTEL = laadSleutel();
   function enc(text) {

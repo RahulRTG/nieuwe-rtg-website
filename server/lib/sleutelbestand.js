@@ -121,9 +121,10 @@ function uitOmgevingOfBestand(pad, omgevingsnaam) {
    raden. */
 function controlegetallen(env) {
   const uit = [];
-  for (const soort of ['RTG_ENC', 'RTG_VAULT', 'RTG_SECRET']) {
-    for (const naam of [soort + '_KEY', soort + '_RING']) {
-      const waarde = soort === 'RTG_SECRET' && naam !== 'RTG_SECRET_KEY' ? '' : String(env[naam] || '');
+  for (const soort of ['RTG_ENC', 'RTG_VAULT', 'RTG_SECRET', 'RTG_FOUNDATION', 'RTG_LIFESTYLE', 'RTG_CARE_INTAKE']) {
+    const namen = ['RTG_ENC', 'RTG_VAULT'].includes(soort) ? [soort + '_KEY', soort + '_RING'] : [soort + '_KEY'];
+    for (const naam of namen) {
+      const waarde = String(env[naam] || '');
       for (const deel of naam.endsWith('_RING') ? waarde.split(',').map(d => d.trim()) : [waarde]) {
         if (deel) uit.push({ naam, soort, getal: deel.length < 32 ? null : crypto.createHmac('sha256', uitWaarde(deel)).update('rtg-omgevingssleutel-v1 ' + soort + '\x01').digest('hex') });
       }

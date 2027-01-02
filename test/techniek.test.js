@@ -104,3 +104,27 @@ test('techniek: standaard-zekeringen staan aan en poorten gedrag', () => {
     assert.ok(z[id].code);
   }
 });
+
+test('technische operationele sporen gebruiken de bewezen actor zonder persoonlijke kluisnaam', async () => {
+  const routes = {}, gezien = [];
+  let kluisLezingen = 0;
+  const app = { get(p, ...f) { routes[p] = f.at(-1); }, post(p, ...f) { routes[p] = f.at(-1); } };
+  const accounts = { realNameOf() { kluisLezingen++; return 'GEHEIME PERSOONLIJKE NAAM'; } };
+  const ctx = { app, accounts, isEigenaar: () => true,
+    kern: { foutmelder: { async zelfproef(wie) { gezien.push(wie); return { ok: true }; }, stand: () => ({}) } },
+    wacht: { beslis(_id, _verdict, _notitie, wie) { gezien.push(wie); return { ok: true }; }, bord: () => ({}) },
+    betaalRegie: { zetFase(_p, _f, wie) { gezien.push(wie); return { ok: true }; },
+      proef(_p, wie) { gezien.push(wie); return { ok: true }; }, kiesVoorkeur(_p, wie) { gezien.push(wie); return { ok: true }; } } };
+  for (const deel of ['knoppen', 'wacht', 'betalingen']) require('../server/routes/techniek/' + deel)(ctx);
+  const req = { techUser: { id: 71 }, body: { id: 'TEST', verdict: 'afwijzen', provider: 'synthetisch', fase: 'aanvraag' } };
+  require('../server/opzet/envelop').zet(req, { soort: 'techniek', id: 'user-71', identiteit: 'bewezen', gezagBron: 'eigenaar', gezagBaas: true });
+  const paden = ['/api/techniek/alarm/proef', '/api/techniek/wacht/beslis'];
+  for (const prefix of ['/api/techniek', '/api/boardroom'])
+    for (const actie of ['stap', 'proef', 'keuze']) paden.push(prefix + '/betalingen/' + actie);
+  for (const pad of paden) {
+    const res = { status(v) { this.code = v; return this; }, json(v) { this.body = v; return this; } };
+    await routes[pad](req, res); assert.equal(res.body.ok, true, pad);
+  }
+  assert.deepEqual(gezien, paden.map(() => 'user-71'));
+  assert.equal(kluisLezingen, 0, 'geen persoonlijke namen ontsleutelen voor operationele sporen');
+});

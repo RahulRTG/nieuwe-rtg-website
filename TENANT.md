@@ -713,3 +713,14 @@ Waar een functie hiermee botst, vervalt de functie.
   bij verse bewijsdekking, "SLA beschermd" pas als die SLA geldt. Tot die
   koppeling bestaat, staat de bewering er niet — dat is waarom de oude
   enterprise-schil is weggehaald en niet aangesloten.
+
+### Interne ondertekenaar in operationele sporen
+
+De technische beheerroute gebruikt voor contract, levensloop, bewaringsplicht,
+vernietigingsbewijs en logs de bestaande `user-<id>` uit de geauthenticeerde
+techniek-authority. Zij haalt daarvoor geen persoonlijke naam uit de kluis.
+Een opgegeven `door` in het verzoek blijft zonder gezag. Dit is een interne
+accountidentiteit, geen openbaar of contextgebonden pseudoniem. Historische
+naamvermeldingen zijn hiermee niet gemigreerd; vrije redenvelden kunnen nog
+persoonsgegevens bevatten. De bescherming van die bronnen blijft apart te
+kwalificeren. `test/tenant-ondertekenaar.test.js` bewaakt deze routegrens.

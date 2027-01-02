@@ -44,14 +44,16 @@ const GEHEIME_NAAM = /^(?:password|passwd|pwd|wachtwoord|huidig|nieuw(?:wachtwoo
 
 function veiligeWaarde(waarde, diepte = 0) {
   if (typeof waarde === 'string') return geheimVrij(waarde);
-  if (waarde == null || typeof waarde !== 'object' || diepte > 3) return waarde;
+  if (waarde == null || typeof waarde !== 'object') return waarde;
+  // De begrenzing mag nooit het ongeredigeerde restant teruggeven.
+  if (diepte > 3) return '[AFGEKAPT]';
   if (Array.isArray(waarde)) return waarde.slice(0, 100).map(v => veiligeWaarde(v, diepte + 1));
   const uit = {};
   /* Een waarde onder een geheime NAAM is geheim, welke vorm hij ook heeft:
      { wachtwoord: 'zomer2026' } heeft geen hexvorm of voorvoegsel om op te
      herkennen. */
   for (const [k, v] of Object.entries(waarde))
-    uit[k] = GEHEIME_NAAM.test(k) && typeof v === 'string' && v !== '' ? '[GEHEIM]' : veiligeWaarde(v, diepte + 1);
+    uit[k] = GEHEIME_NAAM.test(k) && v != null && v !== '' ? '[GEHEIM]' : veiligeWaarde(v, diepte + 1);
   return uit;
 }
 

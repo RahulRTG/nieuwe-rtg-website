@@ -89,11 +89,11 @@ function maakAI(opts) {
             }
           }
           try {
-            bevoegd();
+            await bevoegd.actueel();
             const uit = await aanbieder.messages.create(stroom.params(aanbieder, params));
-            bevoegd();
+            await bevoegd.actueel();
             stroom.na(uit);
-            // diagnostiek, geen herkomst: gedeeld object; herkomst zie ai-context.js
+            // gedeelde diagnostiek; herkomst staat in ai-context.js
             client.actief = aanbieder.naam;
             client.bron = aanbieder.lokaal ? 'lokaal' : 'extern';
             aiContext.noteerUitvoering(aanbieder.naam,
@@ -135,7 +135,7 @@ function maakAI(opts) {
             } catch (e2) {}
             return uit;
           } catch (e) {
-            bevoegd();
+            await bevoegd.actueel();
             if (e && e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
             try { if (aanbieder.lokaal) meter.boekLokaalFout(); else meter.boekFout(); } catch (e2) {}
             laatste = e;

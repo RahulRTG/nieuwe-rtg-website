@@ -17,32 +17,47 @@
    de leesplekken door het hele systeem gebruiken hem. */
 
 const { createHash } = require('node:crypto');
-const redenen = (...paren) => paren.filter(([aan]) => aan).map(([, bron]) => bron);
+/* Selectie en uitleg delen dezelfde regels. Ook selectie leest alle regels
+   in dezelfde volgorde; alleen de uitleg bouwt een lijst met bronnamen. */
+function maakWerkvormRegels(...regels) {
+  return {
+    bronnen(s, t, hulp) {
+      const uit = [];
+      for (const [bron, toets] of regels) if (toets(s, t, hulp)) uit.push(bron);
+      return uit;
+    },
+    wanneer(s, t, hulp) {
+      let aan = false;
+      for (const [, toets] of regels) if (toets(s, t, hulp)) aan = true;
+      return aan;
+    }
+  };
+}
 const VORMEN = {
   vervoer: { label: 'Vervoer & ritten', caps: ['rides', 'fleet'], app: 'Vervoer + RTG OV',
-    bronnen: (s, t) => redenen([t.includes('rides'), 'genre:rides'], [(s.fleet || []).length > 0, 'zaak:fleet'], [(s.ovLijnen || []).length > 0, 'zaak:ovLijnen']) },
+    ...maakWerkvormRegels(['genre:rides', (s, t) => t.includes('rides')], ['zaak:fleet', s => (s.fleet || []).length > 0], ['zaak:ovLijnen', s => (s.ovLijnen || []).length > 0]) },
   zelfstandig: { label: 'Zelfstandig (zzp)', caps: ['services', 'agenda'], app: 'Zzp-tools + belastingtool',
-    bronnen: (s, t, hulp) => redenen([t.includes('services'), 'genre:services'], [s.zzp === true, 'zaak:zzp'], [s.settings && s.settings.zzp === true, 'instelling:zzp'], [hulp.eenmanszaak, 'afleiding:maximaal-een-medewerker']) },
+    ...maakWerkvormRegels(['genre:services', (s, t) => t.includes('services')], ['zaak:zzp', s => s.zzp === true], ['instelling:zzp', s => s.settings && s.settings.zzp === true], ['afleiding:maximaal-een-medewerker', (s, t, hulp) => hulp.eenmanszaak]) },
   horeca: { label: 'Eten & drinken', caps: ['menu', 'orders', 'reservations'], app: 'Keuken, bar en bediening',
-    bronnen: (s, t) => redenen([t.includes('menu'), 'genre:menu'], [(s.menu || []).length > 0, 'zaak:menu']) },
+    ...maakWerkvormRegels(['genre:menu', (s, t) => t.includes('menu')], ['zaak:menu', s => (s.menu || []).length > 0]) },
   verblijf: { label: 'Overnachten', caps: ['bookings', 'doors'], app: 'Kamers, receptie en keyless',
-    bronnen: (s, t, hulp) => redenen([t.includes('bookings'), 'genre:bookings'], [(s.rooms || []).length > 0, 'zaak:rooms'], [hulp.thuisHuizen > 0, 'relatie:thuisHuizen']) },
+    ...maakWerkvormRegels(['genre:bookings', (s, t) => t.includes('bookings')], ['zaak:rooms', s => (s.rooms || []).length > 0], ['relatie:thuisHuizen', (s, t, hulp) => hulp.thuisHuizen > 0]) },
   bezorgen: { label: 'Bezorgen & afhalen', caps: ['bezorgen'], app: 'Bezorgketen en bezorgers-PDA',
-    bronnen: (s) => redenen([s.bezorg && s.bezorg.aan, 'instelling:bezorg'], [s.bezorg && (s.bezorg.producten || []).length, 'zaak:bezorgproducten']) },
+    ...maakWerkvormRegels(['instelling:bezorg', s => s.bezorg && s.bezorg.aan], ['zaak:bezorgproducten', s => s.bezorg && (s.bezorg.producten || []).length]) },
   tickets: { label: 'Tickets & entree', caps: ['tickets'], app: 'Programma, scan en deurverkoop',
-    bronnen: (s, t) => redenen([t.includes('tickets'), 'genre:tickets'], [(s.activiteiten || []).length > 0, 'zaak:activiteiten']) },
+    ...maakWerkvormRegels(['genre:tickets', (s, t) => t.includes('tickets')], ['zaak:activiteiten', s => (s.activiteiten || []).length > 0]) },
   winkel: { label: 'Winkel & voorraad', caps: ['retail'], app: 'Winkelvloer en collecties',
-    bronnen: (s, t) => redenen([t.includes('retail'), 'genre:retail'], [(s.collecties || []).length > 0, 'zaak:collecties']) },
+    ...maakWerkvormRegels(['genre:retail', (s, t) => t.includes('retail')], ['zaak:collecties', s => (s.collecties || []).length > 0]) },
   kassa: { label: 'Kassa', caps: ['kassa'], app: 'De Kassa (elke sector)',
-    bronnen: () => ['platform:alle-zaken'] },
+    ...maakWerkvormRegels(['platform:alle-zaken', () => true]) },
   werkgever: { label: 'Werkgever', caps: ['personeel', 'payroll'], app: 'Rooster, klok en loonrun',
-    bronnen: (s) => redenen([(s.staff || []).length > 1, 'afleiding:meerdere-medewerkers']) }
+    ...maakWerkvormRegels(['afleiding:meerdere-medewerkers', s => (s.staff || []).length > 1]) }
 };
 for (const v of Object.values(VORMEN)) {
-  v.wanneer = (s, t, hulp) => v.bronnen(s, t, hulp).length > 0;
   Object.freeze(v.caps); Object.freeze(v);
 }
 Object.freeze(VORMEN);
+const VORMEN_RIJEN = Object.entries(VORMEN);
 
 /* De hulpsignalen die niet uit het type of een lijstje op de zaak komen. */
 function hulpSignalen(db, s) {
@@ -89,7 +104,16 @@ function profielUit(db, s, vormen, caps) {
 /* Alles wat deze zaak mag gebruiken: type + werkvormen, zonder dubbelen. */
 function capsVan(db, s) {
   if (!s) return [];
-  return capsUit(db, s, vormenVan(db, s));
+  // Dezelfde bronregels, zonder labels, appnamen of gekopieerde vormkaarten.
+  // Elke vraag leest de actuele zaak; er is geen capabilitycache.
+  const t = typeCaps(db, s), hulp = hulpSignalen(db, s);
+  const extra = (s.settings && Array.isArray(s.settings.extraVormen)) ? s.settings.extraVormen : [];
+  const uit = new Set(t);
+  for (const [id, v] of VORMEN_RIJEN) {
+    if (v.wanneer(s, t, hulp) || extra.includes(id)) for (const cap of v.caps) uit.add(cap);
+  }
+  uit.add('location'); uit.add('pricing');
+  return [...uit];
 }
 function capsUit(db, s, vormen) {
   if (!s) return [];

@@ -22,7 +22,8 @@
    GEEN CONTEXT IS EEN ANTWOORD. Een achtergrondtaak, een script, de opstart of
    een cron heeft geen verzoek en dus geen persoon. Die horen niet stil te
    vallen doordat een bezoeker druk was, en ze horen ook niemands budget op te
-   maken. Beide lagen lezen dat hier als "geen rem, geen budget".
+   maken. Beide lagen lezen dat hier als "geen rem, geen budget". Dit verleent
+   geen modelbevoegdheid: achtergrondwerk vereist een expliciete broncontrole.
    ========================================================================== */
 'use strict';
 const { AsyncLocalStorage } = require('async_hooks');
@@ -100,23 +101,26 @@ const uitvoeringen = () => {
    reeds gestarte aanroep geen nieuwe bevoegdheid geven. Dit bewijst alleen de
    aangesloten sessiegrenzen, niet doelbinding van iedere contextbouwer. */
 function bevoegdheidswacht() {
-  const context = huidig(), req = context?.req, bron = context?.bronAuthority;
-  const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority'];
-  const controles = req ? namen.filter(n => n in req).map(n => [n, req[n]]) : [];
+  const context = huidig(), req = context?.req, bron = context?.bronAuthority, bronVervers = bron?.ververs;
+  const namen = ['documentAuthority', 'zaakAuthority', 'officeAuthority', 'aiAuthority', 'schoolAuthority', 'techAuthority'];
+  const controles = req ? namen.filter(n => n in req).map(n => [n, req[n], req[n]?.ververs]) : [];
   const hadBron = !!context && Object.hasOwn(context, 'bronAuthority');
-  // Geen bekende sessievorm is geen bewijs dat een HTTP-aanroep openbaar mag.
+  // Zowel HTTP als achtergrondwerk heeft positief bronbewijs nodig.
+  // Een ontbrekend verzoek maakt een onbekende aanroep niet openbaar.
   const beschermd = !!req;
   let dicht = false;
-  return () => {
-    let geldig = !dicht && (!context || context.req === req) && !(req && req.handeling && req.handeling.gesloten);
+  const bewaak = () => {
+    let geldig = !dicht && !!context && (!!req || hadBron) && context.req === req && !(req && req.handeling && req.handeling.gesloten);
     if (beschermd) {
       geldig = geldig && controles.length > 0 &&
-        namen.filter(n => n in req).length === controles.length && controles.every(([n, controle]) => {
-        try { return typeof controle === 'function' && req[n] === controle && controle() === true; } catch (_) { return false; }
+        namen.filter(n => n in req).length === controles.length && controles.every(([n, controle, ververs]) => {
+        try { return typeof controle === 'function' && req[n] === controle && controle.ververs === ververs &&
+          (ververs === undefined || typeof ververs === 'function') && controle() === true; } catch (_) { return false; }
       });
     }
     if (hadBron || (context && Object.hasOwn(context, 'bronAuthority'))) {
-      try { geldig = geldig && context.bronAuthority === bron && typeof bron === 'function' && bron() === true; }
+      try { geldig = geldig && context.bronAuthority === bron && typeof bron === 'function' && bron.ververs === bronVervers &&
+        (bronVervers === undefined || typeof bronVervers === 'function') && bron() === true; }
       catch (_) { geldig = false; }
     }
     dicht = !geldig;
@@ -124,6 +128,18 @@ function bevoegdheidswacht() {
       { code: 'AI_BEVOEGDHEID_INGETROKKEN', status: 403 });
     return true;
   };
+  // Een bron-eigenaar kan actuele gedeelde opslag lezen. Deze callback blijft
+  // aan de oorspronkelijke bevoegdheid gebonden; een storing sluit blijvend.
+  bewaak.actueel = async () => {
+    bewaak();
+    for (const [, , ververs] of [...controles, ...(hadBron ? [[null, bron, bronVervers]] : [])]) {
+      if (ververs === undefined) continue;
+      try { if (await ververs() !== true) dicht = true; } catch (_) { dicht = true; }
+      bewaak();
+    }
+    return true;
+  };
+  return bewaak;
 }
 
 // De bestaande bron-eigenaar kan een contextrevisie aan alle providerpogingen
@@ -132,8 +148,19 @@ function metBroncontrole(controle, fn) {
   const ouder = huidig(), vorig = ouder?.bronAuthority;
   const hadBron = !!ouder && Object.hasOwn(ouder, 'bronAuthority');
   const uitvoering = ouder ? (ouder.uitvoering ||= []) : [];
-  return inContext({ ...ouder, uitvoering, bronAuthority: () =>
-    (!hadBron || (typeof vorig === 'function' && vorig() === true)) && typeof controle === 'function' && controle() === true }, fn);
+  const bronnen = (hadBron ? [vorig, controle] : [controle]).map(bron => [bron, bron?.ververs]);
+  const bronAuthority = () => (!hadBron || ouder.bronAuthority === vorig) && bronnen.every(([bron, ververs]) =>
+    typeof bron === 'function' && bron.ververs === ververs &&
+    (ververs === undefined || typeof ververs === 'function') && bron() === true);
+  bronAuthority.ververs = async () => {
+    if (!bronAuthority()) return false;
+    for (const [, ververs] of bronnen) {
+      if (ververs !== undefined && await ververs() !== true) return false;
+      if (!bronAuthority()) return false;
+    }
+    return true;
+  };
+  return inContext({ ...ouder, uitvoering, bronAuthority }, fn);
 }
 
 /* De middleware. Meer doet hij niet: het tellen en het remmen gebeurt pas als

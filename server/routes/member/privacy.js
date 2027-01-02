@@ -4,6 +4,7 @@
    gaat, wat blijft zonder u en wat met grond blijft staat in kern/vergeten.js).
    Gemount vanuit routes/member.js. */
 const inzagelog = require('../../inzagelog');
+const { bindContext, geweigerd } = require('../../kern/consent');
 const maakVergeten = require('../../kern/vergeten');
 const maakGegevensuitvoer = require('../../kern/identiteit/gegevensuitvoer');
 const { maakOpnieuwBeginnen } = require('../../kern/opnieuwbeginnen');
@@ -45,11 +46,16 @@ module.exports = (kern, aanvraagPrivacy) => {
   app.post('/api/privacy/export', auth, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     if (zonderAccount(req)) return res.status(403).json({ error: 'Alleen voor wie een account heeft.' });
-    const identiteit = await kern.gegevenskaart.identiteitsuitvoer(req.session.key, { authority: req.documentAuthority });
+    const sessie = req.session, context = { get authority() { return req.documentAuthority; } };
+    const bevoegd = bindContext(context);
+    if (!await bevoegd.actueel() || req.session !== sessie) return res.status(401).json(geweigerd());
+    const identiteit = await kern.gegevenskaart.identiteitsuitvoer(sessie.key, context);
     if (identiteit.error) return res.status(identiteit.status || 503).json({ error: identiteit.error });
-    if (typeof req.documentAuthority !== 'function' || req.documentAuthority() !== true)
+    if (!await bevoegd.actueel() || req.session !== sessie)
       return res.status(401).json({ error: 'Uw sessie is gewijzigd of ingetrokken.' });
-    res.json({ ...uitvoerVan(req.session, req.body.lang), identiteit });
+    const uitvoer = { ...uitvoerVan(sessie, req.body.lang), identiteit };
+    if (!bevoegd()) return res.status(401).json(geweigerd());
+    res.json(uitvoer);
   });
 
   /* "Wie heeft er in mijn dossier gekeken?" -- het inzagerecht dat verder gaat

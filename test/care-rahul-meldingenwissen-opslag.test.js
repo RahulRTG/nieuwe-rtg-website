@@ -49,7 +49,7 @@ for (const store of ['json', 'sqlite']) for (const ingang of ['kern', 'gesprek']
       s.fluister={'user-17':{weetjes:[{tekst:'SYNTHETISCH-PRIVE'}],focus:{},gesprek:[]}};
       s.notifications={'user-17':[{scope:'fluister',body:'SYNTHETISCH-PRIVE'}]};
     },{duurzaam:true});process.exit(0);`);
-    const opdracht = ingang === 'kern' ? "k.fluisterVergeet('user-17','alles')" : "k.fluisterZeg('user-17','Testlid','vergeet alles')";
+    const opdracht = ingang === 'kern' ? "k.fluisterVergeet('user-17','alles')" : "require('./server/ai-context').metBroncontrole(() => true, () => k.fluisterZeg('user-17','Testlid','vergeet alles'))";
     draai(`const r=await ${opdracht};assert.equal(r.status,503);assert.notEqual(r.ok,true);assert.equal(r.antwoord,undefined);process.exit(0);`, { RTG_VERRAAD: 'schrijf-verloren' });
     draai(`assert.equal(d.db.data.notifications['user-17'][0].body,'SYNTHETISCH-PRIVE');
       assert.equal(d.db.data.fluister['user-17'].weetjes[0].tekst,'SYNTHETISCH-PRIVE');

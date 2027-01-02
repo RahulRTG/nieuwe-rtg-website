@@ -50,8 +50,15 @@ function maakBijstand({ opslag, save, crypto, journaal, tenant, diagnose }) {
   const vind = (id) => rij().find(s => s.id === String(id)) || null;
 
   function stand(s) {
+    if (!s || typeof s !== 'object') return 'ongeldig';
     if (s.status === 'gesloten' || s.status === 'ingetrokken') return s.status;
-    return Date.parse(s.tot) <= klok.nu() ? 'verlopen' : s.status;
+    const begin = typeof s.at === 'string' ? Date.parse(s.at) : NaN;
+    const einde = typeof s.tot === 'string' ? Date.parse(s.tot) : NaN;
+    const niveau = niveaus.NIVEAUS[s.niveau], nuMs = klok.nu();
+    if (!['open', 'bezig'].includes(s.status) || !niveau ||
+        !Number.isFinite(begin) || !Number.isFinite(einde) || begin > nuMs ||
+        einde <= begin || einde - begin > niveau.maxMinuten * 60000) return 'ongeldig';
+    return einde <= nuMs ? 'verlopen' : s.status;
   }
   const levend = (s) => stand(s) === 'open' || stand(s) === 'bezig';
 

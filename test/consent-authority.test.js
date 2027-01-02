@@ -75,3 +75,30 @@ for (const storing of ['ontbreekt', 'werpt']) test('een ' + storing + ' sociale 
   assert.deepEqual(f.calls, []);
   assert.deepEqual(f.source, { first: true, second: true });
 });
+
+test('gebonden actuele context sluit blijvend bij intrekking tijdens herlezing', async () => {
+  const { bindContext } = maakConsent;
+  const binnen = deferred(), vrij = deferred(); let lokaal = true;
+  const authority = () => lokaal;
+  authority.ververs = async () => { binnen.resolve(); await vrij.promise; return true; };
+  const wacht = bindContext({ authority });
+  const bezig = wacht.actueel(); await binnen.promise;
+  lokaal = false; vrij.resolve();
+  assert.equal(await bezig, false);
+  lokaal = true;
+  assert.equal(await wacht.actueel(), false, 'een latere geldige lezing heropent deze aanvraag niet');
+});
+
+test('gebonden actuele context bewaart functie-identiteit tijdens de herlezing', async () => {
+  const { bindContext } = maakConsent;
+  for (const veld of ['authority', 'ververs']) {
+    const binnen = deferred(), vrij = deferred();
+    const authority = () => true;
+    authority.ververs = async () => { binnen.resolve(); await vrij.promise; return true; };
+    const context = { authority }, wacht = bindContext(context);
+    const bezig = wacht.actueel(); await binnen.promise;
+    if (veld === 'authority') context.authority = () => true;
+    else authority.ververs = async () => true;
+    vrij.resolve(); assert.equal(await bezig, false, veld);
+  }
+});

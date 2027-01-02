@@ -136,6 +136,8 @@ function maakRtgkant(C) {
     const s = vind(id);
     if (!s) return { error: 'Die sessie bestaat niet.', status: 404 };
     if (s.status === 'gesloten') return { error: 'Die sessie is al afgesloten.', status: 409 };
+    if (typeof medewerker !== 'string' || !medewerker || GEDEELD.test(medewerker) || s.medewerker !== medewerker)
+      return { error: 'Alleen de verbonden medewerker kan deze sessie afsluiten.', status: 403 };
     const t = String(tekst || '').trim();
     if (t.length < 15) {
       return { error: 'Sluit af met een verslag: wat was er, wat is er gedaan, wat was de uitkomst.', status: 400 };

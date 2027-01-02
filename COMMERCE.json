@@ -2,7 +2,7 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2027-01-01",
   "gemeten": {
-    "bestanden": 4085,
+    "bestanden": 4086,
     "domeinenTotaal": 946,
     "koopbareVormen": 779,
     "koopbareDomeinen": 152,
@@ -69,7 +69,7 @@
   "perWerkwoord": {
     "toon": 105,
     "prijs": 54,
-    "beschikbaarheid": 67,
+    "beschikbaarheid": 68,
     "reserveer": 44,
     "bevestig": 77,
     "lever": 31,
@@ -582,6 +582,28 @@
       "telt": 6
     },
     {
+      "domein": "kern/fiscaal",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "lijstVan",
+        "prijs": "bereken",
+        "beschikbaarheid": "lopendePeriode",
+        "reserveer": "cannedBoekhouder",
+        "bevestig": "cannedBoekhouder",
+        "lever": "laadMeegeleverd"
+      },
+      "telt": 6
+    },
+    {
       "domein": "kern/luchthaven",
       "heeft": {
         "toon": true,
@@ -817,27 +839,6 @@
         "bevestig": "lusBevestig",
         "lever": "lusVerstuur",
         "annuleer": "caseIntrek"
-      },
-      "telt": 5
-    },
-    {
-      "domein": "kern/fiscaal",
-      "heeft": {
-        "toon": true,
-        "prijs": true,
-        "beschikbaarheid": false,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "lijstVan",
-        "prijs": "bereken",
-        "reserveer": "cannedBoekhouder",
-        "bevestig": "cannedBoekhouder",
-        "lever": "laadMeegeleverd"
       },
       "telt": 5
     },

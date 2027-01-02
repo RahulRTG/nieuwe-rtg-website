@@ -36,10 +36,12 @@ module.exports = (kern) => {
   function isEigenaar(user) { const o = eigenaarUser(); return !!(user && o && user.id === o.id); }
   function magInzien(user) { if (!user) return false; if (isEigenaar(user)) return true; return staat().toegang.includes(user.id); }
 
+  function tokenUit(req) {
+    // Nooit uit het adres: een sessie in een URL belandt in logs en geschiedenis.
+    return (req.get('authorization') || '').replace(/^Bearer\s+/i, '') || (req.body && req.body.token);
+  }
   function gebruikerUit(req) {
-    const auth = req.get('authorization') || '';
-    // nooit uit het adres: een sessie in een URL belandt in logs en geschiedenis
-    const token = auth.replace(/^Bearer\s+/i, '') || (req.body && req.body.token);
+    const token = tokenUit(req);
     return token ? accounts.verifyToken(token) : null;
   }
   function techAuth(req, res, next) {
@@ -50,16 +52,9 @@ module.exports = (kern) => {
       // is een mogelijke rechten-escalatie -> meteen een kritieke melding
       /* GEEN ECHTE NAAM OP HET VEILIGHEIDSBORD.
 
-         Dit haalde de naam uit de identiteitskluis en zette hem in een melding
-         die daarna gewoon in db.data blijft staan. Twee dingen mis: de naam
-         lekt uit de kluis naar de gedeelde database (het hele codenaam-ontwerp
-         is dat hij daar NIET staat), en de opvraging ging langs het
-         inzagejournaal heen -- terwijl elke andere weg naar die naam er wel in
-         komt. Een uitzondering die niemand aanvroeg.
-
-         De melding draagt nu de identiteitssleutel. Wie wil weten wie dat is,
-         vraagt het op via /api/office/inzage, en dan staat die opvraging
-         netjes in het journaal. Precies zoals het hoort. */
+         Dit spoor gebruikt de interne identiteit. Een kluisnaam zou in de
+         operationele database belanden en het inzagejournaal omzeilen.
+         Naamopvraging blijft bij de afzonderlijk geautoriseerde inzageroute. */
       if (beveilig) beveilig.meld('tech-toegang-geweigerd', 'kritiek',
         'Account user-' + user.id + ' probeerde de technische pagina te openen zonder recht.',
         { bron: 'user:' + user.id });
@@ -67,10 +62,21 @@ module.exports = (kern) => {
     }
     envelop.zet(req, { soort: 'techniek', id: 'user-' + user.id, identiteit: 'bewezen',
       gezagBron: isEigenaar(user) ? 'eigenaar' : 'toegekend', gezagBaas: !!isEigenaar(user) });
-    req.techUser = user; next();
+    req.techUser = user;
+    const id = user.id, token = tokenUit(req), ref = accounts.maakSessiereferentie(token);
+    req.techAuthority = () => {
+      if (req.techUser !== user || tokenUit(req) !== token) return false;
+      const huidig = gebruikerUit(req);
+      return !!huidig && huidig.id === id && magInzien(huidig);
+    };
+    req.techAuthority.ververs = () => ref?.accountId === id && accounts.controleerSessiereferentie(ref);
+    next();
   }
   function eigenaarAlleen(req, res, next) {
     if (!isEigenaar(req.techUser)) return res.status(403).json({ error: 'Alleen de eigenaar mag dit.' });
+    const eerder = req.techAuthority;
+    req.techAuthority = Object.assign(() => typeof eerder === 'function' && eerder() === true && isEigenaar(req.techUser),
+      { ververs: eerder?.ververs });
     next();
   }
 
@@ -78,15 +84,9 @@ module.exports = (kern) => {
     kern, db, accounts, anthropic, betaal, sessions, DATA_DIR, fs, path, mail,
     zekeringen: () => staat().zekeringen
   });
-  /* DE KETENLEZER voor het zegel van de beschermstand: bij het omzetten wordt de
-     hashketen van het journaal nagelopen en de uitslag bewaard. Lui, want
-     kern.command bestaat op dit punt in de montage nog niet.
-
-     DIT IS EEN BEWUSTE KOPPELING techniek -> command, en de enige. De hashketen
-     van het journaal is het enige bewijs in dit huis dat kán breken als er iets
-     aan de historie verandert; een tweede keten voor de techniekkant zou de
-     teller sparen en de regel dupliceren, en dat is precies de ruil die LAT.md
-     regel 4 verbiedt. Hij staat als kernGedeeld in NORM.json, met deze reden. */
+  /* Gebruik het bestaande command-journaal voor de beschermstand. Deze
+     verklaarde koppeling (kernGedeeld in NORM.json) voorkomt een tweede
+     auditketen. De lezing is lui: kern.command wordt later gemonteerd. */
   /* De isolatielaag wordt verderop gemount, maar de incidentcontrole heeft haar
      ceremonie NU al nodig: `herstel` verlaagt de stand van het hele platform en
      die weg hoort niet zwakker te zijn dan de weg waarlangs een lid zijn eigen

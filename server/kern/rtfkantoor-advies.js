@@ -54,7 +54,7 @@ module.exports = (ctx) => {
         });
         const t = (r && r.content && r.content[0] && r.content[0].text || '').trim();
         if (t) return { ok: true, kamer: p.kamer.naam, antwoord: t, punten: p.regels };
-      } catch (e) { /* terugval op de regels hieronder */ }
+      } catch (e) { if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e; }
     }
     return { ok: true, kamer: p.kamer.naam, antwoord: 'Wat opvalt in deze kamer (u beslist zelf): ' + p.regels.join(' '), punten: p.regels };
   }
@@ -88,7 +88,7 @@ module.exports = (ctx) => {
         });
         const t = (r && r.content && r.content[0] && r.content[0].text || '').trim();
         if (t) return { ok: true, antwoord: t, punten: regels };
-      } catch (e) { /* terugval op de regels hieronder */ }
+      } catch (e) { if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e; }
     }
     return { ok: true, antwoord: 'Waar ik naar zou kijken (u beslist zelf): ' + regels.join(' '), punten: regels };
   }

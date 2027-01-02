@@ -70,7 +70,7 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
      gereageerd (besluit van 21 december); openbare tekst van de zaak zelf. */
   async function herschrijfOpzet({ agent, soort, dossier, delen, opzet, klant, post, behoud, max }) {
     const bevoegd = bevoegdheidswacht();
-    bevoegd();
+    await bevoegd.actueel();
     if (aiVrij && aiVrij()) return blijf(opzet, 'De AI-vrije stand staat aan.');
     if (!model || !model.messages || typeof model.messages.create !== 'function') return blijf(opzet, 'Er is geen lokaal model ingesteld.');
     const invoer = delen ? [delen.onderwerp, delen.kern, delen.oproep || ''].join('\n') : opzet;
@@ -85,11 +85,11 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
           messages: [{ role: 'user', content: vraag + 'De opzet om te herschrijven:\n' + opzet }] }),
         new Promise((_, nee) => { klok = setTimeout(() => nee(new Error('te laat')), wachtMs); })
       ]);
-      bevoegd();
+      await bevoegd.actueel();
       tekst = ((r && r.content) || []).filter((c) => c && c.type === 'text').map((c) => c.text).join('').trim();
     } catch (e) {
       // Een gewone modelfout mag terugvallen; ingetrokken bevoegdheid nooit.
-      bevoegd();
+      await bevoegd.actueel();
       if (e && e.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
       return blijf(opzet, (e && e.code === 'ALLEEN_LOKAAL') ? 'Er is geen eigen modelserver; een externe dienst krijgt dit niet.' : 'Het lokale model antwoordde niet.');
     } finally { clearTimeout(klok); }

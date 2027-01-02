@@ -2,6 +2,8 @@
    ticket- en betaaleigenaarfixture. Bewijst alleen transport en verse callback,
    geen echte betaling, database, HTTP-poort of menselijke goedkeuring. */
 'use strict';
+// Expliciete toestemming voor de synthetische bron; bestaande HTTP-controles blijven gelden.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test'), assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister/acties');
 function fixture(gegevens = false) {
@@ -24,7 +26,7 @@ function fixture(gegevens = false) {
   };
   const kern = maak(ctx), sess = { key: 'user-7', tier: 'rtg' };
   return { profiel, betaald, gekocht, sess,
-    zeg: (q, gezag) => kern.fluisterZeg(sess.key, 'Lid Zeven', q, sess, undefined, gezag) };
+    zeg: (q, gezag) => metBroncontrole(() => true, () => kern.fluisterZeg(sess.key, 'Lid Zeven', q, sess, undefined, gezag)) };
 }
 function geenFuncties(v) {
   assert.notEqual(typeof v, 'function', 'gezag mag niet in het gesprek of voorstel worden opgeslagen');

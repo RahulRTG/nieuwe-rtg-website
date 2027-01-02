@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const https = require('node:https');
 const tlsBeleid = require('../../server/lib/tls-beleid');
 const VELDEN = Object.freeze({ RTG_VAULT_KEY: 'rtg-identiteit', RTG_VAULT_RING: 'rtg-identiteit',
-  RTG_ENC_KEY: 'rtg-opslag', RTG_ENC_RING: 'rtg-opslag', RTG_SECRET_KEY: 'rtg-sessies' });
+  RTG_ENC_KEY: 'rtg-opslag', RTG_ENC_RING: 'rtg-opslag', RTG_SECRET_KEY: 'rtg-sessies',
+  RTG_FOUNDATION_KEY: 'rtg-foundation', RTG_LIFESTYLE_KEY: 'rtg-lifestyle', RTG_CARE_INTAKE_KEY: 'rtg-care-intake' });
 const fout = () => Object.assign(new Error('De beheerde sleutelvoorziening is niet veilig beschikbaar.'), { code: 'RTG_SLEUTELVOORZIENING' });
 
 function leesBesloten(pad) {
@@ -52,6 +53,7 @@ function verzoek(cfg, pad, invoer) {
 }
 function waardeGeldig(naam, waarde) {
   if (typeof waarde !== 'string' || waarde.length > 16384 || /[\r\n\0]/.test(waarde)) return false;
+  if (['RTG_FOUNDATION_KEY', 'RTG_LIFESTYLE_KEY', 'RTG_CARE_INTAKE_KEY'].includes(naam)) return /^[a-fA-F0-9]{64}$/.test(waarde);
   if (naam.endsWith('_RING')) return !waarde || waarde.split(',').every(v =>
     naam === 'RTG_VAULT_RING' ? /^[a-fA-F0-9]{64}$/.test(v) : v.length >= 32 && v.length <= 512);
   return waarde.length >= 32 && waarde.length <= 512;
@@ -66,7 +68,7 @@ async function laad(env = process.env) {
   const cfg = inrichting(env);
   let envelop;
   try { envelop = JSON.parse(leesBesloten(env.RTG_KEY_ENVELOPE_FILE)); } catch (_) { throw fout(); }
-  if (envelop.version !== 1 || envelop.omgeving !== cfg.omgeving || !envelop.velden ||
+  if (envelop.version !== 2 || envelop.omgeving !== cfg.omgeving || !envelop.velden ||
       Object.keys(envelop.velden).sort().join() !== Object.keys(VELDEN).sort().join()) throw fout();
   const waarden = {};
   for (const [naam, sleutel] of Object.entries(VELDEN)) {

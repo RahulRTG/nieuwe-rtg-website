@@ -6,7 +6,7 @@
    schrift, opgaven, AI-bijles) in foundation/onderwijs.js.
    Alles staat onder db.data.foundation en lift mee op de back-up van de server. */
 const ctx = require('./foundation/basis')();
-const { db, save, eigenVeld, crypto,
+const { db, save, verversFoundation, eigenVeld, crypto,
   encS, decS, teVaak, misluktePoging, goedePoging, ipVan, anthropic, tokenUit,
   router, F, nu, rid, schoon, LETTERS, DEMO, TIPS } = ctx;
 /* Foundation start vóór de hoofd-postlaag. Dit levende brugobject wordt na de
@@ -16,9 +16,7 @@ bijlageBrug.vast = () => require('./db/blijvend').nuVast(ctx.bewerkCollectie, { 
 // de onderwijslaag registreert zijn routes op dezelfde router
 require('./foundation/onderwijs')(ctx);
 
-/* De gezins-helpers (gezinnen, profielen, PIN, codenamen, sessiehulpen)
-   staan als deelmodule in foundation/gezinshulp.js; hier komen ze terug in
-   scope voor de wiring hieronder. */
+// Gezinnen, profielen, PIN, codenamen en sessies delen één helpercontext.
 const hulp = require('./foundation/gezinshulp')(ctx);
 const { G, GROEPEN, GROEP_INFO, geboorteInfo, groepVan, magSolliciteren, groepLeeftijd, isBeschermd, isGast, checkPin,
   ensureCodenaam, rtfHandle, socialProfielen, profielInfoVanHandle, gezinVan, profielVan, beheerderVan,
@@ -106,7 +104,7 @@ router.get('/health', (req, res) => res.json({ ok: true, dienst: 'rtfoundation' 
    De tak voegt encS/decS, goedePoging en de schoolmailbrug toe. Een van de twee
    kanten kiezen betekent hier: of het leerpaspoort weer stuk, of de schoolmail
    niet aangesloten. */
-const schoolMail = require('./school')({ router, F, G, save, rid, nu, schoon, gezinVan, profielVan, crypto, anthropic,
+const schoolMail = require('./school')({ router, F, G, save, verversFoundation, rid, nu, schoon, gezinVan, profielVan, crypto, anthropic,
   encS, decS, teVaak, misluktePoging, goedePoging, ipVan, schoolMailBrug,
   onderwijs, leerstof, nakijkStand, rtfHandle, bijlageBrug, vertelGezin: achttien.vertel,
   // de kluis start na deze router; daarom pas bij het gebruik opgehaald
@@ -124,4 +122,4 @@ const { groepen, leerlingPassen } = require('./foundation/leeftijdsgroepen')({ G
 /* de gezinsagenda draait op de RTG-agendamotor, die pas na de sociale kern
    bestaat: server.js bindt hem laat, zoals de marktplaats */
 const setAgenda = m => ctx.setAgenda(m);
-module.exports = { bijlageBrug, gezinAccountPoort: plicht.poort({ G, gezinstoken }), gezinsstroom, setPasskey, koppelPasskey, aanGezinslid, setOnderwijs, setNakijk, setAgenda, router, setKostenHook, gastProfielen, linkGast, unlinkGast, gekoppeldeGezinnen, gastOverzicht, kanaalInfo, setPushHook, setMarkt, setAutomatisering, berichtVanGast, verifieerProfiel, bewaarSollicitatie, alGesolliciteerd, socialProfielen, profielInfoVanHandle, leeftijdInstr, magSolliciteren, groepLeeftijd, groepen, leerlingPassen, setSchoolMail, schoolMailAdresActief:schoolMail && schoolMail.schoolMailAdresActief, foundationMailAdresActief:foundationMail && foundationMail.foundationMailAdresActief, accepteerGast, gezinBewaren: ctx.gezinBewaren, achttien, ...eigen };
+module.exports = { verversFoundation, bijlageBrug, gezinAccountPoort: plicht.poort({ G, gezinstoken }), gezinsstroom, setPasskey, koppelPasskey, aanGezinslid, setOnderwijs, setNakijk, setAgenda, router, setKostenHook, gastProfielen, linkGast, unlinkGast, gekoppeldeGezinnen, gastOverzicht, kanaalInfo, setPushHook, setMarkt, setAutomatisering, berichtVanGast, verifieerProfiel, bewaarSollicitatie, alGesolliciteerd, socialProfielen, profielInfoVanHandle, leeftijdInstr, magSolliciteren, groepLeeftijd, groepen, leerlingPassen, setSchoolMail, schoolMailAdresActief:schoolMail && schoolMail.schoolMailAdresActief, foundationMailAdresActief:foundationMail && foundationMail.foundationMailAdresActief, accepteerGast, gezinBewaren: ctx.gezinBewaren, achttien, ...eigen };

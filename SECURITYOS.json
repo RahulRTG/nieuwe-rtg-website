@@ -12381,6 +12381,7 @@
       ],
       "bron": "scripts/lib/appcontract.js",
       "bronpaden": [
+        "public/apps/app-main/app-main-57.js",
         "public/apps/app-main/app-main-58.js"
       ],
       "contractAanwezig": true,
@@ -14899,5 +14900,5 @@
       "openHerstelactie": "Bevoegde eigenaar aanwijzen en onafhankelijk praktijkbewijs aanleveren en beoordelen."
     }
   ],
-  "inventarisSha256": "dba6e078a89c530588d44ed9712cfe2a7a83a5af0ef2e8558b5a0fc28fc46810"
+  "inventarisSha256": "2f5c4985a141318f6c8a7755806766823b36ed1bf228017c719c92e429ccb7e3"
 }

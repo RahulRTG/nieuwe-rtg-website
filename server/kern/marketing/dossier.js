@@ -23,8 +23,9 @@
 
 const { datum } = require('../../lib/klok');
 const V = require('./vorm');
+const { randomUUID } = require('node:crypto');
 
-module.exports = ({ db, save, schoon, journaal }) => {
+module.exports = ({ db, save, schoon, journaal, inSlot }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/dossier', bezit: { merkdossiers: 'kaart' } });
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
 
@@ -81,6 +82,7 @@ module.exports = ({ db, save, schoon, journaal }) => {
     if (fout) return { error: fout + ' Er is niets bewaard.', status: 400 };
     const nieuw = {
       versie: versie + 1,
+      revisie: randomUUID(),
       op: datum().toISOString(),
       door: scho(door, 80) || 'manager',
       voice: {
@@ -102,5 +104,19 @@ module.exports = ({ db, save, schoon, journaal }) => {
     return { ok: true, versie: nieuw.versie, dossier: nieuw };
   }
 
-  return { lees, zet, huidig };
+  // Bind modelwerk aan deze bron. Een nieuwe opslag krijgt ook bij opnieuw
+  // aanmaken een andere revisie; alleen een versienummer zou weer 1 kunnen zijn.
+  function bewaak(code, bron) {
+    const inhoud = bron && JSON.stringify(bron);
+    let dicht = !inhoud;
+    const controle = () => {
+      const nu = huidig(code);
+      if (!nu || JSON.stringify(nu) !== inhoud) dicht = true;
+      return !dicht;
+    };
+    controle.ververs = async () => typeof inSlot === 'function' ? inSlot(controle) : controle();
+    return controle;
+  }
+
+  return { lees, zet, huidig, bewaak };
 };

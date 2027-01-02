@@ -49,6 +49,13 @@ function opzet(facturen, nuIso) {
 const ZAAK = { code: 'SAL', name: 'Sal de Mar', settings: { land: 'NL' } };
 
 // ---------------------------------------------------------------- 1. periodes
+test('het voorgeselecteerde kwartaal volgt de factuurdatum over de UTC-jaargrens', () => {
+  const { laag, klok } = opzet([], '2026-12-31T22:59:59.000Z');
+  assert.equal(laag.lopendePeriode(), '2026K4');
+  klok.nu = '2026-12-31T23:00:00.000Z';
+  assert.equal(laag.lopendePeriode(), '2027K1');
+});
+
 test('een periode is een gesloten vak, en onzin is geen periode', () => {
   assert.deepEqual(periodeVak('2026K3'), { soort: 'kwartaal', periode: '2026K3', jaar: 2026, van: '2026-07-01', tot: '2026-09-30' });
   assert.deepEqual(periodeVak('2026K1').tot, '2026-03-31');

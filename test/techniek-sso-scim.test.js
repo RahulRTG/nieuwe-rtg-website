@@ -36,6 +36,8 @@ const { zwaarApi } = require('./zwaarpasskey');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-techsso-'));
 let srv, base, eigenaar, vreemd, office, zw;
+const logBestand = path.join(TMP, 'technische-actor.log');
+
 
 const vraag = (pad, opts = {}) => fetch(base + pad, {
   method: opts.method || 'POST',
@@ -50,7 +52,16 @@ const post = (pad, body, token) => vraag(pad, { body, token });
 const get = (pad, token, headers) => vraag(pad, { method: 'GET', token, headers });
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_OWNER_EMAIL: '',
+  const start = path.join(TMP, 'server-met-logvangst.cjs');
+  fs.writeFileSync(start, `const fs = require('node:fs');
+const schrijf = process.stdout.write.bind(process.stdout);
+process.stdout.write = (tekst, ...rest) => {
+  if (String(tekst).includes('sso.koppeling gezet')) fs.appendFileSync(${JSON.stringify(logBestand)}, String(tekst));
+  return schrijf(tekst, ...rest);
+};
+require(${JSON.stringify(require.resolve('../server/server'))});
+`);
+  srv = await startServer({ script: start, env: { SMTP_URL: '', RTG_DATA_DIR: path.join(TMP, 'data'), RTG_OWNER_EMAIL: '',
     OFFICE_CODE: 'KANTOOR-TECHSSO' } });
   base = srv.base;
 
@@ -309,4 +320,16 @@ test('7. /api/metrics staat niet zomaar open, en bevat geen persoonsgegevens', a
      of de kop werd geloofd; het gaat erom dat het antwoord GELIJK blijft. */
   const nep = await get('/api/metrics', undefined, { 'X-Forwarded-For': '10.0.0.1' });
   assert.equal(nep.status, m.status, 'het socketadres beslist, niet de kop');
+});
+
+
+test('SSO-beheerlog draagt de interne actor zonder persoonlijke profielnaam', async () => {
+  const r = await post('/api/techniek/sso', { org: 'actorproef', naam: 'Synthetische actorproef',
+    issuer: 'https://actorproef.example.invalid', clientId: 'rtg-actorproef', domeinen: ['actorproef.example.invalid'], actief: false }, eigenaar);
+  assert.equal(r.status, 200);
+  const technischeLogs = fs.readFileSync(logBestand, 'utf8');
+  const regel = technischeLogs.split('\n').find(s => s.includes('sso.koppeling gezet') && s.includes('"org":"actorproef"'));
+  assert.ok(regel, 'werkelijk uitgeschreven beheerlog ontvangen');
+  const payload = JSON.parse(regel.slice(regel.indexOf('{')));
+  assert.match(payload.door, /^user-\d+$/, 'de actor komt uit de geauthenticeerde envelop');
 });

@@ -244,7 +244,7 @@ envelop_sleutelbestanden() {
 # envelop_omgevingssleutels BESTAND -> regels "omgevingssleutel=<soort> <controlegetal>"
 #   Hetzelfde voor de sleutels die in productie uit env.productie komen: de
 #   opslagsleutel (RTG_ENC), de kluissleutel (RTG_VAULT), allebei met hun ring, en
-#   RTG_SECRET. Het getal is HMAC-SHA-256 onder de sleutel zelf over een vast
+#   RTG_SECRET en de drie veldsleutels zonder ring. Het getal is HMAC-SHA-256 onder de sleutel zelf over een vast
 #   label en een byte 01. OpenSSL leest een HMAC-sleutel alleen van de
 #   opdrachtregel, en daar hoort hij niet; HKDF-Expand (RFC 5869) van een blok is
 #   precies die HMAC en leest hem wel uit een bestand. server/lib/sleutelbestand.js
@@ -264,6 +264,7 @@ envelop_omgevingssleutels() {
       waarde[n] = w }
     END {
       print "RTG_ENC " waarde["RTG_ENC_KEY"]; print "RTG_VAULT " waarde["RTG_VAULT_KEY"]; print "RTG_SECRET " waarde["RTG_SECRET_KEY"]
+      print "RTG_FOUNDATION " waarde["RTG_FOUNDATION_KEY"]; print "RTG_LIFESTYLE " waarde["RTG_LIFESTYLE_KEY"]; print "RTG_CARE_INTAKE " waarde["RTG_CARE_INTAKE_KEY"]
       m = split(waarde["RTG_ENC_RING"], d, ","); for (i = 1; i <= m; i++) print "RTG_ENC " kaal(d[i])
       m = split(waarde["RTG_VAULT_RING"], d, ","); for (i = 1; i <= m; i++) print "RTG_VAULT " kaal(d[i])
     }' "$1" > "$ENVELOP_WERK/omgeving.lijst" || return 1

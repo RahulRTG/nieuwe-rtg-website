@@ -827,3 +827,16 @@ De brede broncontrole vond twee achtergebleven hulpklasse-afhankelijkheden. Food
 
 
 De volledige PR-voorbereiding op schone broncommit `a22421c15e56134109e2b37cf999756ca9689fc5` eindigt **GEZAKT: 17 van 18 bronstappen slagen**, inclusief AST, huisregels, deltapoort, schermregister en DS. Alleen `normverval` wijst de acht bestaande verlopen afspraken af: zeven voor `toetsenNietGemeten` (stand 467), één voor `rollbackUitzonderingen` (stand 2). Normen en vervaldata zijn niet aangepast. De eerste poging werd door het actieve slot van checkout `github-nieuwe-rtg-website-2/repo` tegengehouden; na vrijgave is de volledige voorbereiding alsnog uitgevoerd. Rapport: `.release/pr-voorbereiding/rapport.json`, ronde `99fc16da-6a2b-4552-998f-ed34c425b155`. Impact: 553 unit- en 57 browserbestanden, boven de lokale grens van 80; volledige CI blijft vereist. De aanvullende verslagcommit verandert geen productbron en is niet opnieuw volledig voorbereid. Geen groen releasebewijs.
+
+## PostgreSQL-processen op de gezamenlijke integratietak
+
+Op basis e639aa026 is `test/widget-reis-workers.pg.test.js` aangesloten op de
+vaste PostgreSQL-draaier. De echte domeineigenaren doorstaan twee gelijktijdige
+processen, herhaling, vreemde bron-eigenaars, SIGKILL na commit, verwijderen,
+geweigerde writes en opnieuw uitvoeren na opslagherstel. Een gerichte mutatie
+zonder conceptontvangst laat de proef op dubbele werkstukken zakken; herstel
+slaagt. De uitgevoerde proef heeft geen overgeslagen toetsen.
+
+Dit is PostgreSQL-bewijs voor de concept-/Reisboek-/aanvraagcommits. Het is geen
+HTTP-, browser-, apparaat- of volledige reisketenkwalificatie. De overige
+P2- en A–G-eisen blijven open; de bestaande afbouwregistratie bevat de details.

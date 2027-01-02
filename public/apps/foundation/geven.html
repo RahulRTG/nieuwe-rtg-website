@@ -215,6 +215,12 @@ async function start() {
   } catch (e) { $('#poort').classList.remove('verborgen'); return; }
 
   RTGMaandgift.start({ $, esc, eur, api });
+  if (!STAND || !['open', 'dicht'].includes(STAND.stand) ||
+      typeof STAND.uitleg !== 'string' || !STAND.uitleg.trim() || !Array.isArray(STAND.vormen)) {
+    $('#dicht').classList.remove('verborgen');
+    $('#dichtzin').textContent = 'De giftstand is niet beschikbaar. Probeer het later opnieuw.';
+    return;
+  }
   if (STAND.stand !== 'open') {
     $('#dicht').classList.remove('verborgen');
     $('#dichtzin').textContent = STAND.uitleg;

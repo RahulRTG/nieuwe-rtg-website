@@ -25,7 +25,7 @@ module.exports = function maakBasis() {
     const f = path.join(DATA_DIR, 'foundation.key');
     // lezen, of als eerste publiceren: nooit half, nooit twee sleutels (server/lib/sleutelbestand.js)
     fs.mkdirSync(DATA_DIR, { recursive: true });
-    return require('../lib/sleutelbestand').sleutel(f, 32);
+    return require('../lib/sleutelbestand').uitOmgevingOfBestand(f, 'RTG_FOUNDATION_KEY');
   }
   const SLEUTEL = laadSleutel();
   function encS(text) {
@@ -72,15 +72,8 @@ module.exports = function maakBasis() {
   catch (e) { /* regelantwoorden blijven volledig bruikbaar */ }
 
   const router = express.Router();
-  /* Zelfde foutisolatie als voor de app: die omhulling dekt alleen app.get/post,
-     niet deze router -- foundation wordt voor de hoofdkern gemount.
-
-     De wikkel stond hier woordelijk overgeschreven uit opzet/verzoekketen.js, en
-     dat was precies een plek te veel. Toen de wikkel de NAAM van zijn functie
-     moest gaan doorgeven (zodat uit de router te lezen is welke bewaker voor een
-     route hangt), moest die reparatie op twee plekken -- en de tweede vergeten is
-     hoe de RTFoundation al eens buiten een meting viel. Nu een aanroep naar de
-     ene plek waar hij woont: lib/foutisolatie.js. */
+  // Foundation wordt vóór de hoofdkern gemount. De gedeelde isolatie wikkelt
+  // ook deze router en bewaart de naam van iedere routebewaker.
   foutisolatie.isoleer(router);
   router.use(express.json({ limit: '4mb' }));
 
@@ -89,7 +82,8 @@ module.exports = function maakBasis() {
      beproeven is zonder server. */
   router.use(require('./kostenpoort')({ db }));
 
-  const F = require('./opslag')({ db }).wortel; // de deur naar db.data.foundation
+  const opslag = require('./opslag')({ db });
+  const F = opslag.wortel;
 
   /* ---------- helpers ---------- */
   /* DE TIJD VAN DE HELE FOUNDATION-LAAG LOOPT HIERDOORHEEN, en sinds 2 september
@@ -143,7 +137,14 @@ module.exports = function maakBasis() {
   /* De context: alles wat de submodules delen. kiesBuddy/leeftijdInstr worden
      later door de gezinslaag op dit object gezet (aanroep gebeurt pas per
      aanvraag, dus die late binding is veilig). */
-  return { db, save, DATA_DIR, bewerkCollectie, eigenVeld, crypto,
+  // De commitbasis kan een oude verzoekkopie zijn; beoordeel de verse bron
+  // afzonderlijk. De domeincontrole verandert de gedeelde bron niet.
+  async function verversFoundation(controle) {
+    if (typeof controle !== 'function' || typeof db.verversVerzoekCollectie !== 'function') return false;
+    await db.verversVerzoekCollectie('foundation', { bewaarLezing: true });
+    return require('../db/verzoekcontext').zonder(() => controle(opslag.kijk())) === true;
+  }
+  return { db, save, DATA_DIR, bewerkCollectie, verversFoundation, eigenVeld, crypto,
     encS, decS, teVaak, misluktePoging, goedePoging, ipVan, anthropic, tokenUit,
     router, F, nu, rid, schoon, LETTERS, SYSTEM, DEMO, TIPS };
 };

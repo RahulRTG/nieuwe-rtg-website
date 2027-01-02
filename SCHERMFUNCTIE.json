@@ -2,8 +2,8 @@
   "soort": "schermfunctie",
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
-    "op": "2027-01-01",
-    "commit": "fbf2585f79"
+    "op": "2027-01-02",
+    "commit": "9e907e804f"
   },
   "bronnen": {
     "schermroutes": {

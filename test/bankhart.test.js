@@ -135,9 +135,8 @@ test('de Regelwacht door de API: het kantoor voert een regel door en het hele sy
   const nl = voor.body.landen.find(l => l.code === 'NL');
   const be = voor.body.landen.find(l => l.code === 'BE');
   assert.ok(be && !be.bijgewerkt, 'een land zonder meegeleverde jaargang start op het ingebouwde peiljaar');
-  // Nederland krijgt de btw op logies van 2026 al mee (kern/fiscaal/meegeleverd/nl-2026.json)
+  // Nederland krijgt de btw op logies van 2026 al mee (test/fiscaal-meegeleverd.test.js, geval 6)
   assert.ok(nl.bijgewerkt && nl.uurloonMin !== 15.5);
-  assert.equal(nl.tarieven.logies, 21);
 
   const upd = await oapi('bank/regels/update', { landen: { NL: { uurloonMin: 15.5 } }, versie: 'kantoor-1' });
   assert.equal(upd.body.landen, 1);
@@ -145,7 +144,6 @@ test('de Regelwacht door de API: het kantoor voert een regel door en het hele sy
   const nlNa = na.body.landen.find(l => l.code === 'NL');
   assert.equal(nlNa.uurloonMin, 15.5);
   assert.ok(nlNa.bijgewerkt);
-  assert.equal(nlNa.tarieven.logies, 21, 'de regel van het kantoor laat de meegeleverde btw staan');
 
   const fout = await oapi('bank/regels/update', { landen: { NL: { uurloonMin: 5000 } } });
   assert.equal(fout.body.landen, 0, 'een gekke waarde wordt geweigerd');

@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T23:20:38.981Z",
-  "commit": "731ccbfcab",
+  "op": "2027-01-02T03:59:12.588Z",
+  "commit": "081bfc1761",
   "boomVuil": false,
-  "boomAnders": 22,
+  "boomAnders": 33,
   "instrument": "scripts/bewijsschuld.js",
   "node": "v24.24.0"
  },
@@ -198,253 +198,253 @@
  "historie": {
   "auth-onbeslist": [
    {
-    "op": "2026-12-30",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-31",
     "aantal": 1
    },
    {
     "op": "2027-01-01",
+    "aantal": 1
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 1
    }
   ],
   "capability-in-handler": [
    {
-    "op": "2026-12-30",
-    "aantal": 588
-   },
-   {
     "op": "2026-12-31",
     "aantal": 588
    },
    {
     "op": "2027-01-01",
+    "aantal": 588
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 588
    }
   ],
   "objectpoort": [
    {
-    "op": "2026-12-30",
-    "aantal": 55
-   },
-   {
     "op": "2026-12-31",
     "aantal": 55
    },
    {
     "op": "2027-01-01",
+    "aantal": 55
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 55
    }
   ],
   "output-deuren": [
    {
-    "op": "2026-12-30",
-    "aantal": 21
-   },
-   {
     "op": "2026-12-31",
     "aantal": 21
    },
    {
     "op": "2027-01-01",
+    "aantal": 21
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 21
    }
   ],
   "lichaamssleutel": [
    {
-    "op": "2026-12-30",
-    "aantal": 110
-   },
-   {
     "op": "2026-12-31",
     "aantal": 110
    },
    {
     "op": "2027-01-01",
+    "aantal": 110
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 110
    }
   ],
   "output-niet-toerekenbaar": [
    {
-    "op": "2026-12-30",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-31",
     "aantal": 0
    },
    {
     "op": "2027-01-01",
+    "aantal": 0
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 0
    }
   ],
   "output-blind": [
    {
-    "op": "2026-12-30",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-31",
     "aantal": 0
    },
    {
     "op": "2027-01-01",
+    "aantal": 0
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 0
    }
   ],
   "output-onwaarneembaar": [
    {
-    "op": "2026-12-30",
-    "aantal": 4
-   },
-   {
     "op": "2026-12-31",
     "aantal": 4
    },
    {
     "op": "2027-01-01",
+    "aantal": 4
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 4
    }
   ],
   "audit-wisselend": [
    {
-    "op": "2026-12-30",
-    "aantal": null
-   },
-   {
     "op": "2026-12-31",
     "aantal": null
    },
    {
     "op": "2027-01-01",
+    "aantal": null
+   },
+   {
+    "op": "2027-01-02",
     "aantal": null
    }
   ],
   "audit-verklaard": [
    {
-    "op": "2026-12-30",
-    "aantal": null
-   },
-   {
     "op": "2026-12-31",
     "aantal": null
    },
    {
     "op": "2027-01-01",
+    "aantal": null
+   },
+   {
+    "op": "2027-01-02",
     "aantal": null
    }
   ],
   "rollback-gezakt": [
    {
-    "op": "2026-12-30",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-31",
     "aantal": 0
    },
    {
     "op": "2027-01-01",
+    "aantal": 0
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 0
    }
   ],
   "object-vooraf": [
    {
-    "op": "2026-12-30",
-    "aantal": 466
-   },
-   {
     "op": "2026-12-31",
     "aantal": 466
    },
    {
     "op": "2027-01-01",
+    "aantal": 466
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 466
    }
   ],
   "proefruis": [
    {
-    "op": "2026-12-30",
-    "aantal": 1
-   },
-   {
     "op": "2026-12-31",
     "aantal": 1
    },
    {
     "op": "2027-01-01",
+    "aantal": 1
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 1
    }
   ],
   "gevolg-onbekend": [
    {
-    "op": "2026-12-30",
-    "aantal": 72
-   },
-   {
     "op": "2026-12-31",
     "aantal": 68
    },
    {
     "op": "2027-01-01",
+    "aantal": 68
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 68
    }
   ],
   "droogloop-onbeoordeeld": [
    {
-    "op": "2026-12-30",
-    "aantal": 2
-   },
-   {
     "op": "2026-12-31",
     "aantal": 2
    },
    {
     "op": "2027-01-01",
+    "aantal": 2
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 2
    }
   ],
   "herstel-onbevestigd": [
    {
-    "op": "2026-12-30",
-    "aantal": 46
-   },
-   {
     "op": "2026-12-31",
     "aantal": 46
    },
    {
     "op": "2027-01-01",
+    "aantal": 46
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 46
    }
   ],
   "idem-ongeclassificeerd": [
    {
-    "op": "2026-12-30",
-    "aantal": 114
-   },
-   {
     "op": "2026-12-31",
     "aantal": 114
    },
    {
     "op": "2027-01-01",
+    "aantal": 114
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 114
    }
   ],
   "wegwerpserver-kopieen": [
    {
-    "op": "2026-12-30",
-    "aantal": 0
-   },
-   {
     "op": "2026-12-31",
     "aantal": 0
    },
    {
     "op": "2027-01-01",
+    "aantal": 0
+   },
+   {
+    "op": "2027-01-02",
     "aantal": 0
    }
   ]
@@ -473,6 +473,12 @@
    "aantal": 1,
    "meetdagen": 3,
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de ruis meten: tien rondes op dezelfde commit, en per as de spreiding vastleggen. Dan weet de ratel wat een echte verslechtering is en wat niet."
+  },
+  {
+   "id": "gevolg-onbekend",
+   "aantal": 68,
+   "meetdagen": 3,
+   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
   },
   {
    "id": "droogloop-onbeoordeeld",

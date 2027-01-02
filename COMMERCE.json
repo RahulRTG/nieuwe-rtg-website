@@ -1,21 +1,21 @@
 {
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
-  "vastgelegd": "2027-01-01",
+  "vastgelegd": "2027-01-02",
   "gemeten": {
-    "bestanden": 4086,
+    "bestanden": 4089,
     "domeinenTotaal": 946,
-    "koopbareVormen": 779,
+    "koopbareVormen": 778,
     "koopbareDomeinen": 152,
     "envelopDrempel": 10,
     "envelop": 40,
-    "veldenDomeineigen": 879,
-    "veldenNietEnvelop": 1229,
-    "gelijkendeVormparen": 23,
+    "veldenDomeineigen": 881,
+    "veldenNietEnvelop": 1231,
+    "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 5,
     "werkwoordenOveral": 0,
     "werkwoordCombinaties": 51,
-    "wagenVormen": 47,
-    "wagenVormenUniek": 44,
+    "wagenVormen": 45,
+    "wagenVormenUniek": 42,
     "wagenDomeinen": 23,
     "optellingen": 169,
     "optelDomeinen": 74,
@@ -3159,25 +3159,6 @@
       ]
     },
     {
-      "gelijkenis": 0.77,
-      "a": "server/kern/gast/order.js",
-      "b": "server/kern/horeca/regel.js",
-      "domeinA": "kern/gast",
-      "domeinB": "kern/horeca",
-      "gedeeld": [
-        "allergenen",
-        "allergie",
-        "gang",
-        "gastNr",
-        "ingredienten",
-        "itemId",
-        "notitie",
-        "opties",
-        "prepMin",
-        "station"
-      ]
-    },
-    {
       "gelijkenis": 0.67,
       "a": "server/kern/magnaat-economische-motor/rust.js",
       "b": "server/kern/magnaat-oefeneconomie.js",
@@ -3263,30 +3244,6 @@
         "sub",
         "type",
         "zoek"
-      ]
-    },
-    {
-      "gelijkenis": 0.6,
-      "a": "server/kern/commercie/huisverkopen.js",
-      "b": "server/kern/retail/annulering.js",
-      "domeinA": "kern/commercie",
-      "domeinB": "kern/retail",
-      "gedeeld": [
-        "name",
-        "price",
-        "qty"
-      ]
-    },
-    {
-      "gelijkenis": 0.6,
-      "a": "server/kern/commercie/huisverkopen.js",
-      "b": "server/kern/retail/vloer.js",
-      "domeinA": "kern/commercie",
-      "domeinB": "kern/retail",
-      "gedeeld": [
-        "name",
-        "price",
-        "qty"
       ]
     }
   ],

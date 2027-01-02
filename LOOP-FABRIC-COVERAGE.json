@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3861,
+    "kernelFiles": 3864,
     "kernelGroups": [
       {
         "group": "_root",
@@ -110,7 +110,7 @@
       },
       {
         "group": "bank",
-        "files": 27
+        "files": 29
       },
       {
         "group": "bankingos",
@@ -278,7 +278,7 @@
       },
       {
         "group": "fiscaal",
-        "files": 41
+        "files": 42
       },
       {
         "group": "fluister",
@@ -7860,6 +7860,7 @@
       "server/kern/avond/samenstellen.js",
       "server/kern/balans.js",
       "server/kern/bank/eigendom.js",
+      "server/kern/bank/eigengrens.js",
       "server/kern/bank/entiteit.js",
       "server/kern/bank/huis.js",
       "server/kern/bank/index.js",
@@ -10023,7 +10024,7 @@
         "mutationRoutes": 499,
         "declaredMutationSemantics": 224,
         "sourceFileCount": 49,
-        "kernelDependencyCount": 443,
+        "kernelDependencyCount": 444,
         "screenCount": 29,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -10070,7 +10071,7 @@
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js"
         ],
-        "kernelDependenciesOmitted": 419,
+        "kernelDependenciesOmitted": 420,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -18210,7 +18211,7 @@
         "mutationRoutes": 1139,
         "declaredMutationSemantics": 550,
         "sourceFileCount": 226,
-        "kernelDependencyCount": 329,
+        "kernelDependencyCount": 330,
         "screenCount": 41,
         "sourceFiles": [
           "server/opzet/aanwezigheidsroutes.js",
@@ -18257,7 +18258,7 @@
           "server/kern/bearercode.js",
           "server/kern/bedrijfscontrole-catalogus.js"
         ],
-        "kernelDependenciesOmitted": 305,
+        "kernelDependenciesOmitted": 306,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -18467,7 +18468,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 51,
+        "kernelDependencyCount": 52,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/supplier/kassa/afrekenen.js",
@@ -18501,7 +18502,7 @@
           "server/kern/commercie/overgang.js",
           "server/kern/commercie/schaduw.js"
         ],
-        "kernelDependenciesOmitted": 27,
+        "kernelDependenciesOmitted": 28,
         "screens": [
           "public/apps/kassa.html"
         ],
@@ -30255,7 +30256,7 @@
         "mutationRoutes": 23,
         "declaredMutationSemantics": 22,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 423,
+        "kernelDependencyCount": 424,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-continuity.js",
@@ -30291,7 +30292,7 @@
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js"
         ],
-        "kernelDependenciesOmitted": 399,
+        "kernelDependenciesOmitted": 400,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",

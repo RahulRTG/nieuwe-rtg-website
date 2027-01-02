@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-02",
-  "commit": "8f7caa7d0",
-  "seconden": 9.6,
+  "commit": "5aa9ea60c",
+  "seconden": 9.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5728,6 +5728,7 @@
     "server/kern/stuur/paden.js",
     "server/kern/stuur/plafond.js",
     "server/kern/stuur/plan.js",
+    "server/kern/stuur/plankort.js",
     "server/kern/stuur/plantweeling.js",
     "server/kern/stuur/rail-corpus-bevestig.js",
     "server/kern/stuur/rail-corpus-context.js",
@@ -9643,18 +9644,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7936,
-  "gelezen": 7570,
+  "bestandenGezien": 7937,
+  "gelezen": 7571,
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
-  "symbolen": 37420,
-  "bestandenMetUitvoer": 6258,
-  "uitvoerMetNamen": 2809,
+  "symbolen": 37428,
+  "bestandenMetUitvoer": 6259,
+  "uitvoerMetNamen": 2810,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3436,
   "zonderUitvoer": 1312,
-  "requireKanten": 12506
+  "requireKanten": 12507
  },
  "nietGelezen": [
   {
@@ -207387,39 +207388,27 @@
    "bestand": "server/kern/stuur/luspakket.js",
    "symbolen": [
     {
-     "naam": "planEenKeer",
-     "soort": "functie",
-     "lijn": 30,
-     "geexporteerd": true
-    },
-    {
-     "naam": "gelijk",
-     "soort": "pijl",
-     "lijn": 33,
-     "geexporteerd": false
-    },
-    {
      "naam": "toolTekst",
      "soort": "functie",
-     "lijn": 55,
+     "lijn": 28,
      "geexporteerd": true
     },
     {
      "naam": "modelAntwoord",
      "soort": "functie",
-     "lijn": 64,
+     "lijn": 37,
      "geexporteerd": true
     },
     {
      "naam": "inkort",
      "soort": "functie",
-     "lijn": 90,
+     "lijn": 63,
      "geexporteerd": true
     },
     {
      "naam": "lusPakket",
      "soort": "functie",
-     "lijn": 99,
+     "lijn": 72,
      "geexporteerd": true
     }
    ],
@@ -207429,12 +207418,12 @@
      "inkort",
      "lusPakket",
      "modelAntwoord",
-     "planEenKeer",
      "toolTekst"
     ]
    },
    "requires": [
-    "server/kern/ai/contextpakket.js"
+    "server/kern/ai/contextpakket.js",
+    "server/kern/stuur/plankort.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -208138,6 +208127,82 @@
     "server/kern/stuur/eap/runtime.js",
     "server/kern/stuur/lusstap-plan.js",
     "server/routes/edge-plan.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/stuur/plankort.js",
+   "symbolen": [
+    {
+     "naam": "loont",
+     "soort": "pijl",
+     "lijn": 21,
+     "geexporteerd": false
+    },
+    {
+     "naam": "gelijk",
+     "soort": "pijl",
+     "lijn": 22,
+     "geexporteerd": false
+    },
+    {
+     "naam": "isObject",
+     "soort": "pijl",
+     "lijn": 23,
+     "geexporteerd": false
+    },
+    {
+     "naam": "deelGelijk",
+     "soort": "functie",
+     "lijn": 26,
+     "geexporteerd": false
+    },
+    {
+     "naam": "loop",
+     "soort": "pijl",
+     "lijn": 28,
+     "geexporteerd": false
+    },
+    {
+     "naam": "telt",
+     "soort": "pijl",
+     "lijn": 30,
+     "geexporteerd": false
+    },
+    {
+     "naam": "kort",
+     "soort": "pijl",
+     "lijn": 36,
+     "geexporteerd": false
+    },
+    {
+     "naam": "tabel",
+     "soort": "functie",
+     "lijn": 48,
+     "geexporteerd": false
+    },
+    {
+     "naam": "planEenKeer",
+     "soort": "functie",
+     "lijn": 56,
+     "geexporteerd": true
+    },
+    {
+     "naam": "zonderStap",
+     "soort": "pijl",
+     "lijn": 61,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "planEenKeer"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/stuur/luspakket.js"
    ]
   },
   {

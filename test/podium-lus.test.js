@@ -172,7 +172,8 @@ test('wist de maker zijn account, dan krijgt de koper eerst zijn geld terug', as
   await f.ok('/api/podium/evenement/zet', { titel: 'Derde avond', start: over(48), kaartCenten: 500 }, maker.token);
   await f.ok('/api/podium/kaartje', { id: kanaal, idem: 'w1' }, koper.token);
   assert.equal(await saldo(koper), 4500);
-  await f.ok('/api/privacy/delete', {}, maker.token);
+  // er staat nog saldo op het account van de maker, dus wissen vraagt eerst een bevestiging
+  await f.ok('/api/privacy/delete', { geldGezien: true }, maker.token);
   assert.equal(await saldo(koper), 5000);
 });
 

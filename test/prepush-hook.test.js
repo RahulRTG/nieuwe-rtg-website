@@ -46,3 +46,10 @@ test('hooks-install zet core.hooksPath idempotent op .githooks in een losse git-
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('een verse sessie zet de poort zelf aan, en de widgetinventaris hoort bij de registercontrole', () => {
+  const start = fs.readFileSync(path.join(WORTEL, '.claude', 'hooks', 'session-start.sh'), 'utf8');
+  const aan = start.indexOf('\nnode scripts/hooks-install.js');
+  assert.ok(aan > 0 && aan < start.indexOf('\nif leeft'), 'voor de vroege uitgang als de server al draait');
+  assert.ok(require('../scripts/registerklopt').vind().includes('widget-afbouw.test.js'));
+});

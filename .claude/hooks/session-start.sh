@@ -16,6 +16,10 @@ cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}"
 # als optionele afhankelijkheid genoteerd. install is daarmee kort en veilig.
 npm install --no-audit --no-fund >/dev/null 2>&1 || true
 
+# De controles vooraf draaien bij elke push. Zonder deze regel bestaat de poort
+# wel, maar staat hij in een verse omgeving uit.
+node scripts/hooks-install.js || echo "De controle voor elke push staat NIET aan; draai: npm run hooks:install" >&2
+
 leeft() {
   curl -fsS -o /dev/null --max-time 2 http://127.0.0.1:3000/api/ready 2>/dev/null
 }

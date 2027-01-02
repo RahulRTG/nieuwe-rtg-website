@@ -29,6 +29,8 @@
        het RECHT om het te komen halen. Apart van ./register-pay-stuur.js omdat de code een
        eigen voorwaarde draagt (een geldige, niet-eigen code die vijf minuten leeft) en een
        eigen mislukking (hij is verlopen).
+     ./register-site.js  de websites van leden en zaken: zes handelingen aan twee deuren, en
+       het team op de bedrijfssite. Hier telt wat een BEZOEKER ervan merkt, en niet het geld.
 
    EN HIJ GOOIT BIJ EEN DUBBELE DEFINITIE. Dat is de les uit mutatiecontracten.js: een
    samengesteld register waarin het ene deel het andere stilzwijgend overschrijft, laat
@@ -47,6 +49,7 @@ const { KLOMPJE } = require('./register-pay-klompje');
 const { KLOMPJE_BETAAL } = require('./register-pay-klompje-betaal');
 const { TIK } = require('./register-pay-tik');
 const { KASCODE } = require('./register-pay-kascode');
+const { SITE } = require('./register-site');
 
 const CONTRACTEN = (() => {
   const uit = {};
@@ -55,7 +58,8 @@ const CONTRACTEN = (() => {
     ['register-pay-oplaad.js', OPLAAD], ['register-pay-stuur.js', STUUR],
     ['register-pay-factuur.js', FACTUUR], ['register-pay-klompje.js', KLOMPJE],
     ['register-pay-klompje-betaal.js', KLOMPJE_BETAAL],
-    ['register-pay-tik.js', TIK], ['register-pay-kascode.js', KASCODE]]) {
+    ['register-pay-tik.js', TIK], ['register-pay-kascode.js', KASCODE],
+    ['register-site.js', SITE]]) {
     for (const pad of Object.keys(deel)) {
       if (uit[pad]) throw new Error('gevolgcontract: twee delen claimen ' + pad +
         ' (de tweede is ' + naam + '). Een contract dat stilzwijgend wordt overschreven, ' +

@@ -1,22 +1,22 @@
 {
  "stempel": {
-  "op": "2026-12-17T09:07:20.497Z",
-  "commit": "e042cfdf",
-  "boomVuil": false,
-  "boomAnders": 17,
+  "op": "2027-01-02T05:07:28.184Z",
+  "commit": "055163c6f9",
+  "boomVuil": true,
+  "boomAnders": 0,
   "instrument": "scripts/gevolgdekking.js",
-  "node": "v26.15.0"
+  "node": "v24.24.0"
  },
  "uitleg": "Per AI-bereikbare handeling twee assen: de METING (wat de idempotentieproef zag veranderen, via kern/stuur/gevolg.js) en de VERKLARING (het gevolgcontract van een mens, via kern/stuur/gevolgcontract.js). Ze worden nooit opgeteld.",
  "grens": "De meting zegt WELKE collecties, nooit hoeveel erin verandert, en zij kijkt niet buiten de opslag (geen mail, geen provider, geen bank). De verklaring mag MEER zeggen dan de meting maar nooit iets anders: waar zij `gemeten` claimt, moet de meting dat bevestigen.",
  "tellers": {
-  "bereikbaarPerRol": 182,
-  "onbekendeEffectpaden": 76,
-  "effectGemeten": 42,
-  "effectGeenEffectGemeten": 64,
-  "contractVolledig": 8,
+  "bereikbaarPerRol": 189,
+  "onbekendeEffectpaden": 68,
+  "effectGemeten": 50,
+  "effectGeenEffectGemeten": 71,
+  "contractVolledig": 21,
   "contractGedeeltelijk": 0,
-  "contractOnbekend": 174,
+  "contractOnbekend": 168,
   "contractenGezakt": 0,
   "contractenBuitenBereik": 2
  },
@@ -33,9 +33,12 @@
    ],
    "niveau": "voorstel",
    "meting": {
-    "graad": "onbekend",
-    "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling -- er bewoog wel agendas, maar dat is werk van een andere oproep tegen dezelfde server en niet van deze handeling"
+    "graad": "gemeten",
+    "collecties": [
+     "agendas",
+     "notifications"
+    ],
+    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -45,7 +48,10 @@
      "buiten",
      "mislukking"
     ],
-    "nietVerklaard": []
+    "nietVerklaard": [
+     "agendas",
+     "notifications"
+    ]
    }
   },
   {
@@ -55,9 +61,9 @@
    ],
    "niveau": "lezen",
    "meting": {
-    "graad": "onbekend",
+    "graad": "geen-effect-gemeten",
     "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "reden": "de proef draaide en zag geen enkele collectie veranderen"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -77,9 +83,11 @@
    ],
    "niveau": "voorstel",
    "meting": {
-    "graad": "onbekend",
-    "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "graad": "gemeten",
+    "collecties": [
+     "agendas"
+    ],
+    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -89,7 +97,9 @@
      "buiten",
      "mislukking"
     ],
-    "nietVerklaard": []
+    "nietVerklaard": [
+     "agendas"
+    ]
    }
   },
   {
@@ -191,9 +201,12 @@
    ],
    "niveau": "voorstel",
    "meting": {
-    "graad": "onbekend",
-    "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "graad": "gemeten",
+    "collecties": [
+     "agendas",
+     "notifications"
+    ],
+    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -203,7 +216,10 @@
      "buiten",
      "mislukking"
     ],
-    "nietVerklaard": []
+    "nietVerklaard": [
+     "agendas",
+     "notifications"
+    ]
    }
   },
   {
@@ -235,9 +251,11 @@
    ],
    "niveau": "voorstel",
    "meting": {
-    "graad": "onbekend",
-    "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "graad": "gemeten",
+    "collecties": [
+     "agendas"
+    ],
+    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -247,7 +265,9 @@
      "buiten",
      "mislukking"
     ],
-    "nietVerklaard": []
+    "nietVerklaard": [
+     "agendas"
+    ]
    }
   },
   {
@@ -1264,11 +1284,9 @@
    ],
    "niveau": "klein",
    "meting": {
-    "graad": "gemeten",
-    "collecties": [
-     "onderwijs"
-    ],
-    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
+    "graad": "geen-effect-gemeten",
+    "collecties": [],
+    "reden": "de proef draaide en zag geen enkele collectie veranderen"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -1278,9 +1296,7 @@
      "buiten",
      "mislukking"
     ],
-    "nietVerklaard": [
-     "onderwijs"
-    ]
+    "nietVerklaard": []
    }
   },
   {
@@ -1353,6 +1369,28 @@
    "pad": "/api/command/puls",
    "rollen": [
     "office"
+   ],
+   "niveau": "lezen",
+   "meting": {
+    "graad": "geen-effect-gemeten",
+    "collecties": [],
+    "reden": "de proef draaide en zag geen enkele collectie veranderen"
+   },
+   "verklaring": {
+    "stand": "ONBEKEND",
+    "open": [
+     "direct",
+     "afgeleid",
+     "buiten",
+     "mislukking"
+    ],
+    "nietVerklaard": []
+   }
+  },
+  {
+   "pad": "/api/experience/evidence",
+   "rollen": [
+    "member"
    ],
    "niveau": "lezen",
    "meting": {
@@ -1770,7 +1808,7 @@
    "meting": {
     "graad": "onbekend",
     "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling -- er bewoog wel rtgai, maar dat is werk van een andere oproep tegen dezelfde server en niet van deze handeling"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -1856,9 +1894,12 @@
    ],
    "niveau": "voorstel",
    "meting": {
-    "graad": "onbekend",
-    "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "graad": "gemeten",
+    "collecties": [
+     "locatieDelen",
+     "supplierNotifications"
+    ],
+    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -1868,7 +1909,10 @@
      "buiten",
      "mislukking"
     ],
-    "nietVerklaard": []
+    "nietVerklaard": [
+     "locatieDelen",
+     "supplierNotifications"
+    ]
    }
   },
   {
@@ -1900,9 +1944,12 @@
    ],
    "niveau": "voorstel",
    "meting": {
-    "graad": "onbekend",
-    "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "graad": "gemeten",
+    "collecties": [
+     "locatieDelen",
+     "supplierNotifications"
+    ],
+    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -1912,7 +1959,10 @@
      "buiten",
      "mislukking"
     ],
-    "nietVerklaard": []
+    "nietVerklaard": [
+     "locatieDelen",
+     "supplierNotifications"
+    ]
    }
   },
   {
@@ -2012,7 +2062,7 @@
    "meting": {
     "graad": "onbekend",
     "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling -- er bewoog wel rtgai, maar dat is werk van een andere oproep tegen dezelfde server en niet van deze handeling"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -2127,6 +2177,50 @@
     "graad": "onbekend",
     "collecties": [],
     "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+   },
+   "verklaring": {
+    "stand": "ONBEKEND",
+    "open": [
+     "direct",
+     "afgeleid",
+     "buiten",
+     "mislukking"
+    ],
+    "nietVerklaard": []
+   }
+  },
+  {
+   "pad": "/api/member/bureau/lus/zaak",
+   "rollen": [
+    "member"
+   ],
+   "niveau": "lezen",
+   "meting": {
+    "graad": "onbekend",
+    "collecties": [],
+    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+   },
+   "verklaring": {
+    "stand": "ONBEKEND",
+    "open": [
+     "direct",
+     "afgeleid",
+     "buiten",
+     "mislukking"
+    ],
+    "nietVerklaard": []
+   }
+  },
+  {
+   "pad": "/api/member/bureau/lus/zaken",
+   "rollen": [
+    "member"
+   ],
+   "niveau": "lezen",
+   "meting": {
+    "graad": "geen-effect-gemeten",
+    "collecties": [],
+    "reden": "de proef draaide en zag geen enkele collectie veranderen"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -2302,7 +2396,7 @@
    "meting": {
     "graad": "onbekend",
     "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling -- er bewoog wel onderwijs, maar dat is werk van een andere oproep tegen dezelfde server en niet van deze handeling"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -2525,7 +2619,6 @@
     "collecties": [
      "betaalIdem",
      "betaalWaarheid",
-     "onboarding",
      "payBoekingen",
      "payIdem",
      "payIdemAfdruk",
@@ -2719,6 +2812,28 @@
    }
   },
   {
+   "pad": "/api/reisbureau/boek",
+   "rollen": [
+    "member"
+   ],
+   "niveau": "voorstel",
+   "meting": {
+    "graad": "onbekend",
+    "collecties": [],
+    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+   },
+   "verklaring": {
+    "stand": "ONBEKEND",
+    "open": [
+     "direct",
+     "afgeleid",
+     "buiten",
+     "mislukking"
+    ],
+    "nietVerklaard": []
+   }
+  },
+  {
    "pad": "/api/reisbureau/mijn",
    "rollen": [
     "member"
@@ -2747,9 +2862,59 @@
    ],
    "niveau": "voorstel",
    "meting": {
-    "graad": "onbekend",
+    "graad": "gemeten",
+    "collecties": [
+     "reserveringen",
+     "supplierNotifications"
+    ],
+    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
+   },
+   "verklaring": {
+    "stand": "ONBEKEND",
+    "open": [
+     "direct",
+     "afgeleid",
+     "buiten",
+     "mislukking"
+    ],
+    "nietVerklaard": [
+     "reserveringen",
+     "supplierNotifications"
+    ]
+   }
+  },
+  {
+   "pad": "/api/service/mijn",
+   "rollen": [
+    "member"
+   ],
+   "niveau": "lezen",
+   "meting": {
+    "graad": "geen-effect-gemeten",
     "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "reden": "de proef draaide en zag geen enkele collectie veranderen"
+   },
+   "verklaring": {
+    "stand": "ONBEKEND",
+    "open": [
+     "direct",
+     "afgeleid",
+     "buiten",
+     "mislukking"
+    ],
+    "nietVerklaard": []
+   }
+  },
+  {
+   "pad": "/api/service/zaak",
+   "rollen": [
+    "member"
+   ],
+   "niveau": "lezen",
+   "meting": {
+    "graad": "geen-effect-gemeten",
+    "collecties": [],
+    "reden": "de proef draaide en zag geen enkele collectie veranderen"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -2776,16 +2941,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -2934,16 +3092,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -2960,16 +3111,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -3008,16 +3152,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -3034,16 +3171,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -3060,16 +3190,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -3189,9 +3312,9 @@
    ],
    "niveau": "lezen",
    "meting": {
-    "graad": "onbekend",
+    "graad": "geen-effect-gemeten",
     "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "reden": "de proef draaide en zag geen enkele collectie veranderen"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -3545,9 +3668,35 @@
    ],
    "niveau": "voorstel",
    "meting": {
-    "graad": "onbekend",
+    "graad": "gemeten",
+    "collecties": [
+     "agendas"
+    ],
+    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
+   },
+   "verklaring": {
+    "stand": "ONBEKEND",
+    "open": [
+     "direct",
+     "afgeleid",
+     "buiten",
+     "mislukking"
+    ],
+    "nietVerklaard": [
+     "agendas"
+    ]
+   }
+  },
+  {
+   "pad": "/api/supplier/concierge/opdrachten",
+   "rollen": [
+    "supplier"
+   ],
+   "niveau": "lezen",
+   "meting": {
+    "graad": "geen-effect-gemeten",
     "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
+    "reden": "de proef draaide en zag geen enkele collectie veranderen"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -3840,16 +3989,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -3859,9 +4001,11 @@
    ],
    "niveau": "lezen",
    "meting": {
-    "graad": "geen-effect-gemeten",
-    "collecties": [],
-    "reden": "de proef draaide en zag geen enkele collectie veranderen"
+    "graad": "gemeten",
+    "collecties": [
+     "rtgai"
+    ],
+    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -3871,7 +4015,9 @@
      "buiten",
      "mislukking"
     ],
-    "nietVerklaard": []
+    "nietVerklaard": [
+     "rtgai"
+    ]
    }
   },
   {
@@ -3954,16 +4100,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -3980,16 +4119,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -4028,16 +4160,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -4054,16 +4179,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -4080,16 +4198,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "ledenSites"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -4128,16 +4239,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "siteTeam"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {

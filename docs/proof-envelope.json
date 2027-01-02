@@ -26,7 +26,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1aa63e8906a68e7d7445c1080467991b193d34b0"
+    "sha": "54a967096d679194ea567adcb8cb27a6ff0e4b39"
    }
   },
   {
@@ -39,7 +39,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6a52a7691150005c66c073123fd3d455712b9e9c"
+    "sha": "ac0d13c93b5f90fafb700ec005d8efa10d98b644"
    }
   },
   {
@@ -52,7 +52,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "14875f60d2108b58297fa0b3f41ac913f269323f"
+    "sha": "b3eebe8ae448d0d10585af34e87f5a60fe2f2bb3"
    }
   },
   {
@@ -78,7 +78,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "53dac46a884ef784a9092cd1258347b614d946d9"
+    "sha": "b04cc6839dfa3490f58a878daeb1da105e5710d8"
    }
   },
   {
@@ -91,7 +91,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f485055d20131fb1d38f0b8988144d134ef1cbbe"
+    "sha": "e0cda358704584d324749d21a58e367004f2b138"
    }
   },
   {
@@ -104,7 +104,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a0272f7a9fd0963bcccfcd1a77de09c003a080e0"
+    "sha": "b33bc7bd491167f4103db5804f7176aa2ef7cb16"
    }
   },
   {
@@ -117,7 +117,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f5c534eaa186c9856e0c477f12e5e2381e17b20d"
+    "sha": "7f97c7f9b24379c240c8ee790b9e59f11aeeae83"
    }
   },
   {
@@ -130,7 +130,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "51991c49fd83ef93eae6c45f69b1d135c4bff03f"
+    "sha": "7ac0ae5634b387f963b3fa329bfc0e3a783b9c23"
    }
   },
   {
@@ -143,7 +143,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5ebd4129981f523cc4ce23b7f004c1ae698973ae"
+    "sha": "b22a0971bfb9b99d2187a1e651c44a0906e06a87"
    }
   },
   {
@@ -152,7 +152,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a4745a3309a993fd291d7c13d8c7f56f3cf4ed14"
+    "sha": "3e3cf9bdfb1349b2e53aa6cb1a763c55c220dd91"
    }
   },
   {
@@ -161,7 +161,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e8e7e0377f678bb235e0a064ee2c33c5f4e8da59"
+    "sha": "e9d3bf061fe386f7f2088f5c22c71b4de6cbba70"
    }
   },
   {
@@ -170,7 +170,16 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "872a03a0e150cb5177401368a0da79d196c29eae"
+    "sha": "2cc65da8542ee295ef45cc5003fea018c9fac828"
+   }
+  },
+  {
+   "path": "scripts/lib/werkmanifest.js",
+   "before": null,
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "33be7f04f6a041dfce50b5892053bbbb50afbbda"
    }
   },
   {
@@ -179,7 +188,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d5d3cb78d81728890999a3e45436be1c4164828e"
+    "sha": "dfa80199ea4fe9586075190659afa8a6c15f72e1"
    }
   }
  ],
@@ -194,6 +203,7 @@
     "scripts/lib/codearchitect-meekijk.js",
     "scripts/lib/meekijk-cli.js",
     "scripts/lib/meekijk.js",
+    "scripts/lib/werkmanifest.js",
     "test/meekijk.test.js"
    ],
    "sources": [
@@ -241,33 +251,37 @@
    "results": {
     "debtReduction": {
      "outcome": "improved",
-     "summary": "Een opdracht haalt open PRs, verse takken en lokaal werk op, noemt per paar wat samenvalt en schrijft de verwachte momentopname.",
+     "summary": "Een opdracht haalt open PRs, verse takken en lokaal werk op, noemt per paar wat samenvalt en schrijft de verwachte momentopname. Een werkmanifest zet de feiten van een tak in een vaste vorm voor in de PR, zonder vrije tekst.",
      "remaining": "Niet gepusht werk op een andere machine blijft onzichtbaar en anders geschreven dubbel werk valt niet op. Besparing is niet gemeten.",
      "verification": "test/meekijk.test.js met een geslaagde mutatieproef, en een echte meting op deze repository.",
      "sources": [
       {
        "path": "docs/cure.md",
-       "blob": "f5c534eaa186c9856e0c477f12e5e2381e17b20d"
+       "blob": "7f97c7f9b24379c240c8ee790b9e59f11aeeae83"
       },
       {
        "path": "scripts/codearchitect.js",
-       "blob": "5ebd4129981f523cc4ce23b7f004c1ae698973ae"
+       "blob": "b22a0971bfb9b99d2187a1e651c44a0906e06a87"
       },
       {
        "path": "scripts/lib/codearchitect-meekijk.js",
-       "blob": "a4745a3309a993fd291d7c13d8c7f56f3cf4ed14"
+       "blob": "3e3cf9bdfb1349b2e53aa6cb1a763c55c220dd91"
       },
       {
        "path": "scripts/lib/meekijk-cli.js",
-       "blob": "e8e7e0377f678bb235e0a064ee2c33c5f4e8da59"
+       "blob": "e9d3bf061fe386f7f2088f5c22c71b4de6cbba70"
       },
       {
        "path": "scripts/lib/meekijk.js",
-       "blob": "872a03a0e150cb5177401368a0da79d196c29eae"
+       "blob": "2cc65da8542ee295ef45cc5003fea018c9fac828"
+      },
+      {
+       "path": "scripts/lib/werkmanifest.js",
+       "blob": "33be7f04f6a041dfce50b5892053bbbb50afbbda"
       },
       {
        "path": "test/meekijk.test.js",
-       "blob": "d5d3cb78d81728890999a3e45436be1c4164828e"
+       "blob": "dfa80199ea4fe9586075190659afa8a6c15f72e1"
       }
      ]
     },
@@ -279,27 +293,31 @@
      "sources": [
       {
        "path": "docs/cure.md",
-       "blob": "f5c534eaa186c9856e0c477f12e5e2381e17b20d"
+       "blob": "7f97c7f9b24379c240c8ee790b9e59f11aeeae83"
       },
       {
        "path": "scripts/codearchitect.js",
-       "blob": "5ebd4129981f523cc4ce23b7f004c1ae698973ae"
+       "blob": "b22a0971bfb9b99d2187a1e651c44a0906e06a87"
       },
       {
        "path": "scripts/lib/codearchitect-meekijk.js",
-       "blob": "a4745a3309a993fd291d7c13d8c7f56f3cf4ed14"
+       "blob": "3e3cf9bdfb1349b2e53aa6cb1a763c55c220dd91"
       },
       {
        "path": "scripts/lib/meekijk-cli.js",
-       "blob": "e8e7e0377f678bb235e0a064ee2c33c5f4e8da59"
+       "blob": "e9d3bf061fe386f7f2088f5c22c71b4de6cbba70"
       },
       {
        "path": "scripts/lib/meekijk.js",
-       "blob": "872a03a0e150cb5177401368a0da79d196c29eae"
+       "blob": "2cc65da8542ee295ef45cc5003fea018c9fac828"
+      },
+      {
+       "path": "scripts/lib/werkmanifest.js",
+       "blob": "33be7f04f6a041dfce50b5892053bbbb50afbbda"
       },
       {
        "path": "test/meekijk.test.js",
-       "blob": "d5d3cb78d81728890999a3e45436be1c4164828e"
+       "blob": "dfa80199ea4fe9586075190659afa8a6c15f72e1"
       }
      ]
     },
@@ -311,27 +329,31 @@
      "sources": [
       {
        "path": "docs/cure.md",
-       "blob": "f5c534eaa186c9856e0c477f12e5e2381e17b20d"
+       "blob": "7f97c7f9b24379c240c8ee790b9e59f11aeeae83"
       },
       {
        "path": "scripts/codearchitect.js",
-       "blob": "5ebd4129981f523cc4ce23b7f004c1ae698973ae"
+       "blob": "b22a0971bfb9b99d2187a1e651c44a0906e06a87"
       },
       {
        "path": "scripts/lib/codearchitect-meekijk.js",
-       "blob": "a4745a3309a993fd291d7c13d8c7f56f3cf4ed14"
+       "blob": "3e3cf9bdfb1349b2e53aa6cb1a763c55c220dd91"
       },
       {
        "path": "scripts/lib/meekijk-cli.js",
-       "blob": "e8e7e0377f678bb235e0a064ee2c33c5f4e8da59"
+       "blob": "e9d3bf061fe386f7f2088f5c22c71b4de6cbba70"
       },
       {
        "path": "scripts/lib/meekijk.js",
-       "blob": "872a03a0e150cb5177401368a0da79d196c29eae"
+       "blob": "2cc65da8542ee295ef45cc5003fea018c9fac828"
+      },
+      {
+       "path": "scripts/lib/werkmanifest.js",
+       "blob": "33be7f04f6a041dfce50b5892053bbbb50afbbda"
       },
       {
        "path": "test/meekijk.test.js",
-       "blob": "d5d3cb78d81728890999a3e45436be1c4164828e"
+       "blob": "dfa80199ea4fe9586075190659afa8a6c15f72e1"
       }
      ]
     }
@@ -456,15 +478,15 @@
       },
       {
        "path": "BEWIJS.md",
-       "blob": "1aa63e8906a68e7d7445c1080467991b193d34b0"
+       "blob": "54a967096d679194ea567adcb8cb27a6ff0e4b39"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "6a52a7691150005c66c073123fd3d455712b9e9c"
+       "blob": "ac0d13c93b5f90fafb700ec005d8efa10d98b644"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "14875f60d2108b58297fa0b3f41ac913f269323f"
+       "blob": "b3eebe8ae448d0d10585af34e87f5a60fe2f2bb3"
       },
       {
        "path": "FUNCTIES.md",
@@ -472,19 +494,19 @@
       },
       {
        "path": "MUTATIES.json",
-       "blob": "53dac46a884ef784a9092cd1258347b614d946d9"
+       "blob": "b04cc6839dfa3490f58a878daeb1da105e5710d8"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "f485055d20131fb1d38f0b8988144d134ef1cbbe"
+       "blob": "e0cda358704584d324749d21a58e367004f2b138"
       },
       {
        "path": "SYMBOLEN.json",
-       "blob": "a0272f7a9fd0963bcccfcd1a77de09c003a080e0"
+       "blob": "b33bc7bd491167f4103db5804f7176aa2ef7cb16"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "51991c49fd83ef93eae6c45f69b1d135c4bff03f"
+       "blob": "7ac0ae5634b387f963b3fa329bfc0e3a783b9c23"
       }
      ]
     },
@@ -500,15 +522,15 @@
       },
       {
        "path": "BEWIJS.md",
-       "blob": "1aa63e8906a68e7d7445c1080467991b193d34b0"
+       "blob": "54a967096d679194ea567adcb8cb27a6ff0e4b39"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "6a52a7691150005c66c073123fd3d455712b9e9c"
+       "blob": "ac0d13c93b5f90fafb700ec005d8efa10d98b644"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "14875f60d2108b58297fa0b3f41ac913f269323f"
+       "blob": "b3eebe8ae448d0d10585af34e87f5a60fe2f2bb3"
       },
       {
        "path": "FUNCTIES.md",
@@ -516,19 +538,19 @@
       },
       {
        "path": "MUTATIES.json",
-       "blob": "53dac46a884ef784a9092cd1258347b614d946d9"
+       "blob": "b04cc6839dfa3490f58a878daeb1da105e5710d8"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "f485055d20131fb1d38f0b8988144d134ef1cbbe"
+       "blob": "e0cda358704584d324749d21a58e367004f2b138"
       },
       {
        "path": "SYMBOLEN.json",
-       "blob": "a0272f7a9fd0963bcccfcd1a77de09c003a080e0"
+       "blob": "b33bc7bd491167f4103db5804f7176aa2ef7cb16"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "51991c49fd83ef93eae6c45f69b1d135c4bff03f"
+       "blob": "7ac0ae5634b387f963b3fa329bfc0e3a783b9c23"
       }
      ]
     },
@@ -544,15 +566,15 @@
       },
       {
        "path": "BEWIJS.md",
-       "blob": "1aa63e8906a68e7d7445c1080467991b193d34b0"
+       "blob": "54a967096d679194ea567adcb8cb27a6ff0e4b39"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "6a52a7691150005c66c073123fd3d455712b9e9c"
+       "blob": "ac0d13c93b5f90fafb700ec005d8efa10d98b644"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "14875f60d2108b58297fa0b3f41ac913f269323f"
+       "blob": "b3eebe8ae448d0d10585af34e87f5a60fe2f2bb3"
       },
       {
        "path": "FUNCTIES.md",
@@ -560,19 +582,19 @@
       },
       {
        "path": "MUTATIES.json",
-       "blob": "53dac46a884ef784a9092cd1258347b614d946d9"
+       "blob": "b04cc6839dfa3490f58a878daeb1da105e5710d8"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "f485055d20131fb1d38f0b8988144d134ef1cbbe"
+       "blob": "e0cda358704584d324749d21a58e367004f2b138"
       },
       {
        "path": "SYMBOLEN.json",
-       "blob": "a0272f7a9fd0963bcccfcd1a77de09c003a080e0"
+       "blob": "b33bc7bd491167f4103db5804f7176aa2ef7cb16"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "51991c49fd83ef93eae6c45f69b1d135c4bff03f"
+       "blob": "7ac0ae5634b387f963b3fa329bfc0e3a783b9c23"
       }
      ]
     }

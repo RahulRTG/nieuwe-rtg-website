@@ -175,7 +175,9 @@ test('een verbetering komt terug bij de bronstad, en die beslist', async () => {
   const open = (await bd(BESTUUR_A)).verbeteringen;
   const v1 = open.find(v => v.kanBeslissen && v.opVersie === 1 && v.id === open[1].id), v2 = open[0];
   assert.equal(open.length, 2);
-  assert.equal(JSON.stringify(open).includes('38'), false, 'het resultaat van Leiden reisde mee');
+  // zonder id en tijdstip: daar staat soms toevallig 38 in
+  const zichtbaar = JSON.stringify(open.map(v => ({ ...v, id: '', at: '' })));
+  assert.equal(/38|40|bereikt/.test(zichtbaar), false, 'het resultaat van Leiden reisde mee');
   const beslis = (v, besluit, tok, reden) => os_('/api/rtfos/blauwdruk/verbetering/besluit', { id, verbetering: v.id, besluit, reden }, tok);
   assert.equal((await beslis(v1, 'overgenomen', BESTUUR_B)).status, 403, 'de voorstellende stad besliste zelf');
   assert.match((await beslis(v2, 'overgenomen')).body.error, /niet zelf/, 'wie voorstelt besliste zelf');

@@ -1,6 +1,6 @@
 {
  "format": "rtg-proof-envelope-candidate-v1",
- "baseCommit": "19c33eaea563820af9b4d707f791b95db33afb3d",
+ "baseCommit": "3c257a7aa09a181146e1e0a8f4dfceba3cc327fb",
  "reviewLimit": "Eigen inspectie tijdens en na de bouw. Geen onafhankelijke goedkeuring en geen productiekwalificatie.",
  "changes": [
   {
@@ -495,7 +495,7 @@
   {
    "version": 1,
    "taskId": "meekijken-tussen-ontwikkelaars",
-   "baseCommit": "19c33eaea563820af9b4d707f791b95db33afb3d",
+   "baseCommit": "3c257a7aa09a181146e1e0a8f4dfceba3cc327fb",
    "scope": [
     "docs/cure.md",
     "scripts/codearchitect.js",
@@ -661,7 +661,7 @@
   {
    "version": 1,
    "taskId": "poort-voor-elke-push",
-   "baseCommit": "19c33eaea563820af9b4d707f791b95db33afb3d",
+   "baseCommit": "3c257a7aa09a181146e1e0a8f4dfceba3cc327fb",
    "scope": [
     ".claude/hooks/session-start.sh",
     "test/paytegoed.e2e.js",
@@ -802,7 +802,7 @@
   {
    "version": 1,
    "taskId": "afgeleide-registers-en-getallen",
-   "baseCommit": "19c33eaea563820af9b4d707f791b95db33afb3d",
+   "baseCommit": "3c257a7aa09a181146e1e0a8f4dfceba3cc327fb",
    "scope": [
     "AFGELEID.json",
     "ARCHITECTUUR.md",

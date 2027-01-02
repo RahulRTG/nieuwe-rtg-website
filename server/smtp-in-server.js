@@ -31,6 +31,7 @@ const net = require('net');
 const tls = require('tls');
 const maakGesprek = require('./smtp-in');
 const tlsBeleid = require('./lib/tls-beleid');
+const regelknip = require('./lib/regelknip');
 
 const STIL_MS = 300000;        // vijf minuten; RFC 5321 noemt dit als minimum
 const MAX_VERBINDINGEN = 50;
@@ -42,6 +43,7 @@ module.exports = (opties) => {
   let open = 0;
 
   function bedien(sok) {
+    sok.on('error', () => {});      // ook een geweigerde verbinding kan halverwege wegvallen
     if (++open > MAX_VERBINDINGEN) {
       try { sok.write('421 Te veel verbindingen; probeer het zo opnieuw.\r\n'); } catch (e) {}
       sok.end();
@@ -51,50 +53,45 @@ module.exports = (opties) => {
     sok.setEncoding('utf8');
     sok.setTimeout(STIL_MS);
 
-    let buf = '';
     let huidige = sok;
     const schrijf = (t) => { try { huidige.write(t); } catch (e) {} };
     const s = gesprek.sessie(schrijf, { ip: sok.remoteAddress || '' });
     s.begroet();
 
-    /* Regels knippen. LET OP DE VOLGORDE: eerst alles wat er ligt afhandelen,
-       dan pas nieuwe data aannemen -- een DATA-fase levert duizenden regels in
-       een handvol pakketten, en die moeten alle langs het gesprek. */
-    const verwerk = async (stuk) => {
-      buf += stuk;
-      if (buf.length > MAX_BUFFER) { schrijf('500 Regel te lang.\r\n'); sok.end(); return; }
-      let i;
-      while ((i = buf.indexOf('\n')) >= 0) {
-        const regel = buf.slice(0, i).replace(/\r$/, '');
-        buf = buf.slice(i + 1);
-        let uit;
-        try { uit = await s.regel(regel); }
-        catch (e) {
-          /* Een fout hier is ONZE fout, en dan hoort andermans post niet
-             verloren te gaan: 451 laat de verzendende server het later opnieuw
-             proberen. Stil de verbinding verbreken zou hetzelfde effect hebben
-             maar zonder uitleg in zijn log. */
-          schrijf('451 Er ging hier iets mis; probeer het later opnieuw.\r\n');
-          continue;
-        }
-        if (uit === 'sluiten') { sok.end(); return; }
-        if (uit === 'starttls') { naarTls(); return; }
+    /* Regels knippen gaat via lib/regelknip.js: een voor een en op volgorde. Een DATA-fase
+       levert duizenden regels in een handvol pakketten, en een regel die op de opslag wacht
+       mag niet worden ingehaald door het volgende pakket. */
+    const regel = async (r) => {
+      let uit;
+      try { uit = await s.regel(r); }
+      catch (e) {
+        /* Een fout hier is ONZE fout, en dan hoort andermans post niet
+           verloren te gaan: 451 laat de verzendende server het later opnieuw
+           proberen. Stil de verbinding verbreken zou hetzelfde effect hebben
+           maar zonder uitleg in zijn log. */
+        schrijf('451 Er ging hier iets mis; probeer het later opnieuw.\r\n');
+        return undefined;
       }
+      if (uit === 'sluiten') { huidige.end(); return regelknip.STOP; }
+      if (uit === 'starttls') { naarTls(); return regelknip.STOP; }
+      return undefined;
     };
+    const knip = (kant) => regelknip({ sok: kant, max: MAX_BUFFER, regel,
+      teLang: () => { schrijf('500 Regel te lang.\r\n'); kant.end(); } });
 
     /* De overschakeling naar TLS. De bestaande socket wordt de onderlaag van een
        TLS-socket; alles wat er nog in de buffer stond gaat WEG -- dat is geen
        slordigheid maar de regel. Wat voor de handshake is binnengekomen, kan
        door een meelezer zijn geschreven. */
     function naarTls() {
-      buf = '';
+      // wat er nog lag verdwijnt met de oude regelknip
       sok.removeAllListeners('data');
       const veilig = new tls.TLSSocket(sok, { isServer: true, ...tlsBeleid.inkomendMail(), ...tlsOpties });
       veilig.setEncoding('utf8');
       veilig.setTimeout(STIL_MS);
       huidige = veilig;
       s.naTls();
-      veilig.on('data', verwerk);
+      veilig.on('data', knip(veilig));
       veilig.on('timeout', () => { try { veilig.write('421 Te lang stil.\r\n'); } catch (e) {} veilig.end(); });
       veilig.on('error', () => {});
       veilig.on('close', klaar);
@@ -103,7 +100,7 @@ module.exports = (opties) => {
     let geteld = false;
     function klaar() { if (!geteld) { geteld = true; open--; } }
 
-    sok.on('data', verwerk);
+    sok.on('data', knip(sok));
     sok.on('timeout', () => { schrijf('421 Te lang stil.\r\n'); sok.end(); });
     sok.on('error', () => {});
     sok.on('close', klaar);

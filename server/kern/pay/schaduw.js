@@ -24,22 +24,32 @@ module.exports = function maakSchaduw() {
   };
 
   const BATCH = 500;
+  const WACHT_MS = 10000;   // een hangende motor houdt de rij niet vast tot de netwerklaag opgeeft
+  const PER_TIK = 20;       // na een lange storing de motor niet in een keer overspoelen
   const MAX_QUEUE = 100000; // plafond tegen geheugengroei als de motor wegvalt
   const rij = [];
-  let bezig = false;
+  let bezig = false, verloren = 0;
 
   async function flush() {
     if (bezig || rij.length === 0) return;
     bezig = true;
     try {
-      while (rij.length) {
+      for (let ronde = 0; rij.length && ronde < PER_TIK; ronde++) {
         const stuk = rij.splice(0, BATCH);
         try {
-          await haal.eigenNet(URL.replace(/\/$/, '') + '/api/pay/boekbatch', {
+          const r = await haal.eigenNet(URL.replace(/\/$/, '') + '/api/pay/boekbatch', {
             method: 'POST',
             headers: koppen(),
             body: JSON.stringify({ boekingen: stuk }),
+            signal: AbortSignal.timeout(WACHT_MS),
           });
+          /* Een antwoord is nog geen aanname. Zegt de motor 500 of "geen toegang", dan is er
+             niets gespiegeld en blijft de batch staan. Keurt hij de INHOUD af, dan helpt
+             herhalen niet: die telt als verloren en staat op het bord. */
+          if (!r.ok) {
+            if ([400, 413, 422].includes(r.status)) { verloren += stuk.length; continue; }
+            throw new Error('motor antwoordde ' + r.status);
+          }
         } catch (e) {
           // motor even weg: terug in de rij (vooraan) en stoppen tot de
           // volgende tik; niet vastlopen
@@ -61,7 +71,7 @@ module.exports = function maakSchaduw() {
     // wordt aangeroepen NA een geslaagde lokale boeking; nooit blokkeren/gooien
     spiegel(b) {
       try {
-        if (rij.length >= MAX_QUEUE) rij.shift(); // oudste valt, best-effort
+        if (rij.length >= MAX_QUEUE) { rij.shift(); verloren++; } // oudste valt, best-effort
         rij.push({ van: b.van, naar: b.naar, centen: b.centen, soort: b.soort, oms: b.oms, ref: b.ref || null });
       } catch (e) { /* schaduw mag het echte pad nooit raken */ }
     },
@@ -79,12 +89,12 @@ module.exports = function maakSchaduw() {
         const j = await r.json();
         const motorAfdruk = j.vingerafdruk || null;
         return {
-          motorSom: j.som, motorKlopt: j.klopt, jsSom,
+          motorSom: j.som, motorKlopt: j.klopt, jsSom, wacht: rij.length, verloren,
           gelijk: Number(j.som) === Number(jsSom),
           jsVingerafdruk: jsVingerafdruk || null, motorVingerafdruk: motorAfdruk,
           gelijkAlle: (jsVingerafdruk && motorAfdruk) ? (jsVingerafdruk === motorAfdruk) : null,
         };
-      } catch (e) { return { fout: e.name === 'AbortError' ? 'time-out (2s)' : e.message }; }
+      } catch (e) { return { fout: e.name === 'AbortError' ? 'time-out (2s)' : e.message, wacht: rij.length, verloren }; }
       finally { clearTimeout(t); }
     },
   };

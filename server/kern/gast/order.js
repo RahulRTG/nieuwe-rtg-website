@@ -79,7 +79,7 @@ module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
       const cfg = product.configuratie(item || {}, wens.keuzes);
       if (cfg.error) return cfg;
       const uit = bouwRegel(zaakcode, {
-        itemId:item.id, naam: item.name, centen: Math.round(Number(item.price) * 100) + cfg.meerprijsCenten, groep: item.cat || null,
+        kaartitem: item, itemId:item.id, naam: item.name, centen: Math.round(Number(item.price) * 100) + cfg.meerprijsCenten, groep: item.cat || null,
         aantal: wens.aantal, gang: wens.gang, station: item.station || null,
         notitie: wens.notitie, allergie: allergie || wens.allergie || null,
         opties:cfg.keuzes, ingredienten:item.ingredienten || [],

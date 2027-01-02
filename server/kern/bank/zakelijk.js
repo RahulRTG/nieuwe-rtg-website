@@ -1,8 +1,8 @@
 /* RTG Bank, deel "zakelijk": zakelijk bankieren. Bulkbetalingen (veel begunstigden
    in één opdracht) en een salarisrun (hetzelfde, met loonstroken-semantiek). Vooraf
    controleren we de hele batch: past het totaal binnen het saldo + de rood-staan-
-   ruimte, en bestaan alle tegenrekeningen? Pas dan boeken we, zodat een run nooit
-   half blijft steken. Het SALARISVOORSTEL telt de geklokte maanduren x het uurloon
+   ruimte, en bestaan alle tegenrekeningen? Het boeken zelf is alles of niets
+   (./reeks.js). Het SALARISVOORSTEL telt de geklokte maanduren x het uurloon
    van het fiscale bord (kern/fiscaal), gematcht op de lid-koppeling van het personeel
    (staff.member_id -> codenaam -> eerste betaalrekening). Krijgt de gedeelde
    ctx van kern/bank/index.js. */
@@ -11,7 +11,7 @@ const { LANDEN } = require('../fiscaal');
 const { magBij } = require('./eigendom');
 const { demoAan } = require('../demostand');
 module.exports = (ctx) => {
-  const { schoon, d, boekAsync, rekMeta, saldoVan, bodem, accounts, metIdem } = ctx;
+  const { schoon, d, boekReeks, rekMeta, saldoVan, bodem, accounts, metIdem } = ctx;
 
   const MAX_POSTEN = 5000;
 
@@ -50,13 +50,9 @@ module.exports = (ctx) => {
        boeken, en een geweigerde opdracht hoort geen sleutel te verbruiken --
        anders geeft de correctie erna een 409 op de afdruk van de mislukking. */
     return metIdem(idem ? 'batch:' + vanIban + ':' + idem : null, batchAfdruk(vanIban, soort, posten), async () => {
-      // en dan pas boeken (de voorcontrole maakt dat dit niet half blijft steken)
-      let geboekt = 0;
-      for (const p of schoonPosten) {
-        const b = await boekAsync({ van: vanIban, naar: p.naar, centen: p.centen, soort: soort || 'bulk', oms: p.oms });
-        if (b.ok) geboekt++;
-      }
-      return { ok: true, geboekt, aantal: schoonPosten.length, totaalCenten: totaal, saldoCenten: saldoVan(vanIban) };
+      const b = await boekReeks({ van: vanIban, posten: schoonPosten, soort: soort || 'bulk', kenmerk: vanIban + ':' + idem });
+      if (b.error) return b;
+      return { ok: true, geboekt: b.geboekt, aantal: schoonPosten.length, totaalCenten: totaal, saldoCenten: saldoVan(vanIban) };
     }, { geld: 'boekt een reeks posten ineens (bulk of loonronde)' });
   }
 

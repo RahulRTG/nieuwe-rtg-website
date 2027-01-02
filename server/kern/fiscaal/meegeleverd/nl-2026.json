@@ -1,0 +1,16 @@
+{
+  "_let_op": "ONGECONTROLEERD. De ingangsdatum is niet tegen de wettekst gelegd. Wel gelezen op belastingdienst.nl (1 januari 2027): het 21%-tarief geldt voor alles wat niet op de 9%-lijst staat, en op de lijst 'Diensten met 9% btw' staat bij overnachten alleen nog 'kampeergelegenheid bieden'. De wijziging draagt stand `ongecontroleerd` tot een mens haar heeft nagelezen en aanmerkt (kern/fiscaal/jaargangen.js: merkAan).",
+  "_waarom": "Het verstrekken van logies (hotel, pension, vakantieverhuur) ging per 1 januari 2026 van 9% naar 21%. De basistabel (kern/fiscaal/landen.js) draagt het PEILJAAR 2025 en dus terecht nog 9%; deze jaargang zet de wijziging erbovenop met haar ingangsdatum, zodat een overnachting van voor 2026 op 9% blijft staan.",
+  "_niet_meegenomen": "Kamperen bleef 9%. De RTG-tabel kent daar geen eigen categorie voor: een camping die hier logies verkoopt krijgt dus 21% en moet dat zelf nakijken. Ook de overgangsregel voor betalingen in 2025 voor een verblijf in 2026 staat hier niet in.",
+  "land": "NL",
+  "versie": "nl-2026.0-ongecontroleerd",
+  "geldigVanaf": "2026-01-01",
+  "bekendgemaaktOp": "2024-12-31",
+  "rechtsgrond": "Tabel I bij de Wet op de omzetbelasting 1968, zoals gewijzigd per 1 januari 2026 (logies vervallen uit het verlaagde tarief)",
+  "wijzigingen": {
+    "tarieven": {
+      "logies": 21
+    },
+    "extra": "Toeristenbelasting verschilt per gemeente (Amsterdam 12,5% op logies). Eten en niet-alcoholische dranken 9%, alcohol 21%. Logies 21% sinds 1 januari 2026; kamperen bleef 9%."
+  }
+}

@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = 'bb11a085';
+var RTG_BOUW = 'b37d825c';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -8745,9 +8745,12 @@ var RTG_BOUW = 'bb11a085';
     // tot een echte ontvangst binnenkomt.
     if (typeof cfg.klaar !== 'function') return;
     muntStop();
-    let n = 0;
+    let n = 0, vraagt = false;
     muntPoll = setInterval(async () => {
       n++;
+      if (n > 150) { muntStop(); return; } // na ~10 minuten stoppen met pollen
+      if (vraagt) return;                  // op een trage lijn geen stapel vragen over elkaar
+      vraagt = true;
       try {
         if (await cfg.klaar()){
           muntStop();
@@ -8756,7 +8759,7 @@ var RTG_BOUW = 'bb11a085';
           renderPay(); renderHome();
         }
       } catch(e){}
-      if (n > 150) muntStop(); // na ~10 minuten stoppen met pollen
+      finally { vraagt = false; }
     }, 4000);
   }
 

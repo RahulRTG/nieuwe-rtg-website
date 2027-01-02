@@ -34,6 +34,7 @@ app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
     return { status: 400, error: 'Kies een tafel om de bon op te zetten.' };
   let items = Array.isArray(req.body.items)
     ? req.body.items.slice(0, 40).map(i => ({ name: String(i.name || '').slice(0, 80), qty: Math.max(1, parseInt(i.qty, 10) || 1), price: Math.max(0, Number(i.price) || 0) }))
+      .map(i => ({ ...i, ...require('../../../kern/fiscaal/productcat').productVeld(req.supplier, i.name) }))   // btw volgt het product
     : null;
   /* Luchtzijde: de zaak staat op de luchthaven (achter security). De kassa
      rekent dan de luchthavenprijs (normale prijs + toeslag) en de bon draagt

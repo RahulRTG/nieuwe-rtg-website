@@ -24,7 +24,7 @@ module.exports = (kern) => {
   };
 
   app.post('/api/supplier/wensen', supplierAuth, (req, res) => {
-    res.json({ ok: true, wensen: bak(req.supplier.code).slice(0, 20) });
+    res.json({ ok: true, wensen: kijk(req.supplier.code).slice(0, 20) });
   });
 
   app.post('/api/supplier/wensen/klaar', supplierAuth, (req, res) => {

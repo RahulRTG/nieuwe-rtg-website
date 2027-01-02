@@ -1,7 +1,7 @@
 {
-  "stempel": "2026-09-13",
+  "stempel": "2027-01-01",
   "uitleg": "Van consumentintentie tot het cijfer waar een ondernemer btw over afdraagt: bestelling, betaling, economische gebeurtenis, fiscale verdeling, ondernemersbeeld. Gemeten met twee echte zaken en twee echte leden, op een wegwerpserver.",
-  "grens": "Geen browser en geen echte bank (kern/pay draait op de demo-rail). De proef kijkt naar EEN maand -- de huidige -- en dus niet naar periodeafsluiting, kwartaalaangifte of de weg naar de Belastingdienst. Hij meet EEN genre (restaurant, NL) en zegt niets over logies, vervoer of de buitenlandse tarieventabellen. En hij meet de PROJECTIE financeVoor: dat de zaak dit cijfer ziet, bewijst niet dat er een grootboekregel onder ligt. DE MAANDGRENS WORDT HIER NIET GEMETEN: verkoop en terugstorting vallen in deze proef in DEZELFDE maand, want de klok is tegen een draaiende server niet te verzetten. Dat de tegenboeking in de JUISTE maand landt wanneer zij in een andere valt, staat als unittoets in test/kern-fiscaal.test.js (financeVoor is daar een pure projectie over db.data) -- twee mutaties nagetrokken. EN ZIJ GELDT ALLEEN VOOR BESTELLINGEN: kern/fiscaal/index.js telt rides en boekingen nog op `paid` zonder tegenboeking, en hun annuleerweg zet die vlag nog op false. Die twee (plus tickets) gaan pas om met hun eigen gemeten lezerskaart -- ruw geteld 11, 22 en 7 lezers, tegenover 17 voor orders.",
+  "grens": "Geen browser en geen echte bank (kern/pay draait op de demo-rail). De proef kijkt naar EEN maand -- de huidige -- en dus niet naar periodeafsluiting, kwartaalaangifte of de weg naar de Belastingdienst. Hij meet EEN genre (restaurant, NL) en zegt niets over logies, vervoer of de buitenlandse tarieventabellen. En hij meet de PROJECTIE financeVoor: dat de zaak dit cijfer ziet, bewijst niet dat er een grootboekregel onder ligt. DE MAANDGRENS WORDT HIER NIET GEMETEN: verkoop en terugstorting vallen in deze proef in DEZELFDE maand, want de klok is tegen een draaiende server niet te verzetten. Dat de tegenboeking in de JUISTE maand landt wanneer zij in een andere valt, staat als unittoets in test/kern-fiscaal.test.js (financeVoor is daar een pure projectie over db.data) -- twee mutaties nagetrokken. DE PROEF LOOPT ALLEEN OVER BESTELLINGEN: ritten en boekingen tellen in kern/fiscaal/omzetposten.js op dezelfde manier (test/verkoopcredit.test.js), maar hun annuleerweg zet `paid` nog op false. Die vlag gaat pas om met een eigen gemeten lezerskaart: REFUNDMIGRATIE.json telt de lezers per collectie en houdt ze op `onbekend` tot iemand ze met de hand heeft ingedeeld.",
   "genre": "restaurant",
   "bruto": 45,
   "schakels": [
@@ -13,9 +13,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "ref RTG-O-168A64, totaal 45 (verwacht 45), betaald false",
+      "ziet": "ref RTG-O-0AA721, totaal 48.03 (verwacht 48.03 waarvan 45 verkoop), betaald false",
       "fout": null,
-      "ms": 20
+      "ms": 4
     },
     {
       "nr": 2,
@@ -27,7 +27,7 @@
       "status": 200,
       "ziet": "omzet 0 (voor de bestelling: 0)",
       "fout": null,
-      "ms": 9
+      "ms": 4
     },
     {
       "nr": 3,
@@ -37,9 +37,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "betaald true, op 2026-09-13T19:14:03.317Z, 4500 cent (verwacht 4500)",
+      "ziet": "betaald true, op 2027-01-01T19:37:34.035Z, 4803 cent (verwacht 4803)",
       "fout": null,
-      "ms": 23
+      "ms": 47
     },
     {
       "nr": 4,
@@ -51,17 +51,17 @@
       "status": 200,
       "ziet": "omzet 45, verschil 45 (verwacht 45)",
       "fout": null,
-      "ms": 14
+      "ms": 9
     },
     {
       "nr": 5,
       "van": "boekhouding",
       "naar": "fiscus",
       "wat": "elke verkochte regel valt in de btw-pot die bij het PRODUCT hoort",
-      "bekend": "de btw-categorie wordt afgeleid uit de werkplek (station) en niet uit het product: een niet-alcoholisch drankje van de bar valt op 21% terwijl NL 9% kent voor eten en niet-alcoholische dranken. De scheidslijn alcohol-ja/nee bestaat al in kern/lidacties/bestellen.js maar niet in kern/fiscaal/tarief.js. Besluit van de eigenaar: wat is de bron van het tarief, de werkplek of het product?",
-      "stand": "openBekend",
+      "bekend": null,
+      "stand": "gesloten",
       "status": 200,
-      "ziet": "potten: eten@9% = 40, drank@21% = 5 -- de koffie (5,00) staat bij drank/21%",
+      "ziet": "potten: eten@9% = 40, fris@9% = 5",
       "fout": null,
       "ms": 6
     },
@@ -75,7 +75,7 @@
       "status": 200,
       "ziet": "2 pot(ten), allemaal met tarief: true, eten staat op 9%",
       "fout": null,
-      "ms": 5
+      "ms": 8
     },
     {
       "nr": 7,
@@ -85,9 +85,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "ref RTG-O-168A64, 45, betaald true",
+      "ziet": "ref RTG-O-0AA721, 48.03, betaald true",
       "fout": null,
-      "ms": 5
+      "ms": 3
     }
   ],
   "storingen": [
@@ -110,6 +110,12 @@
       "wat": "status 409 -- Deze bestelling is al teruggestort., omzet 0 -> 0"
     },
     {
+      "naam": "een teruggestorte bon opzoeken bij de zaak en bij het kantoor",
+      "belofte": "beide projecties dragen de terugstorting, zodat een scherm hem kan tonen",
+      "stand": "gehouden",
+      "wat": "zaak: paid true / refunded true, kantoor: paid true / teruggestort true"
+    },
+    {
       "naam": "zaak B vraagt haar eigen maand op",
       "belofte": "ziet geen cent van de omzet van zaak A",
       "stand": "gehouden",
@@ -125,7 +131,7 @@
       "naam": "een verkocht gerecht van de kaart halen",
       "belofte": "de btw-verdeling van wat AL verkocht is, beweegt niet meer",
       "stand": "gehouden",
-      "wat": "drankpot 20 -> 20"
+      "wat": "pot zonder alcohol 20 -> 20"
     },
     {
       "naam": "een teruggestorte bestelling opnieuw betalen",
@@ -146,7 +152,7 @@
       "wat": "status 404 -- Bestelling niet gevonden."
     }
   ],
-  "ref": "RTG-O-168A64",
+  "ref": "RTG-O-0AA721",
   "zaken": {
     "a": "PROEFZAAKA",
     "b": "PROEFZAAKB"
@@ -163,8 +169,8 @@
       "omzet": 40
     },
     {
-      "cat": "drank",
-      "tarief": 21,
+      "cat": "fris",
+      "tarief": 9,
       "omzet": 5
     }
   ],
@@ -179,11 +185,11 @@
   },
   "categorieVerschuiving": {
     "voor": {
-      "tarief": 21,
+      "tarief": 9,
       "omzet": 20
     },
     "na": {
-      "tarief": 21,
+      "tarief": 9,
       "omzet": 20
     },
     "verschoven": false,
@@ -191,24 +197,15 @@
   },
   "telling": {
     "schakels": 7,
-    "gesloten": 6,
+    "gesloten": 7,
     "open": 0,
-    "openBekend": 1,
+    "openBekend": 0,
     "stuk": 0,
-    "storingen": 9,
-    "gehouden": 9,
+    "storingen": 10,
+    "gehouden": 10,
     "gebroken": 0
   },
-  "sluit": false,
+  "sluit": true,
   "sluitMetBevinding": true,
-  "bevindingen": [
-    {
-      "schakel": 5,
-      "van": "boekhouding",
-      "naar": "fiscus",
-      "wat": "elke verkochte regel valt in de btw-pot die bij het PRODUCT hoort",
-      "gemeten": "potten: eten@9% = 40, drank@21% = 5 -- de koffie (5,00) staat bij drank/21%",
-      "reden": "de btw-categorie wordt afgeleid uit de werkplek (station) en niet uit het product: een niet-alcoholisch drankje van de bar valt op 21% terwijl NL 9% kent voor eten en niet-alcoholische dranken. De scheidslijn alcohol-ja/nee bestaat al in kern/lidacties/bestellen.js maar niet in kern/fiscaal/tarief.js. Besluit van de eigenaar: wat is de bron van het tarief, de werkplek of het product?"
-    }
-  ]
+  "bevindingen": []
 }

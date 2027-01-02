@@ -64,10 +64,13 @@ test('Rahul haalt u niet stil weg bij iets wat nog niet bewaard is, en terug kan
   page.once('dialog', d => d.accept()); await ga().catch(() => null);
   await page.locator('#gZet:focus').waitFor();
   /* Een traag scherm opent zijn begintabblad pas na de aankomst: dan komt u alsnog aan. Kiest u daarna zelf, dan blijft hij van uw scherm af. */
-  /* Het deelmenu van RTG Pay komt pas nadat het scherm zijn stand heeft. Zonder dat menu is er
-     niets dat de knop kan verbergen, en dan zou deze toets over niets gaan. */
-  await page.waitForFunction(() => !!document.querySelector('.rtgdeel-weg'));
-  const weg = () => page.evaluate(() => window.RTGDeel.toon([...document.querySelectorAll('h3.sec,.kaart')].find(e => e.closest('.rtgdeel-weg'))));
+  /* Het deelmenu komt ongeveer 120 ms na de stand van het scherm, en na elke hertekening opnieuw. Zolang het er
+     niet is, valt er niets te kiezen: daarom wacht elke keuze erop, niet alleen de eerste. */
+  const weg = () => page.waitForFunction(() => {
+    const ander = [...document.querySelectorAll('h3.sec,.kaart')].find(e => e.closest('.rtgdeel-weg'));
+    if (!ander || !window.RTGDeel) return false;
+    window.RTGDeel.toon(ander); return true;
+  });
   await weg(); await page.locator('#gZet:focus').waitFor();
   await page.keyboard.press('Shift'); await weg(); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   assert.equal(await page.locator('#gZet').isVisible(), false, 'uw eigen keuze wint');

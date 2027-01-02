@@ -80,17 +80,31 @@ const KEURDER = { email: process.env.RTG_OWNER_EMAIL || 'roellie.i@gmail.com',
    scheidslijn die kern/lidacties/bestellen.js al trekt ("de werkplek zegt waar
    iets wordt gemaakt, niet wat erin zit") en die de fiscale kant NIET trekt.
    Zie schakel 5 en storing 5. */
+const { bindToestel, KOP } = require('./lib/proeftoestel');
+const { zwaarPad } = require('../server/kern/identiteit/bezitsbewijs');
+
 const KAART = [
   { id: 'dagschotel', name: 'Dagschotel', cat: 'Hoofd', price: 20, publiekePrijs: 20, station: 'keuken' },
   { id: 'flatwhite', name: 'Flat White', cat: 'Koffie', price: 5, publiekePrijs: 5, station: 'bar', alcohol: false }
 ];
 const BESTELLING = [{ id: 'dagschotel', qty: 2 }, { id: 'flatwhite', qty: 1 }];
 const BRUTO = 20 * 2 + 5 * 1;        // 45,00 -- het bedrag dat de hele keten door moet
+/* Wat het LID betaalt: de verkoop plus de servicekosten van RTG voor een gratis account
+   (kern/servicekosten.js). Die staan los op de bon en zijn geen omzet van de zaak. */
+const lidBetaalt = o => {
+  const k = o && o.servicekosten;
+  return euro(BRUTO + (k ? euro(k.exBtw * (1 + k.btwPct / 100)) : 0));
+};
 
+/* Persoonsgegevens en geld vragen een bevestigd toestel. De proef krijgt dus een echt
+   toestel (scripts/lib/proeftoestel.js) en de poort blijft zoals in productie. */
+const TOESTELLEN = new Map();
 async function post(basis, pad, lijf, tok) {
+  const toestel = tok && TOESTELLEN.get(tok);
+  const kop = toestel && zwaarPad(pad) ? { [KOP]: await toestel.teken('POST', pad) } : {};
   const r = await fetch(basis + pad, {
     method: 'POST',
-    headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}),
+    headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}, kop),
     body: JSON.stringify(lijf || {})
   }).catch(() => null);
   if (!r) return { status: 0, data: null };
@@ -164,6 +178,9 @@ async function wereld(basis, merk) {
      bewijst de opvolgende schakels tegen een toestand die in productie niet
      bestaat. Elk lid dat koopt, krijgt dit gesprek. */
   for (const tok of [L, X]) {
+    const t = await bindToestel({ post: P, token: tok });
+    if (!t.klaar) throw new Error('de koper kreeg geen toestel: ' + t.reden);
+    TOESTELLEN.set(tok, t.klaar);
     const g = await P('/api/gegevens/start', { soort: 'bestelling' }, tok);
     const id = g.data && g.data.id;
     if (id) await P('/api/gegevens/zeg', { id, tekst: '+31 6 12345678' }, tok);
@@ -213,8 +230,8 @@ async function loop(basis, uit, w) {
   async (r) => {
     const o = r.data && r.data.order;
     uit.ref = o && o.ref;
-    return { klopt: !!(o && o.ref) && euro(o.total) === BRUTO && o.paid === false,
-      wat: 'ref ' + ((o && o.ref) || '?') + ', totaal ' + euro(o && o.total) + ' (verwacht ' + BRUTO + '), betaald ' + (o && o.paid) };
+    return { klopt: !!(o && o.ref) && euro(o.total) === lidBetaalt(o) && o.paid === false,
+      wat: 'ref ' + ((o && o.ref) || '?') + ', totaal ' + euro(o && o.total) + ' (verwacht ' + lidBetaalt(o) + ' waarvan ' + BRUTO + ' verkoop), betaald ' + (o && o.paid) };
   });
   if (!uit.ref) return;
 
@@ -240,8 +257,8 @@ async function loop(basis, uit, w) {
   async (r) => {
     const o = r.data && r.data.order;
     const centen = o && o.payBetaaldCenten;
-    return { klopt: !!(o && o.paid === true && o.paidAt) && Number(centen) === Math.round(BRUTO * 100),
-      wat: 'betaald ' + (o && o.paid) + ', op ' + ((o && o.paidAt) || '?') + ', ' + centen + ' cent (verwacht ' + Math.round(BRUTO * 100) + ')' };
+    return { klopt: !!(o && o.paid === true && o.paidAt) && Number(centen) === Math.round(lidBetaalt(o) * 100),
+      wat: 'betaald ' + (o && o.paid) + ', op ' + ((o && o.paidAt) || '?') + ', ' + centen + ' cent (verwacht ' + Math.round(lidBetaalt(o) * 100) + ')' };
   });
 
   /* 4 -- BETALING WORDT ECONOMISCHE GEBEURTENIS. Nu pas hoort het bedrag in de
@@ -260,28 +277,13 @@ async function loop(basis, uit, w) {
 
   /* 5 -- ECONOMISCHE GEBEURTENIS WORDT FISCALE VERDELING (naad 3). Twee
      regels op de kaart, twee btw-potten: de dagschotel is eten (9%), de koffie
-     komt van de bar. En daar zit de bevinding: kern/fiscaal/tarief.js leidt de
-     categorie af uit de WERKPLEK (`station === 'bar' ? 'drank' : 'eten'`),
-     terwijl de landentabel er zelf bij zegt dat in Nederland "eten en
-     NIET-ALCOHOLISCHE dranken 9%" zijn en alleen alcohol 21%. Een Flat White
-     uit de bar wordt hier dus tegen 21% verdeeld.
-
-     Dezelfde scheidslijn wordt twintig regels verderop in dit huis WEL getrokken:
-     kern/lidacties/bestellen.js gebruikt met zoveel woorden `m.alcohol` en niet
-     `m.station`, "want de werkplek zegt waar iets wordt gemaakt, niet wat erin
-     zit". De ene helft van het huis weet het, de andere niet.
-
-     Deze schakel is daarom `openBekend` en niet `stuk`: hij meet iets echts, en
-     het antwoord is een BESLUIT van de eigenaar (wat is de bron van het
-     btw-tarief -- de werkplek of het product?) en niet een regel die ik hier
-     even omzet. */
+     komt van de bar. Tot 1 januari 2027 leidde kern/fiscaal/tarief.js de categorie
+     af uit de WERKPLEK en viel een Flat White op 21%. Sindsdien beslist het
+     PRODUCT (productCat), en de regel draagt die uitkomst mee (`btwCat`). Deze
+     schakel is daarom niet langer `openBekend`: staat de koffie weer bij de
+     alcohol, dan is er iets STUK. */
   await stap(schakel(5, 'boekhouding', 'fiscus',
-    'elke verkochte regel valt in de btw-pot die bij het PRODUCT hoort',
-    'de btw-categorie wordt afgeleid uit de werkplek (station) en niet uit het product: ' +
-    'een niet-alcoholisch drankje van de bar valt op 21% terwijl NL 9% kent voor ' +
-    'eten en niet-alcoholische dranken. De scheidslijn alcohol-ja/nee bestaat al ' +
-    'in kern/lidacties/bestellen.js maar niet in kern/fiscaal/tarief.js. ' +
-    'Besluit van de eigenaar: wat is de bron van het tarief, de werkplek of het product?'),
+    'elke verkochte regel valt in de btw-pot die bij het PRODUCT hoort'),
   () => P('/api/supplier/finance', {}, w.A.S),
   async (r) => {
     const fin = r.data || {};
@@ -290,7 +292,8 @@ async function loop(basis, uit, w) {
     uit.potten = (fin.btw || []).map(p => ({ cat: p.cat, tarief: p.tarief, omzet: euro(p.omzet) }));
     /* De koffie hoort bij 9% te staan, want hij is niet-alcoholisch. Staat hij
        op 21%, dan is dat precies de bevinding. */
-    const koffieBij9 = !!eten && euro(eten.omzet) >= 45;
+    const fris = potVan(fin, 'fris');
+    const koffieBij9 = !!eten && euro(eten.omzet) === 40 && !!fris && fris.tarief === 9 && euro(fris.omzet) === 5;
     return { klopt: koffieBij9,
       wat: 'potten: ' + uit.potten.map(p => p.cat + '@' + p.tarief + '% = ' + p.omzet).join(', ') +
         (drank ? ' -- de koffie (5,00) staat bij drank/' + drank.tarief + '%' : '') };
@@ -328,7 +331,7 @@ async function loop(basis, uit, w) {
   () => P('/api/orders/mine', {}, w.L),
   async (r) => {
     const mijn = ((r.data && r.data.orders) || []).find(o => o.ref === uit.ref);
-    return { klopt: !!mijn && euro(mijn.total) === BRUTO && mijn.paid === true,
+    return { klopt: !!mijn && euro(mijn.total) === lidBetaalt(mijn) && mijn.paid === true,
       wat: mijn ? 'ref ' + mijn.ref + ', ' + euro(mijn.total) + ', betaald ' + mijn.paid : 'de eigen bestelling staat niet in de lijst van het lid' };
   });
 }
@@ -458,10 +461,10 @@ async function storingen(basis, uit, w) {
   const ref3 = bestel3.data && bestel3.data.order && bestel3.data.order.ref;
   await P('/api/order/pay', { ref: ref3 }, w.L);
   const finVoor = (await P('/api/supplier/finance', {}, w.A.S)).data || {};
-  const drankVoor = potVan(finVoor, 'drank');
+  const drankVoor = potVan(finVoor, 'fris');
   await P('/api/supplier/menu', { menu: KAART.filter(m => m.id !== 'flatwhite') }, w.A.S);
   const finNa = (await P('/api/supplier/finance', {}, w.A.S)).data || {};
-  const drankNa = potVan(finNa, 'drank');
+  const drankNa = potVan(finNa, 'fris');
   const verschoven = euro(drankVoor ? drankVoor.omzet : 0) !== euro(drankNa ? drankNa.omzet : 0);
   uit.categorieVerschuiving = {
     voor: drankVoor ? { tarief: drankVoor.tarief, omzet: euro(drankVoor.omzet) } : null,
@@ -477,7 +480,7 @@ async function storingen(basis, uit, w) {
   noteer('een verkocht gerecht van de kaart halen',
     'de btw-verdeling van wat AL verkocht is, beweegt niet meer',
     !verschoven,
-    'drankpot ' + (drankVoor ? euro(drankVoor.omzet) : 0) + ' -> ' + (drankNa ? euro(drankNa.omzet) : 0));
+    'pot zonder alcohol ' + (drankVoor ? euro(drankVoor.omzet) : 0) + ' -> ' + (drankNa ? euro(drankNa.omzet) : 0));
   await P('/api/supplier/menu', { menu: KAART }, w.A.S);   // de kaart terugzetten
 
   /* 6. HALVE COMMIT (naad 5). Een teruggestorte bestelling opnieuw betalen. De

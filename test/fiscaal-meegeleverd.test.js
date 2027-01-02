@@ -105,3 +105,12 @@ test('5. Spanje is GEEN meegeleverde wijziging, want daar veranderde niets', () 
   const { LANDEN } = require('../server/kern/fiscaal/landen');
   assert.equal(LANDEN.ES.tarieven.drank, 10, 'de correctie in de basistabel is teruggedraaid');
 });
+
+test('6. een regel van het kantoor laat de meegeleverde Nederlandse btw op logies staan', () => {
+  const { regelwacht, j } = opstelling('2026-09-14');
+  regelwacht.laadMeegeleverd();
+  assert.equal(regelwacht.pasToe({ landen: { NL: { uurloonMin: 15.5 } } }, 'kantoor', 'kantoor-1').landen, 1);
+  assert.equal(j.tariefOp('NL', 'logies', '2026-09-14'), 21);
+  assert.equal(j.tariefOp('NL', 'logies', '2025-12-31'), 9, 'een overnachting van voor 2026 verschuift niet');
+  assert.equal(regelwacht.status().landen.find(l => l.code === 'NL').uurloonMin, 15.5);
+});

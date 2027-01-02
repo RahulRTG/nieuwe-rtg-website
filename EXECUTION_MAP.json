@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-01T23:19:53.253Z",
-   "commit": "731ccbfcab",
+   "op": "2027-01-02T05:11:50.221Z",
+   "commit": "3b9df046fc",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -803,6 +803,7 @@
      "server/kern/bank/afstembron.js",
      "server/kern/bank/bord.js",
      "server/kern/bank/eigendom.js",
+     "server/kern/bank/eigengrens.js",
      "server/kern/bank/entiteit-afschrift.js",
      "server/kern/bank/entiteit-afstemming.js",
      "server/kern/bank/entiteit.js",
@@ -818,6 +819,7 @@
      "server/kern/bank/motorklant.js",
      "server/kern/bank/overboeken.js",
      "server/kern/bank/passen.js",
+     "server/kern/bank/reeks.js",
      "server/kern/bank/rekeningen.js",
      "server/kern/bank/rondes.js",
      "server/kern/bank/salarisrekeningen.js",
@@ -1677,6 +1679,7 @@
      "server/kern/fiscaal/meegeleverd/index.js",
      "server/kern/fiscaal/omzetposten.js",
      "server/kern/fiscaal/preflight.js",
+     "server/kern/fiscaal/productcat.js",
      "server/kern/fiscaal/rapporten.js",
      "server/kern/fiscaal/regel-btw.js",
      "server/kern/fiscaal/regelbron.js",
@@ -2069,6 +2072,7 @@
      "server/kern/kassa/bonregels.js",
      "server/kern/kassa/bonzinnen.js",
      "server/kern/kassa/herhaling.js",
+     "server/kern/kassa/modi.js",
      "server/kern/ketenchat.js",
      "server/kern/keuken.js",
      "server/kern/keuken/advies.js",
@@ -4448,6 +4452,7 @@
      "server/lib/handelingsspoor.js",
      "server/lib/handelingwie.js",
      "server/lib/heelnaam.js",
+     "server/lib/hoogstens.js",
      "server/lib/http-stroom.js",
      "server/lib/http.js",
      "server/lib/http1-res.js",
@@ -4833,6 +4838,7 @@
      "server/lib/opslagfout.js",
      "server/lib/overdracht-verzoek.js",
      "server/lib/padvorm.js",
+     "server/lib/regelknip.js",
      "server/lib/reisketen-antwoord.js",
      "server/lib/releaseidentiteit.js",
      "server/lib/rsasterkte.js",
@@ -6281,6 +6287,7 @@
      "server/kern/fiscaal/gateway",
      "server/kern/fiscaal/meegeleverd",
      "server/kern/fiscaal/meegeleverd/de-2026.json",
+     "server/kern/fiscaal/meegeleverd/nl-2026.json",
      "server/kern/fiscaal/wereld",
      "server/kern/fluister",
      "server/kern/fluister/reis",
@@ -7538,7 +7545,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "c8b71854958d21ba",
+  "ROUTEBRON.json": "36a080371da305cb",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -42557,7 +42564,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/werk.js",
-    "regel": 44,
+    "regel": 45,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -42986,7 +42993,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/werk.js",
-    "regel": 110,
+    "regel": 111,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -43855,7 +43862,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/werk.js",
-    "regel": 78,
+    "regel": 79,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -43868,7 +43875,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/werk.js",
-    "regel": 75,
+    "regel": 76,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -45247,7 +45254,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/werk.js",
-    "regel": 28,
+    "regel": 29,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -47218,7 +47225,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/werk.js",
-    "regel": 117,
+    "regel": 118,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70785,7 +70792,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/offline.js",
-    "regel": 65,
+    "regel": 66,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70798,7 +70805,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/horeca/offline.js",
-    "regel": 29,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72263,7 +72270,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/modus.js",
-    "regel": 130,
+    "regel": 125,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72302,7 +72309,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/modus.js",
-    "regel": 49,
+    "regel": 44,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -72354,7 +72361,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/modus.js",
-    "regel": 97,
+    "regel": 92,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

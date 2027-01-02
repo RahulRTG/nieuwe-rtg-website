@@ -357,6 +357,8 @@
 {"id":"genootschap.bgezien","label":"Gezien","app":"Genootschap","wereld":"LivingOS","url":"/apps/genootschap.html"},
 {"id":"genootschap.bleden","label":"Leden","app":"Genootschap","wereld":"LivingOS","url":"/apps/genootschap.html"},
 {"id":"genootschap.bmeer","label":"Meer laden","app":"Genootschap","wereld":"LivingOS","url":"/apps/genootschap.html"},
+{"id":"genootschap:meld","label":"meld","app":"Genootschap","wereld":"LivingOS","url":"/apps/genootschap.html"},
+{"id":"genootschap:meld-reactie","label":"meld reactie","app":"Genootschap","wereld":"LivingOS","url":"/apps/genootschap.html"},
 {"id":"genootschap:naam-voorbereiden","label":"Naam voorbereiden","app":"Genootschap","wereld":"LivingOS","url":"/apps/genootschap.html"},
 {"id":"genootschap.balles","label":"Neem alles mee","app":"Genootschap","wereld":"LivingOS","url":"/apps/genootschap.html"},
 {"id":"genootschap:niet-aannemen","label":"niet aannemen","app":"Genootschap","wereld":"LivingOS","url":"/apps/genootschap.html"},

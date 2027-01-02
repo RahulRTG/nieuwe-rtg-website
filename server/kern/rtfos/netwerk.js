@@ -121,5 +121,5 @@ module.exports = (ctx) => {
   const meting = require('./netwerk-meting')(ctx);
   const terug = require('./netwerk-terug')(ctx, { vind });
 
-  return { deel, catalogus, neemOver, stelVoor: terug.stelVoor, beslis: terug.beslis, benchmark: meting.benchmark, vind, beeld };
+  return { deel, catalogus, neemOver, stelVoor: terug.stelVerbeteringVoor, beslis: terug.beslis, benchmark: meting.benchmark, vind, beeld };
 };

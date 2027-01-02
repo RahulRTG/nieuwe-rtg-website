@@ -27,8 +27,7 @@ module.exports = (kern) => {
   const bronToets = require('../kern/leerhuis/bron').maakBronToets({ accounts, employmentVanPersoon: concernLeerhuis.employmentVanPersoon, entiteitVind: concernLeerhuis.entiteitVind, rtfInStad });
   const educationReleaseToets=(releaseRef,academyOrganization,academyContext)=>kern.library.education.resolve({
     releaseRef,academyOrganization,academyContext});
-  const lessenVan = require('../kern/leerhuis/lessen').maakLessen({ rtfos: () => kern.rtfos, livinglab: () => kern.livinglab });
-  const leerhuis = maakLeerhuis({ db, save, bijeen, inBundel, bronToets, educationReleaseToets, lessenVan });
+  const leerhuis = maakLeerhuis({ db, save, bijeen, inBundel, bronToets, educationReleaseToets, lessenVan: kern.leerhuisLessen });
   /* Alleen de schaduwtellers van B1 LEZEN; de meelezer hangt in opzet/kantoordeur.js. */
   const schaduw = require('../kern/leerhuis/schaduw').maakLeerhuisSchaduw({ db, save });
   /* Dezelfde fabriek als kern.volwassen: de kern wordt niet breder (kernBreedte). */

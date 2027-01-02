@@ -27,6 +27,10 @@
       '<label>' + e(k.dataset.boVraag) + '<input class="veld" name="reden" maxlength="500" required></label></div><button class="knop" type="submit">Vastleggen</button><p role="status" data-bo-uit></p>';
     f._b = b; f._soort = k.dataset.boDoe; k.closest('.ds-on-acties, li').after(f); f.querySelector('input').focus();
   }
+  function neemMee(naam, blob) {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = naam; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   lijst.addEventListener('click', async ev => {
     const erbij = ev.target.closest('[data-bo-erbij]'), k = ev.target.closest('[data-bo-doe]'), u = ev.target.closest('[data-bo-uitvoer]'), p = ev.target.closest('[data-bo-pdf]');
     if (erbij) erbij.insertAdjacentHTML('beforebegin', F.erbij(erbij.dataset.boErbij));
@@ -37,11 +41,11 @@
     if (p) {
       const r = await K.api('/api/bedrijf/bankingos/factuur', { overeenkomstId: p.dataset.boVan, factuurId: p.dataset.boPdf });
       if (!(r.body instanceof Blob)) return K.meld(r.body.error || 'Download niet beschikbaar.');
-      const url = URL.createObjectURL(r.body), a = document.createElement('a'); a.href = url; a.download = p.getAttribute('aria-label').replace('Download ', '') + '.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      neemMee(p.getAttribute('aria-label').replace('Download ', '') + '.pdf', r.body);
     }
     if (u) {
       const r = await K.api('/api/bedrijf/bankingos/uitvoer', { overeenkomstId: u.dataset.boUitvoer }); if (!r.body.ok) return K.meld(r.body.error);
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(r.body.uitvoer, null, 2)], { type: 'application/json' })); a.download = 'bankingos-' + u.dataset.boUitvoer + '.json'; a.click(); URL.revokeObjectURL(a.href);
+      neemMee('bankingos-' + u.dataset.boUitvoer + '.json', new Blob([JSON.stringify(r.body.uitvoer, null, 2)], { type: 'application/json' }));
     }
   });
   lijst.addEventListener('submit', async ev => {

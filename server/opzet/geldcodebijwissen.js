@@ -2,7 +2,8 @@
    vraag VOORAF en stuurt hem mee als het doorgaat: valt het antwoord op het wissen weg, dan heeft hij
    de code al. Een oud scherm stuurt hem niet mee en krijgt hem in dat antwoord. */
 'use strict';
-const dag = iso => new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' });
+// dag-maand-jaar in cijfers, in elke taal leesbaar
+const dag = iso => new Date(iso).toLocaleDateString('sv', { timeZone: 'Europe/Amsterdam' }).split('-').reverse().map(Number).join('-');
 const euro = c => '\u20AC ' + (c / 100).toFixed(2).replace('.', ',');
 
 module.exports = (kern) => {

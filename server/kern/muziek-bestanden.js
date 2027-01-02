@@ -10,7 +10,7 @@ const MAX_BYTES = 60 * 1024 * 1024;
 const MAX_PER_LID = 200;
 const TICKET_MS = 15 * 60 * 1000;
 
-module.exports = ({ db, save, crypto, schoon, media, codenaamVan }) => {
+module.exports = ({ db, save, crypto, schoon, media, codenaamVan, melding }) => {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/muziek-bestanden',
     bezit: { muziekBestanden: 'lijst' } });
   const tickets = new Map();
@@ -156,7 +156,21 @@ module.exports = ({ db, save, crypto, schoon, media, codenaamVan }) => {
     return { status: 200, ok: true };
   }
 
-  return { upload: publiceerBestand, mijn, feed, vanMaker,
+  /* Melden. Weghalen sluit ook de luisterkaarten; het bestand zelf blijft versleuteld liggen
+     tot het besluit vaststaat, want na een bezwaar moet het terug kunnen. */
+  function haal(id) {
+    const rij = met(id);
+    eigen.zetBak('muziekBestanden', lijst().filter(x => x.id !== rij.id));
+    for (const [token, t] of tickets) if (t.id === rij.id) tickets.delete(token);
+    return { rij };
+  }
+  if (melding) melding.bron('nummer', { naam: 'RTG Sound', scherm: '/apps/muziek.html', haal,
+    item: id => { const x = met(id); return x && x.openbaar === true ? { key: x.key, codenaam: codenaamVan(x.key), tekst: x.naam + (x.beschrijving ? ' · ' + x.beschrijving : '') } : null; },
+    zet({ rij }) { if (!met(rij.id)) eigen.bak('muziekBestanden').unshift(rij); return true; },
+    wis({ rij }) { media.verwijder(rij.ref); } });
+  const meld = (key, id, reden) => melding.meld(key, 'nummer', id, reden);
+
+  return { meld, upload: publiceerBestand, mijn, feed, vanMaker,
     ticket, luister, mooi, weg };
 };
 

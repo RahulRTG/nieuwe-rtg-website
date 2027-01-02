@@ -10,7 +10,7 @@
 module.exports = (kern) => {
   const { app, auth, officeAuth, keyVanCodenaam, muziekNodig, muziekMakerEruit, muziekVerlaat,
           muziekRolZet, muziekMakers, muziekGeefUit, muziekTrekIn, muziekVraagRtg, muziekZaal,
-          muziekLuister, muziekUitgaveVan, muziekMooi, muziekReageer, muziekReacties, muziekKantoorLijst,
+          muziekLuister, muziekUitgaveVan, muziekMooi, muziekReageer, muziekReacties, muziekMeld, muziekKantoorLijst,
           muziekKantoorBeslis } = kern;
   if (!muziekNodig) return;
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
@@ -83,7 +83,12 @@ module.exports = (kern) => {
   });
   app.post('/api/muziek/uitgave/reacties', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    stuur(res, muziekReacties(id(req)));
+    stuur(res, muziekReacties(id(req), req.session.key));
+  });
+  app.post('/api/muziek/uitgave/meld', auth, (req, res) => {
+    if (geenGast(req, res)) return;
+    const b = req.body || {};
+    stuur(res, muziekMeld(req.session, id(req), String(b.reactie || ''), b.reden));
   });
 
   /* ---- het kantoor: de enige plek waar de RTG-naam eronder kan ---- */

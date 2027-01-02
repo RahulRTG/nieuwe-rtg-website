@@ -122,3 +122,8 @@ test('9. de schakelkast komt als laatste, en het instrument houdt zich daaraan',
   const gewoon = bron.indexOf('await eersteGang(gewoon)'), schakels = bron.indexOf('await eersteGang(schakels)');
   assert.ok(gewoon > 0 && schakels > gewoon, 'de schakels horen na al het andere te lopen');
 });
+
+test('een onbekend VELD is een fout lijf en geen ontbrekend object', () => {
+  assert.equal(w.deel(400, 'Onbekende invoervelden.').soort, 'veld-ontbreekt');
+  assert.equal(w.deel(404, 'Onbekend spel.').soort, 'object-ontbreekt');
+});

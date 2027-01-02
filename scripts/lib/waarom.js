@@ -60,6 +60,9 @@ const NAMEN = new Set(SOORTEN.map(s => s.id));
 const ZINNEN = [
   [/staat niet (op uw naam|op jouw naam)|niet van (u|jou)\b|geen toegang tot (dit|deze)|niet uw |niet jouw /i, 'niet-van-jou'],
   [/staat niet in (uw|jouw|je) /i, 'niet-van-jou'],
+  /* Hier is niets zoek: het lijf draagt een veld dat de route niet kent. Hij viel op het woord "onbekend" in de
+     bak van de ontbrekende objecten, en dan gaat iemand iets aanmaken wat niet helpt. */
+  [/onbekende? (invoer)?veld/i, 'veld-ontbreekt'],
   [/(kennen we niet|bestaat niet|is er niet|niet gevonden|onbekend|niet bekend|niet meer)/i, 'object-ontbreekt'],
   [/(verplicht|ontbreekt|ongeldig|onjuist|te kort|te lang|geen geldige|vul |mag niet leeg)/i, 'veld-ontbreekt'],
   [/(geen (rechten|bevoegdheid|toegang)|niet bevoegd|alleen voor|mag dit niet)/i, 'rol-te-laag'],

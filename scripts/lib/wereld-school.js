@@ -74,7 +74,7 @@ const path = require('path');
    de schoolregistratie in scripts/lib/lijfsleutels.js, en om dezelfde reden:
    de link gaat naar het schoolmailadres en niet naar de aanroeper. Peilt tot de
    mail er echt is in plaats van een aantal milliseconden te gokken. */
-async function leesUitnodiging(datamap, msMax, gezien) {
+async function leesUitnodiging(datamap, msMax, gezien, aan) {
   if (!datamap) return null;
   const outbox = path.join(datamap, 'outbox');
   const tot = Date.now() + (msMax || 8000);
@@ -84,6 +84,8 @@ async function leesUitnodiging(datamap, msMax, gezien) {
     for (const n of namen) {
       let tekst = '';
       try { tekst = fs.readFileSync(path.join(outbox, n), 'utf8'); } catch (e) { continue; }
+      /* Een andere bouwer kan op dezelfde server al eigen mensen hebben uitgenodigd; die link is voor hen. */
+      if (aan && !tekst.includes(aan)) continue;
       const m = /#uitnodiging=([A-Z0-9]+\.[a-f0-9]{20,})/i.exec(tekst);
       /* `gezien` is er omdat de wereld TWEE leraren uitnodigt en de outbox
          niet leeg loopt: zonder deze filter geeft de tweede lezing gewoon de
@@ -133,7 +135,7 @@ async function zetSchoolKlaar({ post, sleutels, datamap }) {
   await doe('leraar uitnodigen', '/api/foundation/school/personeel/uitnodig',
     { schoolCode: school.schoolCode, beheerToken: school.beheerToken,
       naam: 'Proef Leraar', email, rollen: ['leraar'] }, null);
-  const uitnodiging = await leesUitnodiging(datamap, null, gezieneLinks);
+  const uitnodiging = await leesUitnodiging(datamap, null, gezieneLinks, email);
   let personeelToken = null;
   let personeelId = null;
   if (uitnodiging) {
@@ -176,7 +178,7 @@ async function zetSchoolKlaar({ post, sleutels, datamap }) {
   await doe('tweede medewerker uitnodigen', '/api/foundation/school/personeel/uitnodig',
     { schoolCode: school.schoolCode, beheerToken: school.beheerToken,
       naam: 'Proef Conciërge', email: tweedeMail, rollen: ['leraar'] }, null);
-  const tweedeLink = await leesUitnodiging(datamap, null, gezieneLinks);
+  const tweedeLink = await leesUitnodiging(datamap, null, gezieneLinks, tweedeMail);
   if (tweedeLink) {
     const acc2 = await doe('tweede medewerker accepteert',
       '/api/foundation/school/personeel/uitnodiging/accepteer', { uitnodiging: tweedeLink }, null);

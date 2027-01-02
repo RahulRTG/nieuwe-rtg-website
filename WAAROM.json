@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2027-01-02T00:27:05.882Z",
-  "commit": "b93c5f1e24",
+  "op": "2027-01-02T02:28:25.372Z",
+  "commit": "c062ef84fd",
   "boomVuil": true,
   "boomAnders": 0,
   "instrument": "scripts/waarom.js",
@@ -12,18 +12,18 @@
  "gemeten": {
   "kandidaten": 5891,
   "routes": 4951,
-  "bereikt": 1734,
+  "bereikt": 1794,
   "onbekend": 6,
-  "uitBoodschap": 1475,
-  "uitStatus": 3470,
+  "uitBoodschap": 1428,
+  "uitStatus": 3517,
   "pool": {
-   "domeinen": 256,
-   "velden": 1731,
+   "domeinen": 255,
+   "velden": 1726,
    "herprobeerd": 1757,
    "herwonnen": 306
   },
   "wereld": {
-   "bereikt": 232,
+   "bereikt": 302,
    "mist": []
   },
   "sessieHernieuwd": 0
@@ -87,7 +87,7 @@
    "id": "bereikt",
    "wat": "de handler heeft gedraaid",
    "nodig": "niets -- deze route is te bewijzen; als de schakel toch ongemeten is, ligt het aan de meter en niet aan de voorwaarde",
-   "aantal": 1734,
+   "aantal": 1794,
    "voorbeelden": [
     "POST /api/aankoop/mijn -- status 200",
     "POST /api/aankoop/werkgevers -- status 200",
@@ -113,7 +113,7 @@
    "id": "object-ontbreekt",
    "wat": "de route wil een bestaand object bedienen en dat is er niet",
    "nodig": "eerst aanmaken, dan bedienen -- een keten van twee stappen zoals scripts/lib/ketens die kent",
-   "aantal": 1327,
+   "aantal": 1219,
    "voorbeelden": [
     "POST /api/aandacht -- de route zegt: Zaak niet gevonden.",
     "POST /api/aanmelding/beslis -- de route zegt: Deze aanmelding bestaat niet.",
@@ -126,7 +126,7 @@
    "id": "veld-ontbreekt",
    "wat": "de validatie weigert het lijf voordat er iets gebeurt",
    "nodig": "de velden die DEZE route vraagt; plausibelLijf() is een grabbelton en geen contract",
-   "aantal": 478,
+   "aantal": 516,
    "voorbeelden": [
     "POST /api/aanmelding/aanvraag -- status 400, en de boodschap (\"Gebruik een willekeurige UUID v4 per nieuwe aanvraag. Herhaal een onzeker antwoord met dez\") valt in geen bekende vorm",
     "POST /api/ai -- status 400, en de boodschap (\"Geen vraag ontvangen.\") valt in geen bekende vorm",
@@ -165,7 +165,7 @@
    "id": "conflict",
    "wat": "de toestand staat de handeling nu niet toe",
    "nodig": "een beginstand waarin de handeling wel mag; vaak is dat de vorige stap van dezelfde keten",
-   "aantal": 257,
+   "aantal": 267,
    "voorbeelden": [
     "POST /api/aanmelding/opzeggen -- status 409, en de boodschap (\"Kies de exacte overeenkomst; deze aanmelding heeft geen eenduidig betaalschema.\") valt in geen bekende vorm",
     "POST /api/appstore/persoon/cijfers -- status 409, en de boodschap (\"Je hebt nog geen uitgeversplek. Vraag er een aan; een mens van RTG kijkt ernaar.\") valt in geen bekende vorm",
@@ -2243,9 +2243,9 @@
   },
   "POST /api/clips/meld": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Clip niet gevonden."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/clips/ondertitels": {
    "rol": "member",
@@ -2255,9 +2255,9 @@
   },
   "POST /api/clips/reactie": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Clip niet gevonden."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/clips/reacties": {
    "rol": "member",
@@ -2279,9 +2279,9 @@
   },
   "POST /api/clips/weg": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Clip niet gevonden."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/cluster/:actie": {
    "rol": "openbaar",
@@ -2303,15 +2303,15 @@
   },
   "POST /api/comm/concept": {
    "rol": "member",
-   "status": 400,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit gesprek bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/comm/gesprek": {
    "rol": "member",
-   "status": 400,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit gesprek bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/comm/inbox": {
    "rol": "member",
@@ -2321,15 +2321,15 @@
   },
   "POST /api/comm/lees": {
    "rol": "member",
-   "status": 400,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit gesprek bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/comm/por": {
    "rol": "member",
-   "status": 400,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit gesprek bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/comm/reactie": {
    "rol": "member",
@@ -2339,15 +2339,15 @@
   },
   "POST /api/comm/stuur": {
    "rol": "member",
-   "status": 400,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit gesprek bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/comm/typt": {
    "rol": "member",
-   "status": 400,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit gesprek bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/comm/verlaat": {
    "rol": "member",
@@ -2363,15 +2363,15 @@
   },
   "POST /api/comm/wijzig": {
    "rol": "member",
-   "status": 400,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit gesprek bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/comm/wis": {
    "rol": "member",
-   "status": 400,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit gesprek bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/comm/zoek": {
    "rol": "member",
@@ -2480,13 +2480,13 @@
    "rol": "office",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Die regel bestaat niet: proef-ma9gns"
+   "omdat": "de route zegt: Die regel bestaat niet: proef-ijdsre"
   },
   "POST /api/command/beleid/zet": {
    "rol": "office",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Die regel bestaat niet: proef-6lzspo"
+   "omdat": "de route zegt: Die regel bestaat niet: proef-fwnjab"
   },
   "POST /api/command/bezitsbewijs": {
    "rol": "office",
@@ -2564,7 +2564,7 @@
    "rol": "office",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Onbekende functie: proef-p0wt5t"
+   "omdat": "de route zegt: Onbekende functie: proef-1ncb07"
   },
   "POST /api/command/canary/terug": {
    "rol": "office",
@@ -2831,7 +2831,7 @@
    "rol": "office",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dat runbook bestaat niet: proef-hf9u9t"
+   "omdat": "de route zegt: Dat runbook bestaat niet: proef-oio6kq"
   },
   "POST /api/command/runbooks": {
    "rol": "office",
@@ -5631,9 +5631,9 @@
   },
   "POST /api/kantoorpakket/uitslag": {
    "rol": "member",
-   "status": 400,
-   "soort": "veld-ontbreekt",
-   "omdat": "status 400, en de boodschap (\"Dit document is geen formulier.\") valt in geen bekende vorm",
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200",
    "metPool": true
   },
   "POST /api/kantoorpakket/versies": {
@@ -5821,9 +5821,9 @@
   },
   "POST /api/lab/project/bevinding": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit project bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/lab/project/fase": {
    "rol": "office",
@@ -5833,9 +5833,9 @@
   },
   "POST /api/lab/project/log": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit project bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/lab/project/maak": {
    "rol": "office",
@@ -5845,9 +5845,9 @@
   },
   "POST /api/lab/project/team": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit project bestaat niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/lab/project/veiligheid": {
    "rol": "office",
@@ -6623,259 +6623,259 @@
   "POST /api/library/agreement/accept": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/agreement/conflict": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/agreement/propose": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/context": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/contribution/accept": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/contribution/invite": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/edition/create": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/edition/freeze": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/edition/get": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/edition/warn": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/edition/withdraw": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/education/get": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/education/release": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/education/release-school": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/education/withdraw": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/feedback/create": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/feedback/decide": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/feedback/list": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/feedback/resolve": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/proof": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/publication/confirm": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/publication/consent": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/publication/preview": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/publication/revoke-consent": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/bookmark": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/bookmark/remove": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/highlight": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/highlight/remove": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/note": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/note/remove": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/open": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/progress": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/proof": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/search": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/reader/state": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/revision/add": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/rights/grant": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/rights/revoke": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/structure/reorder": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/studio/workspace": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/work/create": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/work/get": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/library/work/list": {
    "rol": "member",
    "status": 400,
-   "soort": "object-ontbreekt",
+   "soort": "veld-ontbreekt",
    "omdat": "de route zegt: Onbekende invoervelden."
   },
   "POST /api/life": {
@@ -7150,27 +7150,27 @@
   },
   "POST /api/mall/aanvraag/heropen": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Aanvraag niet gevonden."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Deze aanvraag is gewijzigd. Vernieuw en bekijk de huidige stand.\") valt in geen bekende vorm"
   },
   "POST /api/mall/aanvraag/kies": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Aanvraag niet gevonden."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Deze aanvraag is gewijzigd. Vernieuw en bekijk de huidige stand.\") valt in geen bekende vorm"
   },
   "POST /api/mall/aanvraag/sluit": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Aanvraag niet gevonden."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Deze aanvraag is gewijzigd. Vernieuw en bekijk de huidige stand.\") valt in geen bekende vorm"
   },
   "POST /api/mall/aanvraag/wijzig": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Aanvraag niet gevonden."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Deze aanvraag is gewijzigd. Vernieuw en bekijk de huidige stand.\") valt in geen bekende vorm"
   },
   "POST /api/mall/aanvragen/mijn": {
    "rol": "member",
@@ -8668,9 +8668,9 @@
   },
   "POST /api/member/leren/taak-maak": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit project bestaat niet (meer)."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/member/leren/taak-zet": {
    "rol": "member",
@@ -10265,9 +10265,9 @@
   },
   "POST /api/member/spel/nabespreking": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Van deze partij is geen verloop (meer).\") valt in geen bekende vorm"
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Een partij bespreek je na afloop. Tijdens het spelen kun je Rahul om een hint vragen.\") valt in geen bekende vorm"
   },
   "POST /api/member/spel/naspelen": {
    "rol": "member",
@@ -10289,21 +10289,21 @@
   },
   "POST /api/member/spel/opgeven": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit potje bestaat niet (meer)."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/member/spel/praat": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit potje bestaat niet (meer)."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/member/spel/praat-stuur": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit potje bestaat niet (meer)."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/member/spel/prestaties": {
    "rol": "member",
@@ -10319,21 +10319,21 @@
   },
   "POST /api/member/spel/projectie-sluit": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit potje bestaat niet (meer)."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/member/spel/rahul": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit potje bestaat niet (meer)."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/member/spel/random": {
    "rol": "member",
-   "status": 400,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Onbekend spel."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/member/spel/replay": {
    "rol": "member",
@@ -10355,9 +10355,9 @@
   },
   "POST /api/member/spel/staat": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit potje bestaat niet (meer)."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/member/spel/stand": {
    "rol": "member",
@@ -10435,9 +10435,9 @@
   },
   "POST /api/member/spel/toewijzen": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit potje bestaat niet (meer)."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Dit potje heeft geen klok.\") valt in geen bekende vorm"
   },
   "POST /api/member/spel/uitslagen": {
    "rol": "member",
@@ -12470,9 +12470,9 @@
   },
   "POST /api/office/bureau/lus": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak vinden wij niet terug.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/bureau/lus/aanbod": {
    "rol": "office",
@@ -12500,9 +12500,9 @@
   },
   "POST /api/office/bureau/lus/neem": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak vinden wij niet terug.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/bureau/lus/onderdeel": {
    "rol": "office",
@@ -14004,9 +14004,9 @@
   },
   "POST /api/office/payroll/aangifte": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Een loonaangifte komt alleen uit een definitieve loonrun.\") valt in geen bekende vorm"
   },
   "POST /api/office/payroll/aangifte/aansluiting": {
    "rol": "office",
@@ -14028,9 +14028,9 @@
   },
   "POST /api/office/payroll/betaalbestand": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Een betaalbestand komt alleen uit een definitieve loonrun.\") valt in geen bekende vorm"
   },
   "POST /api/office/payroll/bron": {
    "rol": "office",
@@ -14077,9 +14077,9 @@
   },
   "POST /api/office/payroll/dossier": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/payroll/herbouw": {
    "rol": "office",
@@ -14089,15 +14089,15 @@
   },
   "POST /api/office/payroll/journaal": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Een loonjournaal komt alleen uit een definitieve loonrun.\") valt in geen bekende vorm"
   },
   "POST /api/office/payroll/loonrun": {
    "rol": "office",
-   "status": 400,
-   "soort": "veld-ontbreekt",
-   "omdat": "status 400, en de boodschap (\"Kies een periode als 2026-07.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/payroll/match": {
    "rol": "office",
@@ -14138,27 +14138,27 @@
   },
   "POST /api/office/payroll/run/corrigeer": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Corrigeren kan pas als de oorspronkelijke run definitief is.\") valt in geen bekende vorm"
   },
   "POST /api/office/payroll/run/definitief": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Er staan 1 bevinding(en) met ernst hoog open. Handel ze af of verklaar ze.\") valt in geen bekende vorm"
   },
   "POST /api/office/payroll/run/een": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/payroll/run/keur": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/payroll/run/lijst": {
    "rol": "office",
@@ -14168,15 +14168,15 @@
   },
   "POST /api/office/payroll/run/namens": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"De zaak heeft RTG niet gevraagd om deze loonrun te tekenen.\") valt in geen bekende vorm"
   },
   "POST /api/office/payroll/run/open": {
    "rol": "office",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Zaak niet gevonden."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Er is al een loonrun voor 2026-06. Maak een correctierun.\") valt in geen bekende vorm"
   },
   "POST /api/office/payroll/run/verklaar": {
    "rol": "office",
@@ -14814,9 +14814,9 @@
   },
   "POST /api/office/service/ai/mag": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/service/ai/vraag": {
    "rol": "kantoor-op-naam",
@@ -14826,9 +14826,9 @@
   },
   "POST /api/office/service/bericht": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/service/bevestiging/code": {
    "rol": "kantoor-op-naam",
@@ -14850,9 +14850,9 @@
   },
   "POST /api/office/service/eigenaar": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/service/foutsignaal/koppel": {
    "rol": "kantoor-op-naam",
@@ -14916,9 +14916,9 @@
   },
   "POST /api/office/service/koppel": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/service/kwaliteit": {
    "rol": "kantoor-op-naam",
@@ -14964,15 +14964,15 @@
   },
   "POST /api/office/service/rahul/advies": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/service/rahul/concept": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/service/rahul/controle": {
    "rol": "kantoor-op-naam",
@@ -15000,9 +15000,9 @@
   },
   "POST /api/office/service/zaak": {
    "rol": "kantoor-op-naam",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/office/sociaal": {
    "rol": "office",
@@ -20501,9 +20501,9 @@
   },
   "POST /api/service/bericht": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/service/bevestig": {
    "rol": "member",
@@ -20549,9 +20549,9 @@
   },
   "POST /api/service/mens": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/service/mijn": {
    "rol": "member",
@@ -22369,13 +22369,13 @@
    "rol": "supplier",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Die regel bestaat niet: proef-29o5yv"
+   "omdat": "de route zegt: Die regel bestaat niet: proef-5w6h2f"
   },
   "POST /api/supplier/command/beleid/zet": {
    "rol": "supplier",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Die regel bestaat niet: proef-a3m295"
+   "omdat": "de route zegt: Die regel bestaat niet: proef-l5kl38"
   },
   "POST /api/supplier/command/graaf": {
    "rol": "supplier",
@@ -22441,7 +22441,7 @@
    "rol": "supplier",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dat runbook bestaat niet: proef-1c0a8j"
+   "omdat": "de route zegt: Dat runbook bestaat niet: proef-bzzk1q"
   },
   "POST /api/supplier/command/runbooks": {
    "rol": "supplier",
@@ -23593,9 +23593,9 @@
   },
   "POST /api/supplier/horeca/event/aanbetaling": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dat event kennen we niet."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Er is nog geen akkoord; een aanbetaling op een offerte zonder opdracht hoort niet.\") valt in geen bekende vorm"
   },
   "POST /api/supplier/horeca/event/akkoord": {
    "rol": "supplier",
@@ -23617,9 +23617,9 @@
   },
   "POST /api/supplier/horeca/event/nacalculatie": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dat event kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/event/offerte": {
    "rol": "supplier",
@@ -23690,9 +23690,9 @@
   },
   "POST /api/supplier/horeca/gang/vrij": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze rekening kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/gast": {
    "rol": "supplier",
@@ -23708,9 +23708,9 @@
   },
   "POST /api/supplier/horeca/gast/bevestig": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Die regel staat niet op een open rekening.\") valt in geen bekende vorm"
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Deze regel wacht niet op bevestiging.\") valt in geen bekende vorm"
   },
   "POST /api/supplier/horeca/gast/qr": {
    "rol": "supplier",
@@ -23861,9 +23861,9 @@
   },
   "POST /api/supplier/horeca/keuken/stand": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Die bon staat niet meer op het bord."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/keuken/stappen": {
    "rol": "supplier",
@@ -23941,27 +23941,27 @@
   },
   "POST /api/supplier/horeca/pas/los": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze rekening kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/pas/overneem": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze rekening kennen we niet."
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Deze gang heb je zelf al.\") valt in geen bekende vorm"
   },
   "POST /api/supplier/horeca/pas/pak": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze rekening kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/pas/uit": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze rekening kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/pols": {
    "rol": "supplier",
@@ -24026,9 +24026,9 @@
   },
   "POST /api/supplier/horeca/rekening/regel": {
    "rol": "supplier",
-   "status": 409,
-   "soort": "conflict",
-   "omdat": "status 409, en de boodschap (\"Deze rekening is al betaald.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/rekening/regel/corrigeer": {
    "rol": "supplier",
@@ -24038,39 +24038,39 @@
   },
   "POST /api/supplier/horeca/rekening/regel/stoel": {
    "rol": "supplier",
-   "status": 409,
-   "soort": "conflict",
-   "omdat": "status 409, en de boodschap (\"Deze rekening is al betaald.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/rekening/regel/weg": {
    "rol": "supplier",
-   "status": 409,
-   "soort": "conflict",
-   "omdat": "status 409, en de boodschap (\"De keuken is hier al aan begonnen. Haal hem eraf met een correctie, met een grond en een r\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/rekening/splits": {
    "rol": "supplier",
-   "status": 409,
-   "soort": "conflict",
-   "omdat": "status 409, en de boodschap (\"Deze rekening is al betaald.\") valt in geen bekende vorm"
+   "status": 404,
+   "soort": "object-ontbreekt",
+   "omdat": "de route zegt: Deze rekening kennen we niet."
   },
   "POST /api/supplier/horeca/rekening/verdeel": {
    "rol": "supplier",
-   "status": 409,
-   "soort": "conflict",
-   "omdat": "status 409, en de boodschap (\"Deze rekening is al betaald.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/rekening/verplaats": {
    "rol": "supplier",
-   "status": 409,
-   "soort": "conflict",
-   "omdat": "status 409, en de boodschap (\"Deze rekening is al betaald.\") valt in geen bekende vorm"
+   "status": 404,
+   "soort": "object-ontbreekt",
+   "omdat": "de route zegt: Deze rekening kennen we niet."
   },
   "POST /api/supplier/horeca/rekening/voeg-samen": {
    "rol": "supplier",
-   "status": 409,
-   "soort": "conflict",
-   "omdat": "status 409, en de boodschap (\"Deze rekening is al betaald.\") valt in geen bekende vorm"
+   "status": 404,
+   "soort": "object-ontbreekt",
+   "omdat": "de route zegt: Deze rekening kennen we niet."
   },
   "POST /api/supplier/horeca/rekeningen": {
    "rol": "supplier",
@@ -24195,9 +24195,9 @@
   },
   "POST /api/supplier/horeca/wijk/weg": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze wijk kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/horeca/wijk/weiger": {
    "rol": "supplier",
@@ -25980,9 +25980,9 @@
   },
   "POST /api/supplier/payroll/bevindingen": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze loonrun kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/payroll/contract": {
    "rol": "supplier",
@@ -27118,9 +27118,9 @@
   },
   "POST /api/supplier/service/bericht": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/service/bevestig": {
    "rol": "supplier",
@@ -27148,9 +27148,9 @@
   },
   "POST /api/supplier/service/mens": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/service/mijn": {
    "rol": "supplier",
@@ -27178,9 +27178,9 @@
   },
   "POST /api/supplier/service/zaak": {
    "rol": "supplier",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Deze zaak kennen wij niet.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/supplier/settings": {
    "rol": "supplier",
@@ -29075,15 +29075,15 @@
   },
   "POST /api/veiligheid/alarm": {
    "rol": "member",
-   "status": 400,
-   "soort": "veld-ontbreekt",
-   "omdat": "status 400, en de boodschap (\"Je kring is leeg; er is niemand om te waarschuwen. Zet eerst iemand in je kring.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/veiligheid/alarm/afsluiten": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dit alarm kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/veiligheid/codewoord": {
    "rol": "member",
@@ -29099,15 +29099,15 @@
   },
   "POST /api/veiligheid/codewoord/proef": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Er is nog geen codewoord ingesteld.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/veiligheid/codewoord/schakel": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Er is nog geen codewoord ingesteld.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/veiligheid/codewoord/wis": {
    "rol": "member",
@@ -29141,9 +29141,9 @@
   },
   "POST /api/veiligheid/kring/toevoegen": {
    "rol": "member",
-   "status": 400,
-   "soort": "veld-ontbreekt",
-   "omdat": "status 400, en de boodschap (\"Wie wil je toevoegen?\") valt in geen bekende vorm"
+   "status": 409,
+   "soort": "conflict",
+   "omdat": "status 409, en de boodschap (\"Deze codenaam staat al in je kring.\") valt in geen bekende vorm"
   },
   "POST /api/veiligheid/kring/verwijderen": {
    "rol": "member",
@@ -29214,21 +29214,21 @@
   },
   "POST /api/veiligheid/wacht/checkin": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze wacht kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/veiligheid/wacht/start": {
    "rol": "member",
-   "status": 400,
-   "soort": "veld-ontbreekt",
-   "omdat": "status 400, en de boodschap (\"Je kring is leeg. Deze wacht waarschuwt je kring als je je niet meldt, dus zet daar eerst \") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/veiligheid/wacht/stop": {
    "rol": "member",
-   "status": 404,
-   "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Deze wacht kennen we niet."
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200"
   },
   "POST /api/veiligheid/wacht/verleng": {
    "rol": "member",

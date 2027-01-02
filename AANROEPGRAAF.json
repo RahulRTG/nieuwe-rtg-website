@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2027-01-02",
-  "commit": "081bfc1761",
+  "commit": "dfa166ecf9",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2068,6 +2068,7 @@
     "server/kern/kassa/bonregels.js",
     "server/kern/kassa/bonzinnen.js",
     "server/kern/kassa/herhaling.js",
+    "server/kern/kassa/modi.js",
     "server/kern/ketenchat.js",
     "server/kern/keuken.js",
     "server/kern/keuken/advies.js",
@@ -7248,28 +7249,28 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 6164,
+  "bestanden": 6165,
   "nietGelezen": 0,
-  "aanroepen": 237083,
-  "kanten": 43579,
+  "aanroepen": 237084,
+  "kanten": 43580,
   "kantenLokaal": 26295,
   "kantenIngevoerd": 5569,
   "kantenLid": 4478,
   "kantenViaKern": 5717,
   "kantenModuleAlsFunctie": 410,
-  "kantenLidOpInvoer": 413,
+  "kantenLidOpInvoer": 414,
   "kantenUitFabriek": 697,
   "kantenViaKernZonderSymbool": 5147,
   "kernherkomstGelezen": 1149,
   "onopgelosteAanroepen": 171541,
-  "onopgelosteNamen": 18025,
+  "onopgelosteNamen": 18024,
   "onopgelostNaarSoort": {
-   "ingebouwd": 47656,
+   "ingebouwd": 47657,
    "externeModule": 1349,
    "kader": 13915,
    "contextobject": 24474,
    "uitgepaktObject": 1921,
-   "lokaleWaarde": 32207,
+   "lokaleWaarde": 32206,
    "methodeOpWaarde": 48529,
    "overig": 1490
   },
@@ -7277,9 +7278,9 @@
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 133,
-  "symbolenMetAanroeper": 17575,
+  "symbolenMetAanroeper": 17576,
   "routesMetSymbool": 3680,
-  "routeSymboolKanten": 8105
+  "routeSymboolKanten": 8106
  },
  "routeNaarSymbool": [
   {
@@ -9129,6 +9130,17 @@
     "server/routes/supplier/horeca/wijk.js#uitVan",
     "server/server.js#null",
     "server/kern/leverancier/logboekzicht.js#magKlokZien"
+   ]
+  },
+  {
+   "route": "POST /api/supplier/kassa/instel",
+   "bestand": "server/routes/supplier/kassa/modus.js",
+   "symbolen": [
+    "server/routes/supplier/kassa/modus.js#kassaVan",
+    "server/server.js#null",
+    "server/kern/kassa/modi.js#null",
+    "server/routes/supplier/kassa/modus.js#perSoort",
+    "server/routes/supplier/kassa/modus.js#retourGrens"
    ]
   },
   {
@@ -11935,16 +11947,6 @@
     "server/server.js#null",
     "server/routes/supplier/hulpdienst.js#sync",
     "server/routes/supplier/hulpdienst.js#stuur"
-   ]
-  },
-  {
-   "route": "POST /api/supplier/kassa/instel",
-   "bestand": "server/routes/supplier/kassa/modus.js",
-   "symbolen": [
-    "server/routes/supplier/kassa/modus.js#kassaVan",
-    "server/server.js#null",
-    "server/routes/supplier/kassa/modus.js#perSoort",
-    "server/routes/supplier/kassa/modus.js#retourGrens"
    ]
   },
   {
@@ -37475,7 +37477,7 @@
   },
   {
    "naam": "require",
-   "aantal": 13359
+   "aantal": 13360
   },
   {
    "naam": "String",
@@ -37636,7 +37638,7 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 13359
+     "aantal": 13360
     },
     {
      "naam": "String",
@@ -358893,7 +358895,7 @@
    "naarBestand": "server/routes/supplier/kassa/modus.js",
    "naar": "kassaVan",
    "hoe": "lokaal",
-   "lijn": 58
+   "lijn": 48
   },
   {
    "vanBestand": "server/routes/supplier/kassa/modus.js",
@@ -358901,7 +358903,15 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 61
+   "lijn": 51
+  },
+  {
+   "vanBestand": "server/routes/supplier/kassa/modus.js",
+   "van": "route:POST /api/supplier/kassa/instel",
+   "naarBestand": "server/kern/kassa/modi.js",
+   "naar": null,
+   "hoe": "lidOpInvoer",
+   "lijn": 52
   },
   {
    "vanBestand": "server/routes/supplier/kassa/modus.js",
@@ -358909,7 +358919,7 @@
    "naarBestand": "server/routes/supplier/kassa/modus.js",
    "naar": "perSoort",
    "hoe": "lokaal",
-   "lijn": 89
+   "lijn": 79
   },
   {
    "vanBestand": "server/routes/supplier/kassa/modus.js",
@@ -358917,7 +358927,7 @@
    "naarBestand": "server/routes/supplier/kassa/modus.js",
    "naar": "retourGrens",
    "hoe": "lokaal",
-   "lijn": 92
+   "lijn": 82
   },
   {
    "vanBestand": "server/routes/supplier/kassa/modus.js",
@@ -358925,7 +358935,7 @@
    "naarBestand": "server/routes/supplier/kassa/modus.js",
    "naar": "kassaVan",
    "hoe": "lokaal",
-   "lijn": 104
+   "lijn": 94
   },
   {
    "vanBestand": "server/routes/supplier/kassa/modus.js",
@@ -358933,7 +358943,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 106
+   "lijn": 96
   },
   {
    "vanBestand": "server/routes/supplier/kassa/modus.js",
@@ -358941,7 +358951,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 136
+   "lijn": 126
   },
   {
    "vanBestand": "server/routes/supplier/kassa/modus.js",
@@ -358949,7 +358959,7 @@
    "naarBestand": "server/routes/supplier/kassa/modus.js",
    "naar": "kassaVan",
    "hoe": "lokaal",
-   "lijn": 138
+   "lijn": 128
   },
   {
    "vanBestand": "server/routes/supplier/kassa/modus.js",
@@ -358957,7 +358967,7 @@
    "naarBestand": "server/kern/fiscaal/productcat.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 149
+   "lijn": 139
   },
   {
    "vanBestand": "server/routes/supplier/kassa/premium.js",

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-02T03:58:27.553Z",
-  "commit": "081bfc1761",
+  "op": "2027-01-02T04:16:00.616Z",
+  "commit": "dfa166ecf9",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2070,6 +2070,7 @@
     "server/kern/kassa/bonregels.js",
     "server/kern/kassa/bonzinnen.js",
     "server/kern/kassa/herhaling.js",
+    "server/kern/kassa/modi.js",
     "server/kern/ketenchat.js",
     "server/kern/keuken.js",
     "server/kern/keuken/advies.js",
@@ -43857,7 +43858,7 @@
   {
    "route": "POST /api/supplier/kassa/artikel",
    "bestand": "server/routes/supplier/kassa/modus.js",
-   "regel": 135,
+   "regel": 125,
    "samengesteld": false
   },
   {
@@ -43875,7 +43876,7 @@
   {
    "route": "POST /api/supplier/kassa/instel",
    "bestand": "server/routes/supplier/kassa/modus.js",
-   "regel": 54,
+   "regel": 44,
    "samengesteld": false
   },
   {
@@ -43899,7 +43900,7 @@
   {
    "route": "POST /api/supplier/kassa/scherm",
    "bestand": "server/routes/supplier/kassa/modus.js",
-   "regel": 102,
+   "regel": 92,
    "samengesteld": false
   },
   {

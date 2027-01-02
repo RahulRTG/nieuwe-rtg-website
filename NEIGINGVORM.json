@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-02T03:58:54.959Z",
-    "commit": "081bfc1761",
+    "op": "2027-01-02T04:16:26.084Z",
+    "commit": "dfa166ecf9",
     "boomVuil": false,
-    "boomAnders": 22,
+    "boomAnders": 20,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0"
   },
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3227,
+        "plekken": 3226,
         "domeinen": 460,
         "alsVeld": 361,
         "vrij": false,
@@ -44,7 +44,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1879,
+        "plekken": 1878,
         "domeinen": 396,
         "alsVeld": 386,
         "vrij": false,
@@ -89,7 +89,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 952,
+        "plekken": 951,
         "domeinen": 302,
         "alsVeld": 47,
         "vrij": false,
@@ -104,7 +104,7 @@
       },
       {
         "naam": "projectie",
-        "plekken": 936,
+        "plekken": 935,
         "domeinen": 329,
         "alsVeld": 56,
         "vrij": false,
@@ -119,7 +119,7 @@
       },
       {
         "naam": "signaal",
-        "plekken": 714,
+        "plekken": 713,
         "domeinen": 261,
         "alsVeld": 57,
         "vrij": false,
@@ -134,7 +134,7 @@
       },
       {
         "naam": "intent",
-        "plekken": 710,
+        "plekken": 709,
         "domeinen": 199,
         "alsVeld": 132,
         "vrij": false,
@@ -179,7 +179,7 @@
       },
       {
         "naam": "adaptief",
-        "plekken": 346,
+        "plekken": 345,
         "domeinen": 62,
         "alsVeld": 1,
         "vrij": false,
@@ -254,7 +254,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2501,
+      "vormenTotaal": 2505,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

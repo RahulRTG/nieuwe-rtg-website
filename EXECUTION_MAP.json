@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-02T03:58:27.553Z",
-   "commit": "081bfc1761",
+   "op": "2027-01-02T04:16:00.616Z",
+   "commit": "dfa166ecf9",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2072,6 +2072,7 @@
      "server/kern/kassa/bonregels.js",
      "server/kern/kassa/bonzinnen.js",
      "server/kern/kassa/herhaling.js",
+     "server/kern/kassa/modi.js",
      "server/kern/ketenchat.js",
      "server/kern/keuken.js",
      "server/kern/keuken/advies.js",
@@ -7544,7 +7545,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "40ebbda743aa9a11",
+  "ROUTEBRON.json": "49a15e3df5d1394e",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -72269,7 +72270,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/modus.js",
-    "regel": 135,
+    "regel": 125,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72308,7 +72309,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/modus.js",
-    "regel": 54,
+    "regel": 44,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -72360,7 +72361,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/modus.js",
-    "regel": 102,
+    "regel": 92,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

@@ -2975,6 +2975,18 @@
         },
         {
           "bestanden": [
+            "server/kern/kassa/modi.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "bakker",
+            "restaurant",
+            "discotheek",
+            "sportkantine"
+          ]
+        },
+        {
+          "bestanden": [
             "server/kern/mediaos/index.js"
           ],
           "leden": 5,
@@ -3018,18 +3030,6 @@
             "lifestyle",
             "business",
             "genootschap"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/routes/supplier/kassa/modus.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "bakker",
-            "restaurant",
-            "discotheek",
-            "sportkantine"
           ]
         }
       ]
@@ -4113,5 +4113,5 @@
       ]
     }
   ],
-  "bestanden": 6137
+  "bestanden": 6138
 }

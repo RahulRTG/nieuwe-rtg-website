@@ -798,7 +798,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 643,
+        "kernelModules": 644,
         "mutationContracts": 2230,
         "routes": 2253,
         "screens": 107,

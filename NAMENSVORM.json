@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-02T03:58:47.129Z",
-    "commit": "081bfc1761",
+    "op": "2027-01-02T04:16:19.109Z",
+    "commit": "dfa166ecf9",
     "boomVuil": false,
-    "boomAnders": 17,
+    "boomAnders": 16,
     "instrument": "scripts/namensvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -1674,6 +1674,7 @@
         "server/kern/kassa/bonregels.js",
         "server/kern/kassa/bonzinnen.js",
         "server/kern/kassa/herhaling.js",
+        "server/kern/kassa/modi.js",
         "server/kern/ketenchat.js",
         "server/kern/keuken.js",
         "server/kern/keuken/advies.js",

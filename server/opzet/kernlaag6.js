@@ -89,11 +89,11 @@ kern.muziekSamen = require('../kern/muziek-samen')({ save,
 /* Eigen audiobytes hangen aan de bestaande muziekpoort, niet aan zeven nieuwe
    namen in de gedeelde kern. */
 kern.muziekMaak.bestanden = require('../kern/muziek-bestanden')({ db, save, crypto, schoon,
-  media, codenaamVan: kern.codenaamVan });
+  media, codenaamVan: kern.codenaamVan, melding: kern.inhoudMelding });
 Object.assign(kern, kern.muziekSamen);
 Object.assign(kern, require('../kern/muziek-uitgave')({ db, save, crypto, schoon,
   trackMet: kern.muziekTrackMet, codenaamVan: kern.codenaamVan,
-  makersVan: kern.muziekMakersVan, notify, sseToOffice,
+  makersVan: kern.muziekMakersVan, notify, sseToOffice, melding: kern.inhoudMelding,
   // de haak van de Media OS: nieuw werk wekt volgers (zie ./mediaos.js)
   nieuwWerk: (key, soort, titel) => (kern.mediaNieuwWerk ? kern.mediaNieuwWerk(key, soort, titel) : null),
 }));

@@ -352,12 +352,12 @@ andere brengt of dat kennis tussen mensen en plekken laat reizen. De dragende
 vraag, is er één `Overgang` onder dat alles, is eerst **gemeten** en niet
 aangenomen (`npm run overgangsvorm`, `OVERGANGSVORM.json`), en de eigenaar vroeg de
 meter het idee kapot te proberen te krijgen. Uitslag over
-<!--getal:overgangsvorm.metDrager-->14<!--/getal--> overgangen met een drager en
+<!--getal:overgangsvorm.metDrager-->16<!--/getal--> overgangen met een drager en
 veertien dimensies: **geen universele overgang**. Er zijn
-<!--getal:overgangsvorm.dilemmas-->7<!--/getal--> dimensies die ergens een poort zijn en
+<!--getal:overgangsvorm.dilemmas-->6<!--/getal--> dimensies die ergens een poort zijn en
 elders afwezig, en geen van de voorgestelde families is dilemmavrij, ook de
 groepen niet die de data zelf vormt. Wat overal staat is
-<!--getal:overgangsvorm.kern-->4<!--/getal--> dimensies (naar, actor, actie,
+<!--getal:overgangsvorm.kern-->5<!--/getal--> dimensies (naar, actor, actie,
 blokkade): *iemand doet iets, er is een nieuwe stand, en een weigering zegt
 waarom*. Er komt dus geen `Overgang`-object maar een verklaring van werkwoorden,
 en de domeinpoorten (bewijs, kennis, bevestiging, privacy) blijven waar ze staan.
@@ -1657,7 +1657,7 @@ mórgen nog klopt. Lees die vóór je een begrip introduceert, een register aanl
 of een scorecard bouwt. De opzet vraagt een semantisch register naar aanleiding
 van de twee `VERMOGENS`; de vraag ervóór is gemeten (`scripts/semantiek.js`,
 `SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->156<!--/getal--> namen die in meer dan
-één domein staan, dragen er **<!--getal:semantiek.betekenissen-->133<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->511<!--/getal-->
+één domein staan, dragen er **<!--getal:semantiek.betekenissen-->133<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->513<!--/getal-->
 betekenissen, met `SOORTEN` op **39**. Daarnaast **29** betekenissen die op meer
 dan één plek wonen én **106** paren die dezelfde waarheid onder een ándere naam
 dragen — die tweede ronde bestaat omdat de eerste ze miste, en de duurste
@@ -2587,8 +2587,8 @@ in plaats van aangenomen -- zelfde reden als bij `Asset`: <!--getal:codewereld.r
 loopt over de as ROUTE. De as SYMBOOL is **nul** -- geen register kent een
 functienaam met een plaats, dus het objectvoorbeeld `pay.boeken` met een
 `symbol`-veld belooft iets wat geen enkele meter vult. Die as is
-inmiddels GEBOUWD (`npm run symbolen`, `SYMBOLEN.json`): <!--getal:symbolen.totaal-->37315<!--/getal--> benoemde symbolen
-met een regelnummer en <!--getal:symbolen.kanten-->12469<!--/getal--> require-kanten heen en terug, met de eigen parser
+inmiddels GEBOUWD (`npm run symbolen`, `SYMBOLEN.json`): <!--getal:symbolen.totaal-->37411<!--/getal--> benoemde symbolen
+met een regelnummer en <!--getal:symbolen.kanten-->12500<!--/getal--> require-kanten heen en terug, met de eigen parser
 en <!--getal:symbolen.parsefout-->0<!--/getal--> parsefouten. De <!--getal:symbolen.nietGelezen-->366<!--/getal--> niet-gelezen bestanden staan er MET reden in
 (bundeldelen die pas samengevoegd een programma vormen) -- weglaten zou ze
 onzichtbaar maken. Wat hij met opzet niet doet: aanroepers raden (een naam in

@@ -62,6 +62,14 @@
           try { await api('/api/muziek/bestand-weg', { id: nummer.id }); nummers = nummers.filter(function (n) { return n.id !== nummer.id; }); teken(); status('Het nummer is verwijderd.'); }
           catch (e) { status(e.message, true); }
         }); acties.appendChild(weg);
+      } else {
+        var meld = knop('eigen-nummer__mooi', 'Meld', 'Meld ' + nummer.naam + ' bij RTG');
+        meld.addEventListener('click', async function () {
+          var reden = prompt('Wat is er mis met ' + nummer.naam + '? Een medewerker van RTG luistert mee. Wie meldt, blijft geheim voor de maker.');
+          if (!reden) return;
+          try { await api('/api/muziek/meld', { id: nummer.id, reden: reden }); status('Gemeld bij RTG. U hoort wat eruit komt.'); }
+          catch (e) { status(e.message, true); }
+        }); acties.appendChild(meld);
       }
       rij.appendChild(speel); rij.appendChild(acties);
       if (nummer.beschrijving) { var besch = document.createElement('p'); besch.className = 'eigen-nummer__beschrijving'; besch.textContent = nummer.beschrijving; rij.appendChild(besch); }

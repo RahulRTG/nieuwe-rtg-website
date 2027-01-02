@@ -36,7 +36,7 @@ function eigenOordelen(st, persoon, nu) {
        voorstel over kan gaan (mag ook leeg: een voorstel hoeft nergens over te gaan). */
     VOORSTELLEN: Object.values(st.voorstellen).filter(v => v.indiener === persoon).map(v => {
       const h = v.historie[v.historie.length - 1];
-      return { id: v.id, kennisTitel: titel(v.kennis), probleem: v.probleem, stand: v.stand, sinds: v.at, notitie: h && h.notitie ? h.notitie : null };
+      return { id: v.id, kennisTitel: titel(v.kennis), probleem: v.probleem, stand: v.stand, sinds: v.at, les: v.les || null, notitie: h && h.notitie ? h.notitie : null };
     }),
     VOORSTEL_KEUZE: relatieActief(st, persoon) ? Object.values(st.kennis).filter(k => k.actief).map(k => ({ id: k.id, titel: titel(k.id) })) : null
   };

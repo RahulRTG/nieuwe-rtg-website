@@ -51,7 +51,7 @@ function wereld({ tellendeCrypto } = {}) {
       if (stuk.crashNaBoeking) { stuk.crashNaBoeking = false; throw new Error('antwoord kwijt na commit'); }
       return r;
     },
-    zorgSaldo: async () => ({ ok: true, bijgeladen: 0 }), seintje() {}, bestaatLid: async () => true,
+    zorgSaldo: async () => ({ ok: true, bijgeladen: 0 }), seintje() {}, lidNaam: async naam => naam,
     MIN_CENTEN: 1, MAX_CENTEN: 500000
   };
   const tegoed = require('../server/kern/pay/tegoed')(metDekking(ctx));

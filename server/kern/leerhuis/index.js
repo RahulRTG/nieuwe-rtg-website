@@ -41,7 +41,7 @@ const ACTIES = Object.assign({}, require('./acties-bouw'), require('./acties-ken
    write-behind, want een relatie of een oefening is geen verklaring. */
 const DUURZAAM = new Set(['certificaatUitgeven', 'certificaatStand', 'beoordelingAfronden']);
 
-function maakLeerhuis({ db, save, nu, bijeen, inBundel, bronToets, educationReleaseToets }) {
+function maakLeerhuis({ db, save, nu, bijeen, inBundel, bronToets, educationReleaseToets, lessenVan }) {
   const klok = nu || Date.now;
   const eigen = require('../eigencollectie')({ db, domein: 'kern/leerhuis', bezit: { leerhuis: 'kaart' } });
   const nieuwId = () => crypto.randomBytes(6).toString('hex');
@@ -59,6 +59,8 @@ function maakLeerhuis({ db, save, nu, bijeen, inBundel, bronToets, educationRele
     if (st.org && st.org.bron && typeof bronToets === 'function') st.bronToets = (p) => bronToets(st.org.bron, p);
     return st;
   };
+  /* De lessen uit gestopte pogingen die bij de bron van dit leerhuis horen. */
+  const lessenBij = (st) => (st.org && st.org.bron && typeof lessenVan === 'function' ? lessenVan(st.org.bron) : []);
   const weigering = (e) => ({ ok: false, status: e.status || 403, reden: e.message, hoe: e.hoe || null, opbouw: e.opbouw || null });
 
   /* Stap 1: alles uitrekenen tegen de huidige stand, niets schrijven. Geeft een
@@ -75,8 +77,9 @@ function maakLeerhuis({ db, save, nu, bijeen, inBundel, bronToets, educationRele
         return { antwoord: { ok: true, herhaald: true, id: (eerder.data || {}).id || null, nr: eerder.nr } };
       }
     }
+    const lessen = () => lessenBij(st);
     const r = ACTIES[actie](st, invoer || {}, door, { nu: klok, id: nieuwId, sleutel: o.sleutel || null, org,
-      educationReleaseToets });
+      educationReleaseToets, lessen });
     const gebeurtenissen = Array.isArray(r) ? r : r.gebeurtenissen;
     if (!gebeurtenissen.length) return { antwoord: { ok: true, geschreven: 0, uit: r.uit || null } };
     return { gebeurtenissen, uit: r.uit || null };
@@ -152,7 +155,7 @@ function maakLeerhuis({ db, save, nu, bijeen, inBundel, bronToets, educationRele
   const organisaties = () => Object.keys(eigen.kijk('leerhuis')).sort();
 
   /* De leeskant staat in ./lees.js: elke vraag rekent op een verse projectie. */
-  const lees = require('./lees')(stand, klok);
+  const lees = require('./lees')(stand, klok, lessenBij);
 
   /* Besluit B7: een startpakket loopt langs doe() zelf, elk stuk met een eigen
      sleutel; zie startpakket.js. */

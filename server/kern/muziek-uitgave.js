@@ -29,10 +29,8 @@
    een bodem. */
 const ONDER = ['codenaam', 'rtg'];
 const ZAAL = 30;                 // wat je in één keer te horen krijgt
-const MAX_REACTIES = 200;
 
-const { eigenVeld } = require('./util');
-module.exports = ({ db, save, crypto, schoon, trackMet, codenaamVan, makersVan, publiekeTrack, notify, sseToOffice, nieuwWerk }) => {
+module.exports = ({ db, save, crypto, schoon, trackMet, codenaamVan, makersVan, publiekeTrack, notify, sseToOffice, nieuwWerk, melding }) => {
   // kantoorbaan (backoffice leest 'notify'); notify('kantoor') had geen lezer
   const kantoorMelding = u => { try { if (sseToOffice) sseToOffice('notify', { icon: 'muziek', title: 'Klankwerk',
     body: 'Aanvraag om uit te geven onder de RTG-naam ("' + u.naam + '").' }); } catch (e) {} };
@@ -169,19 +167,8 @@ module.exports = ({ db, save, crypto, schoon, trackMet, codenaamVan, makersVan, 
     return { status: 200, ok: true, mooi: Object.keys(u.mooi).length, ikVindHem: !!u.mooi[sess.key] };
   }
 
-  function reageer(sess, id, tekst) {
-    const u = uitgaveMet(id);
-    if (!u) return { status: 404, error: 'Deze uitgave bestaat niet.' };
-    const t = schoon(tekst, 300);
-    if (!t) return { status: 400, error: 'Schrijf eerst iets.' };
-    const rij = U().reacties[u.id] = U().reacties[u.id] || [];
-    const r = { codenaam: codenaamVan(sess.key), tekst: t, at: nu() };
-    rij.push(r);
-    if (rij.length > MAX_REACTIES) U().reacties[u.id] = rij.slice(-MAX_REACTIES);
-    save();
-    return { status: 200, ok: true, reactie: r };
-  }
-  const reacties = (id) => ({ status: 200, reacties: (eigenVeld(U().reacties, id) || []).slice(-60) });
+  // Reacties, en een uitgave of reactie melden: ./muziek-uitgave-reacties.js.
+  const { reageer, reacties, meld } = require('./muziek-uitgave-reacties')({ U, save, crypto, schoon, codenaamVan, uitgaveMet, vanTrack, melding });
 
   /* Wat een uitgave naar buiten toont, en alles van één maker: dat staat in
      ./muziek-uitgave-beeld.js. Apart, omdat het een eigen onderwerp is (welke
@@ -191,7 +178,7 @@ module.exports = ({ db, save, crypto, schoon, trackMet, codenaamVan, makersVan, 
 
   return { muziekGeefUit: geefUit, muziekTrekIn: trekIn, muziekVraagRtg: vraagRtg,
     muziekZaal: zaal, muziekLuister: luister, muziekMooi: mooi, muziekReageer: reageer,
-    muziekReacties: reacties, muziekUitgavenVan: vanMaker,
+    muziekReacties: reacties, muziekMeld: meld, muziekUitgavenVan: vanMaker,
     // "is dit stuk al uitgegeven?" -- de studio moet dat kunnen vragen zonder de
     // hele zaal op te halen en op naam te gaan raden
     muziekUitgaveVan: (sess, trackId) => {

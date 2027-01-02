@@ -14,7 +14,7 @@ const { wisGesprekkenVan, wisGezinswerkgesprekken } = require('./gesprekken');
 
 module.exports = ({ db }) => {
   const anoniem = require('./anoniem')({ db }), sociaal = require('../sociaal/vergeten')({ db });
-  const werk = require('../werk-opslag')({ db });
+  const werk = require('../werk-opslag')({ db }), meldingen = require('../inhoudmelding').vergeet({ db });
 
   return function wisGezinsprofiel(code, profielId, codenaam) {
     const handle = 'rtf:' + code + ':' + profielId;
@@ -24,6 +24,7 @@ module.exports = ({ db }) => {
     if (talent.some(hoort)) werk.zetTalent(talent.filter(x => !hoort(x)));
     sociaal(handle);
     wisGesprekkenVan(db, handle, codenaam);
+    meldingen(handle, codenaam);
     anoniem.gezinslid(handle, hoort, codenaam);
   };
 };

@@ -37,6 +37,14 @@ module.exports = ctx => {
     return { status: 200, ok: true, overeenkomsten: uit, let: 'Niet vastgesteld is geen omzet. Alleen wat de instelling zelf heeft goedgekeurd is af te rekenen.' };
   }));
 
+  app.post('/api/office/bankingos/factuur', officeAuth, (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    const b = req.body || {}, code = String(b.werkruimte || ''), id = String(b.id || ''), alle = opslag({ db }).werkruimtesKijk();
+    const bak = (Object.hasOwn(alle, code) && alle[code].bankingos) || {};
+    const r = Object.hasOwn(bak, id) ? afrekening.stuk(bak[id], kern.facturatie, b.factuurId) : V.fout('Deze overeenkomst is niet gevonden.', 404);
+    return r.error ? stuur(res, r) : afrekening.stuurPdf(res, r);
+  });
+
   app.post('/api/office/bankingos/voorstel', boardroomAuth, async (req, res) => {
     const b = req.body || {}, code = String(b.werkruimte || '').trim().toUpperCase(), door = wie(req);
     const l = V.lees(b.voorwaarden); if (l.error) return stuur(res, l);

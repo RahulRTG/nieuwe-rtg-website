@@ -1,9 +1,9 @@
 /* De Pro-editor bewaart bronvelden en uitnodigingskopieën in dezelfde bundel.
    Revisiecontrole gebeurt bij de mutatie; een widget bezit geen eigen versie. */
 'use strict';
-module.exports = ({ vastleggen, ruw, crypto, nu, scho, isDatum, isTijd, HERHAAL, lidVan, sseToCustomer, notify }) => {
+module.exports = ({ vastleggen, ruw, crypto, nu, scho, isDatum, isTijd, HERHAAL, lidVan, sseToCustomer, notify, geblokkeerd }) => {
   const meldAgenda = require('./agenda-melding')({ notify, sseToCustomer });
-  return async function bewaarAfspraak(ownerKey, data) {
+  async function bewaarAfspraak(ownerKey, data) {
     let i, geweigerd, antwoord;
     const seintjes = [];
     const mis = await vastleggen(() => {
@@ -38,9 +38,9 @@ module.exports = ({ vastleggen, ruw, crypto, nu, scho, isDatum, isTijd, HERHAAL,
       const anders = verplaatst || inhoud !== [i.titel, i.plek, i.notitie].join('|');
       for (const d of i.deelnemers || []) {
         const kopie = ruw(d.key).find(x => x.bronId === i.id && x.vanKey === ownerKey);
-        if (kopie) Object.assign(kopie, { titel: i.titel, datum: i.datum, tijd: i.tijd, eind: i.eind,
+        if (kopie && !geblokkeerd(ownerKey, d.key)) Object.assign(kopie, { titel: i.titel, datum: i.datum, tijd: i.tijd, eind: i.eind,
           plek: i.plek, notitie: i.notitie, herhaal: i.herhaal, herhaalTot: i.herhaalTot, revisie: (kopie.revisie || 0) + 1 });
-        if (!kopie) continue; // zelf weggegooid: dat was zijn nee, en dat blijft het
+        if (!kopie || geblokkeerd(ownerKey, d.key)) continue; // zelf weggegooid: dat was zijn nee, en dat blijft het
         if (verplaatst) d.status = kopie.status = 'uitgenodigd';
         const lk = lidVan(d.key);
         if (lk && anders) seintjes.push([lk, { kind: verplaatst ? 'verplaatst' : 'gewijzigd', titel: i.titel, datum: i.datum, tijd: i.tijd }]);
@@ -51,5 +51,18 @@ module.exports = ({ vastleggen, ruw, crypto, nu, scho, isDatum, isTijd, HERHAAL,
     if (mis) return mis;
     await meldAgenda(seintjes);
     return antwoord;
+  }
+
+  /* DE KORTE WIJZIGROUTE, als er anderen bij de afspraak horen. ./agenda.js#wijzig kent geen
+     genodigden: de organisator verzette de tijd en zij hoorden niets, en een genodigde kon in
+     zijn eigen kopie een andere datum zetten. Geeft null als de gewone weg volstaat. */
+  bewaarAfspraak.gedeeld = (ownerKey, data) => {
+    const i = ruw(ownerKey).find(x => x.id === data.id);
+    if (!i || !(i.vanKey || (i.deelnemers || []).length)) return null;
+    const nieuw = {};
+    for (const v of ['titel', 'datum', 'tijd', 'notitie'])
+      if (data[v] != null && String(data[v]) !== String(i[v] == null ? '' : i[v])) nieuw[v] = data[v];
+    return Object.keys(nieuw).length ? bewaarAfspraak(ownerKey, { ...i, wie: undefined, door: undefined, revisie: undefined, ...nieuw }) : null;
   };
+  return bewaarAfspraak;
 };

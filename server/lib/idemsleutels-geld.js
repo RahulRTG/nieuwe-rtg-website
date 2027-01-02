@@ -7,10 +7,8 @@
    waardelaag van het lid, de treasury en de pre-autorisatie van de zaak, de
    bestedingsgrenzen en het terugstorten.
 
-   WAAROM ZE HIER APART STAAN EN NIET BIJ DE REST. Deze eenentwintig lieten de
-   idemschuld groeien van 4479 naar 4500, en die ratel mag alleen krimpen. Ze
-   verklaren dus niet zomaar een gat: ze zijn stuk voor stuk nagelopen op wat de
-   handler werkelijk doet. Vijf ervan schrijven niets -- een POST die leest --
+   WAAROM ZE HIER APART STAAN EN NIET BIJ DE REST. Ze verklaren niet zomaar een
+   gat: ze zijn stuk voor stuk nagelopen op wat de handler werkelijk doet. Vijf ervan schrijven niets -- een POST die leest --
    en dat is een BESLUIT en geen gat; de rest zet een stand of legt een bedrag
    vast, en daar is een woordelijk gelijk verzoek binnen het venster een
    dubbeltik.
@@ -18,8 +16,7 @@
    VIER ERVAN DRAGEN AL EEN EIGEN `idem` IN HUN BODY (terug, budget, vastleg,
    vooraf). Dat is de echte bescherming van de geldlaag en die blijft de baas;
    deze verklaring zegt alleen wat de POORT ervan moet vinden als de client geen
-   sleutel meestuurt. Twee lagen die hetzelfde bedoelen is hier geen doublure
-   maar een vangnet: de client MAG de sleutel vergeten, de kassa niet.
+   sleutel meestuurt. Dat is geen doublure maar een vangnet: de client MAG de sleutel vergeten, de kassa niet.
 
    DE TOETSVRAAG DIE HIER ALLES BESLIST, en zij is drie keer met schade geleerd:
    krijgt een woordelijk gelijke HERHALING een ANDER antwoord dan de eerste keer?
@@ -131,6 +128,8 @@ const SLEUTELS = {
   'POST /api/geld/grens/weg': { nietIdempotent: true,
     waarom: 'een tweede poging hoort de 409 van de bedenktijd te krijgen en niet de 200 van de eerste; anders is de bedenktijd met een dubbeltik weg' },
 
+  'POST /api/pay/geldcode': { nietIdempotent: true,
+    waarom: 'de code is zelf de sleutel: een herhaling vindt niets meer, of haalt op wat er sindsdien is teruggekomen' },
   'POST /api/pay/rekening': { nietIdempotent: true,
     waarom: 'een herhaalde rekeningwijziging start de wachttijd opnieuw; samenvouwen zou terugzetten naar een oud IBAN de wachttijd laten omzeilen' },
   /* Dezelfde handler (kern/pay/zaakrekening.js) achter de deur van de zaak, dus

@@ -48,7 +48,7 @@ module.exports = (cctx) => {
     const f = db.data.charterFotos[c.ref] || { voor: [], na: [] };
     if (status === 'lopend') {
       if (c.status !== 'aangevraagd') return res.status(409).json({ error: 'Deze charter is niet klaar om uit te varen.' });
-      if (!c.paid) return res.status(409).json({ error: 'Nog niet betaald.' });
+      if (!c.paid || c.refunded) return res.status(409).json({ error: 'Nog niet betaald.' });
       if (!f.voor.length) return res.status(409).json({ error: 'Eerst de staat vastleggen: minstens een voor-foto (gast of bemanning).' });
       const urenStart = Number(req.body.urenStart);
       if (!Number.isFinite(urenStart) || urenStart < 0) return res.status(400).json({ error: 'Vul de motorurenstand bij uitvaren in.' });

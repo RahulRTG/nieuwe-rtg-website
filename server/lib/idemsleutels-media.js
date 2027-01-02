@@ -18,6 +18,14 @@ const SLEUTELS = {
     waarom: 'de eerste aanroep verwijdert en een herhaling hoort de actuele ontbrekende stand te beoordelen in plaats van een oud succes af te spelen' },
   'POST /api/muziek/mooi': { nietIdempotent: true,
     waarom: 'de handler zet zelf de gewenste aan-uitstand; cachen maakt aan-uit-aan binnen vijf seconden onwaar doordat de derde handeling wordt overgeslagen' },
+  'POST /api/muziek/meld': { nietIdempotent: true,
+    waarom: 'de kern herkent een tweede tik op dezelfde open melding zelf; na het besluit van een medewerker is opnieuw melden een nieuwe handeling' },
+  'POST /api/muziek/uitgave/meld': { nietIdempotent: true,
+    waarom: 'de kern herkent een tweede tik op dezelfde open melding zelf; na het besluit van een medewerker is opnieuw melden een nieuwe handeling' },
+  'POST /api/genootschap/meld': { nietIdempotent: true,
+    waarom: 'de kern herkent een tweede tik op dezelfde open melding zelf; na het besluit van een medewerker is opnieuw melden een nieuwe handeling' },
+  'POST /api/rtf/genootschap/meld': { nietIdempotent: true,
+    waarom: 'dezelfde kern als /api/genootschap/meld: een tweede tik op een open melding herkent hij zelf, na het besluit is opnieuw melden een nieuwe handeling' },
   'POST /api/salon/media': { nietIdempotent: true,
     waarom: 'een upload draagt rauwe foto- of videobytes buiten de JSON-vingerafdruk en iedere bewuste opname moet als eigen mediabestand door de domeinkern worden beoordeeld' }
 };

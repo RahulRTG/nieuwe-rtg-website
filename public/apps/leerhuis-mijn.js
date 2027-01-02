@@ -99,7 +99,7 @@ window.RTGLeerhuisMijn = function (h) {
   }
   /* Een voorstel over de kennis: iedereen met een lopende relatie mag er een doen,
      zonder rol. Het kennisitem is een keuze, geen eis. */
-  function voorstel(keuze) {
+  function voorstel(keuze, lessen) {
     var f = maak('div', 'kaart');
     f.appendChild(maak('h3', null, 'Een voorstel doen'));
     f.appendChild(maak('p', 'meta', 'Klopt iets niet in wat hier geleerd wordt, of kan het beter? Een kenniseigenaar behandelt uw voorstel; u ziet hier hoe ver het is.'));
@@ -107,10 +107,23 @@ window.RTGLeerhuisMijn = function (h) {
     k.appendChild(maak('option', null, 'Geen bepaald kennisitem')).value = '';
     keuze.forEach(function (x) { k.appendChild(maak('option', null, x.titel)).value = x.id; });
     var p = veld('Wat gaat er mis'), v = veld('Wat u voorstelt'), r = veld('Waarom dat beter is');
+    /* Een gestopte poging als aanleiding. Het blijft een vermoeden tot een ander erover beslist. */
+    var l = null;
+    if ((lessen || []).length) {
+      l = maak('select', 'veld'); l.setAttribute('aria-label', 'Uit welke gestopte poging');
+      l.appendChild(maak('option', null, 'Niet uit een gestopte poging')).value = '';
+      lessen.forEach(function (x, n) { l.appendChild(maak('option', null, x.naam + ': ' + x.reden.slice(0, 80))).value = String(n); });
+      l.addEventListener('change', function () {
+        var x = lessen[Number(l.value)];
+        if (l.value && !p.value.trim()) p.value = x.reden + (x.oorzaak ? ' Vermoedelijke oorzaak: ' + x.oorzaak : '');
+      });
+      f.appendChild(l);
+    }
     [k, p, v, r].forEach(function (x) { f.appendChild(x); });
     f.appendChild(rij([knop('Voorstel indienen', false, function () {
       var invoer = { probleem: p.value.trim(), voorstel: v.value.trim(), reden: r.value.trim() };
       if (k.value) invoer.kennis = k.value;
+      if (l && l.value) invoer.les = { soort: lessen[Number(l.value)].soort, id: lessen[Number(l.value)].id };
       doe('voorstel:' + (k.value || '-') + ':' + p.value.trim().slice(0, 40), 'voorstelIndienen', invoer, 'Voorstel ingediend; een kenniseigenaar behandelt het.');
     })]));
     return f;

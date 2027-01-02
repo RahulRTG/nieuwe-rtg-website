@@ -277,7 +277,7 @@ test('een tegoed verloopt, en dan gaat het terug naar de koper en niet naar RTG'
       return { ok: true, boeking: { id: 'B' + (++teller) } };
     },
     zorgSaldo: async () => ({ ok: true, bijgeladen: 0 }),
-    seintje: () => {}, bestaatLid: async () => true,
+    seintje: () => {}, lidNaam: async naam => naam,
     /* Het grootboek als lijst: de escrowboeking gaat via
        betaalopdracht/terugboeking.js, en die kijkt daar eerst of dezelfde
        beweging er al staat (zie tegoedbon-credential.test.js voor de rest). */

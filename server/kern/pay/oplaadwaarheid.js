@@ -26,14 +26,30 @@
        bewijs weg; een boeking die GOOIT kan in het geheugen al gelopen zijn.
        Dan beslist het grootboek zelf: staat de regel er, dan blijft het bewijs
        staan, en anders moet de volgende ronde het gewoon opnieuw doen. De
-       sleutel zorgt dat dat nooit twee keer bijschrijft. */
+       sleutel zorgt dat dat nooit twee keer bijschrijft.
+
+   WISTE HET LID INTUSSEN ZIJN ACCOUNT (`context.lidWeg`, kern/vergeten/betaalsporen.js), dan is er
+   geen saldo meer om bij te schrijven. Het geld gaat dan terug naar de betaalmethode waar het vandaan
+   kwam. Stond het al op het saldo voor hij wegging, dan blijft het daar: de geldcode haalt het op. */
 'use strict';
 
-module.exports = function hangOplaadwaarheid({ betaalWaarheid, oplaadAfronden, staatInBoeken, nu }) {
+module.exports = function hangOplaadwaarheid({ betaalWaarheid, oplaadAfronden, staatInBoeken, alGeboekt, nu }) {
   if (!betaalWaarheid) return;
+  async function lidWeg(w) {
+    const al = await alGeboekt(w);
+    if (al && al.ok) return;
+    if (!al || al.onbekend !== true) throw new Error('Niet zeker of deze oplading al was bijgeschreven; er gaat nog niets terug.');
+    const id = w.id;
+    try { await betaalWaarheid.terugbetalen(id, { centen: w.centen, reden: 'RTG-account opgeheven', idem: 'lidweg-' + id }); }
+    catch (e) { if (!bijMens(betaalWaarheid.van(id))) throw e; } // de ronde probeert het opnieuw, met dezelfde sleutel
+    return { terug: true };
+  }
+  // op controle, of vastgelopen bij de bank: dan staat hij al op de lijst van de betaalkamer
+  const bijMens = r => !!r && (r.status === 'CONTROLE_NODIG' || (r.terugbetaalOpdrachten || []).some(o => o.escalatie));
   betaalWaarheid.registreerAfhandeling('pay-oplaad', async (w) => {
     if (w.geboekt) return;
     const c = w.context || {};
+    if (c.lidWeg) return lidWeg(w);
     w.geboekt = { at: nu() };
     // de sleutel volgt in oplaadAfronden uit w.id: `pay-oplaad:<sha256>`
     let r;

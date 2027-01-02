@@ -6,7 +6,7 @@
    NIETS aan de boekingsregels. */
 function maakOpladen(basis) {
   const { betaal, metIdem, boekAsync, rekLid, saldoVan, nu, d, save, vrijgavePoort,
-    motorklant, geldModus, keyVanCodenaam, plafondFout, betaalWaarheid, reserveerSleutel,
+    motorklant, geldModus, keyVanCodenaam, plafondFout, betaalWaarheid, reserveerSleutel, boekBekend,
     OPLAAD_MIN, MAX_CENTEN, AUTOLAAD_STAP } = basis;
   const { randomUUID } = require('crypto');
   const { eenTel } = require('../../db/terugdraaien');
@@ -103,7 +103,9 @@ function maakOpladen(basis) {
 
   // de enige bijschrijving van een bevestigde oplading, precies een keer: ./oplaadwaarheid.js
   const staatInBoeken = (ref) => (d().payBoekingen || []).some(b => b && b.soort === 'oplaad' && b.ref === ref);
-  require('./oplaadwaarheid')({ betaalWaarheid, oplaadAfronden, staatInBoeken, nu });
+  require('./oplaadwaarheid')({ betaalWaarheid, oplaadAfronden, staatInBoeken, nu,
+    alGeboekt: w => (staatInBoeken(w.id) ? { ok: true } : boekBekend({ van: 'extern:oplaad', naar: rekLid(w.context.codenaam), centen: w.centen,
+      soort: 'oplaad', ref: w.id, economischeSleutel: maakSleutel('pay-oplaad', [w.id]) })) });
 
   /* De kostprijslaag hangt hier LAAT aan: kern/kosten wordt na kern/pay gebouwd,
      en pay hoeft niets van de kosten te weten om te bestaan (zelfde draadje als
@@ -122,13 +124,15 @@ function maakOpladen(basis) {
 
   const { zorgSaldo, dekVooraf, alBijgeladen, koppelBank } = require("./autoladen")({ saldoVan, rekLid, plafondFout, OPLAAD_MIN, MAX_CENTEN, AUTOLAAD_STAP, laadOp, gestart, geldModus });
 
-  async function bestaatLid(codenaam) {
-    try { return !!(await keyVanCodenaam(codenaam)); } catch (e) { return false; }
+  /* De gids let niet op hoofdletters, een rekening wel. Wie boekt op wat er is GETYPT, zet geld
+     op een rekening van niemand. Daarom komt hier de naam uit de gids terug, of null. */
+  async function lidNaam(getypt) {
+    try { const t = await keyVanCodenaam(getypt); return t ? t.codename || getypt : null; } catch (e) { return null; }
   }
 
   // eerst boeken, bij een tekort bijladen en met dezelfde sleutel opnieuw: ./dekking.js
   const betaalMetDekking = require('./dekking')({ boekAsync, zorgSaldo, dekVooraf, alBijgeladen, reserveerSleutel });
-  return { laadOp, oplaadAfronden, koppelBank, koppelKosten, reconcileVanMotor, zorgSaldo, betaalMetDekking, bestaatLid };
+  return { laadOp, oplaadAfronden, koppelBank, koppelKosten, reconcileVanMotor, zorgSaldo, betaalMetDekking, lidNaam };
 }
 
 module.exports = { maakOpladen };

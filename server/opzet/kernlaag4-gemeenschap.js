@@ -13,12 +13,16 @@
 module.exports = (kern, hulp) => {
   const { anthropic, db, keyVanCodenaam, liveCodename, notify, save } = hulp;
 
+  // melden wat een ander deelde: het prikbord hieronder, en de muziek in ./kernlaag6.js
+  kern.inhoudMelding = require('../kern/inhoudmelding')({ db, save, crypto: hulp.crypto, schoon: hulp.schoon,
+    codenaamVan: kern.codenaamVan, sseToOffice: hulp.sseToOffice });
+
   /* Genootschap (kern/genootschap/): besloten groepen van leden, met een prikbord
      en bijeenkomsten. Bewust een EIGEN app en geen verbouwing van Cercle (het
      register van je societeiten) of Rendez-vous (de datingdienst van de Lifestyle
      Pass); zie de kop van kern/genootschap/index.js voor waarom. */
   kern.genootschap = require('../kern/genootschap')({ db, save, codenaamVan: kern.codenaamVan,
-    keyVanCodenaam, liveCodename, notify, zijnVrienden: kern.sociaalRelaties.zijnVrienden,
+    keyVanCodenaam, liveCodename, notify, melding: kern.inhoudMelding, zijnVrienden: kern.sociaalRelaties.zijnVrienden,
     toelating: require('../kern/genootschap/drager-regels').maakToelating(kern.volwassen) });
   /* De drager (B1, GEMEENSCHAP-FASE0.md par. 4.1): een organisatie draagt een
      genootschap, als verwijzing en nooit als ledenbezit. Of een stichting erkend
@@ -31,7 +35,7 @@ module.exports = (kern, hulp) => {
   kern.genootschapBeheer = require('../kern/genootschap/beheer')({ save, codenaamVan: kern.codenaamVan,
     keyVanCodenaam, genootschap: kern.genootschap, notify });
   kern.prikbord = require('../kern/genootschap/prikbord')({ db, save, codenaamVan: kern.codenaamVan,
-    liveCodename, notify, genootschap: kern.genootschap });
+    liveCodename, notify, genootschap: kern.genootschap, melding: kern.inhoudMelding });
   kern.bijeenkomst = require('../kern/genootschap/bijeenkomst')({ db, save, codenaamVan: kern.codenaamVan,
     notify, genootschap: kern.genootschap });
   // de AI-laag krijgt een bevroren leesweergave, nooit de modules met hun schrijffuncties

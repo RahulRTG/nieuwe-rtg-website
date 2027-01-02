@@ -53,4 +53,11 @@ async function eens(w, naam, maak) {
 /* De dag over n dagen, als jjjj-mm-dd. */
 const dag = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
-module.exports = { keten, eens, moet, dag, Ketenbreuk };
+/* Het diepste object met deze tekst in een van zijn eigen velden. */
+function metTekst(x, tekst) {
+  if (!x || typeof x !== 'object') return null;
+  for (const v of Object.values(x)) { const raak = metTekst(v, tekst); if (raak) return raak; }
+  return x.id && Object.values(x).includes(tekst) ? x : null;
+}
+
+module.exports = { metTekst, keten, eens, moet, dag, Ketenbreuk };

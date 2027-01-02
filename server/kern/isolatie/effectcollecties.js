@@ -5,7 +5,7 @@
    grond) en een tabel VERMOEDENS per categorie. Samen dekten die 282 paden
    verklaard en 1794 vermoed; 2513 hadden niets. Doorgaan op die weg betekent
    4643 paden een voor een nakijken, en een register dat op die manier volloopt,
-   loopt vol met gissingen -- precies wat er in de kop van ./effecten.js staat.
+   loopt vol met gissingen (zie de kop van ./effecten.js).
 
    DE UITWEG IS EEN KLEINERE NOEMER. IDEMPROEF.json heeft per route GEMETEN welke
    COLLECTIES er bewogen. Dat zijn er 236 in totaal, en dat is wel een lijst die
@@ -48,6 +48,7 @@ const PER_COLLECTIE = Object.freeze({
   payBoekingen:     ['GELD_BEWEGEN', 'de grootboekregels van RTG Pay'],
   payTegoed:        ['GELD_BEWEGEN', 'oude bonnen'],
   payTegoedBon:     ['GELD_BEWEGEN', 'besteedbaar tegoed'],
+  payGeldcode:      ['GELD_BEWEGEN', 'saldo van een gewist account'],
   payVerzoeken:     ['GELD_BEWEGEN', 'een betaalverzoek dat een ander bereikt'],
   payTreasury:      ['GELD_BEWEGEN', 'de treasury van een ondernemer'],
   payCodes:         ['GELD_BEWEGEN', 'oud'],

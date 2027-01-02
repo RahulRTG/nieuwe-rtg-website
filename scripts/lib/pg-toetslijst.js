@@ -124,7 +124,8 @@ const TOETSEN = Object.freeze([
   'test/weigering-blijft.pg.test.js',
   'test/demo-naar-productie.pg.test.js',
   'test/servertoetsen-op-postgres.pg.test.js',
-  'test/opslag-buiten-verzoek.pg.test.js'
+  'test/opslag-buiten-verzoek.pg.test.js',
+  'test/geldcode.pg.test.js'
 ]);
 
 /* WIE NAAST EEN ANDER MAG DRAAIEN. Elk bestand heeft een eigen database, maar de servers delen
@@ -184,7 +185,8 @@ const ZONDER_REDIS = Object.freeze([
   'test/abonnementen-keten.pg.test.js',
   'test/maandgift.pg.test.js',
   'test/marketing-verse-opslag.pg.test.js',
-  'test/opslag-buiten-verzoek.pg.test.js'
+  'test/opslag-buiten-verzoek.pg.test.js',
+  'test/geldcode.pg.test.js'
 ]);
 
 /* De eigen database van een bestand. Twee bestanden met dezelfde naam zouden elkaars database

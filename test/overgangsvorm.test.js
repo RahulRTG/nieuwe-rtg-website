@@ -91,7 +91,7 @@ test('7. queryveiligheid: geen verborgen buurt is af te leiden, ook niet voor wi
 test('8. elke overgang met een drager draagt alle veertien dimensies, en elke zonder drager een reden', () => {
   for (const o of u.overgangen) assert.deepEqual(Object.keys(o.dimensies).sort(), M.DIMS.slice().sort(), o.id);
   for (const z of u.zonderDrager) assert.ok(z.reden && z.reden.length > 40, z.id);
-  assert.deepEqual(u.zonderDrager.map(z => z.id).sort(), ['les-voorstel', 'upstream']);
+  assert.deepEqual(u.zonderDrager.map(z => z.id).sort(), []);
 });
 
 test('9. elke wet en elk besluit heeft een stand uit de gesloten lijst, en een reden', () => {

@@ -125,6 +125,10 @@ test('een app-rit is vooraf betaald: de kosten blijven bij de vervoerder en de r
   const ja = await f.ok('/api/annuleer', { soort: 'ride', ref: appLaat.ref, centen: 500 }, lid.token);
   assert.equal(await saldo(), voor + appLaat.quote * 100 - 500); assert.equal(ja.terugbetaald, appLaat.quote - 5);
   assert.equal((await f.post('/api/annuleer', { soort: 'ride', ref: appLaat.ref, centen: 500 }, lid.token)).status, 409);
+  const weer = await f.post('/api/ride/pay', { ref: appLaat.ref }, lid.token);
+  assert.equal(weer.status, 409); assert.match(weer.body.error, /geannuleerd/, 'een teruggestorte rit is niet "Al betaald."');
+  const regel = (await f.ok('/api/office/timeline', { q: appLaat.ref }, f.een)).items[0];
+  assert.deepEqual([regel.paid, regel.teruggestort], [true, true], 'de betaling blijft staan, met de teruggave ernaast');
   assert.equal((await zaakPost(/U houdt €\s5,00/)).length, 1);
   const lijst = (await f.ok('/api/supplier/mob/ritkosten', {}, taxi)).ingehouden;
   assert.deepEqual(lijst.map(x => [x.ref, x.centen]), [[appLaat.ref, 500]]);

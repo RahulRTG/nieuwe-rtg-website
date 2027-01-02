@@ -94,6 +94,8 @@ function bouwContext() {
   ctx.codekoppeling = { sleutelVan: () => null, sleutelBijDossier: () => null };
   ctx.casusBericht = { nieuweStand() {}, nieuweStap() {}, ingetrokken() {}, ronde: () => ({ gedaan: 0 }) };
   ctx.volgendePas = () => null;
+  // de les bij een gestopt project: index.js hangt deze module op, hier de echte
+  ctx.les = require(path.join(MAP, 'les'))(ctx);
   return ctx;
 }
 

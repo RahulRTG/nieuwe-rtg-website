@@ -99,7 +99,7 @@ function transactiePagina(f, posten, pagina, aantalPaginas) {
   const R = (x, y, text, size, font) => regels.push({ x, y, text, size, font });
   const soortLabel = f.documentSoort === 'creditnota' ? 'Creditnota' : ({ verkoop: 'Verkoopfactuur', dienst: 'Dienstfactuur', huur: 'Huurfactuur' }[f.soort] || 'Factuur');
   R(56, 64, RTG.naam.toUpperCase(), 18, 'F2');
-  const eigen = f.commissie ? require('./factuur/commissiekop')(f, RTG) : null;
+  const eigen = f.commissie || f.bankingos ? require('./factuur/commissiekop')(f, RTG) : null;
   R(56, 82, eigen ? eigen.titel : soortLabel + ' via RTG', 11, 'F1');
   if (eigen) regels.push(...eigen.regels);
   R(400, 64, 'Factuurnummer', 9, 'F1');

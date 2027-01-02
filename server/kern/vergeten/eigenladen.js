@@ -63,6 +63,7 @@ function domeinen({ db, save, crypto, schoon, sseToCustomer, sseToSupplier, noti
     connectionBlocks: verbinding, connectionProfileMedia: verbinding, connectionCommunication: verbinding,
     neigingen: require('../neiging/opslag')(k).vergeet,      // wat RTG over zijn smaak bijhield
     pulse: require('../pulse/vergeten')(k),                  // zijn berichten, die in ieders feed bleven
+    inhoudMeldingen: require('../inhoudmelding').vergeet(k), // wat van hem is weggehaald, en wie er meldde
     clips, clipsReacties: clips, clipsMeldingen: clips,
     theaterKanalen: theater, theaterVideos: theater, theaterReacties: theater, theaterMeldingen: theater,
     podiumKanalen: podium, podiumChat: podium, podiumMeldingen: podium,

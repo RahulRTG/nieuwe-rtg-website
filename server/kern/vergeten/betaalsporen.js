@@ -57,8 +57,9 @@ module.exports = ({ db }) => {
   /* DE BETAALWAARHEID (MONEY-012) houdt, net als paySaldi en payBoekingen, zijn CODENAAM: het
      is het bewijs dat er geld binnenkwam, met dezelfde bewaarplicht. De SLEUTEL gaat eruit: uit
      de eigenaar, de context en de herhalingssleutel daarin. Een betaling die nog openstond
-     wikkelt dan niet meer af en gaat naar een mens. */
-  function wisWaarheid(key, sleutel) {
+     wikkelt dan niet meer af en gaat naar een mens. Behalve een OPLADING: die hangt aan de codenaam
+     en krijgt `lidWeg`, zodat het geld teruggaat naar de betaalmethode (../pay/oplaadwaarheid.js). */
+  function wisWaarheid(key, sleutel, codenaam) {
     const bw = tak('betaalWaarheid');
     if (!bw || typeof bw !== 'object') return;
     for (const r of Object.values(bw)) {
@@ -68,6 +69,10 @@ module.exports = ({ db }) => {
       if (eigen) r.actor = soort + ':vergeten';
       if (c && (eigen || c.key === key)) { delete c.key; delete c.userId; }
       if (c && sleutel.noemt(c.idem)) delete c.idem;
+      if (codenaam && r.soort === 'pay-oplaad' && c && c.codenaam === codenaam) {
+        delete c.userId;
+        if (!r.afgehandeldAt) c.lidWeg = true;
+      }
     }
   }
 
@@ -76,6 +81,6 @@ module.exports = ({ db }) => {
     wisRing(sleutel, heelnaam(codenaam));
     wisOpladingen(codenaam);
     wisPlannen(codenaam, sleutel);
-    wisWaarheid(key, sleutel);
+    wisWaarheid(key, sleutel, codenaam);
   };
 };

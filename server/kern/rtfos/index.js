@@ -17,6 +17,7 @@ module.exports = (state) => {
   ctx.codekoppeling = require('../codekoppel')({ db, save });
   const steden = require('./steden')(ctx);
   const partners = require('./partners')(ctx);
+  ctx.les = require('./les')(ctx);
   const projecten = require('./projecten')(ctx);
   ctx.leeftijdVanLid = state.leeftijdVanLid; ctx.leeftijdGezienVanLid = state.leeftijdGezienVanLid; ctx.gezinVoorJongere = state.gezinVoorJongere;
   ctx.leeftijd = require('./vrijwilligerleeftijd')(ctx); // vanaf wanneer, en wat dan
@@ -117,7 +118,7 @@ module.exports = (state) => {
     subsidies, voorraad, ruil, gift, giftIncasso, winkel, activiteiten, berichten,
     netwerk, inkoop, uitwisseling, campagnes, koppeling,
     bestuur, beleid, jaarverslag, risico, herkomst, meldcode, beschermzaak, opvang,
-    vrijwilligerportaal, deelnemerportaal, publiek,
+    vrijwilligerportaal, deelnemerportaal, publiek, lessenVanStad: ctx.les.vanStad,
     ...require('./vergeet')({ gift, ruil, winkel, aanmelding: vrijwilligerportaal.aanmelding }), hulpvraagRonde: () => ctx.casusBericht.ronde(),
     veld, donateur, codeRoteren: require('./coderoteer')(ctx, { partners, gemeente, ondernemers }),
     VLAGGEN: ctx.VLAGGEN, ROLLEN: ctx.ROLLEN

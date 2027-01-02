@@ -593,6 +593,8 @@ function wachtOpSchoneBoom() {
   const { zetActoren } = require('./lib/idemactoren');
   const actoren = await zetActoren({ post: postT, tokens, klant: proeflid.klaar, ander: proefander.klaar, werker: proefwerker.klaar, burger: proefburger.klaar });
   wereld.staf = actoren.staf;
+  // gewone leesroutes: voor ketens waarvan het antwoord alleen "ok" is (idemwereld-lus-huis.js)
+  wereld.kijk = (pad, tok) => fetch(basis + pad, { headers: { Authorization: 'Bearer ' + tok } }).then(r => r.json());
   console.log('  mensen van de lussen                 : ' + actoren.namen.join(', '));
   for (const g of actoren.gemist) console.log('      NIET -- ' + g);
   await zetKlaar('rtfos', './lib/wereld-rtfos', 'zetRtfosKlaar', { post, tokens });

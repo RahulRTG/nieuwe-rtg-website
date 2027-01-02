@@ -159,7 +159,7 @@ test('2. Wilma laat haar gegevens verwijderen; daarna gaat het bij de zaken gewo
   // een vraag waar nog geen agent langs kwam: van de andere onthoudt de balie dat er al een voorstel was
   wilma.sporen.mall.laatste = (await lukt('/api/mall/aanvraag', { wat: 'Een tafel met plek voor mijn BLINDENSTOKPROEF', verdieping: 'eten', plek: 'Ibiza' }, wilma.token)).aanvraag;
   wilma.sporen.woorden.push('BLINDENSTOKPROEF');
-  await lukt('/api/privacy/delete', {}, wilma.token);
+  await lukt('/api/privacy/delete', { geldGezien: true }, wilma.token);
   assert.ok([401, 403].includes((await api('/api/state', {}, wilma.token)).status), 'haar sessie is voorbij');
   await stopNet(child);
   ({ child, base: BASE } = await startServer({ env: ENV }));

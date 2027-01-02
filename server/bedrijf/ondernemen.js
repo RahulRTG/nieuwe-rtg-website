@@ -16,7 +16,8 @@ const VELDEN = [
 module.exports = sctx => {
   const { app, db, crypto, werkPoort, nu, gezondheidVan, productieIdentiteit } = sctx;
   const betalen = sctx.praktijkBetalen;
-  const geld = require('./ondernemen-geld')({ regelStand: (...a) => sctx.regelStand(...a), betalen });
+  const geld = require('./ondernemen-geld')({ regelStand: (...a) => sctx.regelStand(...a),
+    bankUitkomst: id => sctx.kern?.werkBankUitkomst?.(id), betalen });
   const stuur = (res, r) => { res.set('Cache-Control', 'no-store'); res.status(r.status || 200).json(r); };
   function poort(req, res, financieel = false) {
     const g = werkPoort(req, res); if (!g) return null;

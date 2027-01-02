@@ -14,11 +14,12 @@ const { stappen } = require('./startpakket');
 const werk = require('./werk');
 const autoriteit = require('./werk-autoriteit');
 
-module.exports = (stand, klok) => {
+module.exports = (stand, klok, lessenBij) => {
   const t = () => klok();
   return {
     mijn: (org, p) => {
-      const m = zicht.mijn(stand(org), p, t());
+      const st = stand(org), m = zicht.mijn(st, p, t());
+      if (m.VOORSTEL_KEUZE && lessenBij) m.LESSEN = lessenBij(st);
       if ((m.PAD || []).some(x => /^bouw-/.test(x.curriculum))) m.BOUWTRAJECT = require('./bouwtraject').beschrijving(m.PAD.map(x => x.curriculum));
       return m;
     },

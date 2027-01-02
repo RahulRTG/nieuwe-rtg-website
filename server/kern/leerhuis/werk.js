@@ -60,7 +60,7 @@ function kennisWerk(st, door) {
   const voorstellen = Object.values(st.voorstellen).filter(v => !['REJECTED', 'MEASURED'].includes(v.stand)).map(v => {
     const k = v.kennis && st.kennis[v.kennis];
     return { id: v.id, kennis: v.kennis, kennisTitel: titel(v.kennis), probleem: v.probleem, huidigeRegel: v.huidigeRegel || null,
-      voorstel: v.voorstel, reden: v.reden, stand: v.stand, sinds: v.at, eigen: v.indiener === door, naar: MACHINES.voorstel.naar[v.stand] || [],
+      voorstel: v.voorstel, reden: v.reden, les: v.les || null, stand: v.stand, sinds: v.at, eigen: v.indiener === door, naar: MACHINES.voorstel.naar[v.stand] || [],
       versieGeschreven: !!(k && Object.values(k.versies).some(x => x.voorstel === v.id)),
       conceptLoopt: !!(k && Object.values(k.versies).some(x => x.stand === 'DRAFT' || x.stand === 'REVIEW')) };
   });

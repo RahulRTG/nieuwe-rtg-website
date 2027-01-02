@@ -5,6 +5,7 @@ const STAPPEN = ['budget', 'wijziging-voorstel', 'wijziging-akkoord', 'wijziging
 module.exports = sctx => {
   const { rid, nu, log } = sctx;
   const geld = require('./ondernemen-geld')({ regelStand: (...a) => sctx.regelStand(...a),
+    bankUitkomst: id => sctx.kern?.werkBankUitkomst?.(id),
     betalen: { beeld: () => ({ beschikbaar: false, stand: null }) } });
   function pasAan(w, actor, p, x, b) {
     const reden = V.tekst(b.toelichting, 500);

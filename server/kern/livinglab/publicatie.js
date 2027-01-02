@@ -158,5 +158,5 @@ module.exports = (ctx) => {
       let: rijen.length ? null : 'Dit lab heeft nog geen onderzoek openbaar gemaakt. Publiceren is een besluit van een mens en gebeurt niet vanzelf.' };
   }
 
-  return { publiceer, trekIn, kaart, lijst };
+  return { publiceer, trekIn, kaart, lijst, gestopteLessen: require('./gestoptelessen')(S) };
 };

@@ -127,7 +127,7 @@
 
     <div class="kaart">
       <div class="rij">
-        <input class="veld pay-breed" id="gIn" placeholder="Kreeg je een tegoedcode?" maxlength="60" autocomplete="off" aria-label="Tegoedcode om te verzilveren">
+        <input class="veld pay-breed" id="gIn" placeholder="Heb je een tegoedcode of geldcode?" maxlength="60" autocomplete="off" aria-label="Tegoedcode of geldcode om te verzilveren">
         <button class="knop" id="gVerzilver">Verzilver</button>
       </div>
     </div>
@@ -430,7 +430,9 @@ async function verversTegoed(){
 async function verzilverCode(wat, knop){
   if (knop) knop.disabled = true;
   try {
-    const r = await api('/api/pay/tegoed/verzilver', Object.assign({ idem: idem() }, wat));
+    // RG- is de geldcode van een gewist account; die haalt het oude saldo op
+    const r = /^\s*rg/i.test(wat.code || '') ? await api('/api/pay/geldcode', { code: wat.code })
+      : await api('/api/pay/tegoed/verzilver', Object.assign({ idem: idem() }, wat));
     meld(euro(r.centen) + ' eur staat op je saldo.');
     $('#gIn').value = '';
     ververs(); verversTegoed();

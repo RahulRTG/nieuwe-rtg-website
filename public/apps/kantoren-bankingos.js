@@ -19,7 +19,7 @@
       '<p>' + esc(stand) + '</p>' +
       (s.nettoOngeverifieerdCenten ? '<p>Nog niet goedgekeurd, dus geen omzet: ' + esc(euro(s.nettoOngeverifieerdCenten)) + ' nettobesparing.</p>' : '') +
       (o.geschillen ? '<p>Betwist: ' + esc(euro(s.betwistCenten)) + '. Dat deel is niet te factureren.</p>' : '') +
-      (s.facturen.length ? '<p>' + s.facturen.map(function (f) { return esc(f.nummer) + ' ' + esc(euro(f.exclCenten)); }).join(' · ') + ' (zonder btw)</p>' : '') +
+      (s.facturen.length ? '<p>' + s.facturen.map(function (f) { return esc(f.nummer) + ' ' + esc(euro(f.exclCenten)) + ' <button class="knop stil" type="button" data-bo-pdf="' + esc(f.id) + '" data-bo-van="' + esc(o.id) + '" aria-label="Download ' + esc(f.nummer) + '">Download</button>'; }).join(' · ') + ' (zonder btw)</p>' : '') +
       (o.getekend && v ? '<button class="knop" type="button" data-bo-reken="' + esc(o.id) + '">' + (v > 0 ? 'Factureer ' + esc(euro(v)) : 'Crediteer ' + esc(euro(-v))) + ' zonder btw</button>' : '') + '</div>';
   }
   function formulier() {
@@ -32,9 +32,9 @@
       TEKST.map(function (x) { return veld(x[0], x[1]); }).join('') + KOPER.map(function (x) { return veld('koper.' + x[0], x[1], 'maxlength="120"'); }).join('') +
       '<button class="knop" type="submit">Aanbieden</button></form><p class="stil">Er is geen veld voor een licentie, startbedrag of minimum. Die bestaan niet.</p></details>';
   }
-  function laad(api, meld) {
+  function laad(api, meld, bewaar) {
     var vak = document.getElementById('bankingosKamer'); if (!vak) return Promise.resolve();
-    var opnieuw = function () { return laad(api, meld); };
+    var opnieuw = function () { return laad(api, meld, bewaar); };
     return api('bankingos').then(function (r) {
       vak.innerHTML = (r.overeenkomsten.length ? r.overeenkomsten.map(kaart).join('') : '<p class="stil">Nog geen instelling aangesloten.</p>') + formulier();
       vak.querySelectorAll('[data-bo-reken]').forEach(function (b) {
@@ -43,6 +43,13 @@
           api('bankingos/afrekenen', { werkruimte: o.werkruimte, id: o.id, gezienCenten: o.stand.verschilCenten }).then(function (u) {
             meld(u.geboekt ? (u.soort === 'factuur' ? 'Factuur ' : 'Creditnota ') + u.nummer + ' staat vast.' : u.let); return opnieuw();
           }).catch(function (e) { b.disabled = false; meld(e.message); });
+        });
+      });
+      vak.querySelectorAll('[data-bo-pdf]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var o = r.overeenkomsten.find(function (x) { return x.id === b.dataset.boVan; }); b.disabled = true;
+          bewaar('bankingos/factuur', { werkruimte: o.werkruimte, id: o.id, factuurId: b.dataset.boPdf }, b.getAttribute('aria-label').replace('Download ', '') + '.pdf')
+            .catch(function (e) { meld(e.message); }).then(function () { b.disabled = false; });
         });
       });
       vak.querySelector('[data-bo-voorstel]').addEventListener('submit', function (ev) {

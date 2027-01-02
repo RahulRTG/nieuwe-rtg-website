@@ -70,18 +70,17 @@ app.post('/api/office/timeline', officeAuth, (req, res) => {
       /* `paid` alleen kan het niet meer zeggen: sinds de tegenboeking blijft hij
          staan bij een terugstorting. Zonder `teruggestort` kan het scherm de
          waarheid niet tonen, hoe het ook leest -- dit is een gat in de
-         PROJECTIE en niet in het scherm. Rides en boekingen wissen `paid` nog
-         wel; die dragen hem daarom niet. */
+         PROJECTIE en niet in het scherm. */
       status: o.status, paid: !!o.paid, teruggestort: !!o.refunded,
       bedrag: o.total || 0, sub: o.items.reduce((n, i) => n + i.qty, 0) + ' item(s)' }))
     .concat(db.data.rides
       .filter(r => r.status !== 'wacht-op-betaling' && past([r.supplierName, r.customerCodename, r.ref, r.from, r.to, r.status].join(' ')))
       .map(r => ({ soort: r.type === 'jet' ? 'jet' : 'taxi', at: r.at, ref: r.ref, supplierName: r.supplierName, customerCodename: r.customerCodename,
-        status: r.status, paid: !!r.paid, bedrag: r.quote || 0, sub: (r.from || '') + ' → ' + (r.to || '?'), when: r.plannedFor ? r.when : null })))
+        status: r.status, paid: !!r.paid, teruggestort: !!r.refunded, bedrag: r.quote || 0, sub: (r.from || '') + ' → ' + (r.to || '?'), when: r.plannedFor ? r.when : null })))
     .concat(db.data.boekingen
       .filter(b => b.status !== 'wacht-op-betaling' && past([b.supplierName, b.customerCodename, b.ref, (b.service && b.service.name) || b.kind || '', b.status].join(' ')))
       .map(b => ({ soort: 'dienst', at: b.at, ref: b.ref, supplierName: b.supplierName, customerCodename: b.customerCodename,
-        status: b.status, paid: !!b.paid, bedrag: b.price || 0, sub: (b.service && b.service.name) || b.kind || 'Boeking', when: b.wanneer || null })));
+        status: b.status, paid: !!b.paid, teruggestort: !!b.refunded, bedrag: b.price || 0, sub: (b.service && b.service.name) || b.kind || 'Boeking', when: b.wanneer || null })));
   alles.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const per = 25;
   const pages = Math.max(1, Math.ceil(alles.length / per));
@@ -104,11 +103,12 @@ app.post('/api/office/export.csv', kluisAuth, async (req, res) => {
     over: 'alle bestellingen, ritten en boekingen', waarom: 'boekhoudexport', bron: 'office/export.csv' });
   if (!spoor.ok) return res.status(spoor.status || 503).json({ error: spoor.error, spoor: spoor.reden });
   const esc = require('../../kern/factuur').csvCel; // csv-veilig + geen formule-injectie
+  const betaalstand = x => x.refunded ? 'teruggestort' : x.paid ? 'ja' : 'nee';
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="rtg-backoffice-' + require('../../kern/tijdzone').datumIn() + '.csv"');
   res.write('\uFEFF' + ['datum', 'soort', 'partner', 'gast', 'omschrijving', 'status', 'betaald', 'bedrag'].join(';') + '\n');
   const bestelling = o => res.write([String(o.at).slice(0, 16).replace('T', ' '), 'bestelling', o.supplierName, o.customerCodename,
-    (o.items || []).map(i => i.qty + 'x ' + i.name).join(', '), o.status, o.paid ? 'ja' : 'nee',
+    (o.items || []).map(i => i.qty + 'x ' + i.name).join(', '), o.status, betaalstand(o),
     (o.total || 0).toFixed(2).replace('.', ',')].map(esc).join(';') + '\n');
   /* De boekhouding blijft compleet: gearchiveerde tickets (oudste eerst) tellen
      mee. Gaat er een niet open, dan staat dat als regel in het bestand zelf. */
@@ -117,13 +117,13 @@ app.post('/api/office/export.csv', kluisAuth, async (req, res) => {
   for (const r of db.data.rides) {
     if (r.status === 'wacht-op-betaling') continue;
     res.write([String(r.at).slice(0, 16).replace('T', ' '), r.type === 'jet' ? 'jetrit' : 'taxirit', r.supplierName, r.customerCodename,
-      (r.from || '') + ' naar ' + (r.to || '?'), r.status, r.paid ? 'ja' : 'nee',
+      (r.from || '') + ' naar ' + (r.to || '?'), r.status, betaalstand(r),
       (r.quote || 0).toFixed(2).replace('.', ',')].map(esc).join(';') + '\n');
   }
   for (const b of db.data.boekingen) {
     if (b.status === 'wacht-op-betaling') continue;
     res.write([String(b.at).slice(0, 16).replace('T', ' '), 'boeking', b.supplierName, b.customerCodename,
-      b.service.name + (b.wanneer ? ' (' + b.wanneer + ')' : ''), b.status, b.paid ? 'ja' : 'nee',
+      b.service.name + (b.wanneer ? ' (' + b.wanneer + ')' : ''), b.status, betaalstand(b),
       (b.price || 0).toFixed(2).replace('.', ',')].map(esc).join(';') + '\n');
   }
   res.end();

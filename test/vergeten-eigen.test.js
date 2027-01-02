@@ -144,6 +144,11 @@ zet('pulse',
 zet('clips', [null, { id: 'c1', key: W }, { id: 'c2', key: B }], [null, { id: 'c2', key: B }]);
 zet('clipsReacties', { c1: [{ codenaam: NB }], c2: [null, { codenaam: NW, tekst: 'Leuk' }, { codenaam: NB }], stuk: null }, { c2: [null, { codenaam: WEG, tekst: 'Leuk' }, { codenaam: NB }], stuk: null });
 zet('clipsMeldingen', [null, { clipId: 'c1', van: NB }, { clipId: 'c2', van: NW }], [null, { clipId: 'c2', van: WEG }]);
+zet('inhoudMeldingen',
+  [null, { soort: 'nummer', doel: 'b3', van: B, dossier: { key: W, weg: { rij: { id: 'b3', key: W, ref: 'media/weggehaald.mp3' } } } }, { soort: 'nummer', doel: 'b2', van: W },
+    { soort: 'uitgave', doel: 'u2', van: C, dossier: { key: B, weg: { rij: { id: 'u2', key: B }, reacties: [null, { key: W, codenaam: NW, tekst: 'Mooi' }, { codenaam: NB, tekst: 'Dank' }] } } }],
+  [null, { soort: 'nummer', doel: 'b2', van: null },
+    { soort: 'uitgave', doel: 'u2', van: C, dossier: { key: B, weg: { rij: { id: 'u2', key: B }, reacties: [null, { codenaam: WEG, tekst: 'Mooi' }, { codenaam: NB, tekst: 'Dank' }] } } }]);
 zet('theaterKanalen', [null, { id: 'k1', key: W, naam: 'Haar kanaal' }, { id: 'k2', key: B, volgers: [W, C] }, { id: 'k3', key: W, zaakCode: 'ZAAK' }], [null, { id: 'k2', key: B, volgers: [C] }, { id: 'k3', key: null, zaakCode: 'ZAAK' }]);
 zet('theaterVideos', [null, { id: 'v1', kanaalId: 'k1', key: W, ext: 'webm' }, { id: 'v2', kanaalId: 'k2', key: B }, { id: 'v3', kanaalId: 'k3', key: W, titel: 'Zo sluit u af' }], [null, { id: 'v2', kanaalId: 'k2', key: B }, { id: 'v3', kanaalId: 'k3', key: WEG, titel: 'Zo sluit u af' }]);
 zet('theaterReacties', { v1: [{ codenaam: NB }], v2: [null, { codenaam: NW, tekst: 'Bravo' }], stuk: null }, { v2: [null, { codenaam: WEG, tekst: 'Bravo' }], stuk: null });
@@ -239,7 +244,7 @@ test('2. per domein: wat van haar is gaat weg, wat van een ander is blijft zonde
   assert.deepEqual([...eigen.EIGEN_LADEN].sort(), [...Object.keys(VOOR), ...EIGEN_TOETS].sort(), 'elk domein uit de tabel heeft hier een geval');
   const weg = wis();
   for (const tak of Object.keys(VOOR)) assert.deepEqual(db.data[tak], NA[tak], tak);
-  assert.deepEqual([...weg].filter((r) => typeof r === 'string').sort(), ['media/lied.mp3', 'media/spraak.webm', 'media/van-haar.png'], 'haar foto, haar spraakbericht en haar nummer, en niet die van Bram');
+  assert.deepEqual([...weg].filter((r) => typeof r === 'string').sort(), ['media/lied.mp3', 'media/spraak.webm', 'media/van-haar.png', 'media/weggehaald.mp3'], 'haar foto, haar spraakbericht en haar nummers, en niet die van Bram');
   assert.deepEqual([...weg].filter((r) => typeof r !== 'string'), [{ soort: 'theater', wat: 'v1.webm' }], 'en het bestand van haar ene film');
 
   const na = kopie(db.data);

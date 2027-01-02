@@ -9,16 +9,14 @@ async function betaalRitVoor(session, body) {
   return metBetaalslot(session, async () => {
   let r = ritten().find(x => x.ref === body.ref && (x.customerKey || x.customerTier) === session.key);
   if (!r) return { status: 404, error: 'Rit niet gevonden.' };
-  if (r.paid) return { status: 409, error: 'Al betaald.' };
-  /* Dezelfde grendel als bij een bestelling, en om dezelfde reden: de annulering
-     zet `paid` juist weer op false (ervaring/leden/annuleren.js: paid=false,
-     refunded=true, status 'geweigerd'), zodat de poort hierboven wegvalt en een
-     al terugbetaalde rit opnieuw betaald kon worden -- punten er nog eens bij en
-     de vervoerder kreeg opnieuw "Nieuwe ritaanvraag (betaald)" voor een rit die
-     niet meer bestaat. De verloopgrens hieronder ving dat niet: die geldt alleen
-     bij 'wacht-op-betaling'. */
+  /* Dezelfde grendel als bij een bestelling (./betalen.js), en VOOR die op `paid`: een
+     terugbetaalde rit blijft betaald heten met `refunded` ernaast. Hij bestaat niet meer
+     en mag niet opnieuw betaald worden, en het lid hoort dat ook te lezen in plaats van
+     "Al betaald.". De verloopgrens hieronder ving dit nooit: die geldt alleen bij
+     'wacht-op-betaling'. */
   if (r.refunded || ['geweigerd', 'terugbetaald', 'geannuleerd'].includes(r.status))
     return { status: 409, error: 'Deze rit is geannuleerd (' + r.status + ') en kan niet opnieuw betaald worden.' };
+  if (r.paid) return { status: 409, error: 'Al betaald.' };
   // de verloopgrens geldt alleen voor vooraf betalen; achteraf mag later
   const vraag = { codenaam: ctx.liveCodename(session), supplierCode: r.supplierCode, idem: 'rit:' + r.ref, ref: r.ref };
   const ontvangst = ctx.pay.ontvangstZaak(vraag);

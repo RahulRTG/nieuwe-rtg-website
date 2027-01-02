@@ -21,7 +21,9 @@
     try { await API.call('/privacy/delete'); return true; }
     catch(e){
       if ((e.data || {}).code !== 'GELD_VAST') throw e;
-      if (!confirm(e.message + '\n\n' + T('app.priv.geldvast','Toch nu alles wissen?'))) return false;
-      await API.call('/privacy/delete', { geldGezien: true }); return true;
+      const vraag = e.message + '\n\n' + T('app.priv.geldvast','Toch nu alles wissen?'), code = e.data.geldcode;
+      // met een geldcode staat hij in een veld, zodat hij te kopiëren is
+      if (code ? prompt(vraag, code) === null : !confirm(vraag)) return false;
+      await API.call('/privacy/delete', { geldGezien: true, geldcode: code }); return true;
     }
   }

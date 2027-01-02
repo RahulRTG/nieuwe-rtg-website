@@ -38,7 +38,7 @@ function maakVakwerk({ db, save, anthropic, findSupplier, boekingenVanZaak, orde
       duurMin: (b.service && b.service.duurMin) || null,
       prijs: b.price || 0, wanneer: b.wanneer || null,
       datum: datumVan(b), tijd: tijdVan(b),
-      status: b.status, paid: !!b.paid,
+      status: b.status, paid: !!b.paid && !b.refunded,
       betaalMoment: b.betaalMoment || null,
       note: b.note || null
     };
@@ -70,7 +70,7 @@ function maakVakwerk({ db, save, anthropic, findSupplier, boekingenVanZaak, orde
     for (const b of echt) {
       const id = b.service && b.service.id; if (!id) continue;
       const p = perDienst[id] || (perDienst[id] = { boekingen: 0, omzet: 0 });
-      p.boekingen++; if (b.paid) p.omzet = rond(p.omzet + (b.price || 0));
+      p.boekingen++; if (b.paid && !b.refunded) p.omzet = rond(p.omzet + (b.price || 0));
     }
     const aanbod = (s.services || []).map(x => ({
       id: x.id, name: x.name, desc: x.desc || null, price: x.price || 0,
@@ -84,7 +84,7 @@ function maakVakwerk({ db, save, anthropic, findSupplier, boekingenVanZaak, orde
     const maand = vd.slice(0, 7);
     let omzetVandaag = 0, omzetWeek = 0, omzetMaand = 0, betaaldMaand = 0;
     for (const b of echt) {
-      if (!b.paid) continue;
+      if (!b.paid || b.refunded) continue;
       const dag = geldDag(b);
       if (dag === vd) omzetVandaag = rond(omzetVandaag + (b.price || 0));
       if (dag >= week) omzetWeek = rond(omzetWeek + (b.price || 0));

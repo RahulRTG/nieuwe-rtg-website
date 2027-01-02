@@ -59,7 +59,7 @@ test('tegoedbon: claim en escrowboeking zijn atomair over twee PostgreSQL-instan
           if (stuk.crash) { stuk.crash = false; throw new Error('proces viel weg na de commit'); }
           return r;
         },
-        zorgSaldo: async () => ({ ok: true }), seintje() {}, bestaatLid: async () => true,
+        zorgSaldo: async () => ({ ok: true }), seintje() {}, lidNaam: async naam => naam,
         MIN_CENTEN: 1, MAX_CENTEN: 500000
       }));
     };

@@ -520,7 +520,7 @@ test('er wordt NIET op naamgelijkheid vergeleken: een vooruitblik in getallen le
 });
 
 test('"geen contract" en "geen conflict" lijken niet op elkaar', () => {
-  const r = vg.vergelijk({ over: '/api/agenda/bewaar', effecten: ['GELD_BEWEGEN'] });
+  const r = vg.vergelijk({ over: '/api/bestaat/niet', effecten: ['GELD_BEWEGEN'] });
   assert.strictEqual(r.uitslag, 'ZONDER_CONTRACT');
   /* Expliciet false en niet undefined: een aanroeper die `if (blokkeert)` schrijft,
      hoort geen verschil te merken tussen "niets aan de hand" en "het veld bestaat niet". */

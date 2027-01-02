@@ -107,6 +107,11 @@ module.exports = (kern) => {
     try { uit(res, prikbord.reactieWeg(req.session, id(req), req.body.id, req.body.reactieId)); } catch (e) { fout(res, e); }
   });
 
+  app.post('/api/genootschap/meld', auth, (req, res) => {
+    if (geenGast(req, res)) return;
+    try { metStatus(res, prikbord.meld(req.session, id(req), req.body.id, req.body.reactieId, req.body.reden)); } catch (e) { fout(res, e); }
+  });
+
   app.post('/api/genootschap/stem', auth, (req, res) => {
     if (geenGast(req, res)) return;
     try { uit(res, prikbord.stem(req.session, id(req), req.body.id, req.body.keuze)); } catch (e) { fout(res, e); }

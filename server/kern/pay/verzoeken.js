@@ -7,20 +7,24 @@ const { maakSleutel } = require('../../db/economische-identiteit');
 
 module.exports = (ctx) => {
   const { crypto, save, schoon, nu, d, klompjes, klompjesKijk, grootboek, grootboekKijk, rekLid, saldoVan, walletRuimte,
-    id, metIdem, boekAsync, betaalMetDekking, seintje, bestaatLid, waarde,
+    id, metIdem, boekAsync, betaalMetDekking, seintje, lidNaam, waarde,
     MIN_CENTEN, MAX_CENTEN, walletMax, KASCODE_MS } = ctx;
+  // een verzoek draagt vrije tekst, dus een blokkade houdt het tegen
+  const blok = require('../sociaal/blokkade')(ctx);
 
   const stuurAfdruk = (van, aan, centen, soort) => 'stuur|' + van + '|' + schoon(aan, 40) + '|' + Math.round(Number(centen)) + '|' + (soort || 'p2p');
   async function stuur({ van, aanCodenaam, centen, oms, idem, soort }) {
-    const aan = schoon(aanCodenaam, 40);
-    if (!aan || aan === van) return { status: 400, error: 'Kies aan wie je het stuurt.' };
-    if (!(await bestaatLid(aan))) return { status: 404, error: 'Die codenaam kennen we niet.' };
+    const getypt = schoon(aanCodenaam, 40), aan = getypt && await lidNaam(getypt);
+    if (!getypt || getypt === van || aan === van) return { status: 400, error: 'Kies aan wie je het stuurt.' };
+    if (!aan) return { status: 404, error: 'Die codenaam kennen we niet.' };
     // oms blijft buiten de afdruk: vrije tekst mag geen 409 veroorzaken
-    const afdruk = stuurAfdruk(van, aan, centen, soort);
+    const afdruk = stuurAfdruk(van, getypt, centen, soort);
+    // podiumtekst schrijft RTG zelf; al het andere kan van de afzender komen
+    const tekst = soort === 'podium' ? oms : await blok.geldTekst(van, aan, oms);
     return metIdem(idem ? 'stuur:' + van + ':' + idem : null, afdruk, async () => {
       // eerst boeken, bij een tekort bijladen (./dekking.js)
       const { z, b } = await betaalMetDekking({ codenaam: van, centen, idem,
-        boeking: { van: rekLid(van), naar: rekLid(aan), centen, soort: soort || 'p2p', oms: oms || 'Zomaar' } });
+        boeking: { van: rekLid(van), naar: rekLid(aan), centen, soort: soort || 'p2p', oms: tekst || 'Zomaar' } });
       if (z.error) return z;
       if (b.error) return b;
       seintje(aan);
@@ -33,18 +37,22 @@ module.exports = (ctx) => {
     const s = 'stuur:' + van + ':' + idem, r = (d().payIdem || {})[s];
     return r && r.ok === true && (d().payIdemAfdruk || {})[s] === stuurAfdruk(van, aanCodenaam, centen, soort) ? { ...r, herhaald: true } : null;
   }
-  /* De huisrekening van RTG staat in ./huis.js -- een eigen onderwerp (geld dat
-     het stelsel verlaat of van buiten komt), en dit bestand liep over de 10 kB. */
+  // de huisrekening van RTG: geld dat het stelsel in of uit gaat
   const { huisIn, huisUit, ontvangstHuis } = require('./huis')({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje,
-    bestaatLid, d, MIN_CENTEN, MAX_CENTEN });
+    lidNaam, d, MIN_CENTEN, MAX_CENTEN });
 
   /* Een Klompje (goudklompje, het RTG-eigen betaalverzoek): vraag een bedrag aan een of meer vrienden. Met splitsMetMij
-     deelt het totaal door de hele groep inclusief jezelf (jouw deel heb je
-     immers al betaald aan de zaak); anders krijgt ieder het hele bedrag. */
+     deelt het totaal door de hele groep inclusief jezelf; anders krijgt ieder het hele bedrag. */
   async function verzoekMaak({ van, aan, totaalCenten, perCenten, oms, splitsMetMij, idem }) {
-    const namen = [...new Set((Array.isArray(aan) ? aan : [aan]).map(x => schoon(x, 40)).filter(x => x && x !== van))].slice(0, 10);
+    const getypt = [...new Set((Array.isArray(aan) ? aan : [aan]).map(x => schoon(x, 40)).filter(x => x && x !== van))].slice(0, 10);
+    const gevonden = new Set();
+    for (const n of getypt) {
+      const lid = await lidNaam(n);
+      if (!lid || await blok.tussenNamen(van, lid)) return { status: 404, error: 'Codenaam ' + n + ' kennen we niet.' };
+      if (lid !== van) gevonden.add(lid);
+    }
+    const namen = [...gevonden];
     if (!namen.length) return { status: 400, error: 'Kies minstens een vriend.' };
-    for (const n of namen) if (!(await bestaatLid(n))) return { status: 404, error: 'Codenaam ' + n + ' kennen we niet.' };
     let per = Math.round(Number(perCenten));
     if (!Number.isFinite(per) || per <= 0) {
       const totaal = Math.round(Number(totaalCenten));
@@ -52,9 +60,7 @@ module.exports = (ctx) => {
       per = Math.floor(totaal / (namen.length + (splitsMetMij ? 1 : 0)));
     }
     if (per < MIN_CENTEN || per > MAX_CENTEN) return { status: 400, error: 'Dat bedrag per persoon kan niet.' };
-    /* Twee klompjes van hetzelfde bedrag kunnen ALLEBEI door de vriend worden
-       betaald -- precies het geval dat in 4.55 aan de leverancierskant is
-       gerepareerd (supplier/betaalverzoek), en dit is de ledenkant ervan. De
+    /* Twee klompjes van hetzelfde bedrag kunnen ALLEBEI worden betaald (TAKEN.md 4.55). De
        afdruk draagt de ontvangers en het bedrag per persoon, niet de
        omschrijving (TAKEN.md 4.57). */
     return metIdem(idem ? 'klompjemaak:' + van + ':' + idem : null,

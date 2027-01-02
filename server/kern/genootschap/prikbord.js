@@ -12,7 +12,7 @@
 const { keur } = require('../veilig');
 const { volgendId } = require('../../lib/volgendid');
 
-module.exports = ({ db, save, codenaamVan, liveCodename, notify, genootschap }) => {
+module.exports = ({ db, save, codenaamVan, liveCodename, notify, genootschap, melding }) => {
   const TEKST_MAX = 800;
   const REACTIE_MAX = 300;
   const PER_GROEP = 300;           // begrensd venster per genootschap
@@ -178,10 +178,22 @@ module.exports = ({ db, save, codenaamVan, liveCodename, notify, genootschap }) 
     };
   }
 
+  /* Melden bij RTG. Alleen wat dit lid zelf kan zien: wie een blokkade heeft, kan hier niet
+     mee aftasten of een bericht bestaat. */
+  const meldBij = melding && require('./prikbord-melding')({ melding, kijk, bord, groepMet: genootschap.groepMet, codenaamVan });
+  function meld(sess, groepId, id, reactieId, reden) {
+    const p = poort(sess, groepId);
+    if (p.error) return p;
+    const b = kijk(groepId).find(x => String(x.id) === String(id));
+    const r = b && reactieId ? (b.reacties || []).find(x => String(x.id) === String(reactieId)) : null;
+    if (!b || !zietVan(sess, b.vanKey) || (reactieId && (!r || !zietVan(sess, r.vanKey)))) return { error: 'Dit bericht staat niet op het prikbord.' };
+    return meldBij(sess.key, p.gr.id, b.id, r && r.id, reden);
+  }
+
   // Ruwe tekst van het prikbord, voor de AI-samenvatting (kern/genootschap/ai.js).
   const regels = (groepId, hoeveel) => kijk(groepId).slice(0, hoeveel || 60)
     .map(b => codenaamVan(b.vanKey) + ': ' + b.tekst +
       ((b.reacties || []).length ? ' [' + b.reacties.length + ' reacties]' : ''));
 
-  return { plaats, weg, reageer, reactieWeg, stem, lees, publiek, regels, PAGINA };
+  return { plaats, weg, reageer, reactieWeg, stem, meld, lees, publiek, regels, PAGINA };
 };

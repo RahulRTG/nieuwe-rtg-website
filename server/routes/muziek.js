@@ -50,6 +50,11 @@ module.exports = (kern) => {
       if (geenGast(req, res)) return;
       stuur(res, bestanden.mooi(k(req), req.body && req.body.id, req.body && req.body.aan));
     });
+    app.post('/api/muziek/meld', auth, (req, res) => {
+      if (geenGast(req, res)) return;
+      const b = req.body || {};
+      stuur(res, bestanden.meld(k(req), String(b.id || ''), b.reden));
+    });
     app.get('/api/muziek/luister/:ticket', async (req, res) => {
       try {
         const item = await bestanden.luister(req.params.ticket);

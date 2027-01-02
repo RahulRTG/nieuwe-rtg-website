@@ -38,7 +38,7 @@ app.post('/api/supplier/huur/status', supplierAuth, async (req, res) => {
     const antwoord = { status(n) { this.code = n; return this; }, json(b) { return { ...b, status: this.code }; } };
   if (status === 'lopend') {
     if (h.status !== 'aangevraagd') return antwoord.status(409).json({ error: 'Deze huur is niet klaar voor uitgifte.' });
-    if (!h.paid) return antwoord.status(409).json({ error: 'Nog niet betaald.' });
+    if (!h.paid || h.refunded) return antwoord.status(409).json({ error: 'Nog niet betaald.' });
     if (!f.voor.length) return antwoord.status(409).json({ error: 'Eerst de staat vastleggen: minstens een voor-foto (klant of balie).' });
     // km-stand en tankniveau bij uitgifte vastleggen (het startpunt, onbetwistbaar)
     const kmStart = Number(req.body.kmStart);

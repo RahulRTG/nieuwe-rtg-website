@@ -82,27 +82,29 @@ test('een terugbetaling van voor deze regel wordt geteld en niet aangeraakt', as
 test('een rit en een boeking krijgen er ook een', async () => {
   const { w, v, credits } = await opzet({ factuur: false });
   await w.boekFactuur('R1'); await w.boekFactuur('B1');
-  w.db.data.rides = [{ ref: 'R1', supplierCode: 'Z', paid: false, ...terugVelden(OP) }];
-  w.db.data.boekingen = [{ ref: 'B1', supplierCode: 'Z', paid: false, ...terugVelden(OP) }];
+  w.db.data.rides = [{ ref: 'R1', supplierCode: 'Z', paid: true, ...terugVelden(OP) }];
+  w.db.data.boekingen = [{ ref: 'B1', supplierCode: 'Z', paid: true, ...terugVelden(OP) }];
   assert.equal((await v.crediteerTerugbetaald()).creditnotas, 2);
   assert.equal(credits().length, 2);
 });
 
 test('een geannuleerde rit of boeking blijft in de oude maand staan en gaat er later af', () => {
-  const oud = { supplierCode: 'Z', paid: false, status: 'geweigerd', paidAt: '2026-10-05T12:00:00Z', refunded: true, refundedAt: OP };
+ for (const paid of [true, false]) { // false: rijen van voor 1 januari 2027
+  const oud = { supplierCode: 'Z', paid, status: 'geweigerd', paidAt: '2026-10-05T12:00:00Z', refunded: true, refundedAt: OP };
   const maand = (bron, m) => [...omzetposten({ code: 'Z' }, bron, at => String(at).startsWith(m))].map(p => p.bedrag);
   for (const bron of [{ ritten: [{ ...oud, quote: 80 }] }, { boekingen: [{ ...oud, price: 80 }] }])
     assert.deepEqual([maand(bron, '2026-10'), maand(bron, '2026-11')], [[80], [-80]]);
   const zonderDatum = { ...oud, refundedAt: undefined };
   for (const bron of [{ ritten: [{ ...zonderDatum, quote: 80 }] }, { boekingen: [{ ...zonderDatum, price: 80 }] },
-    { ritten: [{ ...oud, refunded: false, refundedAt: undefined, quote: 80 }] }])
+    ...(paid ? [] : [{ ritten: [{ ...oud, refunded: false, refundedAt: undefined, quote: 80 }] }])])
     assert.deepEqual(maand(bron, '2026'), []);
+ }
 });
 
 /* Te laat geannuleerd: de vervoerder houdt de afgesproken kosten (kern/ervaring/leden/ritkosten.js). */
 test('een rit met ingehouden kosten: dat deel blijft op de factuur en in de omzet, tot hij ook dat teruggeeft', async () => {
   const { w, v, credits } = await opzet({ factuur: false });
-  const r = { ref: 'R1', supplierCode: 'Z', customerKey: 'k', quote: 40, paid: false, paidAt: '2026-10-31T12:00:00.000Z',
+  const r = { ref: 'R1', supplierCode: 'Z', customerKey: 'k', quote: 40, paid: true, paidAt: '2026-10-31T12:00:00.000Z',
     ...terugVelden(OP), payTerugCenten: 3500, ritKosten: { soort: 'annuleren', centen: 500, at: OP, stand: 'betaald' } };
   w.db.data.rides = [r];
   await w.facturatie.boek({ soort: 'dienst', verkoperCode: 'Z', verkoperNaam: 'Zaak', koper: { codenaam: 'ALFA', naam: 'ALFA' },
@@ -143,7 +145,7 @@ test('prijsverschil, ingehouden kosten en herhaling: samen nooit meer credit dan
   assert.equal(nogTerugCenten(r), 3700, 'drie euro is al terug');
   const geboekt = [], pay = { terugZaak: async x => { geboekt.push(x.centen); return { ok: true, terugCenten: x.centen }; } };
   assert.ok(!(await bonTerug(pay, r, 'Rit, min de afgesproken kosten', 500)).error);
-  Object.assign(r, { paid: false }, terugVelden(OP), { ritKosten: { soort: 'annuleren', centen: 500, at: OP, stand: 'betaald' } });
+  Object.assign(r, terugVelden(OP), { ritKosten: { soort: 'annuleren', centen: 500, at: OP, stand: 'betaald' } });
   const ronde = async () => { await v.crediteerPrijsverschil(); await v.crediteerTerugbetaald(); };
   const samen = () => Math.round(credits().reduce((n, c) => n - c.totaal * 100, 0));
   await ronde(); await ronde();

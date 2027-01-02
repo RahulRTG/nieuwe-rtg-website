@@ -35,9 +35,8 @@ function activiteiten({ kern, regel, bron }, key, uit, stil) {
      Alleen wat betaald of bevestigd is: een boeking in 'wacht-op-betaling'
      vervalt na een half uur vanzelf (lidacties.js geeft er 410 op) en zou hier
      eeuwig als spook blijven staan. De statusfilter staat NAAST paid en dat is
-     verdedigingsdiepte, geen dubbeling: de lid-annulering zet paid op false
-     (dus die dekt paid al), maar een annuleringsweg die paid laat staan --
-     een zaak die afzegt zonder terug te betalen -- mag hier nooit als reis
+     nodig: een terugbetaling laat paid staan en zet refunded ernaast, en ook
+     een zaak die afzegt zonder terug te betalen mag hier nooit als reis
      verschijnen. De mutatie die de statusfilter weghaalde sloeg af op de
      bestaande toetsen, precies omdat de demoroutes altijd terugbetalen; dat
      is opgeschreven in plaats van de filter geschrapt (LAT-regel 2). De BESTEMMING komt uit de zaak zelf --

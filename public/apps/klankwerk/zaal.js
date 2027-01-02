@@ -136,8 +136,17 @@
       });
     rij.appendChild(mooi);
     rij.appendChild(knop('Reacties · ' + u.reacties, null, function () { reacties(k, u); }));
+    if (!u.vanMij) rij.appendChild(knop('Meld', null, function () { meldBij(u.id, null, u.naam); }));
     k.appendChild(rij);
     return k;
+  }
+
+  // Melden gaat naar een medewerker; de maker ziet niet wie het deed.
+  function meldBij(id, reactie, wat) {
+    var reden = prompt('Wat is er mis met ' + wat + '? Een medewerker van RTG kijkt ernaar. Wie meldt, blijft geheim voor de maker.');
+    if (!reden) return;
+    api('uitgave/meld', { id: id, reactie: reactie || undefined, reden: reden })
+      .then(function () { zeg('Gemeld bij RTG. U hoort wat eruit komt.'); }).catch(function (e) { zeg(e.message); });
   }
 
   /* Luisteren = de getallen ophalen en ze op dit toestel laten klinken. Er komt
@@ -169,6 +178,7 @@
         var e = el('div', 'reactie');
         e.appendChild(el('div', 'wie', r.codenaam));
         e.appendChild(document.createTextNode(r.tekst));
+        if (r.id && !r.vanMij) e.appendChild(knop('Meld', null, function () { meldBij(u.id, r.id, 'deze reactie'); }));
         doos.appendChild(e);
       });
       var schrijf = el('div', 'rij');

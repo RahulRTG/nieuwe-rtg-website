@@ -155,4 +155,10 @@ function main() {
   return 2;
 }
 
-Promise.resolve(main()).then((code) => { process.exitCode = code; });
+/* De code staat er meteen: wie hierop wacht, mag geen moment "gelukt" lezen. Alleen meekijk haalt
+   eerst iets op; tot dat klaar is, geldt het als niet gelukt. */
+const uitslag = main();
+if (uitslag && typeof uitslag.then === 'function') {
+  process.exitCode = 1;
+  uitslag.then((code) => { process.exitCode = code; });
+} else process.exitCode = uitslag;

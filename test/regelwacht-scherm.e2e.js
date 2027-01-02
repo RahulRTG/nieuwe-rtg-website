@@ -71,13 +71,17 @@ test('de Regelwacht laat zien wat er veranderde, en wat het verving',
       'en de oude waarde ernaast -- dat is waar de jaargangen voor zijn: ' + tekst.slice(0, 200));
     assert.match(tekst, /goedgekeurd/, 'wat het kantoor doorvoert, heeft een mens gezien');
 
-    /* De impact-knop hoort alleen bij de tariefwijziging te staan, en niet bij
-       de minimumloon-wijziging: daar valt geen factuur door van behandeling te
-       veranderen. */
-    const knoppen = await page.$$('[data-raak]');
-    assert.equal(knoppen.length, 1, 'precies een impact-knop, bij de tariefwijziging');
+    /* De impact-knop hoort bij ELKE tariefwijziging en bij niets anders: door een ander
+       minimumloon verandert geen factuur van behandeling. Er staan er twee: de onze, en het
+       logiestarief dat RTG zelf meelevert (kern/fiscaal/meegeleverd/nl-2026.json). */
+    const rijen = await page.$$eval('[data-rwj]', els => els.map(e => ({
+      tekst: e.innerText.replace(/\s+/g, ' '), knoppen: e.querySelectorAll('[data-raak]').length })));
+    for (const r of rijen) assert.equal(r.knoppen, /tarieven: /.test(r.tekst) ? 1 : 0, r.tekst);
+    assert.ok(rijen.some(r => /uurloonMin/.test(r.tekst)), 'de loonwijziging staat ertussen, zonder knop');
+    const onze = page.locator('[data-rwj]', { hasText: 'eten 11' }).locator('[data-raak]');
+    assert.equal(await onze.count(), 1, 'precies een impact-knop bij onze tariefwijziging');
 
-    await knoppen[0].click();
+    await onze.click();
     await page.waitForFunction(() => /vervangen percentage/.test(document.querySelector('#rwUit').textContent),
       null, { timeout: 15000 });
     const na = (await page.$eval('#rwUit', e => e.innerText)).replace(/\s+/g, ' ');

@@ -46,17 +46,7 @@ module.exports = (kern) => {
     const b = req.body || {};
     // Vrije fouttekst kan namen, tokens of invoer bevatten. Ook oude clients
     // gaan door deze gesloten projectie voordat logboek of teller iets krijgt.
-    const soorten = ['fout', 'belofte', 'leeg-scherm'];
-    const categorieen = ['Error', 'TypeError', 'ReferenceError', 'RangeError', 'SyntaxError',
-      'URIError', 'EvalError', 'AggregateError', 'leeg-scherm'];
-    const regel = Number(b.regel);
-    const gemeld = {
-      soort: soorten.includes(b.soort) ? b.soort : 'fout',
-      melding: categorieen.includes(b.melding) ? b.melding : 'Error',
-      bestand: locatie.bestand(b.bestand),
-      regel: Number.isSafeInteger(regel) && regel >= 0 ? regel : 0,
-      pad: locatie.scherm(b.pad)
-    };
+    const gemeld = locatie.projecteer(b);
     log.warn('clientfout', Object.assign({}, gemeld, { ingelogd: b.ingelogd === true }));
     // Dezelfde minimale projectie voedt de bestaande serviceteller.
     try { kern.hulpBrowserFout.meld(gemeld); }

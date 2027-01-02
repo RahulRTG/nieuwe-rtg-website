@@ -48,3 +48,36 @@ test('een ontbrekende bron blijft expliciet afwezig en een leesfout wordt niet g
     } })('concern', { bewaarLezing: true }), fout);
   });
 });
+
+test('een gedeelde verversing bindt alle opgegeven collectiebronnen', async () => {
+  const volgorde = [];
+  const ververs = verzoekbron({ store: 'postgres', db: { get data() { volgorde.push('basis'); return {}; } },
+    postgres: { async verversPostgres() { volgorde.push('ververs'); } },
+    context: { bewaarLezing(k) { volgorde.push(k); } } });
+  await ververs(['fluister', 'reserveringen', 'onboarding'], { bewaarLezing: true });
+  assert.deepEqual(volgorde, ['ververs', 'basis', 'fluister', 'reserveringen', 'onboarding']);
+});
+test('enkele collectie behoudt het bestaande contract; mislukte verversing bindt niets', async () => {
+  const gelezen = []; let storing = false;
+  const ververs = verzoekbron({ store: 'postgres', db: { data: {} },
+    postgres: { async verversPostgres() { if (storing) throw Error('offline'); } },
+    context: { bewaarLezing(k) { gelezen.push(k); } } });
+  await ververs('fluister', { bewaarLezing: true });
+  storing = true;
+  await assert.rejects(ververs(['reserveringen'], { bewaarLezing: true }), /offline/);
+  assert.deepEqual(gelezen, ['fluister']);
+});
+
+for (const bron of ['reserveringen', 'onboarding']) test('wijziging na broncontrole verhindert afgeleid geheugen: ' + bron, async () => {
+  // Echte verzoek-/commitlaag, met een nagespeelde databaseverbinding.
+  const { opslag, db } = require('./lib/verzoekopslag');
+  const o = opslag({ fluister: {}, reserveringen: { versie: 1 }, onboarding: { versie: 1 } });
+  const ververs = verzoekbron({ store: 'postgres', db, context, postgres: { verversPostgres: o.ververs } });
+  await assert.rejects(o.verzoek(async () => {
+    await ververs(['reserveringen', 'onboarding'], { bewaarLezing: true });
+    db.data.fluister.lid = { gesprek: ['PRIVE-ANTWOORD'] }; context.noteerSave();
+    o.ander(bron, v => { v.versie++; });
+  }), { code: 'PG_REQUEST_CONFLICT' });
+  assert.deepEqual(o.bewaard('fluister'), {});
+  assert.equal(o.bewaard(bron).versie, 2);
+});

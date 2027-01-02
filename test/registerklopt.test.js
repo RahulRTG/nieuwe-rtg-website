@@ -27,7 +27,7 @@ test('de afleiding vindt de toetsen die registers tegen een verse meting houden'
      zij zakten in CI terwijl `npm run check` lokaal groen stond. */
   for (const n of ['magnaatlab.test.js', 'capabilities.test.js', 'sprongindex.test.js', 'executionmap.test.js',
     'bewijsladder.test.js', 'handelingsklasse.test.js', 'routedekking.test.js', 'geldeenheid.test.js',
-    'experience-coverage.test.js']) {
+    'experience-coverage.test.js', 'widget-afbouw.test.js']) {
     assert.ok(namen.includes(n), n + ' zit niet in de afleiding, terwijl juist die toets deze poort opleverde');
   }
 });

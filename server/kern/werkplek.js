@@ -123,6 +123,29 @@ module.exports = ({ db, save, bewerkCollectie, crypto }) => {
     if (baas) return true;
     return !!key && toegangVan(code).some(t => t.key === key);
   }
+  // Bind aan dezelfde toekenning: intrekken en opnieuw geven heropent een
+  // wachtend verzoek niet. De eerste verse lezing is de verwerkingsgrens.
+  function bindToegang(code, key, baas) {
+    let begin, dicht = !kent(code) || !key || typeof db.verversVerzoekCollectie !== 'function';
+    return async () => {
+      if (dicht) return false;
+      try {
+        await db.verversVerzoekCollectie('werkplekToegang', { bewaarLezing: true });
+        const nu = require('../db/verzoekcontext').zonder(() => {
+          if (baas === true) return 'eigenaar';
+          const t = (eigen.kijk('werkplekToegang')[norm(code)] || []).find(t => t.key === key);
+          if (!t) return null;
+          if (t.toekenning !== undefined) return typeof t.toekenning === 'string' &&
+            /^[a-f0-9]{32}$/.test(t.toekenning) ? t.toekenning : null;
+          // Oude rijen blijven bruikbaar. Elke nieuwe toekenning heeft een ID.
+          return Number.isSafeInteger(t.at) && t.at > 0 ? 'oud:' + t.at : null;
+        });
+        if (begin === undefined) begin = nu;
+        dicht = dicht || !nu || nu !== begin;
+      } catch (_) { dicht = true; }
+      return !dicht;
+    };
+  }
   function mijnHuizen(key, baas) {
     return CODES.filter(code => magIn(code, key, baas));
   }
@@ -138,7 +161,7 @@ module.exports = ({ db, save, bewerkCollectie, crypto }) => {
     if (!k) return { status: 400, error: 'Wie krijgt de sleutel?' };
     const rij = toegangVan(code);
     if (rij.some(t => t.key === k)) return { ok: true, ...toegangLijst(code) };
-    rij.push({ key: k, naam: String(naam || '').replace(/[<>]/g, '').trim().slice(0, 60) || null, at: nu() });
+    rij.push({ key: k, toekenning: crypto.randomBytes(16).toString('hex'), naam: String(naam || '').replace(/[<>]/g, '').trim().slice(0, 60) || null, at: nu() });
     save();
     return toegangLijst(code);
   }
@@ -154,5 +177,5 @@ module.exports = ({ db, save, bewerkCollectie, crypto }) => {
   }
 
   return { werkplek: { bedrijven, overzicht, mensZet, mensWeg, taakMaak, taakMaakBedoeling, taakZet,
-    magIn, mijnHuizen, toegangLijst, toegangGeef, toegangWeg, kent, CODES } };
+    magIn, bindToegang, mijnHuizen, toegangLijst, toegangGeef, toegangWeg, kent, CODES } };
 };

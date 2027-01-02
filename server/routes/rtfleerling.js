@@ -18,31 +18,12 @@ module.exports = (kern) => {
     if (!rechten.leerling)
       return res.status(403).json({ error: 'Het leerpaspoort hoort bij een leerlingprofiel.' });
     req.rtfLeerling = { sleutel: sess.handle, sess, rechten };
-    // Dezelfde profieldeur blijft beslissen tijdens een wachtend AI-antwoord.
-    const code = req.body.code, token = req.body.token, eerder = req.aiAuthority;
-    const grens = (s, r) => s && r && r.leeftijdBevestigd && r.leerling
-      ? JSON.stringify([s.handle, s.p?.id, s.p?.rol, s.p?.geboren, s.authenticatie, r.leeftijd]) : null;
-    const begin = grens(sess, rechten); let dicht = !begin;
-    const authority = (foundation) => {
-      try {
-        const g = foundation?.gezinnen?.[String(code || '').toUpperCase()];
-        const bron = foundation === undefined ? undefined : { gezinnen: g ? { [g.code]: JSON.parse(JSON.stringify(g)) } : {} };
-        const nu = rtf.verifieerProfiel(code, token, bron);
-        dicht = dicht || req.aiAuthority !== authority || req.body.code !== code || req.body.token !== token ||
-          grens(nu, nu && rtf.leerlingPassen(nu, foundation)) !== begin ||
-          (eerder !== undefined && (typeof eerder !== 'function' || eerder() !== true));
-      } catch (_) { dicht = true; }
-      return !dicht;
-    };
-    const ververs = rtf.verversFoundation, vorigeVervers = eerder?.ververs;
-    authority.ververs = async () => {
-      if (!authority() || typeof ververs !== 'function' || rtf.verversFoundation !== ververs) return false;
-      if (eerder?.ververs !== vorigeVervers) return false;
-      if (vorigeVervers !== undefined && (typeof vorigeVervers !== 'function' || await vorigeVervers() !== true)) return false;
-      if (await ververs(authority) !== true) return false;
-      return rtf.verversFoundation === ververs && eerder?.ververs === vorigeVervers && authority();
-    };
-    req.aiAuthority = authority;
+    // Leerlingrechten blijven domeineigen; actuele profielbinding is gedeeld.
+    require('../foundation/profiel-authority')({ req, rtf, sess, grens: (s, foundation) => {
+      const r = s && rtf.leerlingPassen(s, foundation);
+      return s && r && r.leeftijdBevestigd && r.leerling
+        ? JSON.stringify([s.handle, s.p?.id, s.p?.rol, s.p?.geboren, s.authenticatie, r.leeftijd]) : null;
+    } });
     next();
   }
   const veilig = (res, werk) => Promise.resolve().then(werk).then(r => stuur(res, r))

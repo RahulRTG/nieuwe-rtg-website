@@ -46,6 +46,11 @@ module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, an
   const wieBen = () => 'Rahul'; // het ene AI-hart: iedereen praat met Rahul
   const eigen = require('./eigencollectie')({ db, domein: 'kern/fluister', bezit: { fluister: 'kaart' } });
   const lijsten = () => { eigen.bak('fluister'); };
+  const geheugenBron = key => require('./fluister/gesprekscontext').bindGedeeld({
+    lees: () => eigen.kijk('fluister')[key],
+    ververs: typeof db.verversVerzoekCollectie === 'function'
+      ? () => db.verversVerzoekCollectie('fluister', { bewaarLezing: true }) : undefined
+  });
   const kijk = key => {
     const p = eigen.kijk('fluister')[key] || { weetjes: [], focus: {} };
     return Object.assign({}, p, { gesprek: Array.isArray(p.gesprek) ? p.gesprek : [] });
@@ -60,57 +65,8 @@ module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, an
 
   const { fluisterFocus, wisFocus, topFocus } = require('./fluister/focus')({ van, save, schoon });
 
-  function fluisterOnthoud(key, tekstIn) {
-    // alleen een echte tekst kan een weetje worden; een array/object laat
-    // schoon() zelf vallen (dus geen "1,2,3" uit een gecoerced array)
-    const rauw = typeof tekstIn === 'string' ? tekstIn.replace(/^onthoud\s+(dat\s+|alsjeblieft\s+)?/i, '') : tekstIn;
-    const tekst = schoon(rauw, 200);
-    if (!tekst) return { status: 400, error: 'Vertel me wat ik moet onthouden.' };
-    const p = van(key);
-    if (!p.weetjes.some(w => w.tekst.toLowerCase() === tekst.toLowerCase())) {
-      p.weetjes.push({ tekst, at: nu() });
-      p.weetjes = p.weetjes.slice(-30);
-      save();
-    }
-    return { ok: true, weetjes: p.weetjes };
-  }
-  function fluisterVergeet(key, wat, wisVersie) {
-    // lezen zonder scheppen: van() schept, dus de nummercontrole gaat ervoor
-    const i = parseInt(wat, 10);
-    if (wat !== 'alles') {
-      const bestaand = eigen.kijk('fluister')[key];
-      const n = bestaand && Array.isArray(bestaand.weetjes) ? bestaand.weetjes.length : 0;
-      if (!(i >= 0) || i >= n) return { status: 404, error: 'Dat weetje ken ik niet.' };
-      if (typeof wisVersie !== 'string' || wisVersie !== require('./fluister/wisversie')(key, bestaand.weetjes))
-        return { status: 409, error: 'Deze lijst is gewijzigd of verouderd. Open het geheugen opnieuw en kies het weetje dat u wilt wissen.' };
-    }
-    // Een gekoppelde melder moet zijn eigen afgeleide records kunnen wissen.
-    // Eerst controleren: een ontbrekende of onleesbare deur wist geen geheugen.
-    if (notify) {
-      if (typeof notify.wisFluister !== 'function')
-        return { status: 503, error: 'Geheugen en meldingen kunnen nu niet samen worden gewist.' };
-      const uit = notify.wisFluister(key);
-      if (!uit || uit.ok !== true) return uit?.error ? uit : { status: 503, error: 'De meldingen zijn niet bevestigd gewist.' };
-    }
-    const p = van(key);
-    if (wat === 'alles') {
-      p.weetjes = [];
-      wisFocus(p);
-      p.wacht = null;
-      p.wachtGeg = null;
-      p.concepten = [];
-      p.spar = [];
-    }
-    else p.weetjes = p.weetjes.filter((_, n) => n !== i);
-    // Antwoorden kunnen het gewiste weetje herhalen; geen trefwoordfilter.
-    p.gesprek = [];
-    // De dedupesleutels bevatten volledige afgeleide herinneringsteksten.
-    // Zonder bronverwijzing kan ook een los weetje daarin achterblijven.
-    p.geseind = {};
-    p.wisOntvangst = require('node:crypto').randomUUID();
-    save();
-    return { ok: true, weetjes: p.weetjes, wisOntvangst: p.wisOntvangst };
-  }
+  const { fluisterOnthoud, fluisterVergeet } = require('./fluister/geheugen')({
+    eigen, van, save, schoon, notify, wisFocus, nu });
 
   const { MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, datumInZin } = require('./fluister/datumtaal');
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
@@ -120,6 +76,8 @@ module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, an
   const ctx = { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, pay, acties,
     nu, wieBen, lijsten, van, kijk, topFocus, MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, eur, datumInZin };
   const { teSnel, maakSeintjesIndex, bronnenVoor, fluisterSeintjes, fluisterPush, fluisterPushAlle, fluisterProfiel, standVan } = require('./fluister/seintjes')(ctx);
+  const contextBron = require('./fluister/contextbron')({ db, bronnenVoor });
+  const modelContextBron = key => require('./fluister/gesprekscontext').bindGedeeld(contextBron(key));
 
   /* Sparren (kern/fluister/sparren.js): Rahul denkt mee om het idee beter te
      maken (niet om zijn gelijk te halen), en komt op een geparkeerde gedachte
@@ -152,7 +110,7 @@ module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, an
   const { voerUit, fluisterZeg } = require('./fluister/acties')({
     db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
     assetGebruik, zorgVoor, zorgMee, pay, acties, nu, wieBen, lijsten, van, kijk,
-    fluisterOnthoud, fluisterVergeet: vergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
+    geheugenBron, modelContextBron, fluisterOnthoud, fluisterVergeet: vergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
     rahulExtra, voerReisUit, voerKledingUit, sparHouding: sparren.sparHouding, sparParkeer: sparren.parkeer,
     zaakAntwoord, gegevensStart, gegevensZeg });
 

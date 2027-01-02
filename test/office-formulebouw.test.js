@@ -41,7 +41,8 @@ for (const stand of ['0', '1']) test('formulebouw bewaart rechten en roept nooit
   const doc = { id: 'd', soort: 'blad', inhoud: { cellen: { A1: '10' } }, beheer: { classificatie: 'strikt' } };
   const kern = require('../server/kern/office/delen')({ save: () => opgeslagen++, schoon: String,
     anthropic: { messages: { create: () => { modellen++; throw Error('Geen model'); } } } },
-  { docMet: id => id === 'd' ? doc : null, magSchrijven: (d, key) => key === 'schrijver' });
+  { docMet: id => id === 'd' ? doc : null, magSchrijven: (d, key) => key === 'schrijver',
+    verversDocument: async (id, controle) => controle(id === doc.id ? structuredClone(doc) : null) });
   const voor = JSON.stringify(doc);
   try {
     for (const key of ['vreemde', 'lezer']) assert.equal((await kern.officeAI(key, 'd', 'formule', 'som A1:A3')).status, 403);

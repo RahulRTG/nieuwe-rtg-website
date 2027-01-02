@@ -97,3 +97,46 @@ test('7. de eigenaar trekt de sleutel weer in', async () => {
   const start = await api('/api/account/start', { rol: 'kantoor' }, lid);
   assert.equal((await api('/api/office/boardroom', {}, start.body.token)).status, 403, 'de deur is weer dicht');
 });
+
+function identiteitBron(kantoor = false) {
+  let geldig = true;
+  const req = { header: 'Bearer origineel', get() { return this.header; } };
+  const accounts = { getUserById: () => ({ id: 7 }), verifyToken: () => ({ id: 7 }), maakSessiereferentie: () => ({ accountId: 7 }),
+    controleerSessiereferentie: async () => geldig };
+  const sess = { role: 'office', sid: 'sessie-7', lidKey: 'user-7' };
+  const eigenaar = { isEigenaar: () => false };
+  const kern = require('../server/kern/kantoor/boardroom')({ db: { data: {} },
+    sessionFor: () => kantoor && geldig ? sess : null, accounts, eigenaar });
+  const bron = kern.boardroomWie.bindGezag(req);
+  assert.equal(bron.key, kern.boardroomWie(req));
+  assert.equal(bron.baas, kern.boardroomBaas(bron.key));
+  assert.equal(Object.getOwnPropertyDescriptor(kern.boardroomWie, 'bindGezag').writable, false);
+  return { req, accounts, sess, eigenaar, bron, authority: bron.authority, intrek: () => { geldig = false; } };
+}
+test('gebonden boardroom-identiteit herleest de bestaande accountsessie', async () => {
+  const x = identiteitBron(); assert.equal(await x.authority.ververs(), true);
+  x.intrek(); assert.equal(await x.authority.ververs(), false); assert.equal(x.authority(), false);
+});
+test('gebonden boardroom-identiteit weigert een vervangen bearer', async () => {
+  const x = identiteitBron(); x.req.header = 'Bearer ander'; assert.equal(x.authority(), false);
+  x.req.header = 'Bearer origineel'; assert.equal(await x.authority.ververs(), false);
+});
+test('gebonden boardroom-identiteit weigert een andere kantoorsessie', () => {
+  const x = identiteitBron(true); assert.equal(x.authority(), true);
+  x.sess.sid = 'ander'; assert.equal(x.authority(), false);
+});
+for (const bron of [undefined, async () => { throw new Error('niet bereikbaar'); }])
+  test('gebonden boardroom-identiteit weigert een ontbrekende of falende accountsessiebron', async () => {
+    const x = identiteitBron(); x.accounts.controleerSessiereferentie = bron;
+    assert.equal(await x.authority.ververs(), false);
+  });
+
+test('gebonden identiteit bewaart dezelfde sleutel en eigenaarsrol in één resultaat', () => {
+  const x = identiteitBron(); assert.equal(x.bron.key, 'user-7'); assert.equal(x.bron.baas, false);
+  assert.equal(Object.isFrozen(x.bron), true);
+});
+test('gebonden identiteit sluit bij gewijzigde eigenaarsrol', () => {
+  const x = identiteitBron(); assert.equal(x.authority(), true);
+  x.eigenaar.isEigenaar = () => true; assert.equal(x.authority(), false);
+  x.eigenaar.isEigenaar = () => false; assert.equal(x.authority(), false);
+});

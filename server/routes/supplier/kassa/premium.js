@@ -8,7 +8,7 @@
      retouren, kortingen en de derving van vandaag;
    - de kasopmaak: de lade tellen tegen het verwachte contant. */
 module.exports = (kern) => {
-  const { app, crypto, db, logActivity, pickupCode, save, schoon, sseToSupplier, supplierAuth } = kern;
+  const { app, crypto, db, logActivity, save, schoon, sseToSupplier, supplierAuth } = kern;
 
   const { productVeld } = require('../../../kern/fiscaal/productcat');
   const DERVING = { __proto__: null, verspil: 'verspilling', breuk: 'breuk', eigen: 'eigen gebruik', repro: 'repro/herdruk' };

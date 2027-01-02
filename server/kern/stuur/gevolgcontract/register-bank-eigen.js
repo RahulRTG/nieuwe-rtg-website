@@ -51,7 +51,7 @@ const HANDELINGEN = {
   'pas/limiet': { doet: ['SCHRIJVEN_EIGEN', 'CONFIGUREREN'], raakt: ['eigen pas'],
     streefstand: 'de pas heeft deze daglimiet; nul betekent geen daglimiet',
     gevolgen: [direct('bankPassen', 'de daglimiet van de pas wordt vervangen'),
-      volgt('afgeleid', 'de nieuwe limiet geldt vandaag al, en wat vandaag al is betaald telt mee',
+      volgt('afgeleid', 'de nieuwe limiet geldt vandaag al, en de uitgaven van vandaag tellen mee',
         'kern/bank/passen.js#betaal telt p.besteed van vandaag tegen de limiet van nu'),
       binnen, weigert('boven 50.000 euro wordt geweigerd en blijft de oude limiet staan', 'de grens staat voor het wegschrijven')] },
   'pas/sluit': { doet: EIGEN, raakt: ['eigen pas'],

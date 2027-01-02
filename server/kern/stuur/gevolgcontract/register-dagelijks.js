@@ -2,8 +2,8 @@
    zijn plek delen, een vergaderkamer, een tafel afzeggen en een betaalverzoek intrekken;
    en van de overheid de stembus die open of dicht gaat.
 
-   Steeds dezelfde vraag: wat merkt een ander ervan, en wat komt niet meer terug? Het lezen
-   van bezoekcijfers staat hier met opzet niet: dat is geen handeling. */
+   Steeds dezelfde vraag: wat merkt een ander ervan, en wat komt niet meer terug? Bezoekcijfers
+   lezen is geen handeling. */
 'use strict';
 
 const NOOIT = ['IDENTITEIT_WIJZIGEN', 'DERDENCODE_UITVOEREN', 'PLAFOND_WIJZIGEN', 'BULK_UITVOER', 'ONVERTROUWDE_BYTES'];

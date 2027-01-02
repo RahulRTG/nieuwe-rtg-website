@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-02T08:21:00.484Z",
-   "commit": "48ded6070",
+   "op": "2027-01-02T08:44:09.832Z",
+   "commit": "e3529586f",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2076,6 +2076,7 @@
      "server/kern/kassa/bonzinnen.js",
      "server/kern/kassa/herhaling.js",
      "server/kern/kassa/modi.js",
+     "server/kern/kassa/retourbon.js",
      "server/kern/ketenchat.js",
      "server/kern/keuken.js",
      "server/kern/keuken/advies.js",
@@ -5815,6 +5816,7 @@
      "server/routes/supplier/kassa/innen.js",
      "server/routes/supplier/kassa/modus.js",
      "server/routes/supplier/kassa/premium.js",
+     "server/routes/supplier/kassa/retour.js",
      "server/routes/supplier/kassa/tafelticket-afrekenen.js",
      "server/routes/supplier/kassa/verkoop.js",
      "server/routes/supplier/ketenchat.js",
@@ -7558,7 +7560,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "44e6fac502292106",
+  "ROUTEBRON.json": "5670ec3842897d45",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",
@@ -72426,7 +72428,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 108,
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -72439,7 +72441,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 28,
+    "regel": 23,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72465,7 +72467,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 141,
+    "regel": 102,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72478,7 +72480,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 85,
+    "regel": 46,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72490,8 +72492,8 @@
    "pad": "/api/supplier/kassa/retour",
    "rol": "supplier",
    "bronregistratie": {
-    "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 62,
+    "bestand": "server/routes/supplier/kassa/retour.js",
+    "regel": 28,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -72517,7 +72519,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/premium.js",
-    "regel": 96,
+    "regel": 57,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

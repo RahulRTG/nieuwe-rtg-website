@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4523 bestanden en 30314 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4525 bestanden en 30322 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4523 |
-| losse beweringen (`test(...)`) | 30314 |
+| toetsbestanden | 4525 |
+| losse beweringen (`test(...)`) | 30322 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 1021 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 4172 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 173 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 173 |
+| niets van beide | 175 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3732 bestanden, 28741 beweringen.
+3733 bestanden, 28748 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1492,6 +1492,7 @@ toets omvalt.
 | `kassa-modus.test.js` | 5 | gezakt op `liegpoort /api/` | De Kassa: een kassa-app voor elke zaak, met een omschakelbare modus per sector. De werkgever kiest de modus en beheert het eigen assortiment (met prijs per stuk of per kilo); afrekenen loopt door de bestaande... |
 | `kassa-premium.test.js` | 7 | gezakt op `liegpoort /api/` | De premium-laag van De Kassa, gewoon inbegrepen: derving (verspil, breuk, eigen gebruik, repro), retour als minbon, wachtbonnen (parkeren en terughalen), korting met reden op de bon, het dagrapport en de kasopmaak. |
 | `kassabon-betaalcode.test.js` | 39 | gezakt op `voorwaarde-omkeren#0` | AAN DE GEWONE KASSA KRIJGT ELKE BETALING MET EEN BETAALCODE PRECIES EEN BON (server/kern/kassa/betaalbon.js). Het geld beweegt met een eigen vastlegging, en de bon komt daarna met de rest van het verzoek. |
+| `kassaretour-credit.test.js` | 7 | -- | EEN RETOUR AAN DE KASSA, MET HET BONNUMMER ERBIJ: de bon bepaalt de prijs en de factuur krijgt een creditnota. Zonder die creditnota droeg de zaak btw af over geld dat terug was. |
 | `kern-afgeleid.test.js` | 4 | gezakt op `===->!==` | Tests voor de zuivere afgeleide berekeningen (server/kern/afgeleid.js). |
 | `kern-events.test.js` | 8 | geen bruikbare mutatie | Tests voor de event-/keukenlaag (server/kern/events.js). De functies dragen crypto + sectiesForOrder; we voeren echte stubs op. |
 | `kern-fiscaal.test.js` | 18 | gezakt op `voorwaarde-omkeren#0` | Tests voor de fiscale/financiele laag (server/kern/fiscaal.js). De rekenlaag draagt db + helpers; we voeren een minimale db-stub op. |
@@ -3772,7 +3773,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-791 bestanden, 1573 beweringen.
+792 bestanden, 1574 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4062,6 +4063,7 @@ toets omvalt.
 | `kassa-betaalcode-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE KASSA WEET NIET OF ER BETAALD IS, OP HET SCHERM (public/apps/kassa.html en public/apps/leverancier/leverancier-64.js). De klant betaalt met een betaalcode, de server verwerkt het, en het antwoord komt nooit aan. |
 | `kassa-btw-soort.e2e.js` | 1 | -- | DE SOORT VAN EEN EIGEN ARTIKEL OP HET KASSASCHERM (public/apps/kassa.html): kiezen, verkopen, en in de factuur, het dagrapport en de maandboekhouding hetzelfde btw-tarief terugzien. |
 | `kassa-ds.e2e.js` | 2 | gezakt op `expliciete bronmutatie` | De shell mag geen bon boeken: Edge opent uitsluitend de bestaande voorbereiding. |
+| `kassaretour.e2e.js` | 1 | -- | EEN RETOUR OP HET KASSASCHERM (public/apps/kassa.html): het bonnummer invullen, de echt betaalde prijs terugzien, en zonder bonnummer lezen dat de btw dan blijft staan. |
 | `kassawachtrij.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE KASSA ZONDER LIJN, in een echte browser. HORECA.md eist dat elke locatie blijft werken zonder internet. |
 | `klankwerk.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-test voor RTG Klankwerk. test/muziek.test.js bewijst de server-kant; deze bewijst dat het instrument werkt: een stuk openen, een stap aanzetten, een noot in de notenrol zetten, Rahul om een voorstel vragen en... |
 | `klimaatfonds-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | HET KLIMAATFONDS (/apps/foundation/klimaatfonds.html) IN EEN ECHTE BROWSER. Het Klimaatfonds is een VENSTER op het Living Lab en geen tweede lab: de bewonersdeuren van kern/livinglab (thema aandragen, stemmen,... |

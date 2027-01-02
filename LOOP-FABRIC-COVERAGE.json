@@ -9553,7 +9553,6 @@
       "server/routes/supplier/kassa.js",
       "server/routes/supplier/kassa/innen.js",
       "server/routes/supplier/kassa/modus.js",
-      "server/routes/supplier/kassa/premium.js",
       "server/routes/supplier/marketing-studio.js",
       "server/routes/supplier/marketing-teampost.js",
       "server/routes/supplier/marketing.js",
@@ -18232,7 +18231,7 @@
         "routeCount": 1140,
         "mutationRoutes": 1139,
         "declaredMutationSemantics": 550,
-        "sourceFileCount": 226,
+        "sourceFileCount": 227,
         "kernelDependencyCount": 335,
         "screenCount": 41,
         "sourceFiles": [
@@ -18253,7 +18252,7 @@
           "server/routes/home.js",
           "server/routes/inrichting.js"
         ],
-        "sourceFilesOmitted": 210,
+        "sourceFilesOmitted": 211,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",

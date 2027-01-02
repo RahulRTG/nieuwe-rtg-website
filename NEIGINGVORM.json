@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-02T08:21:12.779Z",
-    "commit": "48ded6070",
+    "op": "2027-01-02T08:44:21.929Z",
+    "commit": "e3529586f",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 7,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0"
   },
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3236,
+        "plekken": 3237,
         "domeinen": 460,
         "alsVeld": 361,
         "vrij": false,

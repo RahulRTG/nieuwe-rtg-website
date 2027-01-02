@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-02T08:21:00.484Z",
-  "commit": "48ded6070",
+  "op": "2027-01-02T08:44:09.832Z",
+  "commit": "e3529586f",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2074,6 +2074,7 @@
     "server/kern/kassa/bonzinnen.js",
     "server/kern/kassa/herhaling.js",
     "server/kern/kassa/modi.js",
+    "server/kern/kassa/retourbon.js",
     "server/kern/ketenchat.js",
     "server/kern/keuken.js",
     "server/kern/keuken/advies.js",
@@ -5813,6 +5814,7 @@
     "server/routes/supplier/kassa/innen.js",
     "server/routes/supplier/kassa/modus.js",
     "server/routes/supplier/kassa/premium.js",
+    "server/routes/supplier/kassa/retour.js",
     "server/routes/supplier/kassa/tafelticket-afrekenen.js",
     "server/routes/supplier/kassa/verkoop.js",
     "server/routes/supplier/ketenchat.js",
@@ -7571,9 +7573,9 @@
   "routerRoutesMetBestand": 6018,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
-  "gelijk": 4990,
-  "verschillend": 35,
-  "waarvanVerouderd": 34,
+  "gelijk": 4989,
+  "verschillend": 36,
+  "waarvanVerouderd": 35,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 1,
   "alleenRouter": 993,
@@ -7889,6 +7891,19 @@
    "gewijzigdNaStempel": {
     "server/routes/supplier/eten-instellingen.js": true,
     "server/routes/supplier/eten.js": true
+   },
+   "soort": "verouderd",
+   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+  },
+  {
+   "route": "POST /api/supplier/kassa/retour",
+   "volgensRouter": "server/routes/supplier/kassa/retour.js",
+   "volgensBron": "server/routes/supplier/kassa/premium.js",
+   "routerRegel": 28,
+   "samengesteldPad": false,
+   "gewijzigdNaStempel": {
+    "server/routes/supplier/kassa/retour.js": true,
+    "server/routes/supplier/kassa/premium.js": true
    },
    "soort": "verouderd",
    "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
@@ -43947,13 +43962,13 @@
   {
    "route": "POST /api/supplier/kassa/dagrapport",
    "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 108,
+   "regel": 69,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/kassa/derving",
    "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 28,
+   "regel": 23,
    "samengesteld": false
   },
   {
@@ -43965,19 +43980,19 @@
   {
    "route": "POST /api/supplier/kassa/kasopmaak",
    "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 141,
+   "regel": 102,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/kassa/parkeer",
    "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 85,
+   "regel": 46,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/kassa/retour",
-   "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 62,
+   "bestand": "server/routes/supplier/kassa/retour.js",
+   "regel": 28,
    "samengesteld": false
   },
   {
@@ -43989,7 +44004,7 @@
   {
    "route": "POST /api/supplier/kassa/wachtbon",
    "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 96,
+   "regel": 57,
    "samengesteld": false
   },
   {

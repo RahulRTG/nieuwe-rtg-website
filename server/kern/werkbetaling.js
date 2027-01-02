@@ -61,10 +61,10 @@ module.exports = ({ db, save, opdrachten, rekeningenVanLid }) => {
 
   /* Hoe liep een opdracht af die al bij een uitgave staat? Alleen dat, zonder bedrag of
      rekening: wie de uitgave mag lezen hoeft niet te weten van wie de rekening is. */
-  function uitkomstVan(opdrachtId) {
+  function bankUitkomstVan(opdrachtId) {
     const op = opdrachten && typeof opdrachten.vind === 'function' ? opdrachten.vind(opdrachtId) : null;
     return op && op.soort === 'sepa-uit' ? { mislukt: MISLUKT.includes(op.status), terug: op.status === 'TERUGGEBOEKT' } : null;
   }
 
-  return { werkBankpadStand: stand, werkBankpadZet: zet, werkBankBewijs: bewijs, werkBankUitkomst: uitkomstVan };
+  return { werkBankpadStand: stand, werkBankpadZet: zet, werkBankBewijs: bewijs, werkBankUitkomst: bankUitkomstVan };
 };

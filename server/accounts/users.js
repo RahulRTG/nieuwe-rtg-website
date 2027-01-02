@@ -58,13 +58,11 @@ function schrijfUser({ email, username, tier, realName, phone }, passwordHash) {
     new Date().toISOString()
   ];
   const kolommen = 'email_hash, username, password_hash, tier, codename, enc_name, enc_email, enc_phone, phone_hash, created_at';
-  // In Postgres-modus geven we een globaal uniek id mee (uit het gereserveerde
-  // blok), zodat twee instances nooit hetzelfde id uitdelen. Anders SQLite-autoincrement.
+  // Postgres: een id uit het gereserveerde blok, zodat twee instances nooit hetzelfde uitdelen.
   const id = mirror.nieuwId();
   let newId;
   // De codenaam is een adres voor uitnodigingen: toeval is geen uniciteit.
-  // Eén SQLite-schrijfzin controleert én reserveert de naam; een losse SELECT
-  // vooraf zou twee schrijvers dezelfde nog vrije naam kunnen laten kiezen.
+  // Eén schrijfzin controleert én reserveert; met een losse SELECT kiezen twee schrijvers dezelfde.
   for (let poging = 0; poging < 32 && newId == null; poging++) {
     vals[4] = kluis.makeCodename();
     if (codenaamBezet(vals[4])) continue;

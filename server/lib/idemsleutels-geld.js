@@ -7,10 +7,8 @@
    waardelaag van het lid, de treasury en de pre-autorisatie van de zaak, de
    bestedingsgrenzen en het terugstorten.
 
-   WAAROM ZE HIER APART STAAN EN NIET BIJ DE REST. Deze eenentwintig lieten de
-   idemschuld groeien van 4479 naar 4500, en die ratel mag alleen krimpen. Ze
-   verklaren dus niet zomaar een gat: ze zijn stuk voor stuk nagelopen op wat de
-   handler werkelijk doet. Vijf ervan schrijven niets -- een POST die leest --
+   WAAROM ZE HIER APART STAAN EN NIET BIJ DE REST. Ze verklaren niet zomaar een
+   gat: ze zijn stuk voor stuk nagelopen op wat de handler werkelijk doet. Vijf ervan schrijven niets -- een POST die leest --
    en dat is een BESLUIT en geen gat; de rest zet een stand of legt een bedrag
    vast, en daar is een woordelijk gelijk verzoek binnen het venster een
    dubbeltik.

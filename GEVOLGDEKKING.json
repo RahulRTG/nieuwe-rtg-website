@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-02T05:57:44.246Z",
-  "commit": "7233019bef",
-  "boomVuil": true,
-  "boomAnders": 1,
+  "op": "2027-01-02T08:12:57.335Z",
+  "commit": "f82339e98",
+  "boomVuil": false,
+  "boomAnders": 0,
   "instrument": "scripts/gevolgdekking.js",
   "node": "v24.24.0"
  },

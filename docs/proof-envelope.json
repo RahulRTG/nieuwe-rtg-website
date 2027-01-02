@@ -25,7 +25,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "3568759e4290a9970e64c43a4def64686f9f394b"
+    "sha": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
    }
   },
   {
@@ -741,6 +741,58 @@
     "mode": "100644",
     "type": "blob",
     "sha": "0a90b8701d9d72cf1c760e64b247f3f0d72da8e0"
+   }
+  },
+  {
+   "path": "public/apps/app-main.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "0a267d86282f35361180cc8ccfe4a8789ad9648d"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "98784e10ea8f2d357d844b43bbdf99796969079f"
+   }
+  },
+  {
+   "path": "public/apps/app-main/app-main-56c.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "33ebf196c961c0e04ab5c55618aeaf84c64dd547"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1a4af6cf7de2f00093583b4ff4826484195e567d"
+   }
+  },
+  {
+   "path": "public/apps/app-main/app-main-57.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a5de34a65d4f83ed5082a10ba63ea4d4c051d810"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "6052430577bef6caea947b7bcc86678d432618d8"
+   }
+  },
+  {
+   "path": "public/apps/app-main/app-main-58.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "af7ce4f123078f8b1504d1cb2f5dc720891ebf02"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d8aab7ec1ec0e6264437f70857d922fd74d745bc"
    }
   },
   {
@@ -3517,6 +3569,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "d26a2b4841b57b0bd1c1f4ab4f7b5673a9ea6e2e"
+   }
+  },
+  {
+   "path": "test/salon-reactie-lus.e2e.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2346e721eeb1c142abca0eb84c8a5d3f754b3759"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "c3403a0e06f41447591370254959430258700ed9"
    }
   },
   {
@@ -16267,7 +16332,7 @@
      "sources": [
       {
        "path": "AFBOUWPROGRAMMA.md",
-       "blob": "3568759e4290a9970e64c43a4def64686f9f394b"
+       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
       },
       {
        "path": "MODULAIR.md",
@@ -16315,7 +16380,7 @@
      "sources": [
       {
        "path": "AFBOUWPROGRAMMA.md",
-       "blob": "3568759e4290a9970e64c43a4def64686f9f394b"
+       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
       },
       {
        "path": "MODULAIR.md",
@@ -16363,7 +16428,7 @@
      "sources": [
       {
        "path": "AFBOUWPROGRAMMA.md",
-       "blob": "3568759e4290a9970e64c43a4def64686f9f394b"
+       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
       },
       {
        "path": "MODULAIR.md",
@@ -17709,6 +17774,214 @@
       {
        "path": "server/foundation/leeftijdsgroepen.js",
        "blob": "81d9c8daec869a68eaebb1aca3f0296097b60523"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "version": 1,
+   "taskId": "mega-862-salon-live-reactie",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
+   "scope": [
+    "public/apps/app-main/app-main-56c.js",
+    "public/apps/app-main/app-main-57.js",
+    "public/apps/app-main/app-main-58.js",
+    "public/apps/app-main.js",
+    "test/salon-reactie-lus.e2e.js",
+    "AFBOUWPROGRAMMA.md"
+   ],
+   "sources": [
+    {
+     "path": "public/apps/app-main/app-main-56c.js",
+     "blob": "33ebf196c961c0e04ab5c55618aeaf84c64dd547"
+    },
+    {
+     "path": "public/apps/app-main/app-main-57.js",
+     "blob": "a5de34a65d4f83ed5082a10ba63ea4d4c051d810"
+    },
+    {
+     "path": "public/apps/app-main/app-main-58.js",
+     "blob": "af7ce4f123078f8b1504d1cb2f5dc720891ebf02"
+    },
+    {
+     "path": "public/apps/app-main.js",
+     "blob": "0a267d86282f35361180cc8ccfe4a8789ad9648d"
+    },
+    {
+     "path": "test/salon-reactie-lus.e2e.js",
+     "blob": "2346e721eeb1c142abca0eb84c8a5d3f754b3759"
+    },
+    {
+     "path": "AFBOUWPROGRAMMA.md",
+     "blob": "38c7e164d8949aa1b40fef6fe52ffa005e3a0cd6"
+    }
+   ],
+   "assessments": {
+    "debtReduction": {
+     "decision": "planned",
+     "finding": "CI ziet geplaatste reactie in verborgen lijst; live hertekenen vervangt het reactieveld en sluit het paneel. Losse lokale ronde slaagt, daarom deterministische live-updateproef nodig.",
+     "rationale": "Een bevestigde reactie en een concept moeten zichtbaar blijven binnen dezelfde sessie tijdens live bijwerken, zonder overdracht naar een andere sessie.",
+     "validationPlan": "Echte browser/server met expliciete update tijdens open reactieveld, tijdens versturen, en behoud van huidige verwijder-/beperkingsproef. Bron en bundel gelijk houden.",
+     "sources": [
+      "public/apps/app-main/app-main-56c.js",
+      "public/apps/app-main/app-main-57.js",
+      "public/apps/app-main/app-main-58.js",
+      "public/apps/app-main.js",
+      "test/salon-reactie-lus.e2e.js",
+      "AFBOUWPROGRAMMA.md"
+     ]
+    },
+    "consolidation": {
+     "decision": "none",
+     "finding": "Behoud bestaande Salon-renderer, sessieVersie en bundelaar; gebruik het bestaande patroon van behouden DOM-invoer bij live updates.",
+     "rationale": "Een bevestigde reactie en een concept moeten zichtbaar blijven binnen dezelfde sessie tijdens live bijwerken, zonder overdracht naar een andere sessie.",
+     "validationPlan": "Echte browser/server met expliciete update tijdens open reactieveld, tijdens versturen, en behoud van huidige verwijder-/beperkingsproef. Bron en bundel gelijk houden.",
+     "sources": [
+      "public/apps/app-main/app-main-56c.js",
+      "public/apps/app-main/app-main-57.js",
+      "public/apps/app-main/app-main-58.js",
+      "public/apps/app-main.js",
+      "test/salon-reactie-lus.e2e.js",
+      "AFBOUWPROGRAMMA.md"
+     ]
+    },
+    "retirement": {
+     "decision": "planned",
+     "finding": "Vervang onvoorwaardelijk verlies van interactiestaat en schrijven naar verouderde DOM-elementen; geen timeoutverruiming of zwakkere zichtbaarheidstest.",
+     "rationale": "Een bevestigde reactie en een concept moeten zichtbaar blijven binnen dezelfde sessie tijdens live bijwerken, zonder overdracht naar een andere sessie.",
+     "validationPlan": "Echte browser/server met expliciete update tijdens open reactieveld, tijdens versturen, en behoud van huidige verwijder-/beperkingsproef. Bron en bundel gelijk houden.",
+     "sources": [
+      "public/apps/app-main/app-main-56c.js",
+      "public/apps/app-main/app-main-57.js",
+      "public/apps/app-main/app-main-58.js",
+      "public/apps/app-main.js",
+      "test/salon-reactie-lus.e2e.js",
+      "AFBOUWPROGRAMMA.md"
+     ]
+    }
+   },
+   "inspectionCommit": "d34dcbed385363e6346fb7bb22dcd19fb6c21c0e",
+   "inspectionSources": [
+    {
+     "path": "public/apps/app-main/app-main-56c.js",
+     "blob": "33ebf196c961c0e04ab5c55618aeaf84c64dd547"
+    },
+    {
+     "path": "public/apps/app-main/app-main-57.js",
+     "blob": "a5de34a65d4f83ed5082a10ba63ea4d4c051d810"
+    },
+    {
+     "path": "public/apps/app-main/app-main-58.js",
+     "blob": "af7ce4f123078f8b1504d1cb2f5dc720891ebf02"
+    },
+    {
+     "path": "public/apps/app-main.js",
+     "blob": "0a267d86282f35361180cc8ccfe4a8789ad9648d"
+    },
+    {
+     "path": "test/salon-reactie-lus.e2e.js",
+     "blob": "2346e721eeb1c142abca0eb84c8a5d3f754b3759"
+    },
+    {
+     "path": "AFBOUWPROGRAMMA.md",
+     "blob": "3568759e4290a9970e64c43a4def64686f9f394b"
+    }
+   ],
+   "results": {
+    "debtReduction": {
+     "outcome": "improved",
+     "summary": "Echte SSE bewaart open reactie en concept; late HTTP verdubbelt niet en wist volgend concept niet.",
+     "remaining": "Volledige kandidaat-CI en ecosysteembrede vrijgave blijven open; de proef dekt niet iedere mogelijke sessierace.",
+     "verification": "Oude deterministische live-updateproef faalt; uitgebreide browserproef 1/1 en aanvullende regressies 7/7 zonder skips. Logs .release/mega-20270102/862-salon-*.log.",
+     "sources": [
+      {
+       "path": "public/apps/app-main/app-main-56c.js",
+       "blob": "1a4af6cf7de2f00093583b4ff4826484195e567d"
+      },
+      {
+       "path": "public/apps/app-main/app-main-57.js",
+       "blob": "6052430577bef6caea947b7bcc86678d432618d8"
+      },
+      {
+       "path": "public/apps/app-main/app-main-58.js",
+       "blob": "d8aab7ec1ec0e6264437f70857d922fd74d745bc"
+      },
+      {
+       "path": "public/apps/app-main.js",
+       "blob": "98784e10ea8f2d357d844b43bbdf99796969079f"
+      },
+      {
+       "path": "test/salon-reactie-lus.e2e.js",
+       "blob": "c3403a0e06f41447591370254959430258700ed9"
+      },
+      {
+       "path": "AFBOUWPROGRAMMA.md",
+       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+      }
+     ]
+    },
+    "consolidation": {
+     "outcome": "improved",
+     "summary": "De bestaande Salon-renderer bewaart levende DOM-invoer binnen dezelfde token, sessieversie en gebruiker; geen nieuwe opslag.",
+     "remaining": "Volledige kandidaat-CI en ecosysteembrede vrijgave blijven open; de proef dekt niet iedere mogelijke sessierace.",
+     "verification": "Oude deterministische live-updateproef faalt; uitgebreide browserproef 1/1 en aanvullende regressies 7/7 zonder skips. Logs .release/mega-20270102/862-salon-*.log.",
+     "sources": [
+      {
+       "path": "public/apps/app-main/app-main-56c.js",
+       "blob": "1a4af6cf7de2f00093583b4ff4826484195e567d"
+      },
+      {
+       "path": "public/apps/app-main/app-main-57.js",
+       "blob": "6052430577bef6caea947b7bcc86678d432618d8"
+      },
+      {
+       "path": "public/apps/app-main/app-main-58.js",
+       "blob": "d8aab7ec1ec0e6264437f70857d922fd74d745bc"
+      },
+      {
+       "path": "public/apps/app-main.js",
+       "blob": "98784e10ea8f2d357d844b43bbdf99796969079f"
+      },
+      {
+       "path": "test/salon-reactie-lus.e2e.js",
+       "blob": "c3403a0e06f41447591370254959430258700ed9"
+      },
+      {
+       "path": "AFBOUWPROGRAMMA.md",
+       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+      }
+     ]
+    },
+    "retirement": {
+     "outcome": "improved",
+     "summary": "De oude handler met vastgehouden post/DOM is vervangen door verwerking op de actuele post met sessiecontrole.",
+     "remaining": "Volledige kandidaat-CI en ecosysteembrede vrijgave blijven open; de proef dekt niet iedere mogelijke sessierace.",
+     "verification": "Oude deterministische live-updateproef faalt; uitgebreide browserproef 1/1 en aanvullende regressies 7/7 zonder skips. Logs .release/mega-20270102/862-salon-*.log.",
+     "sources": [
+      {
+       "path": "public/apps/app-main/app-main-56c.js",
+       "blob": "1a4af6cf7de2f00093583b4ff4826484195e567d"
+      },
+      {
+       "path": "public/apps/app-main/app-main-57.js",
+       "blob": "6052430577bef6caea947b7bcc86678d432618d8"
+      },
+      {
+       "path": "public/apps/app-main/app-main-58.js",
+       "blob": "d8aab7ec1ec0e6264437f70857d922fd74d745bc"
+      },
+      {
+       "path": "public/apps/app-main.js",
+       "blob": "98784e10ea8f2d357d844b43bbdf99796969079f"
+      },
+      {
+       "path": "test/salon-reactie-lus.e2e.js",
+       "blob": "c3403a0e06f41447591370254959430258700ed9"
+      },
+      {
+       "path": "AFBOUWPROGRAMMA.md",
+       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
       }
      ]
     }

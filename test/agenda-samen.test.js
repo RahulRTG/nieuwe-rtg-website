@@ -47,3 +47,15 @@ test('na een blokkade komt er niets meer: geen uitnodiging, geen wijziging, geen
   const geweigerd = await w.agenda.nodigUit(A, id, 'Bram'), onbekend = await w.agenda.nodigUit(A, id, 'Niemand');
   assert.deepEqual(geweigerd, onbekend, 'de blokkade verklapt zichzelf niet');
 });
+
+test('wat Rahul vooraf over de agenda zegt, klopt met wat er gebeurt', async () => {
+  const { CONTRACTEN } = require('../server/kern/stuur/gevolgcontract/register');
+  for (const pad of ['toevoegen', 'wijzig', 'bewaar', 'uitnodig', 'antwoord']) assert.ok(CONTRACTEN['/api/agenda/' + pad], pad);
+  const w = await wereld(); await w.nodig();
+  await w.agenda.antwoordUitnodiging(B, w.kopie().id, false);
+  assert.equal(w.kopie().status || w.db.data.agendas[B][0].status, 'nee', 'wie nee zegt houdt de afspraak');
+  const r = w.bron().revisie;
+  assert.equal((await w.agenda.bewaarAfspraak(A, { id: w.id, revisie: r - 1, titel: 'Oud' })).status, 409);
+  assert.equal(w.bron().titel, 'Lunch');
+  assert.ok((await w.agenda.voegToe(A, { titel: 'Zonder datum', datum: 'morgen' })).error);
+});

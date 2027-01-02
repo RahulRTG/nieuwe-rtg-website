@@ -3,7 +3,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { maakBetaaldRtgTestaccount, laadPlaywright, browserOpties } = require('./helper');
+const { maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, letOpFouten } = require('./helper');
 const lusFixture = require('./lib/lus-fixture');
 const pw = laadPlaywright();
 
@@ -22,8 +22,7 @@ test('melden vanuit het prikbord en de Zaal', { skip: !pw && 'geen browser' }, a
     async function open(wie, pad) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
       await ctx.addInitScript(t => localStorage.setItem('rtg_member_token', t), wie.token);
-      const page = await ctx.newPage(), fouten = []; page.setDefaultTimeout(8000);
-      page.on('pageerror', e => fouten.push(e.message));
+      const page = await ctx.newPage(), fouten = letOpFouten(page, []); page.setDefaultTimeout(8000);
       page.on('dialog', d => d.accept('Gestolen werk'));
       await page.goto(f.base + pad);
       return { page, fouten, dicht: () => ctx.close() };

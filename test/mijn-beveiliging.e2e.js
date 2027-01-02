@@ -113,9 +113,16 @@ test('tweede factor aan en uit, en een nieuw e-mailadres, helemaal via het scher
     assert.equal(vreemd.url().includes('mailwissel'), false, 'het bewijs staat niet meer in de adresbalk');
     const inlog = (email) => post('/api/auth/login', { email, password: WW, pasApp: 'rtg' });
     assert.equal((await inlog('nieuw@voorbeeld.nl')).status, 401, 'openen alleen verandert niets');
+    const bevestiging = vreemd.waitForRequest(r => r.url().endsWith('/api/mijn/herstelkanaal/email/bevestig'));
     await vreemd.click('#bvMail button');
+    const verzoek = await bevestiging;
+    assert.equal(verzoek.headers().authorization, undefined, 'de mailtoken werkt zonder sessie');
+    assert.deepEqual(Object.keys(verzoek.postDataJSON()), ['token']);
+    assert.equal((await verzoek.response()).status(), 200);
     await vreemd.waitForFunction(() => /nu dit adres/.test(document.querySelector('#bvMail').textContent));
     assert.equal((await inlog('nieuw@voorbeeld.nl')).status, 200);
+    assert.equal((await post('/api/mijn/herstelkanaal/email/bevestig', verzoek.postDataJSON())).status, 400,
+      'dezelfde bevestigingslink werkt niet opnieuw');
 
     assert.deepEqual(fouten.filter((f) => !/40[13]/.test(f)), [], fouten.join(' | '));
   } finally {

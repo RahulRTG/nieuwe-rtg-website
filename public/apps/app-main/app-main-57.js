@@ -86,6 +86,20 @@
         '</div>' +
       '</article>';
     }).join('');
+    // Alleen dezelfde sessie behoudt de levende invoer; verdwenen of beperkte
+    // posts krijgen geen oud concept terug. Geen opslag buiten deze weergave.
+    $('#feed').querySelectorAll('.post').forEach(el => {
+      const oud = reactieVelden.get(el.dataset.post);
+      const post = posts.find(p => p.id === Number(el.dataset.post));
+      if (!oud || !canEngage(post)) return;
+      el.querySelector('.comments').classList.toggle('open', oud.open);
+      el.querySelector('.cform input').replaceWith(oud.input);
+      const knop = el.querySelector('.cform button');
+      knop.disabled = !!oud.input.dataset.salonBezig;
+      if (oud.focus === 'input') {
+        oud.input.focus({ preventScroll: true }); oud.input.setSelectionRange(oud.begin, oud.einde);
+      } else if (oud.focus === 'knop') knop.focus({ preventScroll: true });
+    });
     hydrateMsgs($('#feed'));
 /* de knoppen onder een Salon-bericht (vervolg in app-main-58.js) */
     document.querySelectorAll('.post').forEach(el => {

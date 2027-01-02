@@ -61,12 +61,14 @@ test('de harde AI-vrije stand laat een ingeprikt agendamodel niet raden', async 
   }
 });
 
-function officeMet(model, soort, inhoud) {
+function officeMet(model, soort, inhoud, { bron = true } = {}) {
   const doc = { id: 'doc1', key: 'eigenaar', soort, inhoud };
   const basis = {
     nu: () => new Date().toISOString(), docMet: id => id === doc.id ? doc : null,
     naamVan: x => x, magSchrijven: () => true, magLezen: () => true,
-    faseVan: () => 'concept', schrijfAudit() {}
+    faseVan: () => 'concept', schrijfAudit() {},
+    // De schrijfhulp leest document en rechten opnieuw uit de gedeelde bron.
+    ...(bron ? { verversDocument: async (id, mag) => id === doc.id && mag(doc) === true } : {})
   };
   return maakDelen({ save() {}, schoon: (x, n) => String(x || '').slice(0, n),
     keyVanCodenaam: async () => null, sseToCustomer() {}, anthropic: model }, basis);
@@ -96,6 +98,10 @@ test('Office gebruikt het model wel voor werkelijk generatief schrijven', async 
   assert.equal(r.status, 200);
   assert.equal(r.voorstel, 'Een heldere, nieuw geschreven versie.');
   assert.equal(model.aanroepen, 1);
+
+  const zonderBron = officeMet(model, 'tekst', { tekst: '<p>Ruwe tekst.</p>' }, { bron: false });
+  assert.equal((await zonderBron.officeAI('eigenaar', 'doc1', 'herschrijven', '')).status, 403);
+  assert.equal(model.aanroepen, 1, 'zonder controleerbare bron gaat er niets naar het model');
 });
 
 test('herkenbare belastingbedragen worden lokaal uit vrije tekst gehaald', async () => {

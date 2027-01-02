@@ -305,8 +305,8 @@ test('post van buiten: van een brief die we weigeren ligt het origineel er, onde
 /* ---------- een naam achter een codenaam (server/kern/metier/bewijs.js, server/kern/afdelingen/inzage.js) ---------- */
 
 test('Métier: een zaak die een naam vraagt zonder toestemming staat in de lijst van dat lid', async t => {
-  const k = await deur(t, db => {
-    const bewijs = require('../server/kern/metier/bewijs')({ db, save, codenaamVan: () => 'Amberen Vos',
+  const k = await deur(t, (db, bewerkCollectie) => {
+    const bewijs = require('../server/kern/metier/bewijs')({ db, bewerkCollectie, codenaamVan: () => 'Amberen Vos',
       keyVanCodenaam: async c => ({ key: 'user-7', codename: c, tier: 'rtg' }),
       accounts: { getUserById: id => ({ id }), realNameOf: () => 'Naam uit de kluis' },
       inzagelog: { noteerVast: async () => ({ ok: true }) } });
@@ -328,7 +328,8 @@ const kluis = t => deur(t, db => {
   return { zoek: mag => {
     const vereist = Object.assign(() => (mag ? null : { status: 403, error: 'geen recht' }),
       { bindAanvraag: () => () => mag === true });
-    return afdelingen.naamInzage('boardroom', 'Amberen Vos', 'Kim', vereist, { authority: () => true });
+    return afdelingen.naamInzage('boardroom', 'Amberen Vos', 'Kim', vereist,
+      { authority: Object.assign(() => true, { ververs: async () => true }) });
   } };
 });
 const audit = k => k.vast('kantoorAudit').map(r => [r.wie, r.wat]);

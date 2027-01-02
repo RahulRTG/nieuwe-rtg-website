@@ -40,19 +40,17 @@ module.exports = (ctx) => {
      scripts/aicontext.js: PERSONAS is op de PAS gesleuteld en ledenInhoudVan op
      het LID, en juist de regel die het lid NOEMT gebruikte de eerste.
 
-     TWEE VELDEN, OP NAAM OPGEBOUWD, NOOIT EEN SPREAD. publicUser() draagt ook
-     `full`, en dat is de ECHTE NAAM uit de kluis. Deze tekst gaat woordelijk
-     naar een modelaanbieder; een spread zou het hele privacy-ontwerp van dit
-     huis in een keer over de streep zetten. Zelfde regel als kern/
-     ledenbalie-inzage.js: veld voor veld, zodat een kolom die er morgen bij
-     komt hier niet vanzelf meelift. */
+     Alleen de pseudonieme accountprojectie lezen: publicUser opent ook de
+     naam-, e-mail- en telefoonkluis. Achteraf twee velden kiezen voorkomt die
+     onnodige ontsleuteling niet. De prompt neemt ieder toegestaan veld op naam
+     over; nieuwe profielvelden komen hier niet vanzelf bij. */
   function eigenProfiel(key) {
     const m = /^user-(\d+)$/.exec(String(key || ''));
     if (!m || !accounts || !accounts.getUserById) return null;
     try {
       const u = accounts.getUserById(Number(m[1]));
       if (!u) return null;
-      const p = accounts.publicUser(u) || {};
+      const p = accounts.pseudoniemProfiel(u) || {};
       return { codename: p.codename || null, since: p.since || null };
     } catch (e) { return null; }
   }

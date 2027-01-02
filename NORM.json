@@ -6,7 +6,7 @@
     "activeringZonderReden": 0,
     "appwerktDefecten": 0,
     "beweringenZonderVulcontrole": 57,
-    "bewijsAchterstand": 763,
+    "bewijsAchterstand": 1824,
     "bewijsAlleenKeten": 30,
     "bewijsCellenBewezen": 28249,
     "bronBlindeBestanden": 0,
@@ -187,6 +187,19 @@
     "grensIdentiteitContexten": 35
   },
   "notities": [
+    {
+      "datum": "2027-01-01",
+      "soort": "ontdekt",
+      "sleutel": "bewijsAchterstand",
+      "van": 763,
+      "naar": 1824,
+      "doel": 680,
+      "vervalt": "2027-04-01",
+      "meter": "bewijsAchterstand 763 -> 1824",
+      "meterwijziging": "scripts/waarom.js laat de schakelpaden als laatste lopen. Eerst riep hij onderweg /api/office/boardroom/alles aan, dat 210 functies uitzette; 2828 van de 4951 routes gaven daarna het antwoord van de schakelkast. Ook bewaart de objectpool veldnamen nu zoals de route ze leest (klusId in plaats van klusid).",
+      "reden": "Besluit van de eigenaar (1 januari 2027): eerlijk tellen en stap voor stap wegwerken. Geen route is slechter geworden. Bereikt ging van 818 naar 1519 en object-vooraf van 466 naar 1537; twee metingen achter elkaar verschilden op geen enkele route.",
+      "afbouw": "Per domein de post object-vooraf van BEWIJSSCHULD.json aflossen door de proefwereld echte objecten te geven, te beginnen bij geld en zaken (/api/supplier, /api/office). Elke stap legt een lagere stand vast."
+    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",
@@ -388,9 +401,9 @@
       "soort": "schuld",
       "sleutel": "bewijsAchterstand",
       "van": 823,
-      "vervalt": "2027-01-10",
+      "vervalt": "2027-04-01",
       "meter": "bewijsAchterstand 823 -> 824 (gevolg-onbekend 96 -> 97)",
-      "reden": "De post van #591 (notitie hieronder, 680 -> 681) op de stand van de integratie (823): /api/knelpunt staat op de LEZEN-lijst van het stuur en IDEMPROEF.json kreeg hem nooit aan het werk. BEWIJSSCHULD.json draagt dezelfde reden onder groei.",
+      "reden": "De post van #591 (notitie hieronder, 680 -> 681) op de stand van de integratie (823): /api/knelpunt staat op de LEZEN-lijst van het stuur en IDEMPROEF.json kreeg hem nooit aan het werk. BEWIJSSCHULD.json draagt dezelfde reden onder groei. OPNIEUW BESLOTEN op 2027-01-01 door de eigenaar, met een nieuwe datum (was 2027-01-10): de meting achter deze meter bleek zichzelf halverwege uit te zetten, zie de notitie \"bewijsAchterstand 763 -> 1824\".",
       "waarheen": "de eerstvolgende referentieronde van de idempotentieproef, met het lijf uit scripts/lib/idemwereld.js"
     },
     {
@@ -445,9 +458,9 @@
       "soort": "schuld",
       "sleutel": "bewijsAchterstand",
       "van": 680,
-      "vervalt": "2027-01-12",
+      "vervalt": "2027-04-01",
       "meter": "bewijsAchterstand 680 -> 681 (gevolg-onbekend 96 -> 97)",
-      "reden": "Besluit van de eigenaar (11 en 12 oktober 2026): Rahul is de ingang naar de knelpuntmotor, dus /api/knelpunt kwam op de LEZEN-lijst van het stuur. IDEMPROEF.json heeft die route nooit aan het werk gekregen (kale oproep: 400), dus kern/stuur/gevolg.js noemt zijn effect onbekend. Een lokale volle ronde mat hem 3x 200 zonder enige collectie te raken, maar reproduceerde de rest van het register niet (130 in plaats van 95 onbekend) en is daarom niet overgenomen; de eigenaar koos uitdrukkelijk voor deze vastgelegde schuld boven een register met metingen van twee rondes onder een stempel.",
+      "reden": "Besluit van de eigenaar (11 en 12 oktober 2026): Rahul is de ingang naar de knelpuntmotor, dus /api/knelpunt kwam op de LEZEN-lijst van het stuur. IDEMPROEF.json heeft die route nooit aan het werk gekregen (kale oproep: 400), dus kern/stuur/gevolg.js noemt zijn effect onbekend. Een lokale volle ronde mat hem 3x 200 zonder enige collectie te raken, maar reproduceerde de rest van het register niet (130 in plaats van 95 onbekend) en is daarom niet overgenomen; de eigenaar koos uitdrukkelijk voor deze vastgelegde schuld boven een register met metingen van twee rondes onder een stempel. OPNIEUW BESLOTEN op 2027-01-01 door de eigenaar, met een nieuwe datum (was 2027-01-12): de meting achter deze meter bleek zichzelf halverwege uit te zetten, zie de notitie \"bewijsAchterstand 763 -> 1824\".",
       "waarheen": "Het lijf met een doel staat in scripts/lib/idemwereld.js; de eerstvolgende referentieronde van npm run idemproef meet hem en brengt gevolg-onbekend terug naar 96. Zie BEWIJSSCHULD.json (groei) en MAATSTAF.md par. 7k."
     },
     {
@@ -473,9 +486,9 @@
       "soort": "schuld",
       "sleutel": "bewijsAchterstand",
       "van": 680,
-      "vervalt": "2027-01-09",
+      "vervalt": "2027-04-01",
       "meter": "bewijsAchterstand 680 -> 823",
-      "reden": "Zichtbaar geworden, niet nieuw ontstaan: WAAROM.json stond sinds 30 augustus 2026 op een vuile meting omdat scripts/waarom.js op main omviel (maakSleutels bestaat niet meer in scripts/lib/proefsleutels.js). Gerepareerd in deze PR; de verse meting ziet 4544 routes tegen 3805, en de 143 extra object-vooraf-posten zijn routes die sindsdien op main zijn bijgekomen.",
+      "reden": "Zichtbaar geworden, niet nieuw ontstaan: WAAROM.json stond sinds 30 augustus 2026 op een vuile meting omdat scripts/waarom.js op main omviel (maakSleutels bestaat niet meer in scripts/lib/proefsleutels.js). Gerepareerd in deze PR; de verse meting ziet 4544 routes tegen 3805, en de 143 extra object-vooraf-posten zijn routes die sindsdien op main zijn bijgekomen. OPNIEUW BESLOTEN op 2027-01-01 door de eigenaar, met een nieuwe datum (was 2027-01-09): de meting achter deze meter bleek zichzelf halverwege uit te zetten, zie de notitie \"bewijsAchterstand 763 -> 1824\".",
       "waarheen": "De object-vooraf-posten aflossen via de objectpool (scripts/lib/objectpool.js) en de lijfsleutels; BEWIJSSCHULD.json draagt de groei met reden."
     },
     {
@@ -4738,8 +4751,8 @@
       "soort": "schuld",
       "sleutel": "bewijsAchterstand",
       "van": 985,
-      "vervalt": "2026-12-15",
-      "reden": "Vier posten erbij bij de samenvoeging van 24 takken, alle vier in object-vooraf: nieuwe routes die een bestaand object willen bedienen dat de proef niet zelf heeft aangemaakt. Geen enkele post wisselde van soort, dus dit is groei in omvang en niet in aard. De sluitweg per post staat in BEWIJSSCHULD.json. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: de schuld is van 3178 naar 1717 gezakt (gemeten, vastgelegd met norm.js --vastleggen) maar nog niet terug op 985. Wat ontbreekt staat per post in BEWIJSSCHULD.json; de grootste is output-niet-toerekenbaar (1037 routes, sluitweg node scripts/outputproef.js --meet=<n>), dan object-vooraf (323) en idem-ongeclassificeerd (152). Aflossen gebeurt in een eigen PR en niet in deze samenvoeging."
+      "vervalt": "2027-04-01",
+      "reden": "Vier posten erbij bij de samenvoeging van 24 takken, alle vier in object-vooraf: nieuwe routes die een bestaand object willen bedienen dat de proef niet zelf heeft aangemaakt. Geen enkele post wisselde van soort, dus dit is groei in omvang en niet in aard. De sluitweg per post staat in BEWIJSSCHULD.json. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: de schuld is van 3178 naar 1717 gezakt (gemeten, vastgelegd met norm.js --vastleggen) maar nog niet terug op 985. Wat ontbreekt staat per post in BEWIJSSCHULD.json; de grootste is output-niet-toerekenbaar (1037 routes, sluitweg node scripts/outputproef.js --meet=<n>), dan object-vooraf (323) en idem-ongeclassificeerd (152). Aflossen gebeurt in een eigen PR en niet in deze samenvoeging. OPNIEUW BESLOTEN op 2027-01-01 door de eigenaar, met een nieuwe datum (was 2026-12-15): de meting achter deze meter bleek zichzelf halverwege uit te zetten, zie de notitie \"bewijsAchterstand 763 -> 1824\"."
     },
     {
       "datum": "2026-08-27",

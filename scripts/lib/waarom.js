@@ -150,4 +150,13 @@ const CONTROL = {
   dekking: { register: 'WAAROM.json', beproefd: 'gemeten.routes' }
 };
 
-module.exports = { SOORTEN, NAMEN, ZINNEN, deel, boodschapVan, telling, CONTROL };
+/* DE SCHAKELKAST KOMT ALS LAATSTE. Een route die functies uitzet voor het hele
+   platform zat gewoon in de rij; daarna telde "tijdelijk uitgeschakeld" als het
+   antwoord van ruim de helft van de routes. */
+function meetvolgorde(routes, schakelpaden) {
+  const uit = { gewoon: [], schakels: [] };
+  for (const r of routes) uit[schakelpaden.includes(r.pad) ? 'schakels' : 'gewoon'].push(r);
+  return uit;
+}
+
+module.exports = { SOORTEN, NAMEN, ZINNEN, deel, boodschapVan, telling, meetvolgorde, CONTROL };

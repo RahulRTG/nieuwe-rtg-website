@@ -19,19 +19,15 @@ const { veiligeFout } = require('../../kern/util');
 const { log } = require('../../log');
 
 module.exports = (tctx) => {
-  const { app, accounts, techAuth, eigenaarAlleen, kern } = tctx;
+  const { app, techAuth, eigenaarAlleen, kern } = tctx;
 
-  /* WIE TEKENT, en alleen uit de SESSIE (11 oktober 2026). Contract,
-     levensloop, bewaringsplicht en vernietigen lazen hier `b.door || wie(req)`:
-     een `door` in het lijf ging VOOR de ingelogde mens, zodat het logboek van
-     een tenant (en het vernietigingsbewijs) een getypte naam kon dragen. Een
-     opgegeven naam is geen actor (AUTHORITY.md P0b); `door` in het lijf wordt
-     genegeerd. Kan de kluis geen naam geven, dan is het null -- en weigert
-     vernietigen ("wie tekent"), in plaats van een verzonnen naam te nemen. */
-  const wie = (req) => {
-    try { return req.techUser ? accounts.realNameOf(req.techUser) : null; }
-    catch (e) { return null; }
-  };
+  /* De bestaande techniek-authority identificeert de ingelogde ondertekenaar
+     als user-<id>. Gebruik dezelfde interne identiteit voor contract, bewijs
+     en log; een audit is geen reden om de persoonlijke naam uit de kluis te
+     kopiëren. Een opgegeven `door` uit het lijf blijft zonder gezag.
+     Historische naamvermeldingen vereisen een afzonderlijke migratie. */
+  const wie = (req) => Number.isSafeInteger(req.techUser?.id) && req.techUser.id > 0
+    ? 'user-' + req.techUser.id : null;
   const T = () => kern.tenant;
 
   app.get('/api/techniek/tenant', techAuth, eigenaarAlleen, (req, res) => {

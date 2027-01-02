@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '0d182ea6';
+var RTG_BOUW = 'bb11a085';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -10320,7 +10320,54 @@ var RTG_BOUW = '0d182ea6';
     }));
   }
 
+  let salonBinding = null;
+  const salonSessie = () => [API.token, API.sessieVersie(), user && (user.codename || user.full)];
+  const salonZelfde = binding => binding && salonSessie().every((v, i) => v === binding[i]);
+  function salonReactieVelden(){
+    const velden = new Map(), feed = $('#feed');
+    if (salonZelfde(salonBinding) && feed) feed.querySelectorAll('.post').forEach(el => {
+      const input = el.querySelector('.cform input'), knop = el.querySelector('.cform button');
+      if (input) velden.set(el.dataset.post, { input,
+        open: el.querySelector('.comments').classList.contains('open'),
+        focus: document.activeElement === input ? 'input' : document.activeElement === knop ? 'knop' : null,
+        begin: input.selectionStart, einde: input.selectionEnd });
+    });
+    salonBinding = salonSessie();
+    return velden;
+  }
+  async function salonReactiePlaats(id, input){
+    const tekst = input.value, binding = salonSessie();
+    if (!tekst.trim() || input.dataset.salonBezig) return;
+    if (input.dataset.idemTekst !== tekst.trim()) {
+      input.dataset.idem = RTGIdem('salon-reactie'); input.dataset.idemTekst = tekst.trim();
+    }
+    const idem = input.dataset.idem;
+    input.dataset.salonBezig = '1';
+    const knop = () => $('#feed').querySelector('[data-post="' + Number(id) + '"] .cform button');
+    if (knop()) knop().disabled = true;
+    try {
+      let c = { who: user.codename || user.full, text: tekst.trim() };
+      if (API.live) c = (await API.call('/api/comment', { postId: id, text: c.text, idem })).comment;
+      if (!salonZelfde(binding)) return;
+      const actueel = posts.find(p => p.id === id);
+      if (!actueel || !canEngage(actueel)) return;
+      // SSE kan de bevestigde reactie al hebben geleverd terwijl HTTP nog wacht.
+      if (!c.id || !actueel.comments.some(r => r.id === c.id)) actueel.comments.push(c);
+      if (input.value === tekst) input.value = '';
+      if (input.dataset.idem === idem) { delete input.dataset.idem; delete input.dataset.idemTekst; }
+      delete input.dataset.salonBezig;
+      renderSalon();
+      toast(T('app.salon.posted','Reactie geplaatst.'));
+    } catch (e) {
+      if (salonZelfde(binding)) toast(e.message || T('app.salon.notallowed','Reageren niet toegestaan.'));
+    } finally {
+      delete input.dataset.salonBezig;
+      if (salonZelfde(binding) && input.isConnected && knop()) knop().disabled = false;
+    }
+  }
+
   function renderSalon(){
+    const reactieVelden = salonReactieVelden();
     const isGuest = user && user.tier === 'guest';
     // RTG Zakelijk: de ingang staat aan voor de Lifestyle en Business Pass
     const zakL = $('#zakLauncher');
@@ -10463,6 +10510,20 @@ var RTG_BOUW = '0d182ea6';
         '</div>' +
       '</article>';
     }).join('');
+    // Alleen dezelfde sessie behoudt de levende invoer; verdwenen of beperkte
+    // posts krijgen geen oud concept terug. Geen opslag buiten deze weergave.
+    $('#feed').querySelectorAll('.post').forEach(el => {
+      const oud = reactieVelden.get(el.dataset.post);
+      const post = posts.find(p => p.id === Number(el.dataset.post));
+      if (!oud || !canEngage(post)) return;
+      el.querySelector('.comments').classList.toggle('open', oud.open);
+      el.querySelector('.cform input').replaceWith(oud.input);
+      const knop = el.querySelector('.cform button');
+      knop.disabled = !!oud.input.dataset.salonBezig;
+      if (oud.focus === 'input') {
+        oud.input.focus({ preventScroll: true }); oud.input.setSelectionRange(oud.begin, oud.einde);
+      } else if (oud.focus === 'knop') knop.focus({ preventScroll: true });
+    });
     hydrateMsgs($('#feed'));
 /* de knoppen onder een Salon-bericht (vervolg in app-main-58.js) */
     document.querySelectorAll('.post').forEach(el => {
@@ -10547,26 +10608,8 @@ var RTG_BOUW = '0d182ea6';
         try { await API.call('/api/salon/reactie-weg', {id: post.id, reactieId: Number(b.dataset.id)}); await refreshState(); renderSalon(); }
         catch(e){ b.disabled = false; toast(e.message); }
       }));
-      el.querySelector('.cform button').addEventListener('click', async () => {
-        const inp = el.querySelector('.cform input');
-        if (!inp.value.trim()) return;
-        let c = {who: user.codename || user.full, text: inp.value.trim()};
-        if (API.live){
-          // een sleutel per reactie: een tweede tik of een nieuwe poging is dezelfde
-          if (!inp.dataset.idem) inp.dataset.idem = RTGIdem('salon-reactie');
-          try { c = (await API.call('/api/comment', {postId: post.id, text: c.text, idem: inp.dataset.idem})).comment; }
-          catch (e) { toast(e.message || T('app.salon.notallowed','Reageren niet toegestaan.')); return; }
-          delete inp.dataset.idem;
-        }
-        post.comments.push(c);
-        const d = document.createElement('div');
-        d.className = 'comment';
-        d.innerHTML = '<b>' + escT(c.who) + '</b>, ' + escT(c.text);
-        el.querySelector('.clist').appendChild(d);
-        inp.value = '';
-        commBtn.textContent = T('app.salon.comment','Reageren') + ' (' + post.comments.length + ')';
-        toast(T('app.salon.posted','Reactie geplaatst.'));
-      });
+      el.querySelector('.cform button').addEventListener('click', () =>
+        salonReactiePlaats(post.id, el.querySelector('.cform input')));
     });
   }
 

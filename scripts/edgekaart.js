@@ -253,7 +253,7 @@ const KAART = [
     ['beslist', '-', 'start de ene Edge', "laad('/shared/rtg-edge-system.js', 'RTGEdge', function (systeemKlaar) {"]]],
   ['rtg-themas.js', 'schil', 'zichtbaarheidsstand:l', [
     ['leest', 'zichtbaarheidsstand:l', 'hertelt bij elke Edge 2-stand', "'data-rtg-edge-2', 'data-rtg-edge-2-rendered', 'data-rtg-edge-2-state',"],
-    ['schrijft', '-', 'theme-color, ook in reveal.js', "if (meta) meta.setAttribute('content', bovenrand(th));"],
+    ['schrijft', '-', 'theme-color, ook in reveal.js', "if (meta && meta.getAttribute('content') !== rand) meta.setAttribute('content', rand);"],
     ['bewaart', '-', 'het gekozen thema', "localStorage.setItem(KEY, geldig(t) || 'onyx')"]]],
   ['basis/basis-01ac-edge.js', 'laden', 'wereld:l', [
     ['beslist', 'wereld:l', 'randen.js alleen bij een wereld', "indexOf(b.getAttribute('data-rtg-world')) < 0) return;"]]],

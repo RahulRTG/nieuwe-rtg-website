@@ -36,13 +36,17 @@ module.exports = function maakZaakbeeld({ findSupplier, serviceMachtiging }) {
 
      Zonder machtiging staat er niet niets, maar de REDEN: een leeg vak wordt
      ingevuld met iemands eigen aanname. */
-  function zaakstand(profiel, zaakId, machtigingId, wie) {
+  async function zaakstand(profiel, zaakId, machtigingId, wie, actueel) {
+    const bevoegd = () => { try { return typeof actueel === 'function' && actueel() === true; } catch { return false; } };
+    const geweigerd = () => ({ open: false, waarom: 'Deze service-inzage is niet meer toegestaan.' });
+    if (!bevoegd()) return geweigerd();
     if (!profiel || !profiel.gevonden) return null;
     if (!machtigingId) {
       return { open: false, waarom: 'Alleen het basisprofiel staat open. Voor de operationele stand van ' +
         'deze zaak is een machtiging nodig, en die vraagt een bevestiging van de zaak zelf.' };
     }
-    const oordeel = serviceMachtiging.magNu(machtigingId, 'organisatie.stand', { zaakId, mens: wie });
+    const oordeel = await serviceMachtiging.magNu(machtigingId, 'organisatie.stand', { zaakId, mens: wie });
+    if (!bevoegd()) return geweigerd();
     if (!oordeel.mag) return { open: false, waarom: oordeel.waarom };
     let s = null;
     try { s = findSupplier(profiel.code); } catch (e) { s = null; }

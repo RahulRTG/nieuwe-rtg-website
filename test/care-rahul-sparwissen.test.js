@@ -1,4 +1,6 @@
 'use strict';
+// Expliciete toestemming voor de synthetische bron; bestaande HTTP-controles blijven gelden.
+const { metBroncontrole } = require('../server/ai-context');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/fluister');
@@ -26,14 +28,14 @@ function omgeving() {
 for (const ingang of ['kern', 'gesprek']) test('alles wissen verwijdert open en besproken sparonderwerpen via ' + ingang, async () => {
   const x = omgeving();
   if (ingang === 'kern') x.k.fluisterVergeet('user-17', 'alles');
-  else await x.k.fluisterZeg('user-17', 'Testlid', 'vergeet alles');
+  else await metBroncontrole(() => true, () => x.k.fluisterZeg('user-17', 'Testlid', 'vergeet alles'));
   assert.deepEqual(x.k.sparLijst('user-17').spar, []);
   assert.deepEqual(x.bewaard().fluister['user-17'].spar, []);
 });
 for (const ingang of ['kern', 'gesprek']) test('na alles wissen volgt ook na herladen geen oude sparmelding via ' + ingang, async () => {
   const x = omgeving();
   if (ingang === 'kern') x.k.fluisterVergeet('user-17', 'alles');
-  else await x.k.fluisterZeg('user-17', 'Testlid', 'vergeet alles');
+  else await metBroncontrole(() => true, () => x.k.fluisterZeg('user-17', 'Testlid', 'vergeet alles'));
   x.herlaad();
   assert.equal(x.k.sparSweepVoor('user-17', NU), 0);
   assert.deepEqual(x.meldingen, []);

@@ -17,7 +17,18 @@ const { eigenVeld } = require('../kern/util');
 const { zelfstandig } = require('../lib/leeftijd');
 const { geeftKlas } = require('./waarneming');
 
-function maakPoorten({ K, S, G, gezinVan, profielVan }) {
+function maakPoorten({ K, S, G, gezinVan, profielVan, verversFoundation }) {
+  function metVerversing(controle, eerder) {
+    const vorigeVervers = eerder?.ververs;
+    controle.ververs = async () => {
+      if (!controle() || typeof verversFoundation !== 'function') return false;
+      if (eerder?.ververs !== vorigeVervers) return false;
+      if (vorigeVervers !== undefined && (typeof vorigeVervers !== 'function' || await vorigeVervers() !== true)) return false;
+      if (await verversFoundation(controle) !== true) return false;
+      return eerder?.ververs === vorigeVervers && controle();
+    };
+    return controle;
+  }
   function schoolVan(req, res) {
     const sch = eigenVeld(S(), String(req.body.schoolCode || '').trim().toUpperCase());
     if (!sch || sch.token !== String(req.body.beheerToken || '')) {
@@ -39,12 +50,13 @@ function maakPoorten({ K, S, G, gezinVan, profielVan }) {
      - het eigen klas-token (oudere, losse klassen blijven zo leesbaar);
      - het personeel-token van de leraar die de klas geeft (mits actief);
      - het beheer-token van de school (de directie kan bij alle klassen). */
-  function toegankelijkeKlas(code, tok) {
-    const k = eigenVeld(K(), code);
+  function toegankelijkeKlas(code, tok, foundation) {
+    const k = eigenVeld(foundation === undefined ? K() : foundation?.klassen, code);
     let mag = false;
     if (k && tok) {
       if (k.token === tok) mag = true;
-      const sch = k.schoolCode ? S()[k.schoolCode] : null;
+      const scholen = foundation === undefined ? S() : foundation?.scholen;
+      const sch = k.schoolCode ? eigenVeld(scholen, k.schoolCode) : null;
       if (sch) {
         if (sch.token === tok) mag = true; // directie
         const p = Object.values(sch.personeel || {}).find(x => x.token === tok);
@@ -65,15 +77,15 @@ function maakPoorten({ K, S, G, gezinVan, profielVan }) {
     }
     const grens = klasGrens(k), eerder = req.schoolAuthority;
     let dicht = false;
-    req.schoolAuthority = () => {
+    req.schoolAuthority = metVerversing((foundation) => {
       try {
-        const actueel = toegankelijkeKlas(code, tok);
+        const actueel = toegankelijkeKlas(code, tok, foundation);
         dicht = dicht || !actueel || klasGrens(actueel) !== grens ||
           klasCodeVan(req) !== code || klasTokenVan(req) !== tok ||
           (eerder !== undefined && (typeof eerder !== 'function' || eerder() !== true));
       } catch (_) { dicht = true; }
       return !dicht;
-    };
+    }, eerder);
     return k;
   }
   // gezins-authenticatie (ouder of kind), zoals overal in de foundation
@@ -96,15 +108,17 @@ function maakPoorten({ K, S, G, gezinVan, profielVan }) {
     const code = g.code, token = req.body.token, eerder = req.schoolAuthority;
     const grens = x => JSON.stringify([x.id, x.rol, x.groep, x.geboren, x.koppel, x.zelfstandig]);
     const profielGrens = grens(p); let dicht = false;
-    req.schoolAuthority = () => {
+    req.schoolAuthority = metVerversing((foundation) => {
       try {
-        const gezin = eigenVeld(G(), code), profiel = gezin && profielVan(gezin, token);
+        const gezinnen = foundation === undefined ? G() : foundation?.gezinnen;
+        const bron = eigenVeld(gezinnen, code), gezin = foundation === undefined ? bron : bron && JSON.parse(JSON.stringify(bron));
+        const profiel = gezin && profielVan(gezin, token, foundation === undefined ? undefined : { [code]: gezin });
         dicht = dicht || !profiel || grens(profiel) !== profielGrens ||
           String(req.body.code || req.params?.code || '').toUpperCase() !== code || req.body.token !== token ||
           (eerder !== undefined && (typeof eerder !== 'function' || eerder() !== true));
       } catch (_) { dicht = true; }
       return !dicht;
-    };
+    }, eerder);
     return { g, p, beheerder, mijnIds, beslist: beheerder || volwassenLeerling };
   }
   const leerlingSleutel = (gezinCode, profielId) => gezinCode + ':' + profielId;

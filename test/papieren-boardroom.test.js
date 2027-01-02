@@ -225,3 +225,15 @@ test('9. beide werkwoorden geven hetzelfde papier: vier methoden die nog nooit w
   }
   assert.ok(docs[0][1].body.tekst.length > 100, 'en er staat echt tekst in');
 });
+
+
+test('technisch papierantwoord bewaart de interne actor en geen profielnaam', async () => {
+  const login = await api('/api/techniek/inloggen', { login: 'roellie.i@gmail.com', wachtwoord: 'Imran' });
+  assert.equal(login.status, 200); assert.ok(login.body.token);
+  const r = await api('/api/techniek/papieren/antwoord', { id: 'privacycontact', waarde: 'Synthetisch contact, actor@example.invalid' }, login.body.token);
+  assert.equal(r.status, 200);
+  const gelezen = await api('/api/techniek/papieren', {}, login.body.token);
+  assert.equal(gelezen.status, 200);
+  const spoor = gelezen.body.spoor.find(x => x.id === 'privacycontact');
+  assert.ok(spoor); assert.match(spoor.door, /^user-\d+$/);
+});

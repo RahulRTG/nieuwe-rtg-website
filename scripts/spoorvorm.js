@@ -72,7 +72,7 @@ const MECHANISMEN = [
       'in bijstand-rtg.js (de RTG-kant), niet in bijstand-klant.js (waar de klant besluit)' },
 
   { naam: 'servicemachtiging',
-    bestanden: ['server/kern/service/machtiging.js', 'server/kern/service/machtiging-poort.js'],
+    bestanden: ['server/kern/service/machtiging.js', 'server/kern/service/machtiging-gebruik.js'],
     ingang: 'magNu',
     waarom: 'magNu() is de poort die per moment beslist of een medewerker in het dossier mag' },
 

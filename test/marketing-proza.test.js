@@ -36,7 +36,7 @@ function wereld({ actief = true, antwoord } = {}) {
     return { content: [{ type: 'text', text: typeof antwoord === 'function' ? antwoord(p) : antwoord }] };
   } } };
   const schrijver = maakSchrijver({ model, toets: V.toets, aiVrij: () => false });
-  const proza = maakProza({ balie, dossier: { huidig: () => ({ voice: { aanspreekvorm: 'u', nietWoorden: [] } }) }, schrijver, actief: () => actief });
+  const proza = maakProza({ balie, dossier: { huidig: () => ({ voice: { aanspreekvorm: 'u', nietWoorden: [] } }), bewaak: () => () => true }, schrijver, actief: () => actief });
   return { rij, besluiten, verzoeken, proza };
 }
 
@@ -154,7 +154,10 @@ function echteBalie(tijdens) {
     return { content: [{ type: 'text', text: 'Dank voor uw vraag. Wij zoeken het voor u uit.' }] };
   } } };
   let wacht = null;
-  const m = require('../server/kern/marketing')({ db, save: () => {}, model, balieSlot: async (werk) => { const r = await slot(werk); spoor.push('vast'); return r; },
+  const m = require('../server/kern/marketing')({ db, save: () => {}, model, balieSlot: async (werk) => {
+      const voor = JSON.stringify(db.data);
+      const r = await slot(werk); spoor.push(JSON.stringify(db.data) === voor ? 'gelezen' : 'vast'); return r;
+    },
     uitgangen: { gastchat: () => ({ ok: true, uitkomst: 'verstuurd' }), facturen: () => new Promise((r) => { wacht = r; }) },
     support: { gastchat: () => lijnen, postvak: () => [], tickets: () => [], team: () => [] }, finance: () => ({ open: [], bij: [], boekingen: new Set() }) });
   m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, publiek: 'Gasten.', uitgangen: ['website', 'salon'] }, 'mgr');
@@ -170,7 +173,7 @@ test('7. alle voorstellen staan vast voordat het model begint, elke herschreven 
   const r = await w.vraag('Een', 'Twee');
   assert.equal(r.gemaakt, 2);
   assert.deepEqual(toen, [['Twee', 1, 'wacht'], ['Een', 1, 'wacht']]);
-  assert.deepEqual(w.spoor, ['vast', 'model 1', 'vast', 'model 2', 'vast']);
+  assert.deepEqual(w.spoor, ['vast', 'gelezen', 'model 1', 'gelezen', 'vast', 'gelezen', 'model 2', 'gelezen', 'vast']);
   assert.deepEqual(r.model, { herschreven: 2, gelaten: 0, opzet: 0, redenen: [] });
   assert.deepEqual(['Een', 'Twee'].map((g) => [w.van(g).versie, w.van(g).aangepast.door]), [[2, 'lokaal model'], [2, 'lokaal model']]);
   const j = w.m.balie.lijst('ZAAK').journaal;
@@ -209,4 +212,38 @@ test('9. een goedkeuring die op haar uitgang wacht, houdt haar uitkomst als het 
   const nu = w.m.balie.lijst('ZAAK').voorstellen.find((v) => v.id === f.id);
   assert.deepEqual([nu.status, nu.uitgevoerd, nu.uitkomst], ['goedgekeurd', true, 'afgeboekt'], 'anders kon hij nog eens worden geboekt');
   assert.equal(w.beslis(nu, 'goedkeuren').status, 409);
+});
+
+for (const route of ['agent', 'proza', 'fallback']) test('verse broncommit weigert modelwerk bij een achterlopende dossiercache: ' + route, async () => {
+  const db = { writable: true, data: {} }, opslag = { writable: true, data: {} };
+  const kopie = x => JSON.parse(JSON.stringify(x));
+  const save = () => { opslag.data = kopie(db.data); };
+  const slot = require('../server/kern/eigenslot')({ db: opslag,
+    bakken: require('../server/kern/marketing/balie-plek').BAKKEN,
+    bewerkCollectie: require('../server/db/collectie-bewerken')({ store: 'geheugen', db: opslag, save() {} }) });
+  let gevraagd = 0;
+  const model = { messages: { async create() {
+    gevraagd++;
+    const bron = opslag.data.merkdossiers.ZAAK.versies.at(-1);
+    bron.revisie = 'door-andere-worker-gewijzigd'; bron.publiek = 'Nieuw publiek';
+    if (route === 'fallback') throw Error('modelstoring');
+    return { content: [{ type: 'text', text: 'Dank voor uw vraag. Wij zoeken het voor u uit.' }] };
+  } } };
+  const m = require('../server/kern/marketing')({ db, save, model,
+    balieSlot: async werk => {
+      const uit = await slot(werk), cache = db.data.merkdossiers;
+      db.data = kopie(opslag.data); db.data.merkdossiers = cache;
+      return uit;
+    }, support: { gastchat: () => [{ key: 'Gast', codenaam: 'Gast', afdeling: 'Team', vraag: 'Is er taart?' }],
+      postvak: () => [], tickets: () => [], team: () => [] } });
+  m.dossier.zet('ZAAK', { versie: 0, voice: { aanspreekvorm: 'u' }, publiek: 'Gasten', uitgangen: ['salon'] }, 'mgr');
+  const bron = kopie(db.data.merkdossiers);
+  const doe = () => route === 'proza' ? m.support.antwoordVoorstellen('ZAAK')
+    : m.agents.schrijf('ZAAK', { agent: 'post', onderwerp: 'Vraag', kern: 'Wij zoeken het uit.' }, 'mgr');
+  await assert.rejects(doe, { code: 'AI_BEVOEGDHEID_INGETROKKEN' });
+  assert.equal(gevraagd, 1);
+  assert.deepEqual(db.data.merkdossiers, bron, 'de aanroep had werkelijk een achterlopende cache');
+  const rij = opslag.data.marketingbalie?.ZAAK || [];
+  assert.equal(rij.length, route === 'proza' ? 1 : 0);
+  assert.ok(rij.every(v => !v.aangepast), 'geen nieuwe modelafleiding bij de gewijzigde bron');
 });

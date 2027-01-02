@@ -12,6 +12,13 @@ module.exports = (kern) => {
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   const veilig = (res, werk) => { try { stuur(res, werk()); } catch (e) { console.error('[rtfkantoor]', e); res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); } };
 
+  const adviesFout = (res, e) => {
+    if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN')
+      return res.status(403).json({ error: 'De bevoegdheid voor dit advies is niet meer geldig.' });
+    console.error('[rtfkantoor]', e);
+    return res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' });
+  };
+
   // het RTF-kantoor: kamers, taken en het overzicht
   app.post('/api/rtfkantoor/kamers', officeAuth, (req, res) => veilig(res, () => rtfkantoor.kamers()));
   app.post('/api/rtfkantoor/kamer', officeAuth, (req, res) => veilig(res, () => rtfkantoor.kamer(String(req.body.id || ''))));
@@ -21,11 +28,11 @@ module.exports = (kern) => {
   // Rahul denkt mee: per kamer en over het hele huis. Adviserend, nooit beslissend.
   app.post('/api/rtfkantoor/kamer/advies', officeAuth, async (req, res) => {
     try { const r = await rtfkantoor.kamerAdvies(String(req.body.id || ''), req.body.vraag); stuur(res, r); }
-    catch (e) { console.error('[rtfkantoor]', e); res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
+    catch (e) { adviesFout(res, e); }
   });
   app.post('/api/rtfkantoor/advies', officeAuth, async (req, res) => {
     try { const r = await rtfkantoor.huisAdvies(req.body.vraag); stuur(res, r); }
-    catch (e) { console.error('[rtfkantoor]', e); res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
+    catch (e) { adviesFout(res, e); }
   });
 
   // Clubs & steden: het register, de programma's, het team en de afspraken

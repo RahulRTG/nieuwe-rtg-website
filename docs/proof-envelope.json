@@ -1,58 +1,32 @@
 {
  "format": "rtg-proof-envelope-candidate-v1",
- "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
+ "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
  "reviewLimit": "Eigen inspectie tijdens en na de bouw. Geen onafhankelijke goedkeuring en geen productiekwalificatie.",
  "changes": [
-  {
-   "path": "ARCHITECTUUR.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "777f570575148c573f0889089c33cbff0f339c33"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "89cc98f288a1b8f4b0857405bf101b8e20a645f2"
-   }
-  },
-  {
-   "path": "AUDITOPSLAG.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "db0d8b1ddb3bee264ecc940c52cc1c0cd688dab7"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ca8ce7e0a3923f7ec8f99d364591553c180e7f67"
-   }
-  },
   {
    "path": "BEWIJS.md",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
+    "sha": "b4863218e17408a75bcfe7c9a35aa0895f0e1462"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "4ea39a9a06f3e69586089cc3c2229cfc1a71ac15"
+    "sha": "758376532361f746f5fcccd5cc68e734c2b9d70f"
    }
   },
   {
-   "path": "CAPABILITEIT.json",
+   "path": "BEWIJSSCHULD.json",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
+    "sha": "9795689cd43ecb4b6910b7ce68ed4f33d0cc7b5c"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e6856914ad91e5949ee9a6233ad68fe8a92bc49a"
+    "sha": "97acaca6cadd5720f4b863a59e67ffbf03da8e05"
    }
   },
   {
@@ -60,25 +34,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0d99d0f7e85412701d9efefb8bf8cb0d2e715396"
+    "sha": "1726c4f0c0db5ad214e69dd465f8fb5ec2b9d7fa"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "266ce2ca7166042af2fe964caf86eea928ded949"
-   }
-  },
-  {
-   "path": "CRYPTOGRAFIE.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e44f5e8b2ce0c7876933ef97d770338a85403183"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "f60b2b0e6e2e15d59613ac0c246d0997634a9f5d"
+    "sha": "cc80afabdd3cd84dad0e4766e4b4b6d3aed5cfcc"
    }
   },
   {
@@ -91,7 +52,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "59ebaebe6a65cdd1dd2dfa1cd129c04568a540a8"
+    "sha": "22b74d8c2f9fb030b976378b7d438484a46fef3c"
    }
   },
   {
@@ -99,12 +60,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "87e73021f725f5539c9c5914c664149e0d779c34"
+    "sha": "096f85d8b431d7e8364c2b4097fb8e379b27dc09"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5f3349d6f4f438a78a04ee0376af2e09e93fb92e"
+    "sha": "d016de221ec4472f9951fc19b24ee72c860e069e"
    }
   },
   {
@@ -112,12 +73,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
+    "sha": "89be9a63d582da5025195e61ecf55161e65f111b"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "27ee80642da2af809a0314df6f4ce9d47c936963"
+    "sha": "d643b0c173290557aa6247e0825259645cf3236b"
    }
   },
   {
@@ -125,12 +86,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
+    "sha": "53c498bdd897b200331aea022157bfc38bed3467"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "27cedc3175a2d3c0dc60b3dcbc89e6dbecd8fa4e"
+    "sha": "927af00f04eac10e9b2be610bb60e126322565f7"
    }
   },
   {
@@ -138,25 +99,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
+    "sha": "064c5b63823fdbbdf1e5dc0dc342deff8a63ffa3"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "71075f1a49f50f05b9883e5a650c7b850de51866"
-   }
-  },
-  {
-   "path": "FUNCTIES.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "dbf2bd26bba37f79d8ab2733da7a32503699016e"
+    "sha": "43c96fe7c7c0dea321e496a943ed6f5b9c1b158e"
    }
   },
   {
@@ -164,12 +112,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "57ab12739b55da607c90ab65231a415f606316cf"
+    "sha": "1dc6862504c87e59bca24962b4b14e5ae52476c3"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5cf9840c73615d956aa16295b7af62510ddae4da"
+    "sha": "76a3a2e6bb229ed7cf58d9b7e22392ab4fe8d064"
    }
   },
   {
@@ -177,12 +125,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
+    "sha": "52ebf8e19d49413f02c19dd5f2616976aeb328ac"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e3c005e12cb3ac7df5c73e895c6990de3993878d"
+    "sha": "c6778a2d498fbe0e9fbff905fa0b707e7db6ee33"
    }
   },
   {
@@ -190,12 +138,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
+    "sha": "85e6c04ae90079e70c42be0319dfed59af8e5a3d"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b735bbff5532bc455b21c70c9b81e791e1d686f9"
+    "sha": "71cb09abca9e058190b82916d4786611f603a58b"
    }
   },
   {
@@ -203,12 +151,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d962636dd3f9ddca366d680501f3ffaca088f52e"
+    "sha": "0032a3726d054c6bb4c2c317d0f91b6d037e817f"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "4c84217327e28e78f7df44bd6290cc54e36c048e"
+    "sha": "e9373676397376bad3179955d6af77fb390177a5"
    }
   },
   {
@@ -216,12 +164,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "50453a718312c1b6557ce7294a39a472b8d422ce"
+    "sha": "1338f21f17830482f209d70c2c1281b897e3614d"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "acc24a591d78069ae332d7b5b90492436c4b99f4"
+    "sha": "05b4de98781699d26dd17681cd0179aaa1b67faf"
    }
   },
   {
@@ -229,25 +177,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
+    "sha": "8bd740015b578999c688484acbdfe34e554edc67"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "350fd5e26b207c3d8fa8b990e8ede9fef9aa7b47"
-   }
-  },
-  {
-   "path": "LOOP-FABRIC-COVERAGE.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6f18049cf855b272f59da20f3cfce27dc752c515"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "7fe17d1117a4b4f54acac72275ec4c1978c4ae21"
+    "sha": "234c3ace92f31f4aab4320a87e20d13fa5ade536"
    }
   },
   {
@@ -255,12 +190,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
+    "sha": "908dfdd06d7177c73a0ab90bfef18451a7e97342"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7feddc086f525857801197c7ec19fca4f4b3296b"
+    "sha": "226d1853bf4ea72d710cc55bf7eb9c81c2c61adc"
    }
   },
   {
@@ -268,12 +203,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
+    "sha": "b5598c5a4eed70ef5e1567f79c22b5214d451be3"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ebc04157bb9d7f5790ffde1eb9437c853cce3bf4"
+    "sha": "20d98b510d5b96a4aa084d381a965cab7e0f6173"
    }
   },
   {
@@ -281,25 +216,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "509cf7c1e42898e317a338325009ca7084f3ccea"
+    "sha": "443f522bfe118d156b2201d5417d0c81ad70ea32"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ed57bfaf2b9e46c87f644f7210c97350a99a91b3"
-   }
-  },
-  {
-   "path": "MUTATIES.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "30fab2de386f2513ab287d79546bf6681ff2f8a2"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2c5e52eefb3b81e4f6ed5f722f25f3e03dd3fbaf"
+    "sha": "caa5f61dcb942bc639b8648a988fa564806981f6"
    }
   },
   {
@@ -325,7 +247,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "3b7f94dd5c0e4e18f4c62a112dd44f8615f96d7e"
+    "sha": "957f59ef798fcfe9faf36936d3557409f07740ee"
    }
   },
   {
@@ -333,12 +255,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "859bae08d7ef634ac7106a128235a01219c81512"
+    "sha": "5ad9178afcfd01078c68c5c4afb6dc217d8a61e3"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f5f6c99c1534232f60d4d5c18d64b5d8bd051f83"
+    "sha": "f254b182ee3d3dd29558532eca90cdbc07841891"
    }
   },
   {
@@ -346,12 +268,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
+    "sha": "2e270975ad4562a95df0318a72a07c291affb91e"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b9859d7ebb429fa5185ddc1f1389081cf4911b88"
+    "sha": "57ce3c127968ac3bf0be7e7e1023fe4ca5d72d69"
    }
   },
   {
@@ -359,47 +281,25 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
+    "sha": "14f55b77690b4b4136dce6e9cf500618b6caa418"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "afc157d42bc64b619219dc2bbe6655d98e06783b"
+    "sha": "6bffa7843574b8c17f9b04b2550e6a2afbd9cd64"
    }
   },
   {
-   "path": "SEMANTIEK.json",
+   "path": "WAAROM.json",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
+    "sha": "2b1f78e00845c126813532277b3a4d7a433121be"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e984d8aa92591caa8f0ac5df6a38185904847690"
-   }
-  },
-  {
-   "path": "docker-compose.anker.yml",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "dee89451ee1fe3ebe0a86c4b6683444b20608ec3"
-   }
-  },
-  {
-   "path": "docs/turn-server.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6fab2b0ea4198eef57f1898eccc32a45bc1f546e"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2a41dcc4f775b9e3c5208658489b427bf43f3ced"
+    "sha": "8f1e92d34654079cb0d6e37dafdc6cf8ace336ff"
    }
   },
   {
@@ -407,287 +307,146 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
+    "sha": "fcd2dafa29971dd0a51d8f02b7db60f43083bbe7"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "501f4441568b00d3318632888c051b28dfe30d26"
+    "sha": "99d6dd04e4cc0bf56a3b59dca07cb1ef58dcbb97"
    }
   },
   {
-   "path": "scripts/ankerontvanger.js",
+   "path": "scripts/lib/objectpool.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1bf1e0a9a21d8f56e9e91a9d446662cca672c758"
+    "sha": "96247e4f52dfe148f19e30ba403ee4b63178acb9"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f625b7396c7fd375f960dab011600ee412c0913f"
+    "sha": "06d3642592635046cc059728153a9001a8dfcc70"
    }
   },
   {
-   "path": "scripts/lib/cryptografie-indeling.js",
+   "path": "scripts/lib/waarom.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "15e683016c754d2cb6c3833453db5480b38773d1"
+    "sha": "44d6a99a018746b0315d634446dcbc5177a2c274"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d633788b18c12c94fe238e1aee2067079d63cb9f"
+    "sha": "6a0c6f107315d82eabe986bf0654e98258f2a41d"
    }
   },
   {
-   "path": "scripts/mac/LEESMIJ.md",
+   "path": "scripts/waarom.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d0498fe2c01e687ecfe4223bbd502256d5895386"
+    "sha": "71ecf462a82adbb0e225fb66456a45bdfc2f4ab6"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "4f5c182b1ec9a7dd8eb8eb87a2736296b6cc5115"
+    "sha": "520ef4426049c4675bd2017fdfa1b6c814163f9e"
    }
   },
   {
-   "path": "scripts/mac/bijwerken.sh",
-   "before": {
-    "mode": "100755",
-    "type": "blob",
-    "sha": "9f05ef6adc3543921a1300b0ca8c7568c6de7141"
-   },
-   "after": {
-    "mode": "100755",
-    "type": "blob",
-    "sha": "b383464d3a105d06a0d59712dd86070173c28000"
-   }
-  },
-  {
-   "path": "scripts/turn/anker-init.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "96088a656b1e6071b06f390e7425da81024f9b7f"
-   }
-  },
-  {
-   "path": "scripts/turn/cloudinit.js",
+   "path": "test/objectpool.test.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "02b539b3719954dbf43d1255b96fb8b4733bc107"
+    "sha": "f7393e401d1be45bf484e0f445a8610b0045c1ca"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "fc28e51e24697a53714130193207e718a67342ba"
+    "sha": "d77878cc3a6bc7cad80c7eb7a54bf73814c7bd98"
    }
   },
   {
-   "path": "scripts/turn/dns.js",
-   "before": {
-    "mode": "100755",
-    "type": "blob",
-    "sha": "0e82b39d5f42f365c57219b74f8f6b4b7019c7c3"
-   },
-   "after": {
-    "mode": "100755",
-    "type": "blob",
-    "sha": "6dab20b6f08c75c078d52cc69b66b4f14047c858"
-   }
-  },
-  {
-   "path": "scripts/turn/vps.js",
-   "before": {
-    "mode": "100755",
-    "type": "blob",
-    "sha": "260801df5f72adfe2333543222fb612a5f560c54"
-   },
-   "after": {
-    "mode": "100755",
-    "type": "blob",
-    "sha": "390d3bbedbf612e6e0b00f3e19f55503025126b9"
-   }
-  },
-  {
-   "path": "server/config/productie-communicatie.js",
+   "path": "test/waarom.test.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "eb9c5c24324f18e046e3492d58a9812d60223549"
+    "sha": "4c360bdc7eb6fdb15431f2867949482212b2705a"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6a9e3516bff6ed16448597a9d34ef1a14d186423"
-   }
-  },
-  {
-   "path": "server/kern/rtc/poort.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e491a3ee86f5b08bfc7b09ffd64967b425471318"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d51b7efebacd7a33efb1d09ceac55423653e5baf"
-   }
-  },
-  {
-   "path": "server/trio-terugval.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "94f787fc0b8ce78ce2edb5d2939a6229f3cff1d6"
-   }
-  },
-  {
-   "path": "server/trio-wacht.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ffda032980c2a861e7c9bfb69a044061aea1ba3a"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "db50386966c83619f4adbecd53f24090dfc4fb40"
-   }
-  },
-  {
-   "path": "test/ecosysteem-verbinding.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4c548bd024dddb66b76575769e3a693684ad6ad4"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "dd71817ee7435fe232bc6e27758c461b74808f46"
-   }
-  },
-  {
-   "path": "test/mac-bijwerken.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ab23eafe94c74e7154dbb2844000486df1d3cf20"
-   }
-  },
-  {
-   "path": "test/paytegoed.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "bb6d561e4113ebf5d0a15e9f17c1e230b138b708"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6a37d118eea8819443251b9a3cfe65b2c09fe6bf"
-   }
-  },
-  {
-   "path": "test/productie-communicatie.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "24381533f22cf0e0592ea880ddc2927b013a7b7b"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4f9f30eac82fd761bf58abc66de9397f5bd373b3"
-   }
-  },
-  {
-   "path": "test/trio-terugval.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "1aaafada6c84b03ef7e277c53f25511a66730886"
-   }
-  },
-  {
-   "path": "test/turn-anker.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4c5e8c7ac525c6418b7fd18837332b434de59b9b"
-   }
-  },
-  {
-   "path": "test/zaakpay.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "bc65854c2ebb9b63778b71b0312c6d5cdbf2ba9f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "f2f8ae34572b0aae81b62c2cd2319159c0ee28da"
+    "sha": "6530fc7c8fe997bb0fa6c5bbdf793de5ce014358"
    }
   }
  ],
  "tasks": [
   {
    "version": 1,
-   "taskId": "starten-met-bellen-uit",
-   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
+   "taskId": "meting-zet-zichzelf-niet-meer-uit",
+   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
    "scope": [
-    "server/config/productie-communicatie.js",
-    "server/kern/rtc/poort.js",
-    "test/productie-communicatie.test.js"
+    "WAAROM.json",
+    "scripts/lib/objectpool.js",
+    "scripts/lib/waarom.js",
+    "scripts/waarom.js",
+    "test/objectpool.test.js",
+    "test/waarom.test.js"
    ],
    "sources": [
     {
-     "path": "server/config/productie-communicatie.js",
-     "blob": "eb9c5c24324f18e046e3492d58a9812d60223549"
+     "path": "WAAROM.json",
+     "blob": "2b1f78e00845c126813532277b3a4d7a433121be"
     },
     {
-     "path": "server/kern/rtc/poort.js",
-     "blob": "e491a3ee86f5b08bfc7b09ffd64967b425471318"
+     "path": "scripts/lib/objectpool.js",
+     "blob": "96247e4f52dfe148f19e30ba403ee4b63178acb9"
     },
     {
-     "path": "test/productie-communicatie.test.js",
-     "blob": "24381533f22cf0e0592ea880ddc2927b013a7b7b"
+     "path": "scripts/lib/waarom.js",
+     "blob": "44d6a99a018746b0315d634446dcbc5177a2c274"
+    },
+    {
+     "path": "scripts/waarom.js",
+     "blob": "71ecf462a82adbb0e225fb66456a45bdfc2f4ab6"
+    },
+    {
+     "path": "test/objectpool.test.js",
+     "blob": "f7393e401d1be45bf484e0f445a8610b0045c1ca"
+    },
+    {
+     "path": "test/waarom.test.js",
+     "blob": "4c360bdc7eb6fdb15431f2867949482212b2705a"
     }
    ],
    "assessments": {
     "debtReduction": {
      "decision": "planned",
-     "finding": "De productiestart eiste een belrelais, ook als bellen met de bestaande schakelaar volledig dicht staat. Daardoor kon de hele app niet starten om een functie die niemand kon gebruiken.",
+     "finding": "Het meetscript riep onderweg de schakelkast aan en zette daarmee 210 functies uit. Ruim de helft van de routes werd daarna niet echt gemeten.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "server/config/productie-communicatie.js",
-      "server/kern/rtc/poort.js",
-      "test/productie-communicatie.test.js"
+      "WAAROM.json",
+      "scripts/lib/objectpool.js",
+      "scripts/lib/waarom.js",
+      "scripts/waarom.js",
+      "test/objectpool.test.js",
+      "test/waarom.test.js"
      ]
     },
     "consolidation": {
-     "decision": "none",
-     "finding": "De schakelaar, de relaystand en de belpoort bestonden al en blijven elk eigenaar.",
+     "decision": "planned",
+     "finding": "De lijst met schakelpaden bestond al in scripts/lib/routes.js.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "server/config/productie-communicatie.js",
-      "server/kern/rtc/poort.js",
-      "test/productie-communicatie.test.js"
+      "WAAROM.json",
+      "scripts/lib/objectpool.js",
+      "scripts/lib/waarom.js",
+      "scripts/waarom.js",
+      "test/objectpool.test.js",
+      "test/waarom.test.js"
      ]
     },
     "retirement": {
@@ -696,50 +455,77 @@
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "server/config/productie-communicatie.js",
-      "server/kern/rtc/poort.js",
-      "test/productie-communicatie.test.js"
+      "WAAROM.json",
+      "scripts/lib/objectpool.js",
+      "scripts/lib/waarom.js",
+      "scripts/waarom.js",
+      "test/objectpool.test.js",
+      "test/waarom.test.js"
      ]
     }
    },
    "results": {
     "debtReduction": {
      "outcome": "improved",
-     "summary": "Met de schakelaar op uit vervalt de relaiseis en staat dat als waarschuwing in het opstartlog. De weigering zegt eerlijk dat bellen uit staat.",
-     "remaining": "De volledige releasekeuring blijft het relais beproeven en keurt deze stand dus niet als volledige release.",
-     "verification": "De toets loopt met dezelfde omgeving langs de startkeuring, de relaystand, de ICE-uitgifte en elke belroute; andere waarden dan exact 1 houden de eis in stand.",
+     "summary": "De schakelpaden lopen als laatste en de objectpool bewaart veldnamen zoals de route ze leest. Bereikt ging van 818 naar 1519 routes.",
+     "remaining": "1537 routes missen nog een bestaand object in de proefwereld.",
+     "verification": "Twee metingen achter elkaar gaven per route dezelfde uitslag; test/waarom.test.js en test/objectpool.test.js slagen.",
      "sources": [
       {
-       "path": "server/config/productie-communicatie.js",
-       "blob": "6a9e3516bff6ed16448597a9d34ef1a14d186423"
+       "path": "WAAROM.json",
+       "blob": "8f1e92d34654079cb0d6e37dafdc6cf8ace336ff"
       },
       {
-       "path": "server/kern/rtc/poort.js",
-       "blob": "d51b7efebacd7a33efb1d09ceac55423653e5baf"
+       "path": "scripts/lib/objectpool.js",
+       "blob": "06d3642592635046cc059728153a9001a8dfcc70"
       },
       {
-       "path": "test/productie-communicatie.test.js",
-       "blob": "4f9f30eac82fd761bf58abc66de9397f5bd373b3"
+       "path": "scripts/lib/waarom.js",
+       "blob": "6a0c6f107315d82eabe986bf0654e98258f2a41d"
+      },
+      {
+       "path": "scripts/waarom.js",
+       "blob": "520ef4426049c4675bd2017fdfa1b6c814163f9e"
+      },
+      {
+       "path": "test/objectpool.test.js",
+       "blob": "d77878cc3a6bc7cad80c7eb7a54bf73814c7bd98"
+      },
+      {
+       "path": "test/waarom.test.js",
+       "blob": "6530fc7c8fe997bb0fa6c5bbdf793de5ce014358"
       }
      ]
     },
     "consolidation": {
      "outcome": "unchanged",
-     "summary": "De startkeuring leest dezelfde schakelaar op dezelfde manier. Geen nieuwe vlag.",
+     "summary": "Het meetscript leest die lijst. Geen tweede lijst.",
      "remaining": "Geen.",
-     "verification": "test/relaystand-takken.test.js en test/rtc-poort.test.js slagen ongewijzigd.",
+     "verification": "Diff nagelezen; de toets controleert dat het script de gedeelde lijst volgt.",
      "sources": [
       {
-       "path": "server/config/productie-communicatie.js",
-       "blob": "6a9e3516bff6ed16448597a9d34ef1a14d186423"
+       "path": "WAAROM.json",
+       "blob": "8f1e92d34654079cb0d6e37dafdc6cf8ace336ff"
       },
       {
-       "path": "server/kern/rtc/poort.js",
-       "blob": "d51b7efebacd7a33efb1d09ceac55423653e5baf"
+       "path": "scripts/lib/objectpool.js",
+       "blob": "06d3642592635046cc059728153a9001a8dfcc70"
       },
       {
-       "path": "test/productie-communicatie.test.js",
-       "blob": "4f9f30eac82fd761bf58abc66de9397f5bd373b3"
+       "path": "scripts/lib/waarom.js",
+       "blob": "6a0c6f107315d82eabe986bf0654e98258f2a41d"
+      },
+      {
+       "path": "scripts/waarom.js",
+       "blob": "520ef4426049c4675bd2017fdfa1b6c814163f9e"
+      },
+      {
+       "path": "test/objectpool.test.js",
+       "blob": "d77878cc3a6bc7cad80c7eb7a54bf73814c7bd98"
+      },
+      {
+       "path": "test/waarom.test.js",
+       "blob": "6530fc7c8fe997bb0fa6c5bbdf793de5ce014358"
       }
      ]
     },
@@ -750,16 +536,28 @@
      "verification": "Diff van de scope nagelezen.",
      "sources": [
       {
-       "path": "server/config/productie-communicatie.js",
-       "blob": "6a9e3516bff6ed16448597a9d34ef1a14d186423"
+       "path": "WAAROM.json",
+       "blob": "8f1e92d34654079cb0d6e37dafdc6cf8ace336ff"
       },
       {
-       "path": "server/kern/rtc/poort.js",
-       "blob": "d51b7efebacd7a33efb1d09ceac55423653e5baf"
+       "path": "scripts/lib/objectpool.js",
+       "blob": "06d3642592635046cc059728153a9001a8dfcc70"
       },
       {
-       "path": "test/productie-communicatie.test.js",
-       "blob": "4f9f30eac82fd761bf58abc66de9397f5bd373b3"
+       "path": "scripts/lib/waarom.js",
+       "blob": "6a0c6f107315d82eabe986bf0654e98258f2a41d"
+      },
+      {
+       "path": "scripts/waarom.js",
+       "blob": "520ef4426049c4675bd2017fdfa1b6c814163f9e"
+      },
+      {
+       "path": "test/objectpool.test.js",
+       "blob": "d77878cc3a6bc7cad80c7eb7a54bf73814c7bd98"
+      },
+      {
+       "path": "test/waarom.test.js",
+       "blob": "6530fc7c8fe997bb0fa6c5bbdf793de5ce014358"
       }
      ]
     }
@@ -767,439 +565,100 @@
   },
   {
    "version": 1,
-   "taskId": "tweede-machine-voor-het-auditspoor",
-   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
+   "taskId": "eerlijke-stand-met-einddatum",
+   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
    "scope": [
-    "AUDITOPSLAG.md",
-    "docker-compose.anker.yml",
-    "docs/turn-server.md",
-    "scripts/ankerontvanger.js",
-    "scripts/turn/anker-init.js",
-    "scripts/turn/cloudinit.js",
-    "scripts/turn/dns.js",
-    "scripts/turn/vps.js",
-    "test/turn-anker.test.js"
+    "BEWIJSSCHULD.json",
+    "NORM.json"
    ],
    "sources": [
     {
-     "path": "AUDITOPSLAG.md",
-     "blob": "db0d8b1ddb3bee264ecc940c52cc1c0cd688dab7"
+     "path": "BEWIJSSCHULD.json",
+     "blob": "9795689cd43ecb4b6910b7ce68ed4f33d0cc7b5c"
     },
     {
-     "path": "docs/turn-server.md",
-     "blob": "6fab2b0ea4198eef57f1898eccc32a45bc1f546e"
-    },
-    {
-     "path": "scripts/ankerontvanger.js",
-     "blob": "1bf1e0a9a21d8f56e9e91a9d446662cca672c758"
-    },
-    {
-     "path": "scripts/turn/cloudinit.js",
-     "blob": "02b539b3719954dbf43d1255b96fb8b4733bc107"
-    },
-    {
-     "path": "scripts/turn/dns.js",
-     "blob": "0e82b39d5f42f365c57219b74f8f6b4b7019c7c3"
-    },
-    {
-     "path": "scripts/turn/vps.js",
-     "blob": "260801df5f72adfe2333543222fb612a5f560c54"
+     "path": "NORM.json",
+     "blob": "ced51368aa02af499189846c6acc7e70caa2d311"
     }
    ],
    "assessments": {
     "debtReduction": {
      "decision": "planned",
-     "finding": "De app eist een tweede machine voor het auditspoor, maar er was alleen een referentie-ontvanger en geen weg om hem neer te zetten. Het serverscript gebruikte bovendien een veld dat de hoster uit zijn API heeft gehaald.",
+     "finding": "De norm voor bewijsachterstand stond op een te laag getal doordat de meting niet keek.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "AUDITOPSLAG.md",
-      "docs/turn-server.md",
-      "scripts/ankerontvanger.js",
-      "scripts/turn/cloudinit.js",
-      "scripts/turn/dns.js",
-      "scripts/turn/vps.js"
+      "BEWIJSSCHULD.json",
+      "NORM.json"
      ]
     },
     "consolidation": {
-     "decision": "planned",
-     "finding": "Een tweede inrichtingsscript of een losse proxy voor TLS zou dezelfde stappen dubbel maken.",
+     "decision": "none",
+     "finding": "De soort ontdekt bestond al in de bewaker.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "AUDITOPSLAG.md",
-      "docs/turn-server.md",
-      "scripts/ankerontvanger.js",
-      "scripts/turn/cloudinit.js",
-      "scripts/turn/dns.js",
-      "scripts/turn/vps.js"
-     ]
-    },
-    "retirement": {
-     "decision": "planned",
-     "finding": "De vaste lijst van datacenters en het vaste servertype zijn achterhaald.",
-     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
-     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
-     "sources": [
-      "AUDITOPSLAG.md",
-      "docs/turn-server.md",
-      "scripts/ankerontvanger.js",
-      "scripts/turn/cloudinit.js",
-      "scripts/turn/dns.js",
-      "scripts/turn/vps.js"
-     ]
-    }
-   },
-   "results": {
-    "debtReduction": {
-     "outcome": "improved",
-     "summary": "Het bestaande serverscript zet de ontvanger op dezelfde kleine server, kiest een type dat nog te bestellen is en noemt de prijs voordat er iets ontstaat.",
-     "remaining": "Niet op een echte server gedraaid: dat kost geld en vraagt het account van de eigenaar. De server staat onder hetzelfde beheer en is dus geen onveranderlijke opslag bij een ander.",
-     "verification": "De toets pakt de bestanden uit de opstartconfiguratie uit, start ze in een eigen proces en belt erheen met het interne TLS-beleid; de uitvoering loopt tegen een nagemaakte API.",
-     "sources": [
-      {
-       "path": "AUDITOPSLAG.md",
-       "blob": "ca8ce7e0a3923f7ec8f99d364591553c180e7f67"
-      },
-      {
-       "path": "docker-compose.anker.yml",
-       "blob": "dee89451ee1fe3ebe0a86c4b6683444b20608ec3"
-      },
-      {
-       "path": "docs/turn-server.md",
-       "blob": "2a41dcc4f775b9e3c5208658489b427bf43f3ced"
-      },
-      {
-       "path": "scripts/ankerontvanger.js",
-       "blob": "f625b7396c7fd375f960dab011600ee412c0913f"
-      },
-      {
-       "path": "scripts/turn/anker-init.js",
-       "blob": "96088a656b1e6071b06f390e7425da81024f9b7f"
-      },
-      {
-       "path": "scripts/turn/cloudinit.js",
-       "blob": "fc28e51e24697a53714130193207e718a67342ba"
-      },
-      {
-       "path": "scripts/turn/dns.js",
-       "blob": "6dab20b6f08c75c078d52cc69b66b4f14047c858"
-      },
-      {
-       "path": "scripts/turn/vps.js",
-       "blob": "390d3bbedbf612e6e0b00f3e19f55503025126b9"
-      },
-      {
-       "path": "test/turn-anker.test.js",
-       "blob": "4c5e8c7ac525c6418b7fd18837332b434de59b9b"
-      }
-     ]
-    },
-    "consolidation": {
-     "outcome": "unchanged",
-     "summary": "Een extra deel in de bestaande opstartconfiguratie, en TLS in de ontvanger zelf met het gedeelde beleid. Een wachtlus op DNS voor beide.",
-     "remaining": "De ontvanger draagt een tweede luisterwijze naast http achter een eigen proxy.",
-     "verification": "test/turn-inrichting.test.js slaagt ongewijzigd; zonder de nieuwe vlag komt er niets bij.",
-     "sources": [
-      {
-       "path": "AUDITOPSLAG.md",
-       "blob": "ca8ce7e0a3923f7ec8f99d364591553c180e7f67"
-      },
-      {
-       "path": "docker-compose.anker.yml",
-       "blob": "dee89451ee1fe3ebe0a86c4b6683444b20608ec3"
-      },
-      {
-       "path": "docs/turn-server.md",
-       "blob": "2a41dcc4f775b9e3c5208658489b427bf43f3ced"
-      },
-      {
-       "path": "scripts/ankerontvanger.js",
-       "blob": "f625b7396c7fd375f960dab011600ee412c0913f"
-      },
-      {
-       "path": "scripts/turn/anker-init.js",
-       "blob": "96088a656b1e6071b06f390e7425da81024f9b7f"
-      },
-      {
-       "path": "scripts/turn/cloudinit.js",
-       "blob": "fc28e51e24697a53714130193207e718a67342ba"
-      },
-      {
-       "path": "scripts/turn/dns.js",
-       "blob": "6dab20b6f08c75c078d52cc69b66b4f14047c858"
-      },
-      {
-       "path": "scripts/turn/vps.js",
-       "blob": "390d3bbedbf612e6e0b00f3e19f55503025126b9"
-      },
-      {
-       "path": "test/turn-anker.test.js",
-       "blob": "4c5e8c7ac525c6418b7fd18837332b434de59b9b"
-      }
-     ]
-    },
-    "retirement": {
-     "outcome": "improved",
-     "summary": "Beide zijn verwijderd en vervangen door locatie en een keuze uit wat de hoster aanbiedt.",
-     "remaining": "Geen.",
-     "verification": "Diff nagelezen; het oude veld komt in geen verzoek meer voor en de toets controleert dat.",
-     "sources": [
-      {
-       "path": "AUDITOPSLAG.md",
-       "blob": "ca8ce7e0a3923f7ec8f99d364591553c180e7f67"
-      },
-      {
-       "path": "docker-compose.anker.yml",
-       "blob": "dee89451ee1fe3ebe0a86c4b6683444b20608ec3"
-      },
-      {
-       "path": "docs/turn-server.md",
-       "blob": "2a41dcc4f775b9e3c5208658489b427bf43f3ced"
-      },
-      {
-       "path": "scripts/ankerontvanger.js",
-       "blob": "f625b7396c7fd375f960dab011600ee412c0913f"
-      },
-      {
-       "path": "scripts/turn/anker-init.js",
-       "blob": "96088a656b1e6071b06f390e7425da81024f9b7f"
-      },
-      {
-       "path": "scripts/turn/cloudinit.js",
-       "blob": "fc28e51e24697a53714130193207e718a67342ba"
-      },
-      {
-       "path": "scripts/turn/dns.js",
-       "blob": "6dab20b6f08c75c078d52cc69b66b4f14047c858"
-      },
-      {
-       "path": "scripts/turn/vps.js",
-       "blob": "390d3bbedbf612e6e0b00f3e19f55503025126b9"
-      },
-      {
-       "path": "test/turn-anker.test.js",
-       "blob": "4c5e8c7ac525c6418b7fd18837332b434de59b9b"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "version": 1,
-   "taskId": "rustig-herstarten-en-veilig-bijwerken",
-   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
-   "scope": [
-    "scripts/mac/LEESMIJ.md",
-    "scripts/mac/bijwerken.sh",
-    "server/trio-terugval.js",
-    "server/trio-wacht.js",
-    "test/ecosysteem-verbinding.e2e.js",
-    "test/mac-bijwerken.test.js",
-    "test/paytegoed.e2e.js",
-    "test/trio-terugval.test.js",
-    "test/zaakpay.e2e.js"
-   ],
-   "sources": [
-    {
-     "path": "scripts/mac/LEESMIJ.md",
-     "blob": "d0498fe2c01e687ecfe4223bbd502256d5895386"
-    },
-    {
-     "path": "scripts/mac/bijwerken.sh",
-     "blob": "9f05ef6adc3543921a1300b0ca8c7568c6de7141"
-    },
-    {
-     "path": "server/trio-wacht.js",
-     "blob": "ffda032980c2a861e7c9bfb69a044061aea1ba3a"
-    },
-    {
-     "path": "test/ecosysteem-verbinding.e2e.js",
-     "blob": "4c548bd024dddb66b76575769e3a693684ad6ad4"
-    },
-    {
-     "path": "test/paytegoed.e2e.js",
-     "blob": "bb6d561e4113ebf5d0a15e9f17c1e230b138b708"
-    },
-    {
-     "path": "test/zaakpay.e2e.js",
-     "blob": "bc65854c2ebb9b63778b71b0312c6d5cdbf2ba9f"
-    }
-   ],
-   "assessments": {
-    "debtReduction": {
-     "decision": "planned",
-     "finding": "Een server die de startkeuring niet haalt, werd elke twee seconden opnieuw gestart en schreef telkens dezelfde fouten; het log kon zo een schijf vullen. Het bijwerkscript vroeg de gezondheid alleen over http en zou een gezonde versie achter lokale https terugdraaien. Een eerder geziene misser in de tegoedtoets liet geen spoor na.",
-     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
-     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
-     "sources": [
-      "scripts/mac/LEESMIJ.md",
-      "scripts/mac/bijwerken.sh",
-      "server/trio-wacht.js",
-      "test/ecosysteem-verbinding.e2e.js",
-      "test/paytegoed.e2e.js",
-      "test/zaakpay.e2e.js"
-     ]
-    },
-    "consolidation": {
-     "decision": "planned",
-     "finding": "De gezondheidsvraag stond twee keer los in het bijwerkscript.",
-     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
-     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
-     "sources": [
-      "scripts/mac/LEESMIJ.md",
-      "scripts/mac/bijwerken.sh",
-      "server/trio-wacht.js",
-      "test/ecosysteem-verbinding.e2e.js",
-      "test/paytegoed.e2e.js",
-      "test/zaakpay.e2e.js"
+      "BEWIJSSCHULD.json",
+      "NORM.json"
      ]
     },
     "retirement": {
      "decision": "none",
-     "finding": "De vaste wachttijd is vervangen; er blijft geen oud pad over.",
+     "finding": "De oude notities blijven staan, met een nieuwe datum en de reden erbij.",
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "scripts/mac/LEESMIJ.md",
-      "scripts/mac/bijwerken.sh",
-      "server/trio-wacht.js",
-      "test/ecosysteem-verbinding.e2e.js",
-      "test/paytegoed.e2e.js",
-      "test/zaakpay.e2e.js"
+      "BEWIJSSCHULD.json",
+      "NORM.json"
      ]
     }
    },
    "results": {
     "debtReduction": {
-     "outcome": "improved",
-     "summary": "De wachttijd verdubbelt bij elke mislukte start tot een minuut en begint opnieuw zodra de server gezond was. Het bijwerkscript leest de instelling en vraagt het via het juiste protocol. De tegoedtoets meldt bij een misser wat er op het scherm stond. De verbindingstoets wacht voor elke keuze op het deelmenu; met een nagebootste hertekening zakte de oude vorm en slaagt deze. De zaakpaytoets leest het beginsaldo pas als het geladen is; met een vertraagd antwoord zakte de oude vorm en slaagt deze.",
-     "remaining": "Bestaande grote logbestanden blijven staan en er is nog geen logrotatie. De oorzaak van de misser in de tegoedtoets is niet gevonden.",
-     "verification": "De echte poortwachter start in een toets met een geweigerde instelling en laat 2, 4 en 8 seconden zien; het echte stuk script draait tegen een http- en een https-luisteraar; de bestaande trio-toetsen slagen.",
+     "outcome": "unchanged",
+     "summary": "Het echte getal staat vast als ontdekte schuld, met doel 680 en einddatum 1 april 2027, na een besluit van de eigenaar.",
+     "remaining": "De achterstand zelf is met deze wijziging niet kleiner geworden.",
+     "verification": "normverval is groen op 20 januari en wordt op 2 april rood als de afbouw niet gehaald is; beide datums zijn nagedraaid.",
      "sources": [
       {
-       "path": "scripts/mac/LEESMIJ.md",
-       "blob": "4f5c182b1ec9a7dd8eb8eb87a2736296b6cc5115"
+       "path": "BEWIJSSCHULD.json",
+       "blob": "97acaca6cadd5720f4b863a59e67ffbf03da8e05"
       },
       {
-       "path": "scripts/mac/bijwerken.sh",
-       "blob": "b383464d3a105d06a0d59712dd86070173c28000"
-      },
-      {
-       "path": "server/trio-terugval.js",
-       "blob": "94f787fc0b8ce78ce2edb5d2939a6229f3cff1d6"
-      },
-      {
-       "path": "server/trio-wacht.js",
-       "blob": "db50386966c83619f4adbecd53f24090dfc4fb40"
-      },
-      {
-       "path": "test/ecosysteem-verbinding.e2e.js",
-       "blob": "dd71817ee7435fe232bc6e27758c461b74808f46"
-      },
-      {
-       "path": "test/mac-bijwerken.test.js",
-       "blob": "ab23eafe94c74e7154dbb2844000486df1d3cf20"
-      },
-      {
-       "path": "test/paytegoed.e2e.js",
-       "blob": "6a37d118eea8819443251b9a3cfe65b2c09fe6bf"
-      },
-      {
-       "path": "test/trio-terugval.test.js",
-       "blob": "1aaafada6c84b03ef7e277c53f25511a66730886"
-      },
-      {
-       "path": "test/zaakpay.e2e.js",
-       "blob": "f2f8ae34572b0aae81b62c2cd2319159c0ee28da"
+       "path": "NORM.json",
+       "blob": "957f59ef798fcfe9faf36936d3557409f07740ee"
       }
      ]
     },
     "consolidation": {
-     "outcome": "improved",
-     "summary": "Een functie, twee keer gebruikt. De rem is een eigen klein bestand omdat de bewaker tegen zijn omvanggrens zat.",
-     "remaining": "Het installatiescript houdt zijn eigen vraag; dat zet de instelling zelf niet.",
-     "verification": "Een toets telt dat er buiten die functie geen tweede vraag staat.",
+     "outcome": "unchanged",
+     "summary": "Gebruikt zoals ZERO.md hem beschrijft.",
+     "remaining": "Geen.",
+     "verification": "normverval keurt de vorm van de notitie.",
      "sources": [
       {
-       "path": "scripts/mac/LEESMIJ.md",
-       "blob": "4f5c182b1ec9a7dd8eb8eb87a2736296b6cc5115"
+       "path": "BEWIJSSCHULD.json",
+       "blob": "97acaca6cadd5720f4b863a59e67ffbf03da8e05"
       },
       {
-       "path": "scripts/mac/bijwerken.sh",
-       "blob": "b383464d3a105d06a0d59712dd86070173c28000"
-      },
-      {
-       "path": "server/trio-terugval.js",
-       "blob": "94f787fc0b8ce78ce2edb5d2939a6229f3cff1d6"
-      },
-      {
-       "path": "server/trio-wacht.js",
-       "blob": "db50386966c83619f4adbecd53f24090dfc4fb40"
-      },
-      {
-       "path": "test/ecosysteem-verbinding.e2e.js",
-       "blob": "dd71817ee7435fe232bc6e27758c461b74808f46"
-      },
-      {
-       "path": "test/mac-bijwerken.test.js",
-       "blob": "ab23eafe94c74e7154dbb2844000486df1d3cf20"
-      },
-      {
-       "path": "test/paytegoed.e2e.js",
-       "blob": "6a37d118eea8819443251b9a3cfe65b2c09fe6bf"
-      },
-      {
-       "path": "test/trio-terugval.test.js",
-       "blob": "1aaafada6c84b03ef7e277c53f25511a66730886"
-      },
-      {
-       "path": "test/zaakpay.e2e.js",
-       "blob": "f2f8ae34572b0aae81b62c2cd2319159c0ee28da"
+       "path": "NORM.json",
+       "blob": "957f59ef798fcfe9faf36936d3557409f07740ee"
       }
      ]
     },
     "retirement": {
      "outcome": "unchanged",
-     "summary": "Niets anders verwijderd.",
+     "summary": "Niets verwijderd.",
      "remaining": "Geen.",
      "verification": "Diff van de scope nagelezen.",
      "sources": [
       {
-       "path": "scripts/mac/LEESMIJ.md",
-       "blob": "4f5c182b1ec9a7dd8eb8eb87a2736296b6cc5115"
+       "path": "BEWIJSSCHULD.json",
+       "blob": "97acaca6cadd5720f4b863a59e67ffbf03da8e05"
       },
       {
-       "path": "scripts/mac/bijwerken.sh",
-       "blob": "b383464d3a105d06a0d59712dd86070173c28000"
-      },
-      {
-       "path": "server/trio-terugval.js",
-       "blob": "94f787fc0b8ce78ce2edb5d2939a6229f3cff1d6"
-      },
-      {
-       "path": "server/trio-wacht.js",
-       "blob": "db50386966c83619f4adbecd53f24090dfc4fb40"
-      },
-      {
-       "path": "test/ecosysteem-verbinding.e2e.js",
-       "blob": "dd71817ee7435fe232bc6e27758c461b74808f46"
-      },
-      {
-       "path": "test/mac-bijwerken.test.js",
-       "blob": "ab23eafe94c74e7154dbb2844000486df1d3cf20"
-      },
-      {
-       "path": "test/paytegoed.e2e.js",
-       "blob": "6a37d118eea8819443251b9a3cfe65b2c09fe6bf"
-      },
-      {
-       "path": "test/trio-terugval.test.js",
-       "blob": "1aaafada6c84b03ef7e277c53f25511a66730886"
-      },
-      {
-       "path": "test/zaakpay.e2e.js",
-       "blob": "f2f8ae34572b0aae81b62c2cd2319159c0ee28da"
+       "path": "NORM.json",
+       "blob": "957f59ef798fcfe9faf36936d3557409f07740ee"
       }
      ]
     }
@@ -1208,59 +667,38 @@
   {
    "version": 1,
    "taskId": "afgeleide-registers-en-getallen",
-   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
+   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
    "scope": [
-    "ARCHITECTUUR.md",
     "BEWIJS.md",
-    "CAPABILITEIT.json",
     "COMMERCE.json",
-    "CRYPTOGRAFIE.json",
     "DEKKING.json",
     "DOORBELASTING.json",
     "EDGEKAART.json",
     "EXECUTION_MAP.json",
     "EXPERIENCEWERKT.json",
-    "FUNCTIES.md",
     "GASTSPLITSING.json",
     "GROEPVORM.json",
     "HANDLERWACHT.json",
     "IDEMIDENTITEIT.json",
     "LANGUAGECAPABILITY.json",
     "LANGUAGEFAILOVER.json",
-    "LOOP-FABRIC-COVERAGE.json",
     "MEANINGPARITY.json",
     "MUTATIECONTRACT.json",
     "MUTATIEINVENTARIS.json",
-    "MUTATIES.json",
     "MUTATIESEMANTIEK.json",
-    "NORM.json",
     "OBJECTMODEL.json",
     "ROUTEBRON.json",
     "SCHERMFUNCTIE.json",
-    "SEMANTIEK.json",
-    "docs/widget-inventaris.json",
-    "scripts/lib/cryptografie-indeling.js"
+    "docs/widget-inventaris.json"
    ],
    "sources": [
     {
-     "path": "ARCHITECTUUR.md",
-     "blob": "777f570575148c573f0889089c33cbff0f339c33"
-    },
-    {
      "path": "BEWIJS.md",
-     "blob": "2d0ca4e21458ef6523ee6069e3f44b0978ceabd6"
-    },
-    {
-     "path": "CAPABILITEIT.json",
-     "blob": "123eb5ebc204a7fc4ceaf68a578697d0f294ca66"
+     "blob": "b4863218e17408a75bcfe7c9a35aa0895f0e1462"
     },
     {
      "path": "COMMERCE.json",
-     "blob": "0d99d0f7e85412701d9efefb8bf8cb0d2e715396"
-    },
-    {
-     "path": "CRYPTOGRAFIE.json",
-     "blob": "e44f5e8b2ce0c7876933ef97d770338a85403183"
+     "blob": "1726c4f0c0db5ad214e69dd465f8fb5ec2b9d7fa"
     },
     {
      "path": "DEKKING.json",
@@ -1268,99 +706,75 @@
     },
     {
      "path": "DOORBELASTING.json",
-     "blob": "87e73021f725f5539c9c5914c664149e0d779c34"
+     "blob": "096f85d8b431d7e8364c2b4097fb8e379b27dc09"
     },
     {
      "path": "EDGEKAART.json",
-     "blob": "2c7d0f1fd877f08083b25b85008c79f2bf5948e1"
+     "blob": "89be9a63d582da5025195e61ecf55161e65f111b"
     },
     {
      "path": "EXECUTION_MAP.json",
-     "blob": "5958d2bcd6ddb368cc7db5f485ae07bfcc82b200"
+     "blob": "53c498bdd897b200331aea022157bfc38bed3467"
     },
     {
      "path": "EXPERIENCEWERKT.json",
-     "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
-    },
-    {
-     "path": "FUNCTIES.md",
-     "blob": "fa3d9ef3b4815acf3d42db0b0a4d1db0785dca26"
+     "blob": "064c5b63823fdbbdf1e5dc0dc342deff8a63ffa3"
     },
     {
      "path": "GASTSPLITSING.json",
-     "blob": "57ab12739b55da607c90ab65231a415f606316cf"
+     "blob": "1dc6862504c87e59bca24962b4b14e5ae52476c3"
     },
     {
      "path": "GROEPVORM.json",
-     "blob": "8b69ed51cb08d445cc9950ddfb991f3545e1a05c"
+     "blob": "52ebf8e19d49413f02c19dd5f2616976aeb328ac"
     },
     {
      "path": "HANDLERWACHT.json",
-     "blob": "70d55699851e2a248e6ee4be39f0413b3b05b6c1"
+     "blob": "85e6c04ae90079e70c42be0319dfed59af8e5a3d"
     },
     {
      "path": "IDEMIDENTITEIT.json",
-     "blob": "d962636dd3f9ddca366d680501f3ffaca088f52e"
+     "blob": "0032a3726d054c6bb4c2c317d0f91b6d037e817f"
     },
     {
      "path": "LANGUAGECAPABILITY.json",
-     "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
+     "blob": "1338f21f17830482f209d70c2c1281b897e3614d"
     },
     {
      "path": "LANGUAGEFAILOVER.json",
-     "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
-    },
-    {
-     "path": "LOOP-FABRIC-COVERAGE.json",
-     "blob": "6f18049cf855b272f59da20f3cfce27dc752c515"
+     "blob": "8bd740015b578999c688484acbdfe34e554edc67"
     },
     {
      "path": "MEANINGPARITY.json",
-     "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
+     "blob": "908dfdd06d7177c73a0ab90bfef18451a7e97342"
     },
     {
      "path": "MUTATIECONTRACT.json",
-     "blob": "66d1ef25d4cdbc7c503e0f94a6bb7836c3217253"
+     "blob": "b5598c5a4eed70ef5e1567f79c22b5214d451be3"
     },
     {
      "path": "MUTATIEINVENTARIS.json",
-     "blob": "509cf7c1e42898e317a338325009ca7084f3ccea"
-    },
-    {
-     "path": "MUTATIES.json",
-     "blob": "30fab2de386f2513ab287d79546bf6681ff2f8a2"
+     "blob": "443f522bfe118d156b2201d5417d0c81ad70ea32"
     },
     {
      "path": "MUTATIESEMANTIEK.json",
      "blob": "e74dabfb535b576d7b4f2afc317cb5d88ab918c5"
     },
     {
-     "path": "NORM.json",
-     "blob": "ced51368aa02af499189846c6acc7e70caa2d311"
-    },
-    {
      "path": "OBJECTMODEL.json",
-     "blob": "859bae08d7ef634ac7106a128235a01219c81512"
+     "blob": "5ad9178afcfd01078c68c5c4afb6dc217d8a61e3"
     },
     {
      "path": "ROUTEBRON.json",
-     "blob": "6acb4880dec432a7901b218d1c0c69e7a96ca6ca"
+     "blob": "2e270975ad4562a95df0318a72a07c291affb91e"
     },
     {
      "path": "SCHERMFUNCTIE.json",
-     "blob": "ea6294c7dc1bc6af50f6c3ce84fd8292bf2e5628"
-    },
-    {
-     "path": "SEMANTIEK.json",
-     "blob": "157741ff53b3b750c7b42e7070e2ffb7e7259789"
+     "blob": "14f55b77690b4b4136dce6e9cf500618b6caa418"
     },
     {
      "path": "docs/widget-inventaris.json",
-     "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
-    },
-    {
-     "path": "scripts/lib/cryptografie-indeling.js",
-     "blob": "15e683016c754d2cb6c3833453db5480b38773d1"
+     "blob": "fcd2dafa29971dd0a51d8f02b7db60f43083bbe7"
     }
    ],
    "assessments": {
@@ -1370,36 +784,27 @@
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "ARCHITECTUUR.md",
       "BEWIJS.md",
-      "CAPABILITEIT.json",
       "COMMERCE.json",
-      "CRYPTOGRAFIE.json",
       "DEKKING.json",
       "DOORBELASTING.json",
       "EDGEKAART.json",
       "EXECUTION_MAP.json",
       "EXPERIENCEWERKT.json",
-      "FUNCTIES.md",
       "GASTSPLITSING.json",
       "GROEPVORM.json",
       "HANDLERWACHT.json",
       "IDEMIDENTITEIT.json",
       "LANGUAGECAPABILITY.json",
       "LANGUAGEFAILOVER.json",
-      "LOOP-FABRIC-COVERAGE.json",
       "MEANINGPARITY.json",
       "MUTATIECONTRACT.json",
       "MUTATIEINVENTARIS.json",
-      "MUTATIES.json",
       "MUTATIESEMANTIEK.json",
-      "NORM.json",
       "OBJECTMODEL.json",
       "ROUTEBRON.json",
       "SCHERMFUNCTIE.json",
-      "SEMANTIEK.json",
-      "docs/widget-inventaris.json",
-      "scripts/lib/cryptografie-indeling.js"
+      "docs/widget-inventaris.json"
      ]
     },
     "consolidation": {
@@ -1408,36 +813,27 @@
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "ARCHITECTUUR.md",
       "BEWIJS.md",
-      "CAPABILITEIT.json",
       "COMMERCE.json",
-      "CRYPTOGRAFIE.json",
       "DEKKING.json",
       "DOORBELASTING.json",
       "EDGEKAART.json",
       "EXECUTION_MAP.json",
       "EXPERIENCEWERKT.json",
-      "FUNCTIES.md",
       "GASTSPLITSING.json",
       "GROEPVORM.json",
       "HANDLERWACHT.json",
       "IDEMIDENTITEIT.json",
       "LANGUAGECAPABILITY.json",
       "LANGUAGEFAILOVER.json",
-      "LOOP-FABRIC-COVERAGE.json",
       "MEANINGPARITY.json",
       "MUTATIECONTRACT.json",
       "MUTATIEINVENTARIS.json",
-      "MUTATIES.json",
       "MUTATIESEMANTIEK.json",
-      "NORM.json",
       "OBJECTMODEL.json",
       "ROUTEBRON.json",
       "SCHERMFUNCTIE.json",
-      "SEMANTIEK.json",
-      "docs/widget-inventaris.json",
-      "scripts/lib/cryptografie-indeling.js"
+      "docs/widget-inventaris.json"
      ]
     },
     "retirement": {
@@ -1446,165 +842,120 @@
      "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
      "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "ARCHITECTUUR.md",
       "BEWIJS.md",
-      "CAPABILITEIT.json",
       "COMMERCE.json",
-      "CRYPTOGRAFIE.json",
       "DEKKING.json",
       "DOORBELASTING.json",
       "EDGEKAART.json",
       "EXECUTION_MAP.json",
       "EXPERIENCEWERKT.json",
-      "FUNCTIES.md",
       "GASTSPLITSING.json",
       "GROEPVORM.json",
       "HANDLERWACHT.json",
       "IDEMIDENTITEIT.json",
       "LANGUAGECAPABILITY.json",
       "LANGUAGEFAILOVER.json",
-      "LOOP-FABRIC-COVERAGE.json",
       "MEANINGPARITY.json",
       "MUTATIECONTRACT.json",
       "MUTATIEINVENTARIS.json",
-      "MUTATIES.json",
       "MUTATIESEMANTIEK.json",
-      "NORM.json",
       "OBJECTMODEL.json",
       "ROUTEBRON.json",
       "SCHERMFUNCTIE.json",
-      "SEMANTIEK.json",
-      "docs/widget-inventaris.json",
-      "scripts/lib/cryptografie-indeling.js"
+      "docs/widget-inventaris.json"
      ]
     }
    },
    "results": {
     "debtReduction": {
      "outcome": "unchanged",
-     "summary": "Opnieuw afgeleid met de bestaande scripts. Alleen de mutatiemeting van de nieuwe toets is een nieuwe meting.",
+     "summary": "Opnieuw afgeleid met de bestaande scripts.",
      "remaining": "Dit lost zelf geen schuld op; er is geen norm verruimd.",
      "verification": "registerklopt, check, norm en deltapoort slagen op deze stand.",
      "sources": [
       {
-       "path": "ARCHITECTUUR.md",
-       "blob": "89cc98f288a1b8f4b0857405bf101b8e20a645f2"
-      },
-      {
        "path": "BEWIJS.md",
-       "blob": "4ea39a9a06f3e69586089cc3c2229cfc1a71ac15"
-      },
-      {
-       "path": "CAPABILITEIT.json",
-       "blob": "e6856914ad91e5949ee9a6233ad68fe8a92bc49a"
+       "blob": "758376532361f746f5fcccd5cc68e734c2b9d70f"
       },
       {
        "path": "COMMERCE.json",
-       "blob": "266ce2ca7166042af2fe964caf86eea928ded949"
-      },
-      {
-       "path": "CRYPTOGRAFIE.json",
-       "blob": "f60b2b0e6e2e15d59613ac0c246d0997634a9f5d"
+       "blob": "cc80afabdd3cd84dad0e4766e4b4b6d3aed5cfcc"
       },
       {
        "path": "DEKKING.json",
-       "blob": "59ebaebe6a65cdd1dd2dfa1cd129c04568a540a8"
+       "blob": "22b74d8c2f9fb030b976378b7d438484a46fef3c"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "5f3349d6f4f438a78a04ee0376af2e09e93fb92e"
+       "blob": "d016de221ec4472f9951fc19b24ee72c860e069e"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "27ee80642da2af809a0314df6f4ce9d47c936963"
+       "blob": "d643b0c173290557aa6247e0825259645cf3236b"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "27cedc3175a2d3c0dc60b3dcbc89e6dbecd8fa4e"
+       "blob": "927af00f04eac10e9b2be610bb60e126322565f7"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "71075f1a49f50f05b9883e5a650c7b850de51866"
-      },
-      {
-       "path": "FUNCTIES.md",
-       "blob": "dbf2bd26bba37f79d8ab2733da7a32503699016e"
+       "blob": "43c96fe7c7c0dea321e496a943ed6f5b9c1b158e"
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "5cf9840c73615d956aa16295b7af62510ddae4da"
+       "blob": "76a3a2e6bb229ed7cf58d9b7e22392ab4fe8d064"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "e3c005e12cb3ac7df5c73e895c6990de3993878d"
+       "blob": "c6778a2d498fbe0e9fbff905fa0b707e7db6ee33"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "b735bbff5532bc455b21c70c9b81e791e1d686f9"
+       "blob": "71cb09abca9e058190b82916d4786611f603a58b"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "4c84217327e28e78f7df44bd6290cc54e36c048e"
+       "blob": "e9373676397376bad3179955d6af77fb390177a5"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "acc24a591d78069ae332d7b5b90492436c4b99f4"
+       "blob": "05b4de98781699d26dd17681cd0179aaa1b67faf"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "350fd5e26b207c3d8fa8b990e8ede9fef9aa7b47"
-      },
-      {
-       "path": "LOOP-FABRIC-COVERAGE.json",
-       "blob": "7fe17d1117a4b4f54acac72275ec4c1978c4ae21"
+       "blob": "234c3ace92f31f4aab4320a87e20d13fa5ade536"
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "7feddc086f525857801197c7ec19fca4f4b3296b"
+       "blob": "226d1853bf4ea72d710cc55bf7eb9c81c2c61adc"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "ebc04157bb9d7f5790ffde1eb9437c853cce3bf4"
+       "blob": "20d98b510d5b96a4aa084d381a965cab7e0f6173"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "ed57bfaf2b9e46c87f644f7210c97350a99a91b3"
-      },
-      {
-       "path": "MUTATIES.json",
-       "blob": "2c5e52eefb3b81e4f6ed5f722f25f3e03dd3fbaf"
+       "blob": "caa5f61dcb942bc639b8648a988fa564806981f6"
       },
       {
        "path": "MUTATIESEMANTIEK.json",
        "blob": "42c397cb8bb10ccde374c288ed6bdd1f426a6827"
       },
       {
-       "path": "NORM.json",
-       "blob": "3b7f94dd5c0e4e18f4c62a112dd44f8615f96d7e"
-      },
-      {
        "path": "OBJECTMODEL.json",
-       "blob": "f5f6c99c1534232f60d4d5c18d64b5d8bd051f83"
+       "blob": "f254b182ee3d3dd29558532eca90cdbc07841891"
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "b9859d7ebb429fa5185ddc1f1389081cf4911b88"
+       "blob": "57ce3c127968ac3bf0be7e7e1023fe4ca5d72d69"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "afc157d42bc64b619219dc2bbe6655d98e06783b"
-      },
-      {
-       "path": "SEMANTIEK.json",
-       "blob": "e984d8aa92591caa8f0ac5df6a38185904847690"
+       "blob": "6bffa7843574b8c17f9b04b2550e6a2afbd9cd64"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "501f4441568b00d3318632888c051b28dfe30d26"
-      },
-      {
-       "path": "scripts/lib/cryptografie-indeling.js",
-       "blob": "d633788b18c12c94fe238e1aee2067079d63cb9f"
+       "blob": "99d6dd04e4cc0bf56a3b59dca07cb1ef58dcbb97"
       }
      ]
     },
@@ -1615,124 +966,88 @@
      "verification": "registerklopt vergelijkt elk register met zijn bron en slaagt.",
      "sources": [
       {
-       "path": "ARCHITECTUUR.md",
-       "blob": "89cc98f288a1b8f4b0857405bf101b8e20a645f2"
-      },
-      {
        "path": "BEWIJS.md",
-       "blob": "4ea39a9a06f3e69586089cc3c2229cfc1a71ac15"
-      },
-      {
-       "path": "CAPABILITEIT.json",
-       "blob": "e6856914ad91e5949ee9a6233ad68fe8a92bc49a"
+       "blob": "758376532361f746f5fcccd5cc68e734c2b9d70f"
       },
       {
        "path": "COMMERCE.json",
-       "blob": "266ce2ca7166042af2fe964caf86eea928ded949"
-      },
-      {
-       "path": "CRYPTOGRAFIE.json",
-       "blob": "f60b2b0e6e2e15d59613ac0c246d0997634a9f5d"
+       "blob": "cc80afabdd3cd84dad0e4766e4b4b6d3aed5cfcc"
       },
       {
        "path": "DEKKING.json",
-       "blob": "59ebaebe6a65cdd1dd2dfa1cd129c04568a540a8"
+       "blob": "22b74d8c2f9fb030b976378b7d438484a46fef3c"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "5f3349d6f4f438a78a04ee0376af2e09e93fb92e"
+       "blob": "d016de221ec4472f9951fc19b24ee72c860e069e"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "27ee80642da2af809a0314df6f4ce9d47c936963"
+       "blob": "d643b0c173290557aa6247e0825259645cf3236b"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "27cedc3175a2d3c0dc60b3dcbc89e6dbecd8fa4e"
+       "blob": "927af00f04eac10e9b2be610bb60e126322565f7"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "71075f1a49f50f05b9883e5a650c7b850de51866"
-      },
-      {
-       "path": "FUNCTIES.md",
-       "blob": "dbf2bd26bba37f79d8ab2733da7a32503699016e"
+       "blob": "43c96fe7c7c0dea321e496a943ed6f5b9c1b158e"
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "5cf9840c73615d956aa16295b7af62510ddae4da"
+       "blob": "76a3a2e6bb229ed7cf58d9b7e22392ab4fe8d064"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "e3c005e12cb3ac7df5c73e895c6990de3993878d"
+       "blob": "c6778a2d498fbe0e9fbff905fa0b707e7db6ee33"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "b735bbff5532bc455b21c70c9b81e791e1d686f9"
+       "blob": "71cb09abca9e058190b82916d4786611f603a58b"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "4c84217327e28e78f7df44bd6290cc54e36c048e"
+       "blob": "e9373676397376bad3179955d6af77fb390177a5"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "acc24a591d78069ae332d7b5b90492436c4b99f4"
+       "blob": "05b4de98781699d26dd17681cd0179aaa1b67faf"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "350fd5e26b207c3d8fa8b990e8ede9fef9aa7b47"
-      },
-      {
-       "path": "LOOP-FABRIC-COVERAGE.json",
-       "blob": "7fe17d1117a4b4f54acac72275ec4c1978c4ae21"
+       "blob": "234c3ace92f31f4aab4320a87e20d13fa5ade536"
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "7feddc086f525857801197c7ec19fca4f4b3296b"
+       "blob": "226d1853bf4ea72d710cc55bf7eb9c81c2c61adc"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "ebc04157bb9d7f5790ffde1eb9437c853cce3bf4"
+       "blob": "20d98b510d5b96a4aa084d381a965cab7e0f6173"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "ed57bfaf2b9e46c87f644f7210c97350a99a91b3"
-      },
-      {
-       "path": "MUTATIES.json",
-       "blob": "2c5e52eefb3b81e4f6ed5f722f25f3e03dd3fbaf"
+       "blob": "caa5f61dcb942bc639b8648a988fa564806981f6"
       },
       {
        "path": "MUTATIESEMANTIEK.json",
        "blob": "42c397cb8bb10ccde374c288ed6bdd1f426a6827"
       },
       {
-       "path": "NORM.json",
-       "blob": "3b7f94dd5c0e4e18f4c62a112dd44f8615f96d7e"
-      },
-      {
        "path": "OBJECTMODEL.json",
-       "blob": "f5f6c99c1534232f60d4d5c18d64b5d8bd051f83"
+       "blob": "f254b182ee3d3dd29558532eca90cdbc07841891"
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "b9859d7ebb429fa5185ddc1f1389081cf4911b88"
+       "blob": "57ce3c127968ac3bf0be7e7e1023fe4ca5d72d69"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "afc157d42bc64b619219dc2bbe6655d98e06783b"
-      },
-      {
-       "path": "SEMANTIEK.json",
-       "blob": "e984d8aa92591caa8f0ac5df6a38185904847690"
+       "blob": "6bffa7843574b8c17f9b04b2550e6a2afbd9cd64"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "501f4441568b00d3318632888c051b28dfe30d26"
-      },
-      {
-       "path": "scripts/lib/cryptografie-indeling.js",
-       "blob": "d633788b18c12c94fe238e1aee2067079d63cb9f"
+       "blob": "99d6dd04e4cc0bf56a3b59dca07cb1ef58dcbb97"
       }
      ]
     },
@@ -1743,124 +1058,88 @@
      "verification": "Diff van de registers nagelezen op omvang; geen bestand is verdwenen.",
      "sources": [
       {
-       "path": "ARCHITECTUUR.md",
-       "blob": "89cc98f288a1b8f4b0857405bf101b8e20a645f2"
-      },
-      {
        "path": "BEWIJS.md",
-       "blob": "4ea39a9a06f3e69586089cc3c2229cfc1a71ac15"
-      },
-      {
-       "path": "CAPABILITEIT.json",
-       "blob": "e6856914ad91e5949ee9a6233ad68fe8a92bc49a"
+       "blob": "758376532361f746f5fcccd5cc68e734c2b9d70f"
       },
       {
        "path": "COMMERCE.json",
-       "blob": "266ce2ca7166042af2fe964caf86eea928ded949"
-      },
-      {
-       "path": "CRYPTOGRAFIE.json",
-       "blob": "f60b2b0e6e2e15d59613ac0c246d0997634a9f5d"
+       "blob": "cc80afabdd3cd84dad0e4766e4b4b6d3aed5cfcc"
       },
       {
        "path": "DEKKING.json",
-       "blob": "59ebaebe6a65cdd1dd2dfa1cd129c04568a540a8"
+       "blob": "22b74d8c2f9fb030b976378b7d438484a46fef3c"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "5f3349d6f4f438a78a04ee0376af2e09e93fb92e"
+       "blob": "d016de221ec4472f9951fc19b24ee72c860e069e"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "27ee80642da2af809a0314df6f4ce9d47c936963"
+       "blob": "d643b0c173290557aa6247e0825259645cf3236b"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "27cedc3175a2d3c0dc60b3dcbc89e6dbecd8fa4e"
+       "blob": "927af00f04eac10e9b2be610bb60e126322565f7"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "71075f1a49f50f05b9883e5a650c7b850de51866"
-      },
-      {
-       "path": "FUNCTIES.md",
-       "blob": "dbf2bd26bba37f79d8ab2733da7a32503699016e"
+       "blob": "43c96fe7c7c0dea321e496a943ed6f5b9c1b158e"
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "5cf9840c73615d956aa16295b7af62510ddae4da"
+       "blob": "76a3a2e6bb229ed7cf58d9b7e22392ab4fe8d064"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "e3c005e12cb3ac7df5c73e895c6990de3993878d"
+       "blob": "c6778a2d498fbe0e9fbff905fa0b707e7db6ee33"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "b735bbff5532bc455b21c70c9b81e791e1d686f9"
+       "blob": "71cb09abca9e058190b82916d4786611f603a58b"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "4c84217327e28e78f7df44bd6290cc54e36c048e"
+       "blob": "e9373676397376bad3179955d6af77fb390177a5"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "acc24a591d78069ae332d7b5b90492436c4b99f4"
+       "blob": "05b4de98781699d26dd17681cd0179aaa1b67faf"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "350fd5e26b207c3d8fa8b990e8ede9fef9aa7b47"
-      },
-      {
-       "path": "LOOP-FABRIC-COVERAGE.json",
-       "blob": "7fe17d1117a4b4f54acac72275ec4c1978c4ae21"
+       "blob": "234c3ace92f31f4aab4320a87e20d13fa5ade536"
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "7feddc086f525857801197c7ec19fca4f4b3296b"
+       "blob": "226d1853bf4ea72d710cc55bf7eb9c81c2c61adc"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "ebc04157bb9d7f5790ffde1eb9437c853cce3bf4"
+       "blob": "20d98b510d5b96a4aa084d381a965cab7e0f6173"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "ed57bfaf2b9e46c87f644f7210c97350a99a91b3"
-      },
-      {
-       "path": "MUTATIES.json",
-       "blob": "2c5e52eefb3b81e4f6ed5f722f25f3e03dd3fbaf"
+       "blob": "caa5f61dcb942bc639b8648a988fa564806981f6"
       },
       {
        "path": "MUTATIESEMANTIEK.json",
        "blob": "42c397cb8bb10ccde374c288ed6bdd1f426a6827"
       },
       {
-       "path": "NORM.json",
-       "blob": "3b7f94dd5c0e4e18f4c62a112dd44f8615f96d7e"
-      },
-      {
        "path": "OBJECTMODEL.json",
-       "blob": "f5f6c99c1534232f60d4d5c18d64b5d8bd051f83"
+       "blob": "f254b182ee3d3dd29558532eca90cdbc07841891"
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "b9859d7ebb429fa5185ddc1f1389081cf4911b88"
+       "blob": "57ce3c127968ac3bf0be7e7e1023fe4ca5d72d69"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "afc157d42bc64b619219dc2bbe6655d98e06783b"
-      },
-      {
-       "path": "SEMANTIEK.json",
-       "blob": "e984d8aa92591caa8f0ac5df6a38185904847690"
+       "blob": "6bffa7843574b8c17f9b04b2550e6a2afbd9cd64"
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "501f4441568b00d3318632888c051b28dfe30d26"
-      },
-      {
-       "path": "scripts/lib/cryptografie-indeling.js",
-       "blob": "d633788b18c12c94fe238e1aee2067079d63cb9f"
+       "blob": "99d6dd04e4cc0bf56a3b59dca07cb1ef58dcbb97"
       }
      ]
     }

@@ -4246,7 +4246,7 @@
   "bron": {
    "documenten": 191,
    "besluitbestand": "TOEZEGKLASSEN.json",
-   "vingerafdruk": "1acae078d1d2abe1"
+   "vingerafdruk": "edc7d203b312c5b8"
   },
   "telling": {
    "toegezegd": 938,
@@ -4661,7 +4661,7 @@
    "vraagt-besluit": [
     {
      "document": "AFBOUWPROGRAMMA.md",
-     "regel": 5484,
+     "regel": 5534,
      "onderdeel": "Zaakdoos-netwerk met nodeklassen, federatie, multi-regio en een ecosysteem voor derden",
      "citaat": "**Wat het concept voor na V1 noemt.** Het Zaakdoos-netwerk met nodeklassen en federatie (fase B), multi-regio (fase C) en het ecosysteem voor derden (fase D) zijn geen V1-werk.",
      "reden": "Het integrale V1-concept van 18 oktober 2026 zet deze onderdelen in de roadmap na V1 (fase B tot en met D); CONSOLIDATIE.md staat geen nieuwe domeinen toe tot de V1-gaten gesloten zijn.",
@@ -6020,7 +6020,7 @@
    },
    {
     "document": "AFBOUWPROGRAMMA.md",
-    "regel": 5484,
+    "regel": 5534,
     "citaat": "**Wat het concept voor na V1 noemt.** Het Zaakdoos-netwerk met nodeklassen en federatie (fase B), multi-regio (fase C) en het ecosysteem voor derden (fase D) zijn geen V1-werk.",
     "onderdeel": "Zaakdoos-netwerk met nodeklassen, federatie, multi-regio en een ecosysteem voor derden",
     "stand": null,

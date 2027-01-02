@@ -61,7 +61,7 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
 
   const bezig = new Map();
   async function vraag(invoer) {
-    const bevoegd = bevoegdheidswacht(); bevoegd();
+    const bevoegd = bevoegdheidswacht(); await bevoegd.actueel();
     const { herhaal, sleutel } = invoer;
     if (!herhaal) return uitvoeren(invoer);
     if (typeof herhaal !== 'string' || herhaal.length < 6 || herhaal.length > 200)
@@ -72,13 +72,13 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     const oud = ontvangst();
     if (oud) {
       if (oud.afdruk !== afdruk) throw conflict();
-      bevoegd(); return kopie(oud.antwoord);
+      await bevoegd.actueel(); return kopie(oud.antwoord);
     }
     const wacht = bezig.get(id);
     if (wacht) {
       if (wacht.afdruk !== afdruk) throw conflict();
       const uit = await wacht.belofte;
-      bevoegd();
+      await bevoegd.actueel();
       if (uit.ai && !ontvangst()) throw conflict();
       return kopie(uit);
     }
@@ -88,7 +88,7 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
   }
 
   async function uitvoeren({ sleutel, niveau, doelen, taal, tekst }, ontvangst) {
-    const bevoegd = bevoegdheidswacht(); bevoegd();
+    const bevoegd = bevoegdheidswacht(); await bevoegd.actueel();
     const t = schoon(tekst, 600);
     if (!t) return { error: 'Stel eerst je vraag.', status: 400 };
     // In de harde AI-vrije stand is dit geen demo-coach en geen gesprek: er
@@ -114,13 +114,17 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
         const r = await metBroncontrole(() => { controle(); return true; }, () => anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 400,
           system: systeem(niveau, doelen, taal),
           messages: msgs.map(b => ({ role: b.rol === 'user' ? 'user' : 'assistant', content: b.tekst })) }));
-        controle();
+        await bevoegd.actueel(); controle();
         const text = (r.content || []).map(b => b.text || '').join('').trim();
         if (!text) return handmatigeBijles(niveau);
         uit = { text: text, ai: true, modus: 'ai' };
-      } catch (e) { controle(); return handmatigeBijles(niveau); }
+      } catch (e) {
+        await bevoegd.actueel(); controle();
+        if (e?.code === 'AI_BEVOEGDHEID_INGETROKKEN') throw e;
+        return handmatigeBijles(niveau);
+      }
     }
-    controle();
+    await bevoegd.actueel(); controle();
     const g = gesprekVan(sleutel);
     g.versie = versie + 1;
     g.revisie = randomUUID(); // twee processen mogen nooit dezelfde nieuwe versie voorstellen

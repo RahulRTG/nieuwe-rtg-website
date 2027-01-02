@@ -54,7 +54,9 @@ test('schakelen maakt een aanvraag; pas na accepteren gaat de functie echt om', 
 
   // de aanvraag staat op het bord (status-endpoint)
   const st = await (await fetch(BASE + '/api/techniek/status', { headers: { Authorization: 'Bearer ' + techToken } })).json();
-  assert.ok(st.verzoeken.some(v => v.vid === vz.verzoekId && v.status === 'wacht'));
+  const bewaard = st.verzoeken.find(v => v.vid === vz.verzoekId && v.status === 'wacht');
+  assert.ok(bewaard);
+  assert.equal(bewaard.doorNaam, 'user-' + bewaard.doorId, 'het operationele verzoek bewaart de interne actor, geen kluisnaam');
 
   // de eigenaar accepteert -> nu geeft het schoolkanaal 503
   const b = await (await post('/api/techniek/functie/besluit', { verzoekId: vz.verzoekId }, techToken)).json();

@@ -53,7 +53,7 @@ const stempel = secondenGeleden => new Date(Date.now() - secondenGeleden * 1000)
 let teller = 0;
 const { controlegetallen } = require('../server/lib/sleutelbestand');
 const hex = c => c.repeat(64);
-const SLEUTELS = { RTG_ENC_KEY: hex('1'), RTG_VAULT_KEY: hex('2'), RTG_VAULT_RING: hex('3'), RTG_SECRET_KEY: hex('4') };
+const SLEUTELS = { RTG_ENC_KEY: hex('1'), RTG_VAULT_KEY: hex('2'), RTG_VAULT_RING: hex('3'), RTG_SECRET_KEY: hex('4'), RTG_FOUNDATION_KEY: hex('5'), RTG_LIFESTYLE_KEY: hex('6'), RTG_CARE_INTAKE_KEY: hex('7') };
 const dekking = env => controlegetallen(env).filter(s => s.getal).map(s => s.soort + ':' + s.getal).join(',');
 const DEKKING = dekking(SLEUTELS);
 
@@ -202,6 +202,8 @@ test('5. de sleutels van de app: een wissel in env.productie maakt de sleutelset
   assert.equal(met({ ...SLEUTELS, RTG_VAULT_RING: '' }).status, 'ok', 'een sleutel minder is nog steeds gedekt');
   for (const [env, naam] of [[{ RTG_ENC_KEY: hex('9'), RTG_ENC_RING: hex('1') }, 'RTG_ENC_KEY'], [{ RTG_VAULT_KEY: hex('9') }, 'RTG_VAULT_KEY'],
     [{ RTG_VAULT_RING: hex('9') + ',' + hex('3') }, 'RTG_VAULT_RING'], [{ RTG_SECRET_KEY: hex('9') }, 'RTG_SECRET_KEY'],
+    [{ RTG_FOUNDATION_KEY: hex('9') }, 'RTG_FOUNDATION_KEY'], [{ RTG_LIFESTYLE_KEY: hex('9') }, 'RTG_LIFESTYLE_KEY'],
+    [{ RTG_CARE_INTAKE_KEY: hex('9') }, 'RTG_CARE_INTAKE_KEY'],
     // Dezelfde waarde op de plek van een andere sleutel dekt niets.
     [{ RTG_ENC_KEY: hex('2') }, 'RTG_ENC_KEY']]) {
     const uit = met({ ...SLEUTELS, ...env });

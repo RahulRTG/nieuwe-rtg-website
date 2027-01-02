@@ -1,13 +1,13 @@
 {
   "stempel": {
-    "op": "2026-09-19T18:56:33.686Z",
-    "commit": "6083f652",
+    "op": "2027-01-01T02:21:47.664Z",
+    "commit": "14570a95e",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/aicontext.js",
-    "node": "v22.22.2"
+    "node": "v26.15.1"
   },
-  "gemeten": "2026-09-19T18:56:33.740Z",
+  "gemeten": "2027-01-01T02:21:47.737Z",
   "graad": "vermoed",
   "grens": "dit meet de LEDENcontext van Rahul (kern/ai/prompt.js) en verder niets: de werkcontexten (zaak, personeel, kantoor) hebben eigen samenstellers en zijn hier niet gemeten. Het zegt ook niets over wat een model met de context DOET, niets over andere wegen waarlangs gegevens het huis verlaten, en de veldinventaris is lexicaal -- een ledenstaat onder een naam die deze meter niet kent, valt erbuiten. Een lege doorsnede betekent dus \"niet gevonden\", niet \"kan niet bestaan\".",
   "waarom": "de veldinventaris is lexicaal en dus een ONDERgrens: een ledenstaat onder een andere naam valt erbuiten. De muur is hoogstens dunner dan hier staat, nooit dikker.",
@@ -97,8 +97,12 @@
   },
   "ledenstaat": {
     "namen": [
+      "bron",
+      "huidig",
       "md",
-      "st"
+      "st",
+      "state",
+      "vorige"
     ],
     "velden": [
       "aanhef",
@@ -120,14 +124,17 @@
       "needsConcierge",
       "omgang",
       "paspoort",
+      "personalOS",
       "publiekeMailLokaal",
       "selfie",
       "toegankelijk",
       "vakbewijsNummers",
+      "verificatieBesluit",
+      "verificatieWiswerk",
       "via",
       "voornaamwoord"
     ],
-    "aantal": 25,
+    "aantal": 28,
     "doorKantoorGeschreven": [
       "bewaarVerzoek",
       "conversation",
@@ -137,7 +144,8 @@
       "geslacht",
       "geverifieerdOp",
       "nationaliteit",
-      "needsConcierge"
+      "needsConcierge",
+      "verificatieBesluit"
     ]
   },
   "muur": {
@@ -147,7 +155,7 @@
       "trip"
     ],
     "aantalGelezen": 2,
-    "aantalNietGelezen": 24,
+    "aantalNietGelezen": 27,
     "lek": []
   }
 }

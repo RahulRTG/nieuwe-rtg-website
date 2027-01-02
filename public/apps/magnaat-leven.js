@@ -161,6 +161,8 @@
     if (t.dataset.vnOpnieuw != null) {
       if (t.dataset.zeker) { var nv = q('#vnNiveau'), ns = q('#vnStart'); doe({ actie: 'opnieuw', zeker: true, moeilijkheid: nv ? nv.value : undefined, begin: ns ? ns.value : undefined }); return; }
       t.dataset.zeker = '1';
+      // Alleen de opener is standnavigatie; bevestigen blijft een eigen handeling.
+      t.removeAttribute('data-stand');
       t.textContent = 'Ja, gooi dit leven weg en begin opnieuw';
       return;
     }

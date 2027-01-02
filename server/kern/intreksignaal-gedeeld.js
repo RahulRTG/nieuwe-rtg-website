@@ -1,15 +1,32 @@
-/* Zonder Redis is de bestaande PostgreSQL-outbox de duurzame bron voor
-   intrekkingen. Een ontbrekende of mislukte lezing is geen toestemming. */
+/* De pending-outbox en de bevestigde Redis-intrekking zijn dezelfde keten.
+   Een reeds gepubliceerde rij kan uit de outbox weg zijn; notificaties alleen
+   bewijzen daarom geen actuele bevoegdheid. Lees de gevraagde sleutels gericht. */
 'use strict';
 
-module.exports = async ({ outbox, token, vinger, sid, vingerVanToken, goedeSid, lever }) => {
-  if (!outbox || typeof outbox.gedeeld !== 'function')
-    throw Object.assign(new Error('De gedeelde intrekkingsbron ontbreekt.'), { code: 'INTREKOPSLAG_ONZEKER' });
-  const waarde = vinger === undefined ? vingerVanToken(token) : vinger;
-  if (typeof waarde !== 'string' || !/^[a-f0-9]{64}$/.test(waarde))
-    throw Object.assign(new Error('De intrekkingsreferentie is ongeldig.'), { code: 'INTREKOPSLAG_ONZEKER' });
-  const sleutels = ['token:' + waarde];
+module.exports = async ({ outbox, vinger, sid, goedeSid, lever, bus, prefix, geldig, gereed, actueel }) => {
+  const onzeker = () => Object.assign(new Error('De gedeelde intrekkingsbron is niet controleerbaar.'),
+    { code: 'INTREKOPSLAG_ONZEKER' });
+  if (!outbox || typeof outbox.gedeeld !== 'function') throw onzeker();
+  if (typeof vinger !== 'string' || !/^[a-f0-9]{64}$/.test(vinger)) throw onzeker();
+  const sleutels = ['token:' + vinger];
   if (goedeSid(sid)) sleutels.push('sessie:' + sid);
-  for (const rij of await outbox.gedeeld(sleutels))
-    lever({ versie: 1, soort: rij.soort, waarde: rij.waarde, verloopt: rij.verloopt });
+  const pending = await outbox.gedeeld(sleutels);
+  if (!actueel() || !Array.isArray(pending)) throw onzeker();
+  for (const rij of pending) {
+    const bericht = rij && { versie: 1, soort: rij.soort, waarde: rij.waarde, verloopt: rij.verloopt };
+    if (!geldig(bericht) || !sleutels.includes(rij.soort + ':' + rij.waarde)) throw onzeker();
+    lever(bericht);
+  }
+  if (!process.env.REDIS_URL && bus?.soort !== 'redis') return;
+  try {
+    if (!bus || bus.soort !== 'redis' || typeof bus.lees !== 'function' || !actueel() || !gereed()) throw onzeker();
+    const rijen = await bus.lees(sleutels.map(k => prefix + k));
+    if (!actueel() || !gereed() || !Array.isArray(rijen) || rijen.length !== sleutels.length) throw onzeker();
+    for (let i = 0; i < rijen.length; i++) {
+      const rij = rijen[i];
+      if (rij === null) continue;
+      if (!geldig(rij) || rij.soort + ':' + rij.waarde !== sleutels[i]) throw onzeker();
+      lever(rij);
+    }
+  } catch (_) { throw onzeker(); }
 };

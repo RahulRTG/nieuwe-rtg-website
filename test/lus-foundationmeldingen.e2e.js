@@ -44,7 +44,7 @@ test('winkel en buurtruil via de knoppen', { skip: h.geenBrowser(pw) }, async ()
     const r = await f.open(pw, '/apps/foundation/buurtruil.html', 'rtg_member_token', koper.token);
     await r.page.locator('[data-stad="' + f.stad + '"]').click();
     await r.page.locator('[data-int]').click();
-    await r.page.locator('#melding.goed').waitFor();
+    await r.page.getByRole('status').filter({ hasText: 'De eigenaar ziet dat je belangstelling hebt' }).waitFor();
     await f.o('ruil/sluit', { id, status: 'weg' }, eig.token);
     await r.page.locator('[data-tab="mijn"]').click();
     await r.page.locator('#lijst', { hasText: 'Dit is er niet meer.' }).waitFor();

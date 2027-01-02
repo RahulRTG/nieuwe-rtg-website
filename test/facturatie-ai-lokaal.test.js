@@ -4,6 +4,9 @@
    Draai los: node --test test/facturatie-ai-lokaal.test.js */
 'use strict';
 const test = require('node:test');
+const { metBroncontrole } = require('../server/ai-context');
+// Alleen synthetische transportproeven krijgen expliciete bronbevoegdheid.
+// HTTP-proeven en de afzonderlijke weigeringstests behouden hun eigen context.
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { maakAI } = require('../server/ai');
@@ -45,7 +48,7 @@ function modelserver(antwoord) {
   });
 }
 
-test('door de echte keten (server/ai.js): met alleen een externe aanbieder gaat er niets naar buiten, en antwoordt de telling', async () => {
+test('door de echte keten (server/ai.js): met alleen een externe aanbieder gaat er niets naar buiten, en antwoordt de telling', async () => metBroncontrole(() => true, async () => {
   const claude = await modelserver({ id: 'x', type: 'message', role: 'assistant', model: 'claude-sonnet-5', stop_reason: 'end_turn',
     content: [{ type: 'text', text: 'van buiten' }], usage: { input_tokens: 1, output_tokens: 1 } });
   try {
@@ -59,7 +62,7 @@ test('door de echte keten (server/ai.js): met alleen een externe aanbieder gaat 
     }
     assert.deepEqual(claude.kreeg, [], 'geen omzet, btw of uitgaven naar een vreemde server');
   } finally { claude.srv.close(); }
-});
+}));
 
 test('een AI-antwoord aan een zaak sluit af met de zin van zijn klasse; aan een lid niet', async () => {
   const f = maak({ messages: { create: async () => ({ content: [{ text: 'U rekende 21 procent.' }] }) } });

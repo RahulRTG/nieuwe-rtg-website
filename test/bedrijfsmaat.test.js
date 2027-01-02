@@ -82,7 +82,7 @@ test('3. een citaat dat niet klopt maakt het element afwezig, en een afgeleide b
 
 test('4. wat alleen in commentaar staat, is geen bron, projectie of bewijs', () => {
   const klopt = M.maakKlopt();
-  const kop = { bestand: 'server/kern/fiscaal/btwaangifte.js', citaat: 'De BTW-AANGIFTE van een zaak' };
+  const kop = { bestand: 'server/kern/fiscaal/btwaangifte.js', citaat: 'BTW-aangifte: één bron, het factuurregister.' };
   assert.equal(klopt(kop, 'definitie'), true, 'als definitie mag proza');
   assert.equal(klopt(kop, 'projectie'), false, 'als projectie niet: een kop rekent niets uit');
   assert.equal(klopt({ bestand: '../buiten.js', citaat: 'x' }, 'bron'), false, 'buiten de repository wordt niet gelezen');

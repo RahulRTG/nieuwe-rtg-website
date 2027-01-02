@@ -3,14 +3,12 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2027-01-01",
-  "commit": "3ea4166966",
+  "commit": "731ccbfcab",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
    "boomVuil": false,
-   "ongecommitteInvoer": [
-    "ROUTEBRON.json"
-   ],
+   "ongecommitteInvoer": [],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -2547,8 +2545,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2027-01-01T08:50:04.337Z",
-   "commit": "3ea4166966",
+   "op": "2027-01-01T20:49:46.238Z",
+   "commit": "a2e5f8400d",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2845,6 +2843,7 @@
      "server/db/audit-poort.js",
      "server/db/audit-projectie.js",
      "server/db/audit-publicatie.js",
+     "server/db/audit-rijreferenties.js",
      "server/db/audit-sqlite.js",
      "server/db/audit-stage.js",
      "server/db/audit-stukken.js",
@@ -3812,6 +3811,7 @@
      "server/kern/commerce/publiekslot.js",
      "server/kern/commerce/retour.js",
      "server/kern/commerce/retourbeeld.js",
+     "server/kern/commerce/retourbezorg.js",
      "server/kern/commerce/retourcredit.js",
      "server/kern/commerce/retourgeld.js",
      "server/kern/commerce/retourlijst.js",
@@ -6183,6 +6183,7 @@
      "server/kern/service/loop-source-model.js",
      "server/kern/service/loop-source.js",
      "server/kern/service/loop.js",
+     "server/kern/service/machtiging-gebruik.js",
      "server/kern/service/machtiging-grenzen.js",
      "server/kern/service/machtiging-spoor.js",
      "server/kern/service/machtiging-vorm.js",

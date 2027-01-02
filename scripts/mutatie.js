@@ -868,6 +868,8 @@ const EIGEN_MODULE = new Map([
      veegDoor nam, en vasthouden zonder loslaten. De liegpoort raakt hem niet,
      want er gaat geen antwoord van een route in om; de module is test/helper.js. */
   ['helper-veegdoor.e2e.js', ['test/helper.js']],
+  // Opstartsignalen komen van de kindproceshelper; deze proef roept geen HTTP-route aan.
+  ['helper-opstart.test.js', ['test/helper.js']],
   /* DE POORTREEKS (24 september 2026). De toets legt efemeerBereik() een eigen
      kernellezing voor en vrijePoortReeks() een eigen bereik; er gaat geen
      antwoord van een route in om, dus de liegpoort zou hem laten "overleven"

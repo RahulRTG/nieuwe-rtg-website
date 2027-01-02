@@ -1,3 +1,5 @@
+// Synthetische unitbronnen zijn expliciet toegestaan; HTTP/intrekkingsproeven behouden hun eigen context.
+const { metBroncontrole } = require('../server/ai-context');
 /* ============================================================================
    DE CONTEXTSAMENSTELLER -- nooit stil afkappen.
 
@@ -173,7 +175,7 @@ test('10. een verklaard venster: wat niet past gaat niet de deur uit', async () 
   } finally { s.server.close(); }
 });
 
-test('11. een aangenomen venster telt mee en dwingt niets af (schaduw)', async () => {
+test('11. een aangenomen venster telt mee en dwingt niets af (schaduw)', async () => metBroncontrole(() => true, async () => {
   const s = await modelserver();
   try {
     const c = client(s.poort, { contextVenster: '' });
@@ -186,7 +188,7 @@ test('11. een aangenomen venster telt mee en dwingt niets af (schaduw)', async (
     assert.equal(vensterVan({ providerInfo: [{ venster: c.venster }] }), null, 'een aangenomen venster stuurt de samensteller niet');
     assert.equal(vensterVan({ providerInfo: [{ venster: { tokens: 8192, herkomst: 'verklaard' } }, { venster: null }] }), 8192);
   } finally { s.server.close(); }
-});
+}));
 
 test('12. een onzinnig venster is een configuratiefout, geen stille standaard', () => {
   assert.throws(() => client(1, { contextVenster: '0' }), /LOCAL_AI_CONTEXT/);

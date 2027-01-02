@@ -1,8 +1,7 @@
-/* Tweede factor en herstelkanalen van mijn-sessies.html. Deze laag tekent;
-   server/routes/member/{tweefactor,herstelkanaal}.js beslist.
-   Het geheim blijft op deze pagina: QR via onze eigen /shared/qr.js, nooit
-   via een externe beeld-URL, localStorage of adres. Bestaande e-mailadressen
-   en nummers blijven verborgen (test/mijn-sessies-scherm.e2e.js). */
+/* Tweede factor en herstelkanalen binnen Mijn sessies. De server beslist;
+   QR-geheim en herstelcodes blijven op dit scherm, nooit in externe diensten,
+   localStorage of URL's. Huidige e-mail en telefoon worden niet getoond.
+   De eenmalige mailbevestiging werkt ook zonder ingelogde sessie. */
 (function (w, d) {
   'use strict';
   var M = w.RTGMijn, vak = d.getElementById('beveiliging');
@@ -191,9 +190,10 @@
     var acties = rij(knop('Bevestig dit adres', 'vol', async function (b) {
       b.disabled = true;
       try {
-        /* Zonder de sessiecontrole van de pagina: wie hier komt, is vaak niet ingelogd. */
+        // Alleen deze publieke bewijsroute werkt zonder de sessie van Mijn sessies.
+        // De eenmalige mailtoken is het bewijs; stuur geen andere accountgegevens mee.
         var r = await fetch('/api/mijn/herstelkanaal/email/bevestig', { method: 'POST',
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tok }) });
+          credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tok }) });
         var uit = await r.json().catch(function () { return {}; });
         tekst(uitleg, uit.error || uit.gevolg || 'Dit lukte nu niet. Probeer het opnieuw.');
         if (!r.ok && !uit.error) { b.disabled = false; return; }

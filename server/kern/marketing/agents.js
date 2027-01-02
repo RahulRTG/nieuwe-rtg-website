@@ -17,6 +17,7 @@
    De uitgang moet bij de agent passen (een mail gaat niet naar de website) en
    in het dossier staan; dat laatste bewaakt de balie zelf. */
 'use strict';
+const { metBroncontrole, bevoegdheidswacht } = require('../../ai-context');
 const { LENGTE: PAST, teLang } = require('./uitgangregels');
 
 const AGENTS = {
@@ -43,7 +44,8 @@ function opzet(agent, vorm, delen) {
   return [onderwerp, '', kern, ...staart].join('\n');
 }
 
-module.exports = ({ schoon, dossier, balie, schrijver }) => {
+module.exports = ({ schoon, dossier, balie, schrijver, inSlot }) => {
+  const vast = inSlot || (async werk => werk());
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
 
   async function schrijf(code, body, door) {
@@ -60,18 +62,25 @@ module.exports = ({ schoon, dossier, balie, schrijver }) => {
     const onderwerp = scho(b.onderwerp, LENGTE.onderwerp);
     const kern = scho(b.kern, LENGTE.kern);
     if (!onderwerp || !kern) return { error: 'Geef de agent een onderwerp en de kern van de boodschap.', status: 400 };
-    const d = dossier.huidig(code);
+    const d = await vast(() => dossier.huidig(code));
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
-    const delen = { onderwerp, kern, oproep: scho(b.oproep, LENGTE.oproep) };
-    const basis = opzet(id, d.voice && d.voice.aanspreekvorm, delen);
-    const s = schrijver ? await schrijver.herschrijf({ agent: id, soort: agent.soort, dossier: d, delen, opzet: basis, max: PAST[uitgang] })
-      : { concept: basis, werkwijze: 'opzet', reden: 'Er is geen lokaal model ingesteld.' };
-    const r = balie.voorstel(code, { soort: agent.soort, uitgang, concept: s.concept, moment: b.moment, agent: agent.naam }, door, { werkwijze: s.werkwijze });
-    if (r.error) return r;
-    const uitleg = s.werkwijze === 'lokaal model'
-      ? 'Herschreven door het eigen lokale model, in de stem uit uw merkdossier. Kijk namen en feiten na op de balie voordat u goedkeurt.'
-      : 'Opgebouwd uit het merkdossier en uw invoer, zonder model. ' + s.reden + ' Vul aan op de balie voordat u goedkeurt.';
-    return { ...r, werkwijze: s.werkwijze, uitleg };
+    return metBroncontrole(dossier.bewaak(code, d), async () => {
+      const bevoegd = bevoegdheidswacht(); bevoegd();
+      const delen = { onderwerp, kern, oproep: scho(b.oproep, LENGTE.oproep) };
+      const basis = opzet(id, d.voice && d.voice.aanspreekvorm, delen);
+      const s = schrijver ? await schrijver.herschrijf({ agent: id, soort: agent.soort, dossier: d, delen, opzet: basis, max: PAST[uitgang] })
+        : { concept: basis, werkwijze: 'opzet', reden: 'Er is geen lokaal model ingesteld.' };
+      bevoegd();
+      const r = await vast(() => {
+        bevoegd();
+        return balie.voorstel(code, { soort: agent.soort, uitgang, concept: s.concept, moment: b.moment, agent: agent.naam }, door, { werkwijze: s.werkwijze });
+      });
+      if (r.error) return r;
+      const uitleg = s.werkwijze === 'lokaal model'
+        ? 'Herschreven door het eigen lokale model, in de stem uit uw merkdossier. Kijk namen en feiten na op de balie voordat u goedkeurt.'
+        : 'Opgebouwd uit het merkdossier en uw invoer, zonder model. ' + s.reden + ' Vul aan op de balie voordat u goedkeurt.';
+      return { ...r, werkwijze: s.werkwijze, uitleg };
+    });
   }
 
   /* De opzet is ook van de Repurposer (./hergebruik.js): één vorm per uitgang. */

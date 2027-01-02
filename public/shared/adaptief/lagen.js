@@ -153,6 +153,7 @@
     /* Openen in de volgende tel, zodat de overgang begint vanaf de dichte
        stand; in dezelfde tel staat hij er al open en beweegt er niets. */
     w.requestAnimationFrame(function () {
+      if (!huidig || huidig.wortel !== wortel) return;
       wortel.classList.add('open');
       var eerste = vak.querySelector('[autofocus]') || vak.querySelector(TABBAAR) || vak;
       if (!vak.hasAttribute('tabindex')) vak.setAttribute('tabindex', '-1');

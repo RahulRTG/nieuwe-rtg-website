@@ -30,8 +30,9 @@
     renderStation();
   }
   function btwPeriodes(){
-    const d = new Date(); const uit = [];
-    let j = d.getUTCFullYear(), k = Math.floor(d.getUTCMonth() / 3) + 1;
+    const p = /^(\d{4})K([1-4])$/.exec(btwData && btwData.lopendePeriode || '');
+    if (!p) return []; // Zonder registerdatum geen geraden aangiftetijdvak.
+    const uit = []; let j = Number(p[1]), k = Number(p[2]);
     for (let i = 0; i < 5; i++){ uit.push(j + 'K' + k); k -= 1; if (k === 0){ k = 4; j -= 1; } }
     return uit;
   }

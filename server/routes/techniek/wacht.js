@@ -7,8 +7,9 @@
    later de tekst mooier maken), maar voert NIETS zelf uit: elk voorstel wacht op
    een besluit accepteren / afwijzen / inconclaaf, en zelfs "accepteren" draait
    alleen een actie uit de vaste veilige lijst in kern/wacht.js. */
+const { wie } = require('../../opzet/envelop');
 module.exports = (tctx) => {
-  const { app, techAuth, eigenaarAlleen, accounts } = tctx;
+  const { app, techAuth, eigenaarAlleen } = tctx;
   const wacht = tctx.wacht;
   const av = tctx.av; // De Ontsmetter (malware-scanner)
   if (!wacht) return; // niet gebouwd (bijv. losse test-context): niets te mounten
@@ -37,8 +38,7 @@ module.exports = (tctx) => {
   // De gemachtigde beslist over een voorstel.
   app.post('/api/techniek/wacht/beslis', techAuth, eigenaarAlleen, (req, res) => {
     const { id, verdict, notitie } = req.body || {};
-    const wie = req.techUser ? accounts.realNameOf(req.techUser) : 'eigenaar';
-    const r = wacht.beslis(String(id || ''), String(verdict || ''), notitie, wie);
+    const r = wacht.beslis(String(id || ''), String(verdict || ''), notitie, wie(req));
     if (!r.ok) return res.status(400).json(r);
     res.json(Object.assign(r, { bord: wacht.bord() }));
   });

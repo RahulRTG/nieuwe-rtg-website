@@ -8,11 +8,13 @@
      npm run codearchitect -- impact <bestand> [<bestand> ...]
      npm run codearchitect -- unknowns [scope]
      npm run codearchitect -- why [poorten | keuring | besluitcode | wet-ID | pad]
+     npm run codearchitect -- meekijk [--mijn] [--snapshot]   wie werkt waar, en wat valt samen
      npm run codearchitect -- context <taakklasse> <route | bestand | domein | symbool>
 
    Met --json krijgt een agent dezelfde regels als data. Elke regel draagt een
    waarde, graad, versheid, tegenspraak en herkomst (register + pad); een leeg
-   vak draagt zijn reden. Dit script schrijft nergens heen.
+   vak draagt zijn reden. Dit script schrijft nergens heen,
+   behalve `meekijk --snapshot` in de genegeerde map .release.
 
    De naam is codearchitect en niet rtg of architect: `rtg` is het gereedschap
    voor App Store-ontwikkelaars (scripts/rtg.js), en `architect` is een domein
@@ -41,6 +43,7 @@ function drukRegels(regels) {
 
 function main() {
   if (opdracht === 'verify-candidate') return preflight.verifyCandidate();
+  if (opdracht === 'meekijk') return require('./lib/meekijk-cli').meekijk(onderwerp, { json });
   if (opdracht === 'preflight') return preflight(onderwerp, { json });
   if (opdracht === 'dossier') {
     if (!onderwerp.length) { console.error('noem een onderwerp voor het dossier'); return 2; }
@@ -147,8 +150,8 @@ function main() {
     console.log('  ' + v.grens);
     return 0;
   }
-  console.error('gebruik: codearchitect map | dossier <ding> | explain <ding> | impact <bestand...> | unknowns [scope] | why [poort] | context <taakklasse> <ding> | preflight --task=<id> --agent=<naam> --subject=<bestand> [--allow=<bestand,...>] --cure-review=<bestand.json> [--json]');
+  console.error('gebruik: codearchitect map | dossier <ding> | explain <ding> | impact <bestand...> | unknowns [scope] | why [poort] | context <taakklasse> <ding> | meekijk [--mijn] [--snapshot] [--dagen=3] | preflight --task=<id> --agent=<naam> --subject=<bestand> [--allow=<bestand,...>] --cure-review=<bestand.json> [--json]');
   return 2;
 }
 
-process.exitCode = main();
+Promise.resolve(main()).then((code) => { process.exitCode = code; });

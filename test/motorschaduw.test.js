@@ -3,7 +3,8 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const http = require('node:http');
-const wachtOp = async (f, wat) => { for (let i = 0; i < 150; i++) { if (f()) return; await new Promise(r => setTimeout(r, 20)); } assert.fail(wat); };
+const { wachtOpWaarde } = require('./helper');
+const wachtOp = (f, wat) => wachtOpWaarde(f, { wat });
 
 test('500 blijft staan, 400 telt als verloren, daarna loopt de rij weer leeg', async () => {
   const gekregen = []; let antwoord = 500, vragen = 0;
@@ -22,7 +23,7 @@ test('500 blijft staan, 400 telt als verloren, daarna loopt de rij weer leeg', a
     antwoord = 200; await wachtOp(() => gekregen.length === 1, 'de batch komt alsnog aan');
     antwoord = 400; const voor = vragen; s.spiegel({ van: 'a', naar: 'b', centen: 2 });
     await wachtOp(() => vragen > voor, 'de tweede batch');
-    await new Promise(r => setTimeout(r, 50));
+    await wachtOp(async () => (await s.stand(0)).verloren === 1, 'de afgekeurde batch telt als verloren');
     const stand = await s.stand(0);
     assert.deepEqual([stand.wacht, stand.verloren, gekregen], [0, 1, [1]]);
   } finally { if (oud === undefined) delete process.env.RTG_MOTOR_SHADOW; else process.env.RTG_MOTOR_SHADOW = oud; srv.closeAllConnections(); srv.close(); }

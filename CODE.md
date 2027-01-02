@@ -158,7 +158,7 @@ twee betekenissen is precies wat `SEMANTIEK.json` hier 99 keer heeft geteld.
 
 **Gat 2 — over de schermen wisten de registers niets** (gedragsdekking 6,6%).
 `scripts/schermroutes.js` → `SCHERMROUTES.json` (`npm run schermroutes`) leest
-per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->603<!--/getal--> schermen,
+per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->604<!--/getal--> schermen,
 <!--getal:schermroutes.paden-->2073<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2446<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->112<!--/getal--> voorvoegsels.
 Daarmee bestaat de keten **scherm → route** die een impactvraag nodig heeft.
 

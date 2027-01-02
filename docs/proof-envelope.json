@@ -286,7 +286,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6bffa7843574b8c17f9b04b2550e6a2afbd9cd64"
+    "sha": "6f4e48e0fbec9a007625190c4b097c8cf17fbd9e"
    }
   },
   {
@@ -313,6 +313,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "99d6dd04e4cc0bf56a3b59dca07cb1ef58dcbb97"
+   }
+  },
+  {
+   "path": "public/ds/componenten/zaakwebsite.css",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "dbfccbc962588dc1c5385fedb1bb6a44a9e606ed"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e085480385a887e155f7d63a342745603334cca8"
    }
   },
   {
@@ -355,6 +368,19 @@
    }
   },
   {
+   "path": "test/appmenu.e2e.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "a8efe45dd2a42b513b85f7fe3f74cf8826abb381"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "b3d9281bec32bd0d059eaba241a8fe576d2e4234"
+   }
+  },
+  {
    "path": "test/objectpool.test.js",
    "before": {
     "mode": "100644",
@@ -378,6 +404,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "6530fc7c8fe997bb0fa6c5bbdf793de5ce014358"
+   }
+  },
+  {
+   "path": "test/zaakwebsite-ds.e2e.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "36406da10b0bc5dad86bc529e0ed8aec3401a451"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "1a4c7add0cf675866847afd2502cd4c3e5dae330"
    }
   }
  ],
@@ -951,7 +990,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "6bffa7843574b8c17f9b04b2550e6a2afbd9cd64"
+       "blob": "6f4e48e0fbec9a007625190c4b097c8cf17fbd9e"
       },
       {
        "path": "docs/widget-inventaris.json",
@@ -1043,7 +1082,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "6bffa7843574b8c17f9b04b2550e6a2afbd9cd64"
+       "blob": "6f4e48e0fbec9a007625190c4b097c8cf17fbd9e"
       },
       {
        "path": "docs/widget-inventaris.json",
@@ -1135,11 +1174,132 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "6bffa7843574b8c17f9b04b2550e6a2afbd9cd64"
+       "blob": "6f4e48e0fbec9a007625190c4b097c8cf17fbd9e"
       },
       {
        "path": "docs/widget-inventaris.json",
        "blob": "99d6dd04e4cc0bf56a3b59dca07cb1ef58dcbb97"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "version": 1,
+   "taskId": "een-menuknop-op-de-zaakwebsite",
+   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
+   "scope": [
+    "public/ds/componenten/zaakwebsite.css",
+    "test/appmenu.e2e.js",
+    "test/zaakwebsite-ds.e2e.js"
+   ],
+   "sources": [
+    {
+     "path": "public/ds/componenten/zaakwebsite.css",
+     "blob": "dbfccbc962588dc1c5385fedb1bb6a44a9e606ed"
+    },
+    {
+     "path": "test/appmenu.e2e.js",
+     "blob": "a8efe45dd2a42b513b85f7fe3f74cf8826abb381"
+    },
+    {
+     "path": "test/zaakwebsite-ds.e2e.js",
+     "blob": "36406da10b0bc5dad86bc529e0ed8aec3401a451"
+    }
+   ],
+   "assessments": {
+    "debtReduction": {
+     "decision": "planned",
+     "finding": "Op zaakweb.html stonden blijvend twee menuknoppen. De knopstijl van de websitekop droeg een id in haar selector en won daardoor van de regel die de oude knop naast de Edge verbergt. De brede schermtoets telde soms voordat die knop er hing en miste het dan.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
+     "sources": [
+      "public/ds/componenten/zaakwebsite.css",
+      "test/appmenu.e2e.js",
+      "test/zaakwebsite-ds.e2e.js"
+     ]
+    },
+    "consolidation": {
+     "decision": "none",
+     "finding": "De verbergregel bestond al en hoort bij de Edge.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
+     "sources": [
+      "public/ds/componenten/zaakwebsite.css",
+      "test/appmenu.e2e.js",
+      "test/zaakwebsite-ds.e2e.js"
+     ]
+    },
+    "retirement": {
+     "decision": "none",
+     "finding": "Er wordt niets vervangen.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
+     "sources": [
+      "public/ds/componenten/zaakwebsite.css",
+      "test/appmenu.e2e.js",
+      "test/zaakwebsite-ds.e2e.js"
+     ]
+    }
+   },
+   "results": {
+    "debtReduction": {
+     "outcome": "improved",
+     "summary": "Dezelfde selector weegt nu als een attribuut, zodat de bestaande verbergregel wint. De schermtoets wacht op de knop voordat zij telt.",
+     "remaining": "Op andere schermen kunnen selectors met een id nog net zo zwaar wegen; de schermtoets bewaakt de uitkomst op elk scherm.",
+     "verification": "test/zaakwebsite-ds.e2e.js slaagt met het herstel en zakt zonder; test/appmenu.e2e.js loopt alle schermen langs.",
+     "sources": [
+      {
+       "path": "public/ds/componenten/zaakwebsite.css",
+       "blob": "e085480385a887e155f7d63a342745603334cca8"
+      },
+      {
+       "path": "test/appmenu.e2e.js",
+       "blob": "b3d9281bec32bd0d059eaba241a8fe576d2e4234"
+      },
+      {
+       "path": "test/zaakwebsite-ds.e2e.js",
+       "blob": "1a4c7add0cf675866847afd2502cd4c3e5dae330"
+      }
+     ]
+    },
+    "consolidation": {
+     "outcome": "unchanged",
+     "summary": "Geen tweede verbergregel en geen uitzondering per scherm.",
+     "remaining": "Geen.",
+     "verification": "De ontwerpsysteemcontrole slaagt zonder schending.",
+     "sources": [
+      {
+       "path": "public/ds/componenten/zaakwebsite.css",
+       "blob": "e085480385a887e155f7d63a342745603334cca8"
+      },
+      {
+       "path": "test/appmenu.e2e.js",
+       "blob": "b3d9281bec32bd0d059eaba241a8fe576d2e4234"
+      },
+      {
+       "path": "test/zaakwebsite-ds.e2e.js",
+       "blob": "1a4c7add0cf675866847afd2502cd4c3e5dae330"
+      }
+     ]
+    },
+    "retirement": {
+     "outcome": "unchanged",
+     "summary": "Niets verwijderd.",
+     "remaining": "Geen kandidaat gevonden binnen deze scope.",
+     "verification": "Diff van de scope nagelezen.",
+     "sources": [
+      {
+       "path": "public/ds/componenten/zaakwebsite.css",
+       "blob": "e085480385a887e155f7d63a342745603334cca8"
+      },
+      {
+       "path": "test/appmenu.e2e.js",
+       "blob": "b3d9281bec32bd0d059eaba241a8fe576d2e4234"
+      },
+      {
+       "path": "test/zaakwebsite-ds.e2e.js",
+       "blob": "1a4c7add0cf675866847afd2502cd4c3e5dae330"
       }
      ]
     }

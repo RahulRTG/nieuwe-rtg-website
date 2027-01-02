@@ -19,6 +19,10 @@ test('de wensenlijst van een zaak lezen schrijft niets', async () => {
   const m = monteer('../server/routes/supplier/wensen');
   const r = await m.roep('/api/supplier/wensen');
   assert.deepEqual(r.body.wensen, []); assert.deepEqual(m.db.data, {});
+  /* De lijst is niet altijd leeg: staat er een wens, dan komt die terug en blijft de opslag gelijk. */
+  m.db.data.bedrijfsWensen = { Z: [{ tekst: 'Kassa', status: 'open' }] };
+  const voor = JSON.stringify(m.db.data), gevuld = await m.roep('/api/supplier/wensen');
+  assert.equal(gevuld.body.wensen.length, 1); assert.equal(JSON.stringify(m.db.data), voor);
 });
 test('het personeelsoverzicht lezen schrijft niets', async () => {
   const m = monteer('../server/routes/supplier/hrplus', { managerOnly: () => true, accounts: { listStaff: () => [] } });

@@ -17778,3 +17778,36 @@ consolidatie gebruikt documenteigenaarschap, werkstroomVersie, bindContext,
 metBroncontrole en de bestaande opslagverversing; retirement vervangt de
 uitsluitend eenmalige modeltoets zonder een tweede documentopslag of
 privacypoort te bouwen. Normen en testdeadlines blijven ongewijzigd.
+
+
+### 2 januari 2027 — Salon-reacties behouden tijdens live bijwerken
+
+Basis d34dcbed385363e6346fb7bb22dcd19fb6c21c0e. Remote schermdeel 4
+(run 53217168692) vond een geplaatste reactie in een verborgen lijst. De
+losse bestaande proef slaagde lokaal; een echte tweede post tijdens typen
+reproduceert het sluiten van het paneel deterministisch op de oude bron.
+
+De bestaande Salon-renderer behoudt nu het levende invoerveld, de open stand
+en focus uitsluitend bij dezelfde token, sessieversie en gebruikersbinding.
+Verdwenen of niet meer toegankelijke posts krijgen geen concept terug. Er is
+geen nieuwe conceptopslag. Een lopend verzoek houdt ook na live hertekenen
+de verzendknop bezet. Het late HTTP-antwoord werkt op de actuele post, voegt
+een al via SSE ontvangen reactie niet nogmaals toe en wist geen later getypt
+concept. De herhaalsleutel blijft bij een fout gekoppeld aan dezelfde tekst.
+Een antwoord van een verlaten sessie verandert de nieuwe sessie niet.
+
+De gerichte browserproef slaagt met de echte lokale server en echte SSE:
+open concept tijdens een nieuwe post; servercommit met uitgesteld HTTP-antwoord;
+behoud van een volgend concept; precies eenmaal tonen; verwijderen en
+beperkte reacties; geen overdracht van concept of open stand bij tokenwissel.
+De test bewaart alleen in zijn eigen browsercontext de echte API-instantie;
+productie krijgt geen testdeur. De negatieve live-updateproef en de positieve
+raceproef staan in .release/mega-20270102/862-salon-*.log. Dit kwalificeert
+niet alle mogelijke sessiewissels of de gehele Salon. Zeven aanvullende
+regressies slagen zonder skips, waaronder de app, Salon-gebaren, verwijderen,
+beperkte reacties en herhaald verzenden na een serverherstart. Volledige kandidaat-CI
+en overige vrijgavevoorwaarden blijven vereist. Deadlines zijn niet verruimd.
+
+CURE: schuldreductie herstelt verloren interactiestaat; consolidatie gebruikt
+de bestaande renderer, sessieVersie en het bestaande DOM-behoudpatroon;
+retirement vervangt de handler die naar een verouderde post en DOM schreef.

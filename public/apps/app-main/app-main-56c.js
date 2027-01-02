@@ -62,7 +62,54 @@
     }));
   }
 
+  let salonBinding = null;
+  const salonSessie = () => [API.token, API.sessieVersie(), user && (user.codename || user.full)];
+  const salonZelfde = binding => binding && salonSessie().every((v, i) => v === binding[i]);
+  function salonReactieVelden(){
+    const velden = new Map(), feed = $('#feed');
+    if (salonZelfde(salonBinding) && feed) feed.querySelectorAll('.post').forEach(el => {
+      const input = el.querySelector('.cform input'), knop = el.querySelector('.cform button');
+      if (input) velden.set(el.dataset.post, { input,
+        open: el.querySelector('.comments').classList.contains('open'),
+        focus: document.activeElement === input ? 'input' : document.activeElement === knop ? 'knop' : null,
+        begin: input.selectionStart, einde: input.selectionEnd });
+    });
+    salonBinding = salonSessie();
+    return velden;
+  }
+  async function salonReactiePlaats(id, input){
+    const tekst = input.value, binding = salonSessie();
+    if (!tekst.trim() || input.dataset.salonBezig) return;
+    if (input.dataset.idemTekst !== tekst.trim()) {
+      input.dataset.idem = RTGIdem('salon-reactie'); input.dataset.idemTekst = tekst.trim();
+    }
+    const idem = input.dataset.idem;
+    input.dataset.salonBezig = '1';
+    const knop = () => $('#feed').querySelector('[data-post="' + Number(id) + '"] .cform button');
+    if (knop()) knop().disabled = true;
+    try {
+      let c = { who: user.codename || user.full, text: tekst.trim() };
+      if (API.live) c = (await API.call('/api/comment', { postId: id, text: c.text, idem })).comment;
+      if (!salonZelfde(binding)) return;
+      const actueel = posts.find(p => p.id === id);
+      if (!actueel || !canEngage(actueel)) return;
+      // SSE kan de bevestigde reactie al hebben geleverd terwijl HTTP nog wacht.
+      if (!c.id || !actueel.comments.some(r => r.id === c.id)) actueel.comments.push(c);
+      if (input.value === tekst) input.value = '';
+      if (input.dataset.idem === idem) { delete input.dataset.idem; delete input.dataset.idemTekst; }
+      delete input.dataset.salonBezig;
+      renderSalon();
+      toast(T('app.salon.posted','Reactie geplaatst.'));
+    } catch (e) {
+      if (salonZelfde(binding)) toast(e.message || T('app.salon.notallowed','Reageren niet toegestaan.'));
+    } finally {
+      delete input.dataset.salonBezig;
+      if (salonZelfde(binding) && input.isConnected && knop()) knop().disabled = false;
+    }
+  }
+
   function renderSalon(){
+    const reactieVelden = salonReactieVelden();
     const isGuest = user && user.tier === 'guest';
     // RTG Zakelijk: de ingang staat aan voor de Lifestyle en Business Pass
     const zakL = $('#zakLauncher');

@@ -317,6 +317,11 @@ test('Rahul heeft één balk en elk app-scherm houdt een veilige systeemdeur',
                 [...document.querySelectorAll('[data-rtg-safe-exit], #rtg-uitstap')].some(zichtbaar) ||
                 zichtbaar(document.querySelector('#rtf-toegang-slot [data-rtf-uitweg]'));
             }, null, { timeout: 8000 });
+            /* De Edge kan er eerder staan dan de knop van het app-menu. Wie dan al
+               telt, mist een dubbele deur die daarna blijft staan (zaakweb.html). */
+            if (await page.evaluate(() => !!document.querySelector('.ds-edge__mond') &&
+                !!document.querySelector('script[src*="/shared/ios.js"],script[src*="/shared/appmenu.js"]')))
+              await page.locator('#osMenuBtn').waitFor({ state: 'attached', timeout: 3000 }).catch(() => {});
             const deuren = await page.evaluate(() => {
               const zichtbaar = (el) => {
                 if (!el || el.hidden) return false;

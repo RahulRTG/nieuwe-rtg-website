@@ -91,7 +91,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "87982a0f2881a87b142a2ee855d7cd2760cd9e46"
+    "sha": "59ebaebe6a65cdd1dd2dfa1cd129c04568a540a8"
    }
   },
   {
@@ -104,7 +104,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "98a38fc556e33e5e26fc2417a0bd14f00ecdb2a9"
+    "sha": "5f3349d6f4f438a78a04ee0376af2e09e93fb92e"
    }
   },
   {
@@ -117,7 +117,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "911d05d87498589cbf8a166abde4aca0a358b839"
+    "sha": "27ee80642da2af809a0314df6f4ce9d47c936963"
    }
   },
   {
@@ -130,7 +130,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "368a15cc9c08c185f4eb3b9dc480a1888b19840f"
+    "sha": "27cedc3175a2d3c0dc60b3dcbc89e6dbecd8fa4e"
    }
   },
   {
@@ -143,7 +143,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d915332f2054da2cefdbe364cdd4d27bff0d5f64"
+    "sha": "71075f1a49f50f05b9883e5a650c7b850de51866"
    }
   },
   {
@@ -169,7 +169,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8bc384d8b3d375672327bd3cfa1a7e354e3e1f67"
+    "sha": "5cf9840c73615d956aa16295b7af62510ddae4da"
    }
   },
   {
@@ -182,7 +182,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1d1b64e0347a52f639e1bf3acf59a7743e66e373"
+    "sha": "e3c005e12cb3ac7df5c73e895c6990de3993878d"
    }
   },
   {
@@ -195,7 +195,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f45b2812cedfdfb258ad7466a6b63a7aacd344f4"
+    "sha": "b735bbff5532bc455b21c70c9b81e791e1d686f9"
    }
   },
   {
@@ -208,7 +208,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d800ce9f4e1802d8975bc5325890c4332b0ab0ed"
+    "sha": "4c84217327e28e78f7df44bd6290cc54e36c048e"
    }
   },
   {
@@ -221,7 +221,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "79cf23091738cf7de9aba57ef497f38b9727d211"
+    "sha": "acc24a591d78069ae332d7b5b90492436c4b99f4"
    }
   },
   {
@@ -234,7 +234,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "464e54cf632dc180b1d94ab90440dbbf244fa47e"
+    "sha": "350fd5e26b207c3d8fa8b990e8ede9fef9aa7b47"
    }
   },
   {
@@ -260,7 +260,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "58f4d14f0f1021da210591258580bdb48bcb43d3"
+    "sha": "7feddc086f525857801197c7ec19fca4f4b3296b"
    }
   },
   {
@@ -273,7 +273,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "39b9036930b58ff34b682fac54b1f718c336ceef"
+    "sha": "ebc04157bb9d7f5790ffde1eb9437c853cce3bf4"
    }
   },
   {
@@ -286,7 +286,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7a1ca73c8802f7c5b3892a74bab9a8886c35f0cd"
+    "sha": "ed57bfaf2b9e46c87f644f7210c97350a99a91b3"
    }
   },
   {
@@ -351,7 +351,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "bee5edc05d8722a843d20dda312a462fd0e43c19"
+    "sha": "b9859d7ebb429fa5185ddc1f1389081cf4911b88"
    }
   },
   {
@@ -364,7 +364,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8b10db6b270aa01277e312774339d2e6ba729aec"
+    "sha": "afc157d42bc64b619219dc2bbe6655d98e06783b"
    }
   },
   {
@@ -412,7 +412,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b8761a46e7725e5c8b0612e2207fe9c98a71981c"
+    "sha": "501f4441568b00d3318632888c051b28dfe30d26"
    }
   },
   {
@@ -627,6 +627,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "4c5e8c7ac525c6418b7fd18837332b434de59b9b"
+   }
+  },
+  {
+   "path": "test/zaakpay.e2e.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "bc65854c2ebb9b63778b71b0312c6d5cdbf2ba9f"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "f2f8ae34572b0aae81b62c2cd2319159c0ee28da"
    }
   }
  ],
@@ -984,7 +997,8 @@
     "test/ecosysteem-verbinding.e2e.js",
     "test/mac-bijwerken.test.js",
     "test/paytegoed.e2e.js",
-    "test/trio-terugval.test.js"
+    "test/trio-terugval.test.js",
+    "test/zaakpay.e2e.js"
    ],
    "sources": [
     {
@@ -1006,6 +1020,10 @@
     {
      "path": "test/paytegoed.e2e.js",
      "blob": "bb6d561e4113ebf5d0a15e9f17c1e230b138b708"
+    },
+    {
+     "path": "test/zaakpay.e2e.js",
+     "blob": "bc65854c2ebb9b63778b71b0312c6d5cdbf2ba9f"
     }
    ],
    "assessments": {
@@ -1019,7 +1037,8 @@
       "scripts/mac/bijwerken.sh",
       "server/trio-wacht.js",
       "test/ecosysteem-verbinding.e2e.js",
-      "test/paytegoed.e2e.js"
+      "test/paytegoed.e2e.js",
+      "test/zaakpay.e2e.js"
      ]
     },
     "consolidation": {
@@ -1032,7 +1051,8 @@
       "scripts/mac/bijwerken.sh",
       "server/trio-wacht.js",
       "test/ecosysteem-verbinding.e2e.js",
-      "test/paytegoed.e2e.js"
+      "test/paytegoed.e2e.js",
+      "test/zaakpay.e2e.js"
      ]
     },
     "retirement": {
@@ -1045,14 +1065,15 @@
       "scripts/mac/bijwerken.sh",
       "server/trio-wacht.js",
       "test/ecosysteem-verbinding.e2e.js",
-      "test/paytegoed.e2e.js"
+      "test/paytegoed.e2e.js",
+      "test/zaakpay.e2e.js"
      ]
     }
    },
    "results": {
     "debtReduction": {
      "outcome": "improved",
-     "summary": "De wachttijd verdubbelt bij elke mislukte start tot een minuut en begint opnieuw zodra de server gezond was. Het bijwerkscript leest de instelling en vraagt het via het juiste protocol. De tegoedtoets meldt bij een misser wat er op het scherm stond. De verbindingstoets wacht voor elke keuze op het deelmenu; met een nagebootste hertekening zakte de oude vorm en slaagt deze.",
+     "summary": "De wachttijd verdubbelt bij elke mislukte start tot een minuut en begint opnieuw zodra de server gezond was. Het bijwerkscript leest de instelling en vraagt het via het juiste protocol. De tegoedtoets meldt bij een misser wat er op het scherm stond. De verbindingstoets wacht voor elke keuze op het deelmenu; met een nagebootste hertekening zakte de oude vorm en slaagt deze. De zaakpaytoets leest het beginsaldo pas als het geladen is; met een vertraagd antwoord zakte de oude vorm en slaagt deze.",
      "remaining": "Bestaande grote logbestanden blijven staan en er is nog geen logrotatie. De oorzaak van de misser in de tegoedtoets is niet gevonden.",
      "verification": "De echte poortwachter start in een toets met een geweigerde instelling en laat 2, 4 en 8 seconden zien; het echte stuk script draait tegen een http- en een https-luisteraar; de bestaande trio-toetsen slagen.",
      "sources": [
@@ -1087,6 +1108,10 @@
       {
        "path": "test/trio-terugval.test.js",
        "blob": "1aaafada6c84b03ef7e277c53f25511a66730886"
+      },
+      {
+       "path": "test/zaakpay.e2e.js",
+       "blob": "f2f8ae34572b0aae81b62c2cd2319159c0ee28da"
       }
      ]
     },
@@ -1127,6 +1152,10 @@
       {
        "path": "test/trio-terugval.test.js",
        "blob": "1aaafada6c84b03ef7e277c53f25511a66730886"
+      },
+      {
+       "path": "test/zaakpay.e2e.js",
+       "blob": "f2f8ae34572b0aae81b62c2cd2319159c0ee28da"
       }
      ]
     },
@@ -1167,6 +1196,10 @@
       {
        "path": "test/trio-terugval.test.js",
        "blob": "1aaafada6c84b03ef7e277c53f25511a66730886"
+      },
+      {
+       "path": "test/zaakpay.e2e.js",
+       "blob": "f2f8ae34572b0aae81b62c2cd2319159c0ee28da"
       }
      ]
     }
@@ -1475,23 +1508,23 @@
       },
       {
        "path": "DEKKING.json",
-       "blob": "87982a0f2881a87b142a2ee855d7cd2760cd9e46"
+       "blob": "59ebaebe6a65cdd1dd2dfa1cd129c04568a540a8"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "98a38fc556e33e5e26fc2417a0bd14f00ecdb2a9"
+       "blob": "5f3349d6f4f438a78a04ee0376af2e09e93fb92e"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "911d05d87498589cbf8a166abde4aca0a358b839"
+       "blob": "27ee80642da2af809a0314df6f4ce9d47c936963"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "368a15cc9c08c185f4eb3b9dc480a1888b19840f"
+       "blob": "27cedc3175a2d3c0dc60b3dcbc89e6dbecd8fa4e"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "d915332f2054da2cefdbe364cdd4d27bff0d5f64"
+       "blob": "71075f1a49f50f05b9883e5a650c7b850de51866"
       },
       {
        "path": "FUNCTIES.md",
@@ -1499,27 +1532,27 @@
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "8bc384d8b3d375672327bd3cfa1a7e354e3e1f67"
+       "blob": "5cf9840c73615d956aa16295b7af62510ddae4da"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "1d1b64e0347a52f639e1bf3acf59a7743e66e373"
+       "blob": "e3c005e12cb3ac7df5c73e895c6990de3993878d"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "f45b2812cedfdfb258ad7466a6b63a7aacd344f4"
+       "blob": "b735bbff5532bc455b21c70c9b81e791e1d686f9"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "d800ce9f4e1802d8975bc5325890c4332b0ab0ed"
+       "blob": "4c84217327e28e78f7df44bd6290cc54e36c048e"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "79cf23091738cf7de9aba57ef497f38b9727d211"
+       "blob": "acc24a591d78069ae332d7b5b90492436c4b99f4"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "464e54cf632dc180b1d94ab90440dbbf244fa47e"
+       "blob": "350fd5e26b207c3d8fa8b990e8ede9fef9aa7b47"
       },
       {
        "path": "LOOP-FABRIC-COVERAGE.json",
@@ -1527,15 +1560,15 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "58f4d14f0f1021da210591258580bdb48bcb43d3"
+       "blob": "7feddc086f525857801197c7ec19fca4f4b3296b"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "39b9036930b58ff34b682fac54b1f718c336ceef"
+       "blob": "ebc04157bb9d7f5790ffde1eb9437c853cce3bf4"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "7a1ca73c8802f7c5b3892a74bab9a8886c35f0cd"
+       "blob": "ed57bfaf2b9e46c87f644f7210c97350a99a91b3"
       },
       {
        "path": "MUTATIES.json",
@@ -1555,11 +1588,11 @@
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "bee5edc05d8722a843d20dda312a462fd0e43c19"
+       "blob": "b9859d7ebb429fa5185ddc1f1389081cf4911b88"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "8b10db6b270aa01277e312774339d2e6ba729aec"
+       "blob": "afc157d42bc64b619219dc2bbe6655d98e06783b"
       },
       {
        "path": "SEMANTIEK.json",
@@ -1567,7 +1600,7 @@
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "b8761a46e7725e5c8b0612e2207fe9c98a71981c"
+       "blob": "501f4441568b00d3318632888c051b28dfe30d26"
       },
       {
        "path": "scripts/lib/cryptografie-indeling.js",
@@ -1603,23 +1636,23 @@
       },
       {
        "path": "DEKKING.json",
-       "blob": "87982a0f2881a87b142a2ee855d7cd2760cd9e46"
+       "blob": "59ebaebe6a65cdd1dd2dfa1cd129c04568a540a8"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "98a38fc556e33e5e26fc2417a0bd14f00ecdb2a9"
+       "blob": "5f3349d6f4f438a78a04ee0376af2e09e93fb92e"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "911d05d87498589cbf8a166abde4aca0a358b839"
+       "blob": "27ee80642da2af809a0314df6f4ce9d47c936963"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "368a15cc9c08c185f4eb3b9dc480a1888b19840f"
+       "blob": "27cedc3175a2d3c0dc60b3dcbc89e6dbecd8fa4e"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "d915332f2054da2cefdbe364cdd4d27bff0d5f64"
+       "blob": "71075f1a49f50f05b9883e5a650c7b850de51866"
       },
       {
        "path": "FUNCTIES.md",
@@ -1627,27 +1660,27 @@
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "8bc384d8b3d375672327bd3cfa1a7e354e3e1f67"
+       "blob": "5cf9840c73615d956aa16295b7af62510ddae4da"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "1d1b64e0347a52f639e1bf3acf59a7743e66e373"
+       "blob": "e3c005e12cb3ac7df5c73e895c6990de3993878d"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "f45b2812cedfdfb258ad7466a6b63a7aacd344f4"
+       "blob": "b735bbff5532bc455b21c70c9b81e791e1d686f9"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "d800ce9f4e1802d8975bc5325890c4332b0ab0ed"
+       "blob": "4c84217327e28e78f7df44bd6290cc54e36c048e"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "79cf23091738cf7de9aba57ef497f38b9727d211"
+       "blob": "acc24a591d78069ae332d7b5b90492436c4b99f4"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "464e54cf632dc180b1d94ab90440dbbf244fa47e"
+       "blob": "350fd5e26b207c3d8fa8b990e8ede9fef9aa7b47"
       },
       {
        "path": "LOOP-FABRIC-COVERAGE.json",
@@ -1655,15 +1688,15 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "58f4d14f0f1021da210591258580bdb48bcb43d3"
+       "blob": "7feddc086f525857801197c7ec19fca4f4b3296b"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "39b9036930b58ff34b682fac54b1f718c336ceef"
+       "blob": "ebc04157bb9d7f5790ffde1eb9437c853cce3bf4"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "7a1ca73c8802f7c5b3892a74bab9a8886c35f0cd"
+       "blob": "ed57bfaf2b9e46c87f644f7210c97350a99a91b3"
       },
       {
        "path": "MUTATIES.json",
@@ -1683,11 +1716,11 @@
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "bee5edc05d8722a843d20dda312a462fd0e43c19"
+       "blob": "b9859d7ebb429fa5185ddc1f1389081cf4911b88"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "8b10db6b270aa01277e312774339d2e6ba729aec"
+       "blob": "afc157d42bc64b619219dc2bbe6655d98e06783b"
       },
       {
        "path": "SEMANTIEK.json",
@@ -1695,7 +1728,7 @@
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "b8761a46e7725e5c8b0612e2207fe9c98a71981c"
+       "blob": "501f4441568b00d3318632888c051b28dfe30d26"
       },
       {
        "path": "scripts/lib/cryptografie-indeling.js",
@@ -1731,23 +1764,23 @@
       },
       {
        "path": "DEKKING.json",
-       "blob": "87982a0f2881a87b142a2ee855d7cd2760cd9e46"
+       "blob": "59ebaebe6a65cdd1dd2dfa1cd129c04568a540a8"
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "98a38fc556e33e5e26fc2417a0bd14f00ecdb2a9"
+       "blob": "5f3349d6f4f438a78a04ee0376af2e09e93fb92e"
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "911d05d87498589cbf8a166abde4aca0a358b839"
+       "blob": "27ee80642da2af809a0314df6f4ce9d47c936963"
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "368a15cc9c08c185f4eb3b9dc480a1888b19840f"
+       "blob": "27cedc3175a2d3c0dc60b3dcbc89e6dbecd8fa4e"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "d915332f2054da2cefdbe364cdd4d27bff0d5f64"
+       "blob": "71075f1a49f50f05b9883e5a650c7b850de51866"
       },
       {
        "path": "FUNCTIES.md",
@@ -1755,27 +1788,27 @@
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "8bc384d8b3d375672327bd3cfa1a7e354e3e1f67"
+       "blob": "5cf9840c73615d956aa16295b7af62510ddae4da"
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "1d1b64e0347a52f639e1bf3acf59a7743e66e373"
+       "blob": "e3c005e12cb3ac7df5c73e895c6990de3993878d"
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "f45b2812cedfdfb258ad7466a6b63a7aacd344f4"
+       "blob": "b735bbff5532bc455b21c70c9b81e791e1d686f9"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "d800ce9f4e1802d8975bc5325890c4332b0ab0ed"
+       "blob": "4c84217327e28e78f7df44bd6290cc54e36c048e"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
-       "blob": "79cf23091738cf7de9aba57ef497f38b9727d211"
+       "blob": "acc24a591d78069ae332d7b5b90492436c4b99f4"
       },
       {
        "path": "LANGUAGEFAILOVER.json",
-       "blob": "464e54cf632dc180b1d94ab90440dbbf244fa47e"
+       "blob": "350fd5e26b207c3d8fa8b990e8ede9fef9aa7b47"
       },
       {
        "path": "LOOP-FABRIC-COVERAGE.json",
@@ -1783,15 +1816,15 @@
       },
       {
        "path": "MEANINGPARITY.json",
-       "blob": "58f4d14f0f1021da210591258580bdb48bcb43d3"
+       "blob": "7feddc086f525857801197c7ec19fca4f4b3296b"
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "39b9036930b58ff34b682fac54b1f718c336ceef"
+       "blob": "ebc04157bb9d7f5790ffde1eb9437c853cce3bf4"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "7a1ca73c8802f7c5b3892a74bab9a8886c35f0cd"
+       "blob": "ed57bfaf2b9e46c87f644f7210c97350a99a91b3"
       },
       {
        "path": "MUTATIES.json",
@@ -1811,11 +1844,11 @@
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "bee5edc05d8722a843d20dda312a462fd0e43c19"
+       "blob": "b9859d7ebb429fa5185ddc1f1389081cf4911b88"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "8b10db6b270aa01277e312774339d2e6ba729aec"
+       "blob": "afc157d42bc64b619219dc2bbe6655d98e06783b"
       },
       {
        "path": "SEMANTIEK.json",
@@ -1823,7 +1856,7 @@
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "b8761a46e7725e5c8b0612e2207fe9c98a71981c"
+       "blob": "501f4441568b00d3318632888c051b28dfe30d26"
       },
       {
        "path": "scripts/lib/cryptografie-indeling.js",

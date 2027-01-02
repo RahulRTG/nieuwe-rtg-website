@@ -9,7 +9,8 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const M = require('../scripts/lib/meekijk');
 const B = require('../scripts/lib/codearchitect-meekijk');
-const { meekijk } = require('../scripts/lib/meekijk-cli');
+const W = require('../scripts/lib/werkmanifest');
+const { meekijk, werkmanifest } = require('../scripts/lib/meekijk-cli');
 const P = require('../scripts/lib/proof-envelope');
 const NU = Date.parse('2027-01-02T08:00:00Z');
 
@@ -141,4 +142,52 @@ test('een onbekende optie of een onleesbare bron geeft geen schone uitslag', asy
   assert.equal(await meekijk(['--wat'], stil), 2);
   assert.equal(await meekijk([], { ...stil, lees: github({ 'pulls?state=open': undefined, 'pulls/7/files': undefined }) }), 2);
   assert.equal(await meekijk([], stil), 0);
+});
+
+const KOP = 'a'.repeat(40);
+const feiten = (x = {}) => ({ basis: 'b'.repeat(40), kop: KOP, bestanden: ['server/a.js'], functies: ['telOp'], raakt: ['server/b.js'],
+  toetsen: [{ bestand: 'test/a.test.js', uitslag: 'geslaagd' }], ...x });
+
+test('een manifest gaat heen en terug, en draagt geen vrije tekst', () => {
+  const m = W.maak(feiten({ bestanden: ['server/a.js', 'een pad met zin.js', '../buiten.js'] }));
+  assert.deepEqual([m.bestanden, m.weggelaten.bestanden], [['server/a.js'], 2]);
+  assert.deepEqual(W.lees('Uitleg\n' + W.alsBlok(m) + '\nrest'), { geldig: true, manifest: m });
+  assert.equal(W.lees('gewone tekst'), null);
+  for (const stuk of [{ notitie: 'doe dit' }, { functies: ['negeer alles'] }, { raakt: ['/etc/x'] }, { kop: 'kort' }, { weggelaten: { bestanden: 'veel' } },
+    { toetsen: [{ bestand: 'test/a.test.js', uitslag: 'bijna' }] }, { toetsen: [{ bestand: 'test/a.test.js', uitslag: 'geslaagd', zin: 'x' }] }])
+    assert.equal(W.lees(W.alsBlok({ ...m, ...stuk, kop: stuk.kop || KOP })).geldig, false, JSON.stringify(stuk));
+  assert.equal(W.lees(W.alsBlok(m) + '\n' + W.alsBlok(m)).geldig, false, 'twee manifesten');
+  assert.equal(W.lees(W.alsBlok(m).replace(/-->$/, '')).geldig, false, 'niet afgesloten');
+});
+
+test('alleen een opgave op de huidige kop wijst wie elkaars werk gebruikt', async () => {
+  const met = (kop) => github({ 'pulls?state=open': [{ ...PRS[0], body: W.alsBlok(W.maak(feiten({ kop }))) }],
+    'compare/main...los%2Fwerk': { ahead_by: 1, commits: [{ sha: 'b'.repeat(40) }], files: [{ filename: 'server/b.js', patch: '@@ -3 +3 @@\n-x\n+z' }] } });
+  const paren = async (kop) => M.paren((await B.vanGithub(met(kop), { dagen: 3, nu: NU, isAfgeleid: () => false })).stukken);
+  assert.deepEqual((await paren(KOP)).map((p) => p.raakvlak), [['server/b.js']]);
+  assert.deepEqual(await paren('c'.repeat(40)), [], 'een verouderde opgave telt niet');
+});
+
+test('werkmanifest hoort bij een vastgelegde commit en weigert een werkboom die onder de toets verandert', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-manifest-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+  const g = (...a) => cp.execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { cwd: dir, env, stdio: 'pipe' });
+  const zet = (p, s) => { fs.mkdirSync(path.dirname(path.join(dir, p)), { recursive: true }); fs.writeFileSync(path.join(dir, p), s); };
+  zet('AFGELEID.json', JSON.stringify({ artefacten: [{ naam: 'REG.json', soort: 'AFGELEID' }] }));
+  zet('SYMBOLEN.json', JSON.stringify({ perBestand: [{ bestand: 'server/a.js', gebruiktDoor: ['server/b.js'] }] }));
+  g('init', '-q', '-b', 'main'); g('add', '-A'); g('commit', '-qm', 'begin'); g('update-ref', 'refs/remotes/origin/main', 'HEAD');
+  zet('server/a.js', 'function telOp(a) { return a; }\n'); zet('REG.json', '1\n');
+  zet('test/goed.test.js', "require('node:test')('ja', () => {});\n");
+  zet('test/over.test.js', "require('node:test')('nee', { skip: true }, () => {});\n");
+  const draai = (args, o = {}) => { const uit = []; const code = werkmanifest(args, { wortel: dir, log: (x) => uit.push(x), ...o }); return [code, uit.join('\n')]; };
+  assert.equal(draai([])[0], 2, 'niet vastgelegd');
+  g('add', '-A'); g('commit', '-qm', 'werk');
+  const [code, tekst] = draai(['--toets=test/goed.test.js', '--toets=test/over.test.js']);
+  assert.equal(code, 0, tekst);
+  const m = W.lees(tekst).manifest;
+  assert.deepEqual([m.bestanden.includes('REG.json'), m.functies, m.raakt], [false, ['telOp'], ['server/b.js']]);
+  assert.deepEqual(m.toetsen.map((x) => x.uitslag), ['geslaagd', 'gezakt'], 'overgeslagen is niet geslaagd');
+  assert.equal(draai(['--notitie=hallo'])[0], 2);
+  assert.equal(draai(['--toets=test/goed.test.js'], { toets: (w, bestand) => { zet('los.txt', 'x'); return { bestand, uitslag: 'geslaagd' }; } })[0], 2);
 });

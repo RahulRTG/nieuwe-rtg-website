@@ -9,6 +9,7 @@
      npm run codearchitect -- unknowns [scope]
      npm run codearchitect -- why [poorten | keuring | besluitcode | wet-ID | pad]
      npm run codearchitect -- meekijk [--mijn] [--snapshot]   wie werkt waar, en wat valt samen
+     npm run codearchitect -- werkmanifest [--toets=<bestand>]  feiten voor in een PR-tekst
      npm run codearchitect -- context <taakklasse> <route | bestand | domein | symbool>
 
    Met --json krijgt een agent dezelfde regels als data. Elke regel draagt een
@@ -43,7 +44,7 @@ function drukRegels(regels) {
 
 function main() {
   if (opdracht === 'verify-candidate') return preflight.verifyCandidate();
-  if (opdracht === 'meekijk') return require('./lib/meekijk-cli').meekijk(onderwerp, { json });
+  if (opdracht === 'meekijk' || opdracht === 'werkmanifest') return require('./lib/meekijk-cli')[opdracht](onderwerp, { json });
   if (opdracht === 'preflight') return preflight(onderwerp, { json });
   if (opdracht === 'dossier') {
     if (!onderwerp.length) { console.error('noem een onderwerp voor het dossier'); return 2; }
@@ -150,7 +151,7 @@ function main() {
     console.log('  ' + v.grens);
     return 0;
   }
-  console.error('gebruik: codearchitect map | dossier <ding> | explain <ding> | impact <bestand...> | unknowns [scope] | why [poort] | context <taakklasse> <ding> | meekijk [--mijn] [--snapshot] [--dagen=3] | preflight --task=<id> --agent=<naam> --subject=<bestand> [--allow=<bestand,...>] --cure-review=<bestand.json> [--json]');
+  console.error('gebruik: codearchitect map | dossier <ding> | explain <ding> | impact <bestand...> | unknowns [scope] | why [poort] | context <taakklasse> <ding> | meekijk [--mijn] [--snapshot] [--dagen=3] | werkmanifest [--toets=<bestand>] | preflight --task=<id> --agent=<naam> --subject=<bestand> [--allow=<bestand,...>] --cure-review=<bestand.json> [--json]');
   return 2;
 }
 

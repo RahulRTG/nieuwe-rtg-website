@@ -1,9 +1,11 @@
 'use strict';
 /* Opdracht en weergave van `codearchitect meekijk`. Het ophalen woont in
    codearchitect-meekijk.js en het oordeel in meekijk.js. */
+const cp = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const M = require('./meekijk');
+const W = require('./werkmanifest');
 const B = require('./codearchitect-meekijk');
 const { REPORT } = require('./proof-envelope-candidate');
 
@@ -33,7 +35,8 @@ const eerste = (l) => l.slice(0, 4).join(', ') + (l.length > 4 ? ', en nog ' + (
 function druk(u, log) {
   log('\nWIE WERKT WAAR: ' + u.werk.length + ' stukken werk, gemeten in ' + (u.duurMs / 1000).toFixed(1) + ' s');
   for (const w of u.werk) log('  ' + w.naam.padEnd(38) + ' ' + String(w.bestanden).padStart(4) + (w.volledig ? '  ' : '+ ') +
-    'bestanden  ' + (w.pr ? w.tak + ': ' : '') + w.titel + (w.ookAls.length ? '  (ook: ' + w.ookAls.join(', ') + ')' : ''));
+    'bestanden  ' + (w.pr ? w.tak + ': ' : '') + w.titel + (w.ookAls.length ? '  (ook: ' + w.ookAls.join(', ') + ')' : '') +
+    (w.opgave ? '  [opgave ' + w.opgave.stand + (w.opgave.toetsen.length ? ', ' + w.opgave.toetsen.length + ' toetsen' : '') + ']' : ''));
   log('\nWAT VALT SAMEN' + (u.tak ? ' met ' + u.tak : ''));
   const versies = u.paren.filter((p) => p.dubbel.versie);
   for (const p of u.paren) {
@@ -44,6 +47,7 @@ function druk(u, log) {
     if (p.gelijk.length) log('    exact dezelfde wijziging ' + p.gelijk.length + ': ' + eerste(p.gelijk));
     if (p.dubbel.vermoed) log('    vermoedelijk dubbel werk ' + p.dubbel.gedeeldeRegels + ' gelijke nieuwe regels (' +
       Math.round(p.dubbel.aandeel * 100) + '%)' + (p.dubbel.functies.length ? '; functies ' + eerste(p.dubbel.functies) : ''));
+    if (p.raakvlak.length) log('    gebruikt elkaars werk    ' + p.raakvlak.length + ': ' + eerste(p.raakvlak));
     if (p.onbekend.length) log('    niet vast te stellen     ' + p.onbekend.length + ': ' + eerste(p.onbekend));
     if (p.afgeleid.length) log('    opnieuw af te leiden     ' + p.afgeleid.length);
   }
@@ -71,4 +75,33 @@ async function meekijk(args, { json = false, log = console.log, wortel = B.ROOT,
   }
 }
 
-module.exports = { meekijk, meet, druk, afgeleidLezer };
+const TOETS = /^--toets=(test\/[\w./-]+\.(?:test|e2e)\.js)$/;
+function draaiToets(wortel, bestand) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT'));
+  const r = cp.spawnSync(process.execPath, ['--test', '--test-reporter=tap', bestand], { cwd: wortel, env, encoding: 'utf8', timeout: 600000, maxBuffer: 1 << 28 });
+  const n = (naam) => Number((new RegExp('^# ' + naam + ' (\\d+)$', 'm').exec(r.stdout || '') || [])[1] || 0);
+  /* Nul geslaagd of iets overgeslagen is geen geslaagde toets. */
+  return { bestand, uitslag: r.status === 0 && n('pass') > 0 && !n('fail') && !n('skipped') && !n('todo') ? 'geslaagd' : 'gezakt' };
+}
+
+/** `codearchitect werkmanifest`: het blok voor de PR-tekst. Publiceert zelf niets. */
+function werkmanifest(args, { json = false, log = console.log, wortel = B.ROOT, toets = draaiToets } = {}) {
+  try {
+    const bestanden = args.map((a) => (TOETS.exec(a) || [])[1]);
+    if (bestanden.includes(undefined)) throw new Error('gebruik: werkmanifest [--toets=test/<naam>.test.js ...]');
+    const schoon = () => !B.git(wortel, ['status', '--porcelain']).trim(), kop = () => B.git(wortel, ['rev-parse', 'HEAD']).trim();
+    if (!schoon()) throw new Error('leg het werk eerst vast; een manifest hoort bij een commit');
+    const begin = kop(), basis = B.git(wortel, ['merge-base', 'origin/main', 'HEAD']).trim(), isAfgeleid = afgeleidLezer(wortel);
+    const s = M.stuk({}, B.splitsDiff(B.git(wortel, ['-c', 'core.quotePath=false', 'diff', '--no-ext-diff', '--no-textconv', '--no-color', basis, begin, '--'])), isAfgeleid);
+    const eigen = [...s.bestanden].filter(([, b]) => !b.afgeleid).map(([p]) => p);
+    const symbolen = JSON.parse(fs.readFileSync(path.join(wortel, 'SYMBOLEN.json'), 'utf8'));
+    const toetsen = bestanden.map((b) => toets(wortel, b));
+    if (!schoon() || kop() !== begin) throw new Error('de werkboom veranderde tijdens het toetsen');
+    const m = W.maak({ basis, kop: begin, bestanden: eigen, raakt: W.raaktAan(symbolen, eigen), toetsen,
+      functies: new Set([...s.bestanden.values()].flatMap((b) => [...b.functies])) });
+    log(json ? JSON.stringify(m) : W.alsBlok(m));
+    return 0;
+  } catch (e) { log(json ? JSON.stringify({ geldig: false, reden: e.message }) : 'Geen manifest: ' + e.message); return 2; }
+}
+
+module.exports = { meekijk, werkmanifest, meet, druk, afgeleidLezer };

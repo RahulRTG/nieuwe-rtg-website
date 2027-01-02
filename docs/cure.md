@@ -1918,8 +1918,17 @@ paar wat samenvalt. Met `--snapshot` schrijft hij precies de invoer die
 | Opvolgers | Bijna alles van de een staat in de ander: andere versie van hetzelfde werk | Een oordeel over welke versie de juiste is |
 | Afgeleide registers | Apart geteld, op gezag van `AFGELEID.json` | — |
 
-Nog niet gebouwd: een gedeeld werkmanifest, hergebruik van toetsuitslagen,
-werkverdeling en automatische meldingen op een PR. Er is geen tweede graaf,
+`npm run codearchitect -- werkmanifest --toets=test/<naam>.test.js` maakt een
+blok voor in de PR-tekst, op besluit van de eigenaar met alleen feiten:
+commits, paden, nieuwe functies, directe afnemers volgens `SYMBOLEN.json` en de
+uitslag van toetsen die de opdracht zelf draait. Er is geen vrij tekstveld,
+want de repository is openbaar. De opdracht plaatst het blok niet zelf.
+`meekijk` leest het terug als opgave van de maker. Alleen op de huidige kop
+telt de opgave mee, en dan uitsluitend om te tonen wie elkaars werk gebruikt.
+Zij is nooit testbewijs en vervangt geen CI.
+
+Nog niet gebouwd: hergebruik van toetsuitslagen, werkverdeling en
+automatische meldingen op een PR. Er is geen tweede graaf,
 register of agentframework bijgekomen, en de opdracht houdt niets tegen.
 Uitgang 2 betekent dat de meting onvolledig is, niet dat er overlap is.
 

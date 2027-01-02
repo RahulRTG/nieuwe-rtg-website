@@ -12,6 +12,7 @@ const cp = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const M = require('./meekijk');
+const W = require('./werkmanifest');
 const { parseWorktrees } = require('./proof-envelope');
 const ROOT = path.join(__dirname, '../..');
 const SNAPSHOT = '.release/pr-snapshot.json';
@@ -94,7 +95,7 @@ async function vanGithub(lees, { dagen, nu, hoofd = 'main', isAfgeleid }) {
     ...prs.map((p) => probeer('#' + p.number, async () => {
       const files = await lees.alle('pulls/' + p.number + '/files', MAX_PR_BESTANDEN);
       return M.stuk({ naam: '#' + p.number, pr: p.number, tak: p.head.ref, kop: p.head.sha, soort: 'pr', titel: p.title,
-        bijgewerkt: p.updated_at, volledig: files.length < MAX_PR_BESTANDEN }, rijen(files), isAfgeleid); })),
+        opgave: W.stand(W.lees(p.body), p.head.sha), bijgewerkt: p.updated_at, volledig: files.length < MAX_PR_BESTANDEN }, rijen(files), isAfgeleid); })),
     ...los.map(([tak, t]) => probeer(tak, async () => {
       const c = await lees.api('compare/' + hoofd + '...' + encodeURIComponent(tak));
       if (!c.ahead_by) return null;

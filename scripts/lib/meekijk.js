@@ -75,9 +75,14 @@ function dubbel(a, b) {
     vermoed: gedeeld >= MIN_GEDEELD && (aandeel >= MIN_DEEL || functies.length > 0) };
 }
 
+/* De een wijzigt een bestand dat gebruikt wat de ander wijzigt. Alleen bekend
+   als die ander een vers werkmanifest in zijn PR heeft. */
+const raakvlak = (a, b) => (a.opgave ? a.opgave.raakt : []).filter((p) => b.bestanden.has(p) && !b.bestanden.get(p).afgeleid);
+
 /** Vergelijk twee stukken werk; null als er niets samenvalt. */
 function vergelijk(a, b) {
-  const uit = { a: a.naam, b: b.naam, gelijk: [], regels: [], bestand: [], onbekend: [], afgeleid: [], dubbel: dubbel(a, b) };
+  const uit = { a: a.naam, b: b.naam, gelijk: [], regels: [], bestand: [], onbekend: [], afgeleid: [], raakvlak: [...new Set([...raakvlak(a, b), ...raakvlak(b, a)])].sort(),
+    dubbel: dubbel(a, b) };
   for (const [pad, x] of a.bestanden) {
     const y = b.bestanden.get(pad);
     if (!y) continue;
@@ -86,7 +91,7 @@ function vergelijk(a, b) {
     else if (!x.leesbaar || !y.leesbaar) uit.onbekend.push(pad);
     else (deel(x.regels, y.regels).length ? uit.regels : uit.bestand).push(pad);
   }
-  const iets = uit.gelijk.length || uit.regels.length || uit.bestand.length || uit.onbekend.length || uit.afgeleid.length || uit.dubbel.vermoed;
+  const iets = uit.gelijk.length || uit.regels.length || uit.bestand.length || uit.onbekend.length || uit.afgeleid.length || uit.raakvlak.length || uit.dubbel.vermoed;
   return iets ? uit : null;
 }
 

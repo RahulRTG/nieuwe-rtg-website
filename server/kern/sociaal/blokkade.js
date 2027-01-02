@@ -28,5 +28,7 @@ module.exports = function blokkade({ db, keyVanCodenaam }) {
   /* Dezelfde vraag voor wie alleen codenamen kent, zoals RTG Pay. Zonder een enkele blokkade wordt er niets opgezocht. */
   const sleutel = async naam => { try { return ((await keyVanCodenaam(naam)) || {}).key; } catch (e) { return null; } };
   const tussenNamen = async (a, b) => lijst().length > 0 && tussen(await sleutel(a), await sleutel(b));
-  return { tussen, door, tussenNamen };
+  /* Geld mag nog komen, een tekstje niet: zo blijft een schuld te betalen zonder dat er een bericht meegaat. */
+  const geldTekst = async (van, aan, tekst) => (tekst && await tussenNamen(van, aan) ? null : tekst);
+  return { tussen, door, tussenNamen, geldTekst };
 };

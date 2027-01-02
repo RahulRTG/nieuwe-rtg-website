@@ -31,6 +31,7 @@ module.exports = (ctx) => {
     MIN_CENTEN, MAX_CENTEN } = ctx;
   const g = require('./tegoed-gedeeld')(ctx);
   const { bon, claim, migratie, uitgifte } = g;
+  const blok = require('../sociaal/blokkade')(ctx);
   const { naarBuiten, zoek, kijk, verlopen, REK_TEGOED, VERVAL_MS } = bon;
 
   /* ---------- kopen: geld uit de wallet, vast op de escrow ---------- */
@@ -42,6 +43,7 @@ module.exports = (ctx) => {
        ooit kan ophalen. Dat hoort een 404 te zijn en geen bon. */
     if (getypt && !aan) return { status: 404, error: 'Die codenaam kennen we niet.' };
     if (aan && aan === codenaam) return { status: 400, error: 'Tegoed voor jezelf is gewoon je saldo.' };
+    const tekst = aan ? await blok.geldTekst(codenaam, aan, oms) : oms;
     await migratie.zorg();
     const doos = {};
     const r = await metIdem(idem ? 'tegoedkoop:' + codenaam + ':' + idem : null,
@@ -51,7 +53,7 @@ module.exports = (ctx) => {
         if (z.error) return z;
         if (b.error) return b;
         const t = uitgifte.uitgeef({ id: id('TG'), van: codenaam, vanSoort: 'lid', aan, centen: c,
-          oms: schoon(oms, 80) || 'Tegoed', at: nu(), boeking: b.boeking.id }, 'lid:' + codenaam, doos);
+          oms: schoon(tekst, 80) || 'Tegoed', at: nu(), boeking: b.boeking.id }, 'lid:' + codenaam, doos);
         g.bewaarNieuw(t);
         if (aan) seintje(aan);
         return { ok: true, tegoed: naarBuiten(t), saldo: saldoVan(rekLid(codenaam)), bijgeladen: z.bijgeladen };

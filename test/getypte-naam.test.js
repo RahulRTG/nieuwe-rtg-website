@@ -49,6 +49,20 @@ test('een blokkade houdt een betaalverzoek tegen en verklapt zichzelf niet', asy
   assert.equal(geblokkeerd.error.replace('Bosuil 2B', 'X'), onbekend.error.replace('Niemand', 'X'));
 });
 
+test('tussen leden met een blokkade komt geld aan, maar geen tekst', async () => {
+  for (const blocks of [[], [{ door: 'k-uil', doel: 'k-vos' }], [{ door: 'k-vos', doel: 'k-uil' }]]) {
+    const { db, p } = pay({ blocks });
+    const r = await p.stuur({ van: 'Vos 1A', aanCodenaam: 'bosuil 2b', centen: 1000, oms: 'vervelende tekst', idem: 'a' });
+    const t = await p.tegoedKoop({ codenaam: 'Vos 1A', centen: 500, aanCodenaam: 'Bosuil 2B', oms: 'vervelende tekst', idem: 'b' });
+    const podium = await p.stuur({ van: 'Vos 1A', aanCodenaam: 'Bosuil 2B', centen: 100, oms: 'Podium · kaartje', soort: 'podium', idem: 'c' });
+    for (const x of [r, t, podium]) assert.ok(x.ok, JSON.stringify(x));
+    assert.equal(db.data.paySaldi['lid:Bosuil 2B'], 1100, 'het geld komt altijd aan');
+    const bijUil = JSON.stringify([p.overzicht('Bosuil 2B'), t.tegoed]);
+    assert.equal(bijUil.includes('vervelende tekst'), !blocks.length);
+    assert.ok(bijUil.includes('Podium · kaartje'), 'wat RTG zelf schrijft blijft staan');
+  }
+});
+
 test('een gedeeld bestand opent ook als de naam klein is getypt, en de ander hoort het', async () => {
   const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), seintjes = [];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-getypt-'));

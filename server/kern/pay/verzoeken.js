@@ -19,10 +19,12 @@ module.exports = (ctx) => {
     if (!aan) return { status: 404, error: 'Die codenaam kennen we niet.' };
     // oms blijft buiten de afdruk: vrije tekst mag geen 409 veroorzaken
     const afdruk = stuurAfdruk(van, getypt, centen, soort);
+    // podiumtekst schrijft RTG zelf; al het andere kan van de afzender komen
+    const tekst = soort === 'podium' ? oms : await blok.geldTekst(van, aan, oms);
     return metIdem(idem ? 'stuur:' + van + ':' + idem : null, afdruk, async () => {
       // eerst boeken, bij een tekort bijladen (./dekking.js)
       const { z, b } = await betaalMetDekking({ codenaam: van, centen, idem,
-        boeking: { van: rekLid(van), naar: rekLid(aan), centen, soort: soort || 'p2p', oms: oms || 'Zomaar' } });
+        boeking: { van: rekLid(van), naar: rekLid(aan), centen, soort: soort || 'p2p', oms: tekst || 'Zomaar' } });
       if (z.error) return z;
       if (b.error) return b;
       seintje(aan);
@@ -35,14 +37,12 @@ module.exports = (ctx) => {
     const s = 'stuur:' + van + ':' + idem, r = (d().payIdem || {})[s];
     return r && r.ok === true && (d().payIdemAfdruk || {})[s] === stuurAfdruk(van, aanCodenaam, centen, soort) ? { ...r, herhaald: true } : null;
   }
-  /* De huisrekening van RTG staat in ./huis.js -- een eigen onderwerp (geld dat
-     het stelsel verlaat of van buiten komt), en dit bestand liep over de 10 kB. */
+  // de huisrekening van RTG: geld dat het stelsel verlaat of van buiten komt
   const { huisIn, huisUit, ontvangstHuis } = require('./huis')({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje,
     lidNaam, d, MIN_CENTEN, MAX_CENTEN });
 
   /* Een Klompje (goudklompje, het RTG-eigen betaalverzoek): vraag een bedrag aan een of meer vrienden. Met splitsMetMij
-     deelt het totaal door de hele groep inclusief jezelf (jouw deel heb je
-     immers al betaald aan de zaak); anders krijgt ieder het hele bedrag. */
+     deelt het totaal door de hele groep inclusief jezelf; anders krijgt ieder het hele bedrag. */
   async function verzoekMaak({ van, aan, totaalCenten, perCenten, oms, splitsMetMij, idem }) {
     const getypt = [...new Set((Array.isArray(aan) ? aan : [aan]).map(x => schoon(x, 40)).filter(x => x && x !== van))].slice(0, 10);
     const gevonden = new Set();

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2027-01-01T23:28:39.692Z",
-  "commit": "81446af6c5",
+  "op": "2027-01-02T04:51:17.113Z",
+  "commit": "f36b3c3a42",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/waarom.js",
@@ -12,15 +12,15 @@
  "gemeten": {
   "kandidaten": 5891,
   "routes": 4951,
-  "bereikt": 1519,
+  "bereikt": 1522,
   "onbekend": 6,
   "uitBoodschap": 1640,
   "uitStatus": 3305,
   "pool": {
-   "domeinen": 256,
-   "velden": 1727,
+   "domeinen": 255,
+   "velden": 1726,
    "herprobeerd": 1757,
-   "herwonnen": 304
+   "herwonnen": 306
   },
   "sessieHernieuwd": 0
  },
@@ -83,7 +83,7 @@
    "id": "bereikt",
    "wat": "de handler heeft gedraaid",
    "nodig": "niets -- deze route is te bewijzen; als de schakel toch ongemeten is, ligt het aan de meter en niet aan de voorwaarde",
-   "aantal": 1519,
+   "aantal": 1522,
    "voorbeelden": [
     "POST /api/aankoop/mijn -- status 200",
     "POST /api/aankoop/werkgevers -- status 200",
@@ -122,7 +122,7 @@
    "id": "veld-ontbreekt",
    "wat": "de validatie weigert het lijf voordat er iets gebeurt",
    "nodig": "de velden die DEZE route vraagt; plausibelLijf() is een grabbelton en geen contract",
-   "aantal": 503,
+   "aantal": 500,
    "voorbeelden": [
     "POST /api/aanmelding/aanvraag -- status 400, en de boodschap (\"Gebruik een willekeurige UUID v4 per nieuwe aanvraag. Herhaal een onzeker antwoord met dez\") valt in geen bekende vorm",
     "POST /api/agenda/bereik -- status 400, en de boodschap (\"Kies een geldig datumvenster.\") valt in geen bekende vorm",
@@ -2476,13 +2476,13 @@
    "rol": "office",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Die regel bestaat niet: proef-ovilk6"
+   "omdat": "de route zegt: Die regel bestaat niet: proef-bbr5ct"
   },
   "POST /api/command/beleid/zet": {
    "rol": "office",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Die regel bestaat niet: proef-8ts0vm"
+   "omdat": "de route zegt: Die regel bestaat niet: proef-asr1xg"
   },
   "POST /api/command/bezitsbewijs": {
    "rol": "office",
@@ -2560,7 +2560,7 @@
    "rol": "office",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Onbekende functie: proef-o6dey2"
+   "omdat": "de route zegt: Onbekende functie: proef-h575c0"
   },
   "POST /api/command/canary/terug": {
    "rol": "office",
@@ -2827,7 +2827,7 @@
    "rol": "office",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dat runbook bestaat niet: proef-u4adt4"
+   "omdat": "de route zegt: Dat runbook bestaat niet: proef-2snscp"
   },
   "POST /api/command/runbooks": {
    "rol": "office",
@@ -4425,9 +4425,9 @@
   },
   "POST /api/foodcourt/tijden": {
    "rol": "member",
-   "status": 400,
-   "soort": "veld-ontbreekt",
-   "omdat": "status 400, en de boodschap (\"Kies een datum vanaf vandaag.\") valt in geen bekende vorm",
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200",
    "metPool": true
   },
   "POST /api/foundation/gezin/maak": {
@@ -4738,9 +4738,10 @@
   },
   "POST /api/gemeente/afspraak": {
    "rol": "member",
-   "status": 400,
-   "soort": "veld-ontbreekt",
-   "omdat": "status 400, en de boodschap (\"Kies een balieproduct.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200",
+   "metPool": true
   },
   "POST /api/gemeente/afspraak/annuleer": {
    "rol": "member",
@@ -4799,9 +4800,10 @@
   },
   "POST /api/gemeente/burgerzaken/slots": {
    "rol": "member",
-   "status": 400,
-   "soort": "veld-ontbreekt",
-   "omdat": "status 400, en de boodschap (\"Kies een balieproduct.\") valt in geen bekende vorm"
+   "status": 200,
+   "soort": "bereikt",
+   "omdat": "status 200",
+   "metPool": true
   },
   "POST /api/gemeente/grofvuil": {
    "rol": "member",
@@ -22363,13 +22365,13 @@
    "rol": "supplier",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Die regel bestaat niet: proef-tob9gk"
+   "omdat": "de route zegt: Die regel bestaat niet: proef-lu2rf1"
   },
   "POST /api/supplier/command/beleid/zet": {
    "rol": "supplier",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Die regel bestaat niet: proef-ai4l4z"
+   "omdat": "de route zegt: Die regel bestaat niet: proef-djqmjv"
   },
   "POST /api/supplier/command/graaf": {
    "rol": "supplier",
@@ -22435,7 +22437,7 @@
    "rol": "supplier",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "de route zegt: Dat runbook bestaat niet: proef-udilu8"
+   "omdat": "de route zegt: Dat runbook bestaat niet: proef-3xtbhi"
   },
   "POST /api/supplier/command/runbooks": {
    "rol": "supplier",
@@ -23882,7 +23884,7 @@
    "rol": "supplier",
    "status": 404,
    "soort": "object-ontbreekt",
-   "omdat": "status 404, en de boodschap (\"Voor 2027-01-01 staan er geen diensten. Zet ze eerst neer (diensten: [{naam, uren, uurloon\") valt in geen bekende vorm"
+   "omdat": "status 404, en de boodschap (\"Voor 2027-01-02 staan er geen diensten. Zet ze eerst neer (diensten: [{naam, uren, uurloon\") valt in geen bekende vorm"
   },
   "POST /api/supplier/horeca/missions": {
    "rol": "supplier",

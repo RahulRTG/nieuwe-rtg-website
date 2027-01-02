@@ -95,6 +95,19 @@
    }
   },
   {
+   "path": "STILLEZING.json",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "602cbf0a54c02700d7d7156c4fccf3255cd8e10b"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "0f176284fd8483eac254d4e9ca98e3a1ed1e00db"
+   }
+  },
+  {
    "path": "SYMBOLEN.json",
    "before": {
     "mode": "100644",
@@ -371,6 +384,7 @@
     "FUNCTIES.md",
     "MUTATIES.json",
     "SCHERMFUNCTIE.json",
+    "STILLEZING.json",
     "SYMBOLEN.json",
     "docs/widget-inventaris.json"
    ],
@@ -404,6 +418,10 @@
      "blob": "14f55b77690b4b4136dce6e9cf500618b6caa418"
     },
     {
+     "path": "STILLEZING.json",
+     "blob": "602cbf0a54c02700d7d7156c4fccf3255cd8e10b"
+    },
+    {
      "path": "SYMBOLEN.json",
      "blob": "9595569eb8ab5c5468f97188e6ddc6b28708b71e"
     },
@@ -426,6 +444,7 @@
       "FUNCTIES.md",
       "MUTATIES.json",
       "SCHERMFUNCTIE.json",
+      "STILLEZING.json",
       "SYMBOLEN.json",
       "docs/widget-inventaris.json"
      ]
@@ -443,6 +462,7 @@
       "FUNCTIES.md",
       "MUTATIES.json",
       "SCHERMFUNCTIE.json",
+      "STILLEZING.json",
       "SYMBOLEN.json",
       "docs/widget-inventaris.json"
      ]
@@ -460,6 +480,7 @@
       "FUNCTIES.md",
       "MUTATIES.json",
       "SCHERMFUNCTIE.json",
+      "STILLEZING.json",
       "SYMBOLEN.json",
       "docs/widget-inventaris.json"
      ]
@@ -499,6 +520,10 @@
       {
        "path": "SCHERMFUNCTIE.json",
        "blob": "e0cda358704584d324749d21a58e367004f2b138"
+      },
+      {
+       "path": "STILLEZING.json",
+       "blob": "0f176284fd8483eac254d4e9ca98e3a1ed1e00db"
       },
       {
        "path": "SYMBOLEN.json",
@@ -545,6 +570,10 @@
        "blob": "e0cda358704584d324749d21a58e367004f2b138"
       },
       {
+       "path": "STILLEZING.json",
+       "blob": "0f176284fd8483eac254d4e9ca98e3a1ed1e00db"
+      },
+      {
        "path": "SYMBOLEN.json",
        "blob": "b33bc7bd491167f4103db5804f7176aa2ef7cb16"
       },
@@ -587,6 +616,10 @@
       {
        "path": "SCHERMFUNCTIE.json",
        "blob": "e0cda358704584d324749d21a58e367004f2b138"
+      },
+      {
+       "path": "STILLEZING.json",
+       "blob": "0f176284fd8483eac254d4e9ca98e3a1ed1e00db"
       },
       {
        "path": "SYMBOLEN.json",

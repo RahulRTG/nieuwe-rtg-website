@@ -21,11 +21,12 @@
    bereikbaar -- het relais weigert dat bereik als peer (denied-peer-ip). Wie
    dat niet wil, roteert na de eerste start (docs/turn-server.md par. 3). */
 'use strict';
+const { ankerDeel, wachtOpDns } = require('./anker-init');
 
 const yaml = s => JSON.stringify(String(s)); // een JSON-string is geldige YAML
 const inspring = (tekst, n) => String(tekst).split('\n').map(r => ' '.repeat(n) + r).join('\n');
 
-function bouwCloudInit({ domein, email, ip, config, compose }) {
+function bouwCloudInit({ domein, email, ip, config, compose, anker }) {
   if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(String(domein || ''))) throw new Error('cloudinit: domein ongeldig');
   if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(email || ''))) throw new Error('cloudinit: e-mail voor ACME ongeldig');
   if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(String(ip || ''))) throw new Error('cloudinit: IPv4 ongeldig');
@@ -33,8 +34,7 @@ function bouwCloudInit({ domein, email, ip, config, compose }) {
   const herlaad = '#!/bin/sh\nset -e\ninstall -m 0644 /etc/letsencrypt/live/' + domein + '/fullchain.pem /etc/rtg-turn/tls/fullchain.pem\n' +
     'install -m 0640 -g 65534 /etc/letsencrypt/live/' + domein + '/privkey.pem /etc/rtg-turn/tls/privkey.pem\n' +
     'docker compose -f /opt/rtg-turn/docker-compose.turn.yml kill -s SIGUSR2 turn 2>/dev/null || true\n';
-  const wachtDns = 'for i in $(seq 1 360); do [ "$(getent ahostsv4 ' + domein + " | awk 'NR==1{print $1}')\" = \"" + ip +
-    '" ] && break; sleep 10; done';
+  const extra = anker ? ankerDeel({ ...anker, email, ip }) : { bestanden: [], opdrachten: [] };
   return [
     '#cloud-config',
     'package_update: true',
@@ -53,13 +53,15 @@ function bouwCloudInit({ domein, email, ip, config, compose }) {
     '    permissions: "0755"',
     '    content: |',
     inspring(herlaad.replace(/\n+$/, ''), 6),
+    ...extra.bestanden,
     'runcmd:',
     // tweede laag naast de firewall van de hoster: hetzelfde, op de host zelf
     '  - [sh, -c, "ufw default deny incoming && ufw allow 3478 && ufw allow 5349/tcp && ufw allow 49160:49999/udp && ufw allow 80/tcp && ufw allow 22/tcp && ufw --force enable"]',
+    ...extra.opdrachten, // het anker eerst: daar wacht de start van de app op
     '  - [install, -d, -m, "0750", -g, "65534", /etc/rtg-turn/tls]',
     // coturn draait in de image als nobody:nogroup (65534): alleen die groep leest mee
     '  - [chown, "root:65534", /etc/rtg-turn/turnserver.conf]',
-    '  - [sh, -c, ' + yaml(wachtDns) + ']',
+    '  - [sh, -c, ' + yaml(wachtOpDns(domein, ip)) + ']',
     '  - [certbot, certonly, --standalone, --non-interactive, --agree-tos, -m, ' + yaml(email) + ', -d, ' + yaml(domein) + ']',
     '  - [sh, /etc/letsencrypt/renewal-hooks/deploy/rtg-turn.sh]',
     '  - [docker, compose, -f, /opt/rtg-turn/docker-compose.turn.yml, up, -d]',
@@ -68,6 +70,7 @@ function bouwCloudInit({ domein, email, ip, config, compose }) {
 }
 
 /* Voor een droge run en voor logs: het geheim eruit, de rest zichtbaar. */
-const zonderGeheim = tekst => String(tekst).replace(/static-auth-secret=\S+/g, 'static-auth-secret=<verborgen>');
+const zonderGeheim = tekst => String(tekst).replace(/static-auth-secret=\S+/g, 'static-auth-secret=<verborgen>')
+  .replace(/RTG_ANKERPOST_SLEUTEL=\S+/g, 'RTG_ANKERPOST_SLEUTEL=<verborgen>');
 
 module.exports = { bouwCloudInit, zonderGeheim };

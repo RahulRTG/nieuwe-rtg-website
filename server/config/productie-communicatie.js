@@ -61,7 +61,17 @@ function keurCommunicatie(env, fouten, waarschuwingen, priveBeta) {
      een waarschuwing is. Private/lokale beta blijft bruikbaar voor een directe
      netwerkproef, maar publieke productie faalt hier dicht. */
   // Op een installatie van een instelling bestaat bellen niet (../middleware/eigen-instelling.js).
-  if (!priveBeta && !require('./eigen-instelling').org(env)) {
+  /* BELLEN UIT IS OOK EEN EERLIJKE STAND (besluit eigenaar, 1 januari 2027). Met
+     RTG_RTC_UIT=1 weigert elke signaalroute (kern/rtc/poort.js), geeft /api/ice
+     niets uit en blijft de relaystand dicht. Dan projecteert deze installatie de
+     acties hierboven niet, en zou een relais eisen alleen de rest van de app
+     dichthouden. Alleen exact '1' telt, want zo leest de relaystand hem ook: een
+     andere waarde laat bellen open en dus de eis staan. Een volledige release
+     blijft het relais vragen (scripts/golive.js beproeft het echt). */
+  const bellenUit = env.RTG_RTC_UIT === '1';
+  if (!priveBeta && bellenUit)
+    waarschuwingen.push('RTG_RTC_UIT=1: bellen en videobellen staan uit, dus een TURN-relais is niet vereist. Zet voor bellen eerst TURN_URL en TURN_SECRET en haal deze vlag dan weg (docs/turn-server.md).');
+  if (!priveBeta && !bellenUit && !require('./eigen-instelling').org(env)) {
     const stun = turn.projecteerStun(env, { publiekeProductie:true });
     if (!stun.urls || stun.fouten.length) {
       fouten.push('STUN-configuratie is niet veilig voor publieke productie: gebruik een geldig stun:/stuns:-adres met expliciete poort op exact STUN_PUBLIC_HOST (of de APP_URL-host); geen lege items, externe host, testnaam of lokaal/privaat adres (' +

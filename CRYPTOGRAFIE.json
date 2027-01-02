@@ -118,15 +118,15 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 53,
+    "bestanden": 55,
     "regels": {
       "TLS (rol niet opgelost)": 2,
-      "TLS door certbot": 5,
+      "TLS door certbot": 6,
       "TLS door cloudflared": 9,
       "TLS door coturn": 3,
       "TLS of SSH door git": 2,
       "TLS-client": 28,
-      "TLS-server": 6,
+      "TLS-server": 7,
       "Web Push": 2,
       "WebAuthn": 6,
       "WebRTC": 17
@@ -157,6 +157,7 @@
     "gepland": {
       "betekenis": "klassiek of verouderd, of een hybride die klassiek ook nog toelaat; `actie` zegt wat er moet gebeuren",
       "gebruik": [
+        "anker-ontvanger",
         "ankerblok",
         "backup-klassiek",
         "beheerde-operationele-sleutels",
@@ -210,6 +211,20 @@
     }
   },
   "gebruik": [
+    {
+      "id": "anker-ontvanger",
+      "doel": "De ankerontvanger op de tweede machine, als hij de TLS zelf doet. De enige beller is de app.",
+      "dreiging": [
+        "HNDL"
+      ],
+      "fase": "gepland",
+      "actie": "De ontvanger weigert nu al elke lijn zonder hybride groep (stand eis in server/lib/tls-beleid.js), en de app belt ook niet anders. Zo laten.",
+      "bestanden": {
+        "scripts/ankerontvanger.js": {
+          "TLS-server": 1
+        }
+      }
+    },
     {
       "id": "ankerblok",
       "doel": "Het anker van de oudere journalen, de herzegeling na een AVG-wissing en de herstelverklaring, met de ontvanger die ze bewaart.",
@@ -863,6 +878,9 @@
       "bestanden": {
         "scripts/mac/turn.sh": {
           "TLS door certbot": 3
+        },
+        "scripts/turn/anker-init.js": {
+          "TLS door certbot": 1
         },
         "scripts/turn/cloudinit.js": {
           "TLS door certbot": 2

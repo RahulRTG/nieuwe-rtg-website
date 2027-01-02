@@ -90,8 +90,8 @@ het voorstel voorlopig een oplossing voor een probleem dat niemand heeft.
 
 `scripts/symbolen.js` → `SYMBOLEN.json` (`npm run symbolen`):
 
-**<!--getal:symbolen.gelezen-->7551<!--/getal--> bestanden gelezen, <!--getal:symbolen.totaal-->37315<!--/getal--> benoemde symbolen met een regelnummer,
-<!--getal:symbolen.kanten-->12469<!--/getal--> require-kanten** — heen (waar hang ik van af) én terug (wie hangt van
+**<!--getal:symbolen.gelezen-->7552<!--/getal--> bestanden gelezen, <!--getal:symbolen.totaal-->37316<!--/getal--> benoemde symbolen met een regelnummer,
+<!--getal:symbolen.kanten-->12470<!--/getal--> require-kanten** — heen (waar hang ik van af) én terug (wie hangt van
 mij af). Die tweede richting is de dure kant om met de hand te zoeken, en precies
 wat een impactvraag nodig heeft.
 
@@ -135,7 +135,7 @@ bronboom aflopen (dat doet `SCHRIJFANALYSE.json`) maar het de **router** vragen 
 wat de server werkelijk aanbiedt — en daar de plek in de bron bij zoeken.
 
 <!--getal:routebron.vergeleken-->5025<!--/getal--> routes kennen beide wegen (was 32), <!--getal:routebron.gelijk-->4990<!--/getal--> geven hetzelfde bestand,
-**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->35<!--/getal--> verschil dat er geen is.
+**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->34<!--/getal--> verschil dat er geen is.
 
 Dat ene verschil is de opbrengst van de hele oefening. `POST /api/auth/me` staat
 volgens de router in `inlog-pas.js` en volgens `SCHRIJFANALYSE.json` in

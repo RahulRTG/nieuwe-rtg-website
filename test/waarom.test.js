@@ -107,3 +107,18 @@ test('8. de boodschap komt uit het antwoord en wordt niet verzonnen', () => {
   assert.strictEqual(w.boodschapVan(null, 'kale tekst'), 'kale tekst');
   assert.strictEqual(w.boodschapVan({}, ''), '');
 });
+
+test('9. de schakelkast komt als laatste, en het instrument houdt zich daaraan', () => {
+  /* Op 1 januari 2027 bleek dat de meting halverwege zelf 210 functies uitzette
+     via /api/office/boardroom/alles; 2.828 routes kregen daardoor het antwoord
+     van de schakelkast in plaats van hun eigen antwoord. */
+  const { SCHAKELPADEN } = require('../scripts/lib/routes');
+  assert.ok(SCHAKELPADEN.includes('/api/office/boardroom/alles'));
+  const routes = ['/api/a', '/api/office/boardroom/alles', '/api/z'].map(pad => ({ pad }));
+  const v = w.meetvolgorde(routes, SCHAKELPADEN);
+  assert.deepStrictEqual(v.gewoon.map(r => r.pad), ['/api/a', '/api/z']);
+  assert.deepStrictEqual(v.schakels.map(r => r.pad), ['/api/office/boardroom/alles'], 'wel gemeten, niet weggelaten');
+  const bron = require('node:fs').readFileSync(require.resolve('../scripts/waarom.js'), 'utf8');
+  const gewoon = bron.indexOf('await eersteGang(gewoon)'), schakels = bron.indexOf('await eersteGang(schakels)');
+  assert.ok(gewoon > 0 && schakels > gewoon, 'de schakels horen na al het andere te lopen');
+});

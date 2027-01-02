@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-02T07:22:32.755Z",
-    "commit": "2532b4685",
+    "op": "2027-01-02T07:40:43.333Z",
+    "commit": "ae25d3774",
     "boomVuil": false,
     "boomAnders": 5,
     "instrument": "scripts/neigingvorm.js",
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3226,
+        "plekken": 3227,
         "domeinen": 460,
         "alsVeld": 361,
         "vrij": false,
@@ -29,7 +29,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2453,
+        "plekken": 2457,
         "domeinen": 550,
         "alsVeld": 173,
         "vrij": false,
@@ -59,7 +59,7 @@
       },
       {
         "naam": "groep",
-        "plekken": 1843,
+        "plekken": 1844,
         "domeinen": 386,
         "alsVeld": 386,
         "vrij": false,
@@ -74,7 +74,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1646,
+        "plekken": 1647,
         "domeinen": 396,
         "alsVeld": 283,
         "vrij": false,
@@ -125,11 +125,11 @@
         "vrij": false,
         "voorbeeldDomeinen": [
           ".github",
-          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACTIVERING.json"
+          "ACTIVERING.json",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
@@ -224,7 +224,7 @@
       },
       {
         "naam": "neiging",
-        "plekken": 161,
+        "plekken": 162,
         "domeinen": 103,
         "alsVeld": 20,
         "vrij": false,

@@ -4,7 +4,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const net = require('node:net');
 const regelknip = require('../server/lib/regelknip');
 const hoogstens = require('../server/lib/hoogstens');
-const wacht = ms => new Promise(r => setTimeout(r, ms));
+const { wachtOpWaarde } = require('./helper');
 
 function knip(opties) {
   const sok = { stil: 0, pause() { this.stil++; }, resume() { this.stil--; } };
@@ -12,11 +12,17 @@ function knip(opties) {
 }
 
 test('een trage regel wordt niet ingehaald door het volgende pakket', async () => {
-  const gezien = [], k = knip({ regel: async r => { await wacht(r === 'een' ? 20 : 1); gezien.push(r); } });
-  k.data('een\r\ntw'); await wacht(2); k.data('ee\r\n'); k.data('drie\r\n');
-  await wacht(60);
+  // elke regel blijft open tot de toets hem loslaat; intussen mag er geen tweede beginnen
+  const begonnen = [], gezien = [], los = {};
+  const k = knip({ regel: async r => { begonnen.push(r); await new Promise(res => { los[r] = res; }); gezien.push(r); } });
+  k.data('een\r\ntw'); k.data('ee\r\n'); k.data('drie\r\n');
+  for (const [i, r] of ['een', 'twee', 'drie'].entries()) {
+    await wachtOpWaarde(() => los[r], { wat: 'regel ' + r });
+    assert.equal(begonnen.length, i + 1, 'er begon een regel terwijl de vorige nog liep');
+    los[r]();
+  }
+  await wachtOpWaarde(() => gezien.length === 3 && k.sok.stil === 0, { wat: 'alle regels klaar en de socket loopt weer' });
   assert.deepEqual(gezien, ['een', 'twee', 'drie']);
-  assert.equal(k.sok.stil, 0, 'de socket loopt na afloop weer');
 });
 
 test('na het afscheid wordt er niets meer verwerkt', async () => {
@@ -44,7 +50,8 @@ test('IMAP weigert een regel zonder einde en blijft daarna bereikbaar', async ()
 
 test('hoogstens: nooit meer dan n tegelijk, antwoord op volgorde', async () => {
   let nu = 0, top = 0;
-  const uit = await hoogstens(3, [5, 1, 4, 2, 3, 6], async x => { top = Math.max(top, ++nu); await wacht(x); nu--; return x * 2; });
+  const uit = await hoogstens(3, [5, 1, 4, 2, 3, 6], async x => { top = Math.max(top, ++nu);
+    for (let i = 0; i < x; i++) await new Promise(setImmediate); nu--; return x * 2; });
   assert.deepEqual(uit, [10, 2, 8, 4, 6, 12]); assert.equal(top, 3);
   assert.deepEqual(await hoogstens(3, [], async () => 1), []);
 });

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-02",
-  "commit": "24957a7cd",
-  "seconden": 9.6,
+  "commit": "ddd8c0b41",
+  "seconden": 10,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -111628,7 +111628,7 @@
     "server/kern/verblijf/receptie.js",
     "server/routes/supplier/kamers/voorzieningen.js",
     "server/routes/supplier/kassa/innen.js",
-    "server/routes/supplier/kassa/retour.js",
+    "server/routes/supplier/kassa/premium.js",
     "server/routes/supplier/kassa/tafelticket-afrekenen.js",
     "server/routes/supplier/tickets-verkoop.js"
    ]
@@ -274827,6 +274827,7 @@
    },
    "requires": [
     "server/kern/fiscaal/productcat.js",
+    "server/kern/kassa/bonlade.js",
     "server/kern/tijdzone.js",
     "server/lib/klok.js",
     "server/routes/supplier/kassa/retour.js"
@@ -274842,13 +274843,13 @@
     {
      "naam": "nuIso",
      "soort": "pijl",
-     "lijn": 6,
+     "lijn": 8,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "retourGrens",
      "soort": "pijl",
-     "lijn": 11,
+     "lijn": 13,
      "geexporteerd": "onbekend"
     }
    ],
@@ -274857,7 +274858,6 @@
     "namen": null
    },
    "requires": [
-    "server/kern/kassa/bonlade.js",
     "server/kern/kassa/retourbon.js",
     "server/lib/klok.js"
    ],

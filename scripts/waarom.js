@@ -51,22 +51,44 @@ const MAX = Number(maxArg) || 0;
    Zie scripts/meetkeuring.js, regel `wacht`. */
 if (require.main !== module) { module.exports = {}; return; }
 
+/* Alleen een indeling die verandert wordt overgenomen, met metWereld erbij. */
+async function wereldGang(indelingen) {
+  const { zetMeetwereldKlaar, OMGEVING } = require('./lib/meetwereld');
+  const server = await start({ naam: 'waarom-wereld', env: OMGEVING });
+  let uitWereld = 0;
+  try {
+    const post = postNaar(server.basis);
+    const w = await zetMeetwereldKlaar({ post, bos: await haalSleutels({ post }), basis: server.basis, datamap: server.datamap });
+    for (const i of indelingen) {
+      if (i.soort !== 'object-ontbreekt' && i.soort !== 'veld-ontbreekt') continue;
+      const u = await w.roep({ methode: 'POST', pad: i.route.slice(5), rol: i.rol });
+      const d = wm.deel(u.status, wm.boodschapVan(u.data, u.tekst));
+      if (d.soort !== 'bereikt' && d.soort !== 'conflict') continue;
+      Object.assign(i, { status: u.status, soort: d.soort, door: d.door, omdat: d.omdat, metWereld: true });
+      uitWereld++;
+    }
+    return { uitWereld, mist: w.mist };
+  } finally { server.klaar(); }
+}
+
+const postNaar = basis => async (pad, lijf, tok, koppen) => {
+  try {
+    const r = await fetch(basis + pad, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}), ...(koppen || {}) },
+      body: JSON.stringify(lijf || {}) });
+    const tekst = await r.text();
+    let data = null; try { data = JSON.parse(tekst); } catch (e) {}
+    return { status: r.status, data, tekst };
+  } catch (e) { return { status: 0, data: null, tekst: String((e && e.message) || e) }; }
+};
+
 (async () => {
   const kandidaten = alleRoutes().filter(r => r.pad.startsWith('/api/') && r.methode === 'POST' &&
     !/\/(login|logout|register)$/.test(r.pad));
   const server = await start({ naam: 'waarom', env: { RTG_DEMO: '1', OFFICE_CODE: 'RTG-OFFICE-PROEF' } });
   const basis = server.basis;
 
-  const post = async (pad, lijf, tok) => {
-    try {
-      const r = await fetch(basis + pad, { method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) },
-        body: JSON.stringify(lijf || {}) });
-      const tekst = await r.text();
-      let data = null; try { data = JSON.parse(tekst); } catch (e) {}
-      return { status: r.status, data, tekst };
-    } catch (e) { return { status: 0, data: null, tekst: String((e && e.message) || e) }; }
-  };
+  const post = postNaar(basis);
 
   /* Dezelfde demo-inlog als de staatproef: in RTG_DEMO-modus is dat een gewone
      inlog en geen achterdeur. Lukt een rol niet, dan komen zijn routes met die
@@ -141,8 +163,14 @@ if (require.main !== module) { module.exports = {}; return; }
     }
   }
   await eersteGang(schakels);
+
+  /* DE DERDE GANG: wat nu nog een object mist, op een verse server met de
+     proefwereld van de idempotentieproef (./lib/meetwereld.js). Vers, omdat de
+     server hierboven net alle schrijfroutes heeft gehad. */
+  const { uitWereld, mist: wereldMist } = await wereldGang(indelingen);
   const poolStand = pool.grootte();
   server.klaar();
+  console.log('wereld', uitWereld, wereldMist.length, wereldMist.slice(0, 25).join('\n   '));
 
   const geteld = wm.telling(indelingen);
   /* DE ROUTES ZONDER ROL HOREN ERBIJ, en niet als voetnoot. Ze zijn niet

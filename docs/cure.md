@@ -1900,3 +1900,39 @@ asserties wanneer behoud ten onrechte door een FAIL-commit loopt, vervolgens
 49 groen na bronherstel. Geen skips of timeouts; bron-, test- en zes loghashes
 zijn gecontroleerd. De mutatiemotor registreert dit in `MUTATIES.json`;
 uitvoer staat in `../cure-history-retention-proof/`.
+
+
+## Meekijken tussen ontwikkelaars — 2 januari 2027
+
+Het protocol vraagt vooraf PR-overlap vast te leggen. Dat was handwerk: de
+voorcontrole kon een momentopname van PR's lezen, maar niets maakte hem.
+`npm run codearchitect -- meekijk` haalt nu op wie waaraan werkt en zegt per
+paar wat samenvalt. Met `--snapshot` schrijft hij precies de invoer die
+`preflight --pr-snapshot` al verwachtte; het oordeel daar is ongewijzigd.
+
+| Vermogen | Wat er nu is | Wat er niet is |
+|---|---|---|
+| Werk in beeld | Open PR's, vers gepushte takken en werkbomen van deze machine, ook vóór de eerste commit | Niet gepusht werk op een andere machine |
+| Botsing | Zelfde oude regels, apart van hetzelfde bestand op een andere plek | Een samenvoegproef; gelijke regels zijn een sterk signaal, geen uitslag |
+| Dubbel werk | Overgenomen regels en nieuwe functies met dezelfde naam, ook in andere bestanden | Begrip van betekenis: twee anders geschreven oplossingen vallen niet op |
+| Opvolgers | Bijna alles van de een staat in de ander: andere versie van hetzelfde werk | Een oordeel over welke versie de juiste is |
+| Samen in één ronde | PR's waarvan de kop al in een andere PR zit: alleen de grootste hoeft door de CI | Een besluit: samenvoegen vraagt akkoord voor elk deel |
+| Afgeleide registers | Apart geteld, op gezag van `AFGELEID.json` | — |
+
+`npm run codearchitect -- werkmanifest --toets=test/<naam>.test.js` maakt een
+blok voor in de PR-tekst, op besluit van de eigenaar met alleen feiten:
+commits, paden, nieuwe functies, directe afnemers volgens `SYMBOLEN.json` en de
+uitslag van toetsen die de opdracht zelf draait. Er is geen vrij tekstveld,
+want de repository is openbaar. De opdracht plaatst het blok niet zelf.
+`meekijk` leest het terug als opgave van de maker. Alleen op de huidige kop
+telt de opgave mee, en dan uitsluitend om te tonen wie elkaars werk gebruikt.
+Zij is nooit testbewijs en vervangt geen CI.
+
+Nog niet gebouwd: hergebruik van toetsuitslagen, werkverdeling en
+automatische meldingen op een PR. Er is geen tweede graaf,
+register of agentframework bijgekomen, en de opdracht houdt niets tegen.
+Uitgang 2 betekent dat de meting onvolledig is, niet dat er overlap is.
+
+Iedere meting noemt haar eigen duur en het aantal vragen aan GitHub. Eerste
+meting op deze repository: 21 stukken werk in 9,6 seconden. Wat dit aan dubbel
+werk scheelt is nog niet gemeten en wordt hier dus niet beweerd.

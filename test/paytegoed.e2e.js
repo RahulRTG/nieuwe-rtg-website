@@ -56,21 +56,25 @@ async function versLid(base) {
 }
 
 /* Komt de code niet, dan zegt een kale time-out niets over waarom. Deze misser is in
-   WebKit een keer gezien en nooit verklaard; dus vertelt hij nu wat er WEL stond. */
+   WebKit twee keer gezien en nooit verklaard; dus vertelt hij wat er WEL stond, of de
+   klik de knop bereikte en of het verzoek vertrok en antwoord kreeg. */
 async function codeVerschijnt(page) {
   try { await page.waitForSelector('#gNieuw:not([hidden])', { timeout: 12000 }); } catch (e) {
     const stand = await page.evaluate(() => {
       const el = id => document.getElementById(id), k = el('gZet');
       return { melding: el('melding') && el('melding').textContent.trim(), bedrag: el('gBedrag') && el('gBedrag').value,
-        knop: k && { uit: k.disabled, zichtbaar: k.getClientRects().length > 0, tekst: k.textContent.trim() }, adres: location.pathname + location.hash };
+        klik: window.__tegoedKlik || 0, knop: k && { uit: k.disabled, zichtbaar: k.getClientRects().length > 0, tekst: k.textContent.trim() }, adres: location.pathname + location.hash };
     });
-    throw new Error('er verscheen geen code; op het scherm stond: ' + JSON.stringify(stand), { cause: e });
+    throw new Error('er verscheen geen code; op het scherm stond: ' + JSON.stringify({ ...stand, verzoek: page.tegoedVerzoek }), { cause: e });
   }
 }
 
 async function openPay(browser, base, token, fouten) {
   const page = await browser.newPage();
   letOpFouten(page, fouten);
+  page.tegoedVerzoek = [];
+  const volg = (wat) => (v) => { if (v.url().endsWith('/api/pay/tegoed/koop')) page.tegoedVerzoek.push(wat); };
+  page.on('request', volg('vertrokken')); page.on('response', volg('beantwoord')); page.on('requestfailed', volg('mislukt'));
   await page.goto(base + '/apps/pay.html', { waitUntil: 'domcontentloaded' });
   await page.evaluate(t => {
     localStorage.setItem('rtg_member_token', t);
@@ -78,6 +82,9 @@ async function openPay(browser, base, token, fouten) {
   }, token);
   await page.goto(base + '/apps/pay.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#vPay:not([hidden])', { timeout: 15000 });
+  await page.evaluate(() => document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('#gZet')) window.__tegoedKlik = (window.__tegoedKlik || 0) + 1;
+  }, true));
   return page;
 }
 

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2027-01-01T22:28:49.812Z",
-    "commit": "d9049ba61f",
+    "op": "2027-01-02T10:08:22.000Z",
+    "commit": "9136bbf66",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -17704,6 +17704,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "meekijk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/meekijk.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "meelezen.test.js": {
       "soort": "puur",

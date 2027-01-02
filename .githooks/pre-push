@@ -20,6 +20,11 @@ if [ "$heeft_commit" -eq 0 ]; then
   exit 0
 fi
 
+# Git geeft een hook in een gekoppelde werkboom GIT_DIR mee. Toetsen die een eigen
+# proefrepo maken, zouden dan in deze repo committen en haar instellingen wijzigen.
+# shellcheck disable=SC2046
+unset $(git rev-parse --local-env-vars)
+
 echo "[pre-push] draai npm run pr:ready:voorbereiding (gelijk aan Bewijs-preflight)..."
 if ! npm run pr:ready:voorbereiding; then
   echo ""

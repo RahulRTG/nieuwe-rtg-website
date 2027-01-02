@@ -1,4 +1,5 @@
 'use strict';
+// @rtg-registercontrole: docs/widget-inventaris.json leunt op andere registers en liep na een verversing ongemerkt achter.
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs');
 const { sourceMap, reconcile, build, controleerStructuur } = require('../scripts/widget-afbouw');
 function fixture() {

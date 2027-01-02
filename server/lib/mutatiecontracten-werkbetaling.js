@@ -1,8 +1,7 @@
 /* Mutatiecontracten voor de Werk OS-uitgave, deel twee (AUTHORITY.md par. 5e,
    vervolg): de koppeling van een werkruimte aan een entiteit, de betaalwijze die
    de werkruimte kiest, en de schakelaar waarmee RTG de weg via RTG Rekening aan- of
-   uitzet. Een eigen bestand omdat ./mutatiecontracten-beleidsmotor.js tegen de
-   bestandsgrens zit; zelfde vorm, zelfde velden. */
+   uitzet. */
 'use strict';
 
 const AF = { door: 'Claude Code, handler met de hand nagelezen en tegen een server gemeten', op: '2026-09-23' };
@@ -16,8 +15,8 @@ const CONTRACTEN = {
     toegang: WERK, stand: 'PROTECTED',
     bewijs: { gemeten: 'test/uitgave-teruggekomen.test.js: een tweede heropening geeft 409 en laat de stand staan. ' +
       'Een toestandscontrole en geen duplicaatlaag', op: '2027-01-01' },
-    nagekeken: 'met de hand, 2027-01-01: bedrijf/uitgave-teruggekomen.js weigert zonder u.betaald en zonder een ' +
-      'opdracht op TERUGGEBOEKT; er gaat geen geld',
+    nagekeken: 'met de hand, 2027-01-01: bedrijf/uitgave-teruggekomen.js weigert zonder opdracht op ' +
+      'TERUGGEBOEKT',
     afgetekend: { door: AF.door, op: '2027-01-01' }
   },
   'POST /api/bedrijf/werkruimte/entiteit': {

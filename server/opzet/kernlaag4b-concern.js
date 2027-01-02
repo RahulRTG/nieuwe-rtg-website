@@ -48,9 +48,9 @@ module.exports = function bindConcern(kern, hulp) {
     'voorstelBevestig', 'voorstelLees', 'werkOverzicht'
   ]);
   kern.concernWerk = gevel(['concernMagTekenen', 'employmentVanPersoon', 'employmentVind', 'entiteitKeuzes', 'entiteitVind', 'metBetaalBeleid', 'scopeMag', 'vestigingVanEntiteit', 'vestigingBeeld']);
-  // de lessen uit gestopte pogingen; RTFOS en het Living Lab worden pas bij de vraag gelezen
-  kern.leerhuisLessen = require('../kern/leerhuis/lessen').maakLessen({ rtfos: () => kern.rtfos, livinglab: () => kern.livinglab });
-  kern.concernLeerhuis = gevel(['employmentVanPersoon', 'entiteitVind']);
+  // lessenVan: uit gestopte pogingen; RTFOS en het Living Lab worden pas bij de vraag gelezen
+  kern.concernLeerhuis = Object.freeze({ ...gevel(['employmentVanPersoon', 'entiteitVind']),
+    lessenVan: require('../kern/leerhuis/lessen').maakLessen({ rtfos: () => kern.rtfos, livinglab: () => kern.livinglab }) });
   kern.concernPlanning = gevel(['vestigingVanUnit', 'employmentVanPersoon']);
   // Deze bestaande enkelvoudige bruggen houden hun eigen beperkte domeintoelating.
   kern.dienstverbandToets = concern.dienstverbandToets;

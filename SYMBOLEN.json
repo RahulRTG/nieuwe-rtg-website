@@ -3,7 +3,7 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-02",
-  "commit": "5160bfd9d",
+  "commit": "24957a7cd",
   "seconden": 9.6,
   "invoer": {
    "meting": "invoerspoor",
@@ -3827,6 +3827,7 @@
     "server/kern/kassa/bonzinnen.js",
     "server/kern/kassa/herhaling.js",
     "server/kern/kassa/modi.js",
+    "server/kern/kassa/retourbon.js",
     "server/kern/ketenchat.js",
     "server/kern/keuken.js",
     "server/kern/keuken/advies.js",
@@ -7566,6 +7567,7 @@
     "server/routes/supplier/kassa/innen.js",
     "server/routes/supplier/kassa/modus.js",
     "server/routes/supplier/kassa/premium.js",
+    "server/routes/supplier/kassa/retour.js",
     "server/routes/supplier/kassa/tafelticket-afrekenen.js",
     "server/routes/supplier/kassa/verkoop.js",
     "server/routes/supplier/ketenchat.js",
@@ -9641,18 +9643,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7934,
-  "gelezen": 7568,
+  "bestandenGezien": 7936,
+  "gelezen": 7570,
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
-  "symbolen": 37411,
-  "bestandenMetUitvoer": 6256,
-  "uitvoerMetNamen": 2808,
+  "symbolen": 37420,
+  "bestandenMetUitvoer": 6258,
+  "uitvoerMetNamen": 2809,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3435,
+  "uitvoerZonderNamen": 3436,
   "zonderUitvoer": 1312,
-  "requireKanten": 12500
+  "requireKanten": 12506
  },
  "nietGelezen": [
   {
@@ -76303,49 +76305,49 @@
     {
      "naam": "maakVerrekening",
      "soort": "functie",
-     "lijn": 56,
+     "lijn": 57,
      "geexporteerd": true
     },
     {
      "naam": "orders",
      "soort": "functie",
-     "lijn": 60,
+     "lijn": 61,
      "geexporteerd": false
     },
     {
      "naam": "verkopenVia",
      "soort": "pijl",
-     "lijn": 62,
+     "lijn": 63,
      "geexporteerd": false
     },
     {
      "naam": "sluitLedenvoordeel",
      "soort": "functie",
-     "lijn": 73,
+     "lijn": 74,
      "geexporteerd": false
     },
     {
      "naam": "facturen",
      "soort": "pijl",
-     "lijn": 90,
+     "lijn": 91,
      "geexporteerd": false
     },
     {
      "naam": "verkoopVan",
      "soort": "pijl",
-     "lijn": 93,
+     "lijn": 94,
      "geexporteerd": false
     },
     {
      "naam": "maakSociaalBetaalbaar",
      "soort": "functie",
-     "lijn": 107,
+     "lijn": 108,
      "geexporteerd": false
     },
     {
      "naam": "openstaand",
      "soort": "functie",
-     "lijn": 122,
+     "lijn": 123,
      "geexporteerd": false
     }
    ],
@@ -76360,6 +76362,7 @@
     "server/kern/commercie/prijscredit.js",
     "server/kern/commercie/prijsverrekening.js",
     "server/kern/commercie/verkoopcredit.js",
+    "server/kern/kassa/retourbon.js",
     "server/kern/mobiliteit/ritverkoop.js",
     "server/kern/thuis/geldvoorschot.js",
     "server/lib/klok.js"
@@ -96965,6 +96968,7 @@
     "server/kern/fonds.js",
     "server/kern/fonds/economie.js",
     "server/kern/kassa/bonregels.js",
+    "server/kern/kassa/retourbon.js",
     "server/kern/labfonds.js",
     "server/kern/mall/bestelbronnen.js",
     "server/kern/mall/zaakproducten.js",
@@ -111624,7 +111628,7 @@
     "server/kern/verblijf/receptie.js",
     "server/routes/supplier/kamers/voorzieningen.js",
     "server/routes/supplier/kassa/innen.js",
-    "server/routes/supplier/kassa/premium.js",
+    "server/routes/supplier/kassa/retour.js",
     "server/routes/supplier/kassa/tafelticket-afrekenen.js",
     "server/routes/supplier/tickets-verkoop.js"
    ]
@@ -111672,7 +111676,8 @@
    "gebruiktDoor": [
     "server/kern/fiscaal/omzetposten.js",
     "server/kern/fiscaal/rapporten.js",
-    "server/kern/kassa/betaalbon.js"
+    "server/kern/kassa/betaalbon.js",
+    "server/kern/kassa/retourbon.js"
    ]
   },
   {
@@ -111797,6 +111802,76 @@
    "extern": [],
    "gebruiktDoor": [
     "server/routes/supplier/kassa/modus.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/kassa/retourbon.js",
+   "symbolen": [
+    {
+     "naam": "fout",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": false
+    },
+    {
+     "naam": "open",
+     "soort": "pijl",
+     "lijn": 19,
+     "geexporteerd": false
+    },
+    {
+     "naam": "naamVan",
+     "soort": "pijl",
+     "lijn": 20,
+     "geexporteerd": false
+    },
+    {
+     "naam": "perArtikel",
+     "soort": "functie",
+     "lijn": 22,
+     "geexporteerd": false
+    },
+    {
+     "naam": "opBon",
+     "soort": "functie",
+     "lijn": 33,
+     "geexporteerd": false
+    },
+    {
+     "naam": "vindRetour",
+     "soort": "functie",
+     "lijn": 53,
+     "geexporteerd": true
+    },
+    {
+     "naam": "kiesFactuurregels",
+     "soort": "functie",
+     "lijn": 74,
+     "geexporteerd": true
+    },
+    {
+     "naam": "teruggeefRetouren",
+     "soort": "pijl",
+     "lijn": 88,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "kiesFactuurregels",
+     "teruggeefRetouren",
+     "vindRetour"
+    ]
+   },
+   "requires": [
+    "server/kern/geld/eenheid.js",
+    "server/kern/kassa/bonregels.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/commercie/verrekening.js",
+    "server/routes/supplier/kassa/retour.js"
    ]
   },
   {
@@ -237397,6 +237472,7 @@
     "server/routes/supplier/kassa/afrekenen.js",
     "server/routes/supplier/kassa/innen.js",
     "server/routes/supplier/kassa/premium.js",
+    "server/routes/supplier/kassa/retour.js",
     "server/routes/supplier/kassa/tafelticket-afrekenen.js",
     "server/routes/supplier/kassa/verkoop.js",
     "server/routes/supplier/marketing-salon.js",
@@ -274743,12 +274819,6 @@
      "soort": "pijl",
      "lijn": 17,
      "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "retourGrens",
-     "soort": "pijl",
-     "lijn": 24,
-     "geexporteerd": "onbekend"
     }
    ],
    "uitvoer": {
@@ -274757,13 +274827,43 @@
    },
    "requires": [
     "server/kern/fiscaal/productcat.js",
-    "server/kern/kassa/bonlade.js",
     "server/kern/tijdzone.js",
-    "server/lib/klok.js"
+    "server/lib/klok.js",
+    "server/routes/supplier/kassa/retour.js"
    ],
    "extern": [],
    "gebruiktDoor": [
     "server/routes/supplier/kassa.js"
+   ]
+  },
+  {
+   "bestand": "server/routes/supplier/kassa/retour.js",
+   "symbolen": [
+    {
+     "naam": "nuIso",
+     "soort": "pijl",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "retourGrens",
+     "soort": "pijl",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/kassa/bonlade.js",
+    "server/kern/kassa/retourbon.js",
+    "server/lib/klok.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/routes/supplier/kassa/premium.js"
    ]
   },
   {

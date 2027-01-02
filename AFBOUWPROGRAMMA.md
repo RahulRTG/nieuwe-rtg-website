@@ -17811,3 +17811,24 @@ en overige vrijgavevoorwaarden blijven vereist. Deadlines zijn niet verruimd.
 CURE: schuldreductie herstelt verloren interactiestaat; consolidatie gebruikt
 de bestaande renderer, sessieVersie en het bestaande DOM-behoudpatroon;
 retirement vervangt de handler die naar een verouderde post en DOM schreef.
+
+
+### 2 januari 2027 — Samenlopende Salon-reparaties verenigd
+
+Tijdens de lokale voorbereiding verscheen remote kandidaat 896553f62 vanaf
+dezelfde basis d34dcbed3. De lokale kandidaat 8add65cb9 doorstond alle 19
+broncontroles en de volledige registerselectie. De uitgebreidere browserproef
+op de remote implementatie faalt: na servercommit en echte SSE is de nieuwe
+verzendknop al beschikbaar terwijl het HTTP-antwoord nog wordt vastgehouden.
+
+De lokale sessiegebonden productreparatie blijft daarom behouden. Beide extra
+remote gevallen zijn toegevoegd: behoud van cursor/focus tijdens typen en
+hertekenen terwijl verzending nog voor de server wacht. De tweede proef wacht
+op de vrijgegeven knop voordat hij het gewiste invoerveld beoordeelt. Alle
+bestaande en nieuwe gedragsasserties blijven vereist; geen timeout verruimd.
+De remote commits blijven als mergeouder bewaard. Hun overige wijzigingen
+zijn afgeleiden voor hun andere implementatie; de lokaal gekwalificeerde
+afgeleiden blijven het uitgangspunt en betrokken registers worden hergemeten.
+
+Dit is behoud van de gezamenlijke inhoud, geen volledige vrijgaveclaim. De
+nieuwe samengebrachte kandidaat moet voorbereiding en remote CI opnieuw halen.

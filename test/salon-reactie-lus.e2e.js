@@ -42,6 +42,28 @@ test('reageren, weghalen en een eigen zaakpost opruimen', { skip: h.geenBrowser(
     const a = await open('/apps/app.html#tab=salon', { rtg_member_token: lezer.token });
     const kaart = a.page.locator('.post', { hasText: 'Zonsopkomst boven de duinen' });
     await kaart.locator('.js-comm').click({ timeout: 60000 });
+    // een live update tijdens het typen pakt niets af
+    const veld = kaart.locator('.cform input');
+    await veld.fill('Halve zin'); await veld.press('ArrowLeft'); await kaart.evaluate(el => { el.dataset.oud = '1'; });
+    const hertekend = () => a.page.locator('.post[data-oud]').waitFor({ state: 'detached' });
+    await f.ok('/api/salon/plaats', { tekst: 'Live erbij', publiek: 'vrienden' }, maker.token); await hertekend();
+    assert.equal(await veld.inputValue(), 'Halve zin');
+    assert.ok(await kaart.locator('.clist').evaluate(el => el.parentElement.classList.contains('open')), 'de reacties blijven open');
+    assert.deepEqual(await veld.evaluate(el => [document.activeElement === el, el.selectionStart]), [true, 8]);
+    // en een reactie die onderweg is terwijl het bericht wordt hertekend, komt er een keer te staan
+    await kaart.evaluate(el => { el.dataset.oud = '1'; });
+    let door; const wacht = new Promise(r => { door = r; });
+    await a.page.route('**/api/comment', async r => { await wacht; await r.continue(); });
+    await veld.fill('Onderweg'); await kaart.locator('.cform button').click();
+    await f.ok('/api/salon/plaats', { tekst: 'Nog een', publiek: 'vrienden' }, maker.token); await hertekend();
+    assert.equal(await veld.inputValue(), 'Onderweg', 'tot het antwoord er is, blijft de tekst staan');
+    door(); await kaart.locator('.comment', { hasText: 'Onderweg' }).waitFor();
+    await a.page.waitForFunction(() => Array.from(document.querySelectorAll('.post')).some(p =>
+      p.textContent.includes('Zonsopkomst boven de duinen') && !p.querySelector('.cform button').disabled));
+    assert.equal(await kaart.locator('.comment').count(), 1); assert.equal(await veld.inputValue(), '');
+    await a.page.unroute('**/api/comment');
+    await kaart.getByRole('button', { name: 'Weghalen' }).click();
+    await kaart.locator('.js-comm', { hasText: '(0)' }).waitFor();
     await kaart.locator('.cform input').fill('Wat een <b>licht</b>');
     // Een echte Salon-update tijdens typen mag het paneel en het concept niet wissen.
     await f.ok('/api/salon/plaats', { tekst: 'Een tweede blik op de duinen', publiek: 'vrienden' }, maker.token);

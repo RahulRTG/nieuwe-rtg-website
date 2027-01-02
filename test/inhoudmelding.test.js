@@ -94,6 +94,48 @@ test('het prikbord: alleen een lid van de groep meldt, en een blokkade verraadt 
   await heleLus('prikbord', [groep, id].join('-'), async () => (await bord()).some(x => x.id === id), 'Zaterdag varen');
 });
 
+test('een gezinslid meldt via de gezinsdeur en leest de uitkomst op zijn eigen bord', async () => {
+  const groep = (await f.ok('/api/genootschap/richt-op', { naam: 'De Tuinders', soort: 'openbaar' }, maker.token)).groep.id;
+  await f.ok('/api/genootschap/prik', { groep, tekst: 'Zaadjes te koop.' }, maker.token);
+  const lijf = { gezinsnaam: 'Familie Meld', naam: 'Ouder', pin: '1234', bevoegdGezin: true, privacyAkkoord: true, geboortedatum: '1985-03-03' };
+  const fam = await f.ok('/api/foundation/gezin/maak', lijf), wie = { code: fam.code, token: fam.token };
+  const profiel = async rol => { const m = await f.ok('/api/foundation/gezin/profiel/maak', { ...wie, naam: 'Een ' + rol, rol });
+    return { code: fam.code, token: (await f.ok('/api/foundation/gezin/profiel/kies', { ...wie, profielId: m.profiel.id })).token }; };
+  const kind = await profiel('kind'), partner = await profiel('ouder');
+  const meld = (w, extra) => f.post('/api/rtf/genootschap/meld', { ...w, groep, id, reden: 'Gestolen werk', ...extra });
+  let id = 1;
+  assert.ok((await meld(wie)).status >= 400, 'nog geen lid van de groep');
+  await f.ok('/api/rtf/genootschap/binnen', { ...wie, groep });
+  id = (await f.ok('/api/rtf/genootschap/prikbord', { ...wie, groep })).berichten[0].id;
+  assert.equal((await meld(kind)).status, 403);
+  assert.equal((await meld(wie, { reden: '' })).status, 400);
+  for (let i = 0; i < 2; i++) assert.equal((await meld(wie)).status, 200);
+  const r = (await rij(f.een)).filter(x => x.soort === 'prikbord' && x.id === groep + '-' + id);
+  assert.deepEqual([r.length, r[0].melders, /rtf:/.test(JSON.stringify(r)) || JSON.stringify(r).includes(fam.code)], [1, 1, false]);
+  assert.equal((await beslis('prikbord', r[0].id, 'weghalen', f.een)).status, 200);
+  const bord = async w => (await (await fetch(f.base + '/api/foundation/gezin/' + w.code + '/berichten', { headers: { Authorization: 'Bearer ' + w.token } })).json()).berichten
+    .filter(b => /melding is bekeken/.test(b.tekst));
+  // ZAKT OP: routes/kantoren/moderatie.js met alleen kern.notify
+  assert.match((await bord(wie))[0].tekst, /Het is weggehaald/);
+  assert.equal((await bord(partner)).length, 0, 'een ander gezinslid leest niet dat hij meldde');
+});
+
+test('een genootschap dat ophoudt neemt zijn open meldingen mee, en niet die van een ander', async () => {
+  const maakGroep = async naam => { const groep = (await f.ok('/api/genootschap/richt-op', { naam, soort: 'openbaar' }, maker.token)).groep.id;
+    await f.ok('/api/genootschap/binnen', { groep }, melder.token);
+    for (const tekst of ['Eerste bericht', 'Tweede bericht']) await f.ok('/api/genootschap/prik', { groep, tekst }, maker.token);
+    const ids = (await f.ok('/api/genootschap/prikbord', { groep }, melder.token)).berichten.map(b => b.id);
+    for (const id of ids) await f.ok('/api/genootschap/meld', { groep, id, reden: 'Gestolen werk' }, melder.token);
+    return { groep, ids }; };
+  const weg = await maakGroep('De Opheffers'), blijft = await maakGroep('De Blijvers');
+  assert.equal((await beslis('prikbord', weg.groep + '-' + weg.ids[0], 'weghalen', f.een)).status, 200);
+  for (const w of [melder, maker]) await f.ok('/api/genootschap/vertrek', { groep: weg.groep }, w.token);
+  // ZAKT OP: uittreden.js zonder plekWeg
+  const ids = (await rij(f.een)).filter(x => x.soort === 'prikbord').map(x => x.id);
+  assert.equal(ids.filter(i => i.startsWith(weg.groep + '-')).length, 0);
+  assert.equal(ids.filter(i => i.startsWith(blijft.groep + '-')).length, 2);
+});
+
 test('wissen neemt ook mee wat was weggehaald, en laat niet staan wie meldde', async () => {
   const id = await nummer('Heel herkenbare titel');
   await f.ok('/api/muziek/meld', { id, reden: 'Gestolen werk' }, melder.token);

@@ -41,7 +41,16 @@ module.exports = ({ db, save, crypto, schoon, codenaamVan, sseToOffice }) => {
     return { status: 200, ok: true };
   }
 
-  return { bron, meld };
+  /* De plek zelf verdwijnt, zoals een genootschap waar niemand meer in zit. Open meldingen vervallen:
+     er valt niets meer weg te halen. Een besluit blijft staan, maar wat was weggehaald kan nergens
+     meer terug en gaat echt weg. De aanroeper bewaart. */
+  function plekWeg(soort, begin) {
+    const hier = m => m.soort === soort && m.doel.startsWith(begin), b = namen.get(soort);
+    for (const m of kijk()) if (hier(m) && m.dossier && m.dossier.weg) { if (b) b.wis(m.dossier.weg); delete m.dossier.weg; }
+    eigen.ruim('inhoudMeldingen', m => !!m && hier(m) && !m.besluit);
+  }
+
+  return { bron, meld, plekWeg };
 };
 
 /* WAT ER GEBEURT ALS EEN LID ZIJN GEGEVENS LAAT WISSEN, gevraagd door ./vergeten/eigenladen.js.

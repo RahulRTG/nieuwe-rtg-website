@@ -24,6 +24,8 @@ const SLEUTELS = {
     waarom: 'de kern herkent een tweede tik op dezelfde open melding zelf; na het besluit van een medewerker is opnieuw melden een nieuwe handeling' },
   'POST /api/genootschap/meld': { nietIdempotent: true,
     waarom: 'de kern herkent een tweede tik op dezelfde open melding zelf; na het besluit van een medewerker is opnieuw melden een nieuwe handeling' },
+  'POST /api/rtf/genootschap/meld': { nietIdempotent: true,
+    waarom: 'dezelfde kern als /api/genootschap/meld: een tweede tik op een open melding herkent hij zelf, na het besluit is opnieuw melden een nieuwe handeling' },
   'POST /api/salon/media': { nietIdempotent: true,
     waarom: 'een upload draagt rauwe foto- of videobytes buiten de JSON-vingerafdruk en iedere bewuste opname moet als eigen mediabestand door de domeinkern worden beoordeeld' }
 };

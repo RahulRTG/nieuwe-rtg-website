@@ -22,7 +22,7 @@
 
    WAT HIER MET OPZET NIET STAAT: prikken, uitnodigen, rollen, bijeenkomsten
    uitroepen en de AI. Een gezinslid kan lezen, zoeken, een OPENBAAR genootschap
-   binnenlopen en weer vertrekken. Uitnodigen van een gezinslid gaat volgens het
+   binnenlopen, een bericht melden bij RTG en weer vertrekken. Uitnodigen van een gezinslid gaat volgens het
    ontwerp via zijnVrienden() en niet op codenaam, en dat is een volgende stap. */
 'use strict';
 const { veiligeFout } = require('../../kern/util');
@@ -66,6 +66,11 @@ module.exports = (kern) => {
     uit(res, genootschap.vertrek(sess, lijf(req).groep))));
   app.post('/api/rtf/genootschap/prikbord', gezinsPoort, alsGezinslid((req, res, sess) =>
     uit(res, prikbord.lees(sess, lijf(req).groep, lijf(req)))));
+  // dezelfde melding als in de ledendeur; de uitkomst komt op het gezinsbord (routes/kantoren/moderatie.js)
+  app.post('/api/rtf/genootschap/meld', gezinsPoort, alsGezinslid((req, res, sess) => {
+    const b = lijf(req), r = prikbord.meld(sess, b.groep, b.id, b.reactieId, b.reden);
+    return r.status ? res.status(r.status).json(r) : uit(res, r);
+  }));
   app.post('/api/rtf/genootschap/agenda', gezinsPoort, alsGezinslid((req, res, sess) =>
     uit(res, bijeenkomst.agenda(sess, lijf(req).groep))));
 };

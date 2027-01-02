@@ -6,7 +6,13 @@
    bezwaar maken (kern/moderatie-bezwaar.js). Hier, omdat het dezelfde zaak is. */
 module.exports = (ctx, { salonPosts }) => {
   const { app, officeAuth, veilig, db, save, kern, afdelingen } = ctx;
-  const moderatie = require('../../kern/moderatie')({ db, save, salonPosts, notify: (k, m) => kern.notify(k, m),
+  /* Een gezinslid leest de gewone meldingen niet; hij hoort het op het gezinsbord, alleen hijzelf
+     (foundation/systeembericht.js). */
+  const bericht = (k, m) => {
+    const g = /^rtf:([A-Z0-9]+):(.+)$/.exec(String(k));
+    return g ? kern.rtf.aanGezinslid({ code: g[1], profielId: g[2], tekst: m.title + '. ' + m.body }) : kern.notify(k, m);
+  };
+  const moderatie = require('../../kern/moderatie')({ db, save, salonPosts, notify: bericht,
     keyVanCodenaam: c => kern.keyVanCodenaam(c), maatregel: kern.gedragsmaatregel,
     gezin: { kring: h => kern.rtf.achttien.kring(h), aanKind: b => kern.rtf.aanGezinslid(b) } });
   const wie = (req) => String(req.kantoorKey || (req.eigenaar ? req.officeKey : '') || '');

@@ -73,8 +73,25 @@ test('Rahul haalt u niet stil weg bij iets wat nog niet bewaard is, en terug kan
   });
   await weg(); await page.locator('#gZet:focus').waitFor();
   await page.keyboard.press('Shift'); await weg(); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-  assert.equal(await page.locator('#gZet').isVisible(), false, 'uw eigen keuze wint');
+  /* Oordeel in een keer, op een moment dat het menu er staat: midden in een hertekening is alles even zichtbaar. */
+  const zichtbaar = await page.waitForFunction(() => document.querySelector('.rtgdeel-weg') && { ja: !!document.querySelector('#gZet').getClientRects().length });
+  assert.equal((await zichtbaar.jsonValue()).ja, false, 'uw eigen keuze wint');
   await page.goBack(); await page.waitForURL(/notities\.html/);
+}));
+
+test('ook op een scherm dat traag laadt brengt Rahul u bij de knop', { skip }, () => wereld(async ({ srv, page }) => {
+  /* RTG Pay krijgt zijn gegevens pas nadat het scherm een paar keer bewoog. Dat bewegen mag geen herkansing kosten:
+     er viel nog niets te openen, en daarna stond u voor een dichte knop. */
+  let los; const geladen = new Promise(r => { los = r; });
+  await page.route('**/api/pay/**', async r => { await geladen; await r.continue().catch(() => null); });
+  await page.goto(srv.base + '/apps/notities.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!window.RTGRahulBrengen);
+  await page.evaluate(async () => { const B = window.RTGRahulBrengen, j = await (await fetch('/shared/handelingindex.json')).json(); return B.handeling(window, B.opNaam(j, 'pay.gZet')); }).catch(() => null);
+  await page.waitForURL(/pay\.html/); await page.waitForFunction(() => !!window.RTGRahulBrengen && document.readyState === 'complete');
+  await page.evaluate(async () => { for (let i = 0; i < 5; i++) { document.body.classList.toggle('proef-beweegt'); await new Promise(r => requestAnimationFrame(r)); } });
+  assert.equal(await page.locator('#gZet').isVisible(), false, 'het scherm laadt nog');
+  /* Oordeel pas als het menu er staat: dat zet het scherm op zijn eerste deel en verbergt daarmee de knop. */
+  los(); await page.waitForFunction(() => document.querySelector('.rtgdeel-weg') && document.activeElement.id === 'gZet' && document.activeElement.getClientRects().length > 0);
 }));
 
 test('een ingetrokken sessie geldt voor elke ingang: app, widget en Rahul', { skip }, () => wereld(async ({ srv, page, post, token }) => {

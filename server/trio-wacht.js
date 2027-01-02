@@ -6,13 +6,13 @@
    ELKE SERVER HEEFT EEN ROL: 'uit' (stand-by), 'volger' (schrijft en neemt
    verkeer aan) of 'leider' (dat, plus het werk dat per installatie een keer
    hoort te gebeuren). Zonder RTG_SPREIDING=1 bestaat 'volger' niet en is dit
-   dezelfde opstelling als altijd: een leider, twee keer 'uit'. Wat de rollen
-   betekenen en waarom staat in ./trio-spreiding.js. */
+   dezelfde opstelling als altijd. Wat de rollen betekenen: ./trio-spreiding.js. */
 const http = require('http');
 const path = require('path');
 const { spawn } = require('child_process');
 const { maakSpreiding } = require('./trio-spreiding');
 const { maakAfzetten, leesStand } = require('./trio-afzetten');
+const { herstartNa } = require('./trio-terugval');
 
 function maakWacht({ AANTAL, BASISPOORT, SLEUTEL, FAILBACK_MS, log, PROMOTE_MS = 15000 }) {
   const servers = [];
@@ -51,12 +51,13 @@ function maakWacht({ AANTAL, BASISPOORT, SLEUTEL, FAILBACK_MS, log, PROMOTE_MS =
     child.stdout.on('data', doorgeven(process.stdout));
     child.stderr.on('data', doorgeven(process.stderr));
     child.on('exit', (code, sig) => {
+      const na = herstartNa(s, s.healthySince > 0);
       s.child = null; s.healthy = false; s.healthySince = 0; s.rol = 'uit';
       if (stopping) return;
       s.restarts++;
-      log('server ' + s.nr + ' is uitgevallen (' + (sig || 'code ' + code) + '), herstart over 2 seconden');
+      log('server ' + s.nr + ' is uitgevallen (' + (sig || 'code ' + code) + '), herstart over ' + na / 1000 + ' seconden');
       if (activeIdx === i) kiesActieve('server ' + s.nr + ' viel uit');
-      setTimeout(() => { if (!stopping) startServer(i); }, 2000);
+      setTimeout(() => { if (!stopping) startServer(i); }, na);
     });
   }
 
@@ -112,10 +113,9 @@ function maakWacht({ AANTAL, BASISPOORT, SLEUTEL, FAILBACK_MS, log, PROMOTE_MS =
   }
 
   /* EEN HARTSLAG TEGELIJK. trio.js roept dit met setInterval elke twee seconden
-     aan, maar een ronde kan lánger duren: drie gezondheidscontroles van elk
-     maximaal 1500 ms, en in het ergste geval een overname erachteraan. Dan
-     start de volgende ronde terwijl de vorige nog loopt en nemen twee rondes
-     tegelijk rolbesluiten. Dat kon al voordat de spreiding er was; het wordt met
+     aan, maar een ronde kan lánger duren: drie controles van elk maximaal
+     1500 ms, soms plus een overname. Dan start de volgende ronde te
+     vroeg en nemen twee rondes samen rolbesluiten. Dat kon al voordat de spreiding er was; het wordt met
      stemAf() alleen waarschijnlijker, en een overslaan kost niets -- twee
      seconden later komt de volgende. */
   let klopt = false;

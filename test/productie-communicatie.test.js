@@ -162,3 +162,30 @@ test('publieke productie staat geen stille Google-STUN-uitgang toe', () => {
   const env=basis(); env.STUN_FALLBACK_GOOGLE='1';
   assert.equal(keur(env).fouten.some(x => /STUN_FALLBACK_GOOGLE/.test(x)), true);
 });
+
+test('bellen uit: zonder relais mag de app starten, en dan gaat er ook echt geen belroute open', () => {
+  const uit=basis(); for (const v of ['TURN_URL','TURN_SECRET','STUN_URL','STUN_PUBLIC_HOST']) delete uit[v];
+  assert.equal(keur(uit).fouten.length > 0, true, 'zonder de vlag blijft het relais verplicht');
+  uit.RTG_RTC_UIT='1';
+  assert.deepEqual(keur(uit).fouten, []);
+  assert.equal(keur(uit).waarschuwingen.some(x => /RTG_RTC_UIT=1/.test(x)), true, 'en het staat in het opstartlog');
+  /* De andere helft: dezelfde omgeving opent niets. Zonder deze regels zou de
+     vlag een sluiproute langs de relaiseis zijn. */
+  const publiek={ ...uit, NODE_ENV:'production' };
+  const stand=require('../server/kern/rtc/relaystand').beoordeel({ env:publiek });
+  assert.equal(stand.beschikbaar, false);
+  assert.deepEqual(require('../server/kern/rtc/ijs').antwoord('sessie:a', { hostname:'app.rahultravelgroup.com', env:publiek }).body.iceServers, []);
+  const { maakRtcPoort, SIGNAALROUTES }=require('../server/kern/rtc/poort');
+  for (const pad of SIGNAALROUTES) {
+    let status=null, lijf=null, door=false;
+    maakRtcPoort({ stand:() => stand })({ method:'POST', path:pad, body:{ kind:'ring' } },
+      { set() {}, status(s) { status=s; return this; }, json(b) { lijf=b; } }, () => { door=true; });
+    assert.equal(door, false, pad); assert.equal(status, 503); assert.equal(lijf.code, 'KILL_SWITCH');
+    assert.match(lijf.error, /staan op dit moment uit/);
+  }
+  // alleen de waarde die de relaystand als "uit" leest, heft de eis op
+  for (const waarde of ['0','true','ja',' 1','']) {
+    const half={ ...uit, RTG_RTC_UIT:waarde };
+    assert.equal(keur(half).fouten.some(x => /TURN_URL ontbreekt/.test(x)), true, JSON.stringify(waarde));
+  }
+});

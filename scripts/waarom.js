@@ -31,7 +31,7 @@
 const fs = require('fs');
 const path = require('path');
 const { start, WORTEL } = require('./lib/wegwerpserver');
-const { alleRoutes, verdeelOpRol } = require('./lib/routes');
+const { alleRoutes, verdeelOpRol, SCHAKELPADEN } = require('./lib/routes');
 const { haalSleutels, LEGE_SLEUTELS } = require('./lib/proefsleutels');
 const { plausibelLijf } = require('./lib/rolproef');
 const wm = require('./lib/waarom');
@@ -106,13 +106,15 @@ if (require.main !== module) { module.exports = {}; return; }
      en de objectpool onthoudt ze per domein (scripts/lib/objectpool.js). */
   const pool = maakPool();
   const indelingen = [];
-  for (const r of routes) {
+  const { gewoon, schakels } = wm.meetvolgorde(routes, SCHAKELPADEN);
+  const eersteGang = async lijst => { for (const r of lijst) {
     const u = await roep(r.pad, plausibelLijf(r.pad), r.rol);
     if (u.status >= 200 && u.status < 300) pool.leer(u.data, r.pad);
     const d = wm.deel(u.status, wm.boodschapVan(u.data, u.tekst));
     indelingen.push({ route: r.methode + ' ' + r.pad, rol: r.rol, status: u.status,
       soort: d.soort, door: d.door, omdat: d.omdat });
-  }
+  } };
+  await eersteGang(gewoon);
 
   /* DE TWEEDE GANG: de routes die een bestaand object wilden, nu met een lijf
      dat echte id's uit hun eigen domein draagt. Oogsten is geen raden -- de
@@ -138,6 +140,7 @@ if (require.main !== module) { module.exports = {}; return; }
       herwonnen++;
     }
   }
+  await eersteGang(schakels);
   const poolStand = pool.grootte();
   server.klaar();
 

@@ -13,10 +13,10 @@
  .ds-zaakwebsite .stip.aan { background:var(--ds-detail-groen); }
  .ds-zaakwebsite .rij { display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-3);margin-block:var(--ds-ruimte-4); }
  .ds-zaakwebsite .webregel { flex:1 1 12rem; }
- .ds-zaakwebsite :is(.websitekop,#stand) :is(button,a.knop,a[href="/apps/leverancier.html"]) { display:inline-block;min-block-size:44px;max-inline-size:100%;padding:var(--ds-ruimte-3) var(--ds-ruimte-4);font:inherit;background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);text-decoration:none;cursor:pointer; }
+ .ds-zaakwebsite :is(.websitekop,[id="stand"]) :is(button,a.knop,a[href="/apps/leverancier.html"]) { display:inline-block;min-block-size:44px;max-inline-size:100%;padding:var(--ds-ruimte-3) var(--ds-ruimte-4);font:inherit;background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);text-decoration:none;cursor:pointer; }
  .ds-zaakwebsite #stand button.prim { background:var(--ds-oppervlak-zacht);border-block-end-color:var(--ds-accent); }
- .ds-zaakwebsite :is(.websitekop,#stand) :is(button,a.knop,a[href="/apps/leverancier.html"]):hover { border-color:var(--ds-detail-goud); }
- .ds-zaakwebsite :is(.websitekop,#stand) button:disabled { opacity:.5;cursor:default; }
+ .ds-zaakwebsite :is(.websitekop,[id="stand"]) :is(button,a.knop,a[href="/apps/leverancier.html"]):hover { border-color:var(--ds-detail-goud); }
+ .ds-zaakwebsite :is(.websitekop,[id="stand"]) button:disabled { opacity:.5;cursor:default; }
  .ds-zaakwebsite :focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
  .ds-zaakwebsite .leeg { color:var(--ds-inkt-zacht); }
  .ds-zaakwebsite #histvak:not(:empty) { border-block-start:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-4); }

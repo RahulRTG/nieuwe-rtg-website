@@ -73,7 +73,15 @@ if [ -z "$POORT" ] && [ -f "$ENVBESTAND" ]; then
   POORT="$(awk -F= '$1=="PORT" { print $2 }' "$ENVBESTAND" | tail -1 | tr -d ' \r')"
 fi
 [ -n "$POORT" ] || POORT="3000"
-zeg "poort: $POORT"
+# Met RTG_LOKAAL_TLS=1 spreekt de voordeur alleen https, met een certificaat van de
+# eigen CA. Zonder deze regel leek een gezonde nieuwe versie dood en draaide dit
+# script hem terug. -k mag hier: we vragen de eigen machine of ze leeft, meer niet.
+# De laatste regel telt, net als in rtg-start.sh.
+TLS=""
+[ ! -f "$ENVBESTAND" ] || TLS="$(awk -F= '$1=="RTG_LOKAAL_TLS" { print $2 }' "$ENVBESTAND" | tail -1 | tr -d ' "\r')"
+if [ "$TLS" = "1" ]; then BASIS="https://127.0.0.1:$POORT"; else BASIS="http://127.0.0.1:$POORT"; fi
+leeft() { curl -fsSk -m 3 "$BASIS/api/health" >/dev/null 2>&1; }
+zeg "voordeur: $BASIS"
 
 # ---------- 2. eerst kijken of er iets in de weg staat ----------
 kop "2. Werkmap controleren"
@@ -140,7 +148,7 @@ fi
 kop "6. Antwoordt de site?"
 GEZOND=0
 for i in $(seq 1 40); do
-  if curl -fsS -m 3 "http://127.0.0.1:$POORT/api/health" >/dev/null 2>&1; then GEZOND=1; break; fi
+  if leeft; then GEZOND=1; break; fi
   sleep 1.5
 done
 
@@ -150,14 +158,14 @@ if [ "$GEZOND" != "1" ]; then
   git reset --hard "$VORIGE"
   launchctl kickstart -k "system/$LABEL" || true
   for i in $(seq 1 40); do
-    if curl -fsS -m 3 "http://127.0.0.1:$POORT/api/health" >/dev/null 2>&1; then
+    if leeft; then
       stuk "de nieuwe versie kwam niet op; de VORIGE versie draait weer en antwoordt. Kijk in /usr/local/var/log/rtg/rtg-fout.log wat er misging."
     fi
     sleep 1.5
   done
   stuk "de nieuwe versie kwam niet op EN de vorige komt ook niet terug. Kijk direct in /usr/local/var/log/rtg/rtg-fout.log."
 fi
-zeg "de site antwoordt op http://127.0.0.1:$POORT/api/health"
+zeg "de site antwoordt op $BASIS/api/health"
 
 # ---------- 7. pas nu mag de oude kopie weg ----------
 if [ -n "$OUDEMAP" ]; then

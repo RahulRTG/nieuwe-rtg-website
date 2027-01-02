@@ -20,9 +20,9 @@ test('oogsten: id-achtige velden, diep en uit lijsten, onder hun lijstnaam', () 
   const { lijf, velden } = pool.verrijk({ id: 'proef-x', tekst: 'proef' }, '/api/werkplek/klus/rond');
   assert.equal(lijf.id, 'K-1', 'het verzonnen id wordt vervangen door een geoogst id uit het domein');
   assert.equal(lijf.ref, 'D-9');
-  assert.equal(lijf.orderid, 'O-3');
+  assert.equal(lijf.orderId, 'O-3', 'zoals de route het schreef: orderid leest geen route');
   assert.equal(lijf.klus, 'K-1', 'een lijstnaam geeft zijn elementen een tweede veldnaam (klussen -> klus)');
-  assert.equal(lijf.klusid, 'K-1');
+  assert.equal(lijf.klusId, 'K-1');
   assert.equal(lijf.tekst, 'proef', 'niet-idvelden blijven van het basislijf');
   assert.ok(!('titel' in lijf), 'een tekstveld is geen verwijzing en wordt nooit geoogst');
   assert.ok(velden.length >= 4);

@@ -91,6 +91,9 @@ test('de zaakkant van RTG Pay: innen vult de kas, tegoed haalt het eruit, en de 
     // de naam van de zaak staat in de kop, dus het scherm weet waar het is
     await zaak.waitForFunction(() => !/^\.\.\.$/.test(document.querySelector('#zaakNaam').textContent), null, { timeout: 12000 });
 
+    /* De naam komt uit een eerder antwoord dan het saldo. Zonder deze wacht is "voor" nog de lege beginstand en
+       telt het eerste laden hieronder als de inning. */
+    await zaak.waitForFunction(() => /eur/.test(document.querySelector('#saldo').textContent), null, { timeout: 12000 });
     const saldoVoor = await zaak.textContent('#saldo');
 
     // 1. innen

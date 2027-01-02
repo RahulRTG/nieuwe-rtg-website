@@ -111,6 +111,23 @@ Liever met de hand? `git pull` in de repo, daarna
 `sudo launchctl kickstart -k system/nl.rtg.server`. Dan doe je zelf de
 controle of hij ook echt antwoordt.
 
+## Alleen voor jezelf, op deze Mac
+
+Wil je nog niet live, zet dan onderaan `rtg.env` (de laatste regel telt):
+
+```
+APP_URL=https://localhost:3000
+RTG_LOKAAL_TLS=1
+RTG_BIND=127.0.0.1
+RTG_PRIVATE_BETA=1
+RTG_ISOLATIE_AFDWINGEN=1
+RTG_RTC_UIT=1
+```
+
+`RTG_LOKAAL_TLS=1` hoort erbij: in productie stuurt de app elk http-verzoek op
+`localhost` door naar https, en zonder TLS op de voordeur blijft dat rondgaan. Zet een
+Cloudflare-tunnel eerst uit; een besloten bèta hoort niet op internet.
+
 ## Energie-instellingen
 
 Een Mac mini die als server staat, moet niet in slaap vallen en moet terugkomen

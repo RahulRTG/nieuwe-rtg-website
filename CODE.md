@@ -90,8 +90,8 @@ het voorstel voorlopig een oplossing voor een probleem dat niemand heeft.
 
 `scripts/symbolen.js` → `SYMBOLEN.json` (`npm run symbolen`):
 
-**<!--getal:symbolen.gelezen-->7551<!--/getal--> bestanden gelezen, <!--getal:symbolen.totaal-->37315<!--/getal--> benoemde symbolen met een regelnummer,
-<!--getal:symbolen.kanten-->12469<!--/getal--> require-kanten** — heen (waar hang ik van af) én terug (wie hangt van
+**<!--getal:symbolen.gelezen-->7552<!--/getal--> bestanden gelezen, <!--getal:symbolen.totaal-->37316<!--/getal--> benoemde symbolen met een regelnummer,
+<!--getal:symbolen.kanten-->12470<!--/getal--> require-kanten** — heen (waar hang ik van af) én terug (wie hangt van
 mij af). Die tweede richting is de dure kant om met de hand te zoeken, en precies
 wat een impactvraag nodig heeft.
 

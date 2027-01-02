@@ -58,9 +58,10 @@ function maakRtcPoort({ stand = () => relaystand.stand() } = {}) {
     try { st = stand(); } catch (e) { st = null; }
     if (st && st.beschikbaar === true) return next();
     res.set('Cache-Control', 'no-store');
-    return res.status(503).json({ code: st && st.reden === 'RTC_KILL_SWITCH' ? 'KILL_SWITCH' : 'PROVIDER_NOT_READY',
+    const uit = !!st && st.reden === 'RTC_KILL_SWITCH';
+    return res.status(503).json({ code: uit ? 'KILL_SWITCH' : 'PROVIDER_NOT_READY',
       reden: st ? st.reden : 'PROVIDER_ONBEKEND',
-      error: 'Bellen is nu niet beschikbaar: de verbinding via het RTG-relais is niet aantoonbaar gereed. Ophangen blijft mogelijk.' });
+      error: uit ? 'Bellen en videobellen staan op dit moment uit.' : 'Bellen is nu niet beschikbaar: de verbinding via het RTG-relais is niet aantoonbaar gereed. Ophangen blijft mogelijk.' });
   };
 }
 

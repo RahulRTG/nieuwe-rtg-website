@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2027-01-02",
-  "commit": "0ce2bec09",
-  "seconden": 10,
+  "commit": "718a05079",
+  "seconden": 10.2,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7917,6 +7917,7 @@
     "server/trio-schaduw.js",
     "server/trio-spreiding.js",
     "server/trio-stand.js",
+    "server/trio-terugval.js",
     "server/trio-wacht.js",
     "server/trio-werkers.js",
     "server/trio.js",
@@ -9624,18 +9625,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7917,
-  "gelezen": 7551,
+  "bestandenGezien": 7918,
+  "gelezen": 7552,
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
-  "symbolen": 37315,
-  "bestandenMetUitvoer": 6241,
-  "uitvoerMetNamen": 2800,
+  "symbolen": 37316,
+  "bestandenMetUitvoer": 6242,
+  "uitvoerMetNamen": 2801,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3428,
   "zonderUitvoer": 1310,
-  "requireKanten": 12469
+  "requireKanten": 12470
  },
  "nietGelezen": [
   {
@@ -288633,6 +288634,30 @@
    ]
   },
   {
+   "bestand": "server/trio-terugval.js",
+   "symbolen": [
+    {
+     "naam": "herstartNa",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "SNEL_MS",
+     "TRAAG_MS",
+     "herstartNa"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/trio-wacht.js"
+   ]
+  },
+  {
    "bestand": "server/trio-wacht.js",
    "symbolen": [
     {
@@ -288656,25 +288681,25 @@
     {
      "naam": "apiCall",
      "soort": "functie",
-     "lijn": 63,
+     "lijn": 64,
      "geexporteerd": false
     },
     {
      "naam": "stand",
      "soort": "pijl",
-     "lijn": 75,
+     "lijn": 76,
      "geexporteerd": false
     },
     {
      "naam": "isGezond",
      "soort": "pijl",
-     "lijn": 76,
+     "lijn": 77,
      "geexporteerd": false
     },
     {
      "naam": "kiesActieve",
      "soort": "functie",
-     "lijn": 80,
+     "lijn": 81,
      "geexporteerd": false
     },
     {
@@ -288710,7 +288735,8 @@
    },
    "requires": [
     "server/trio-afzetten.js",
-    "server/trio-spreiding.js"
+    "server/trio-spreiding.js",
+    "server/trio-terugval.js"
    ],
    "extern": [
     "child_process",

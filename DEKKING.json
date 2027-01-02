@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2027-01-01T20:30:40.972Z",
-    "commit": "7f202a4a3e86200a0a55041f5c5cf12d2cc097e7",
+    "op": "2027-01-02T08:20:45.328Z",
+    "commit": "7a9ef21626d51f8fa1fd2899e2b0f039a33df11c",
     "broncommit": null,
-    "routesToen": 6016
+    "routesToen": 6022
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "jr0",
-        "bytes": 195655,
-        "sha256": "8c9038d8b2440c58d316227844f2bbd9e29590c6b781e466a4141d2419014699"
+        "pad": "j0",
+        "bytes": 195739,
+        "sha256": "e65fe4439e1631f08b5510ce13062a1516b69e3ff4035ebd72aba2460b3c2dcd"
       },
       {
-        "pad": "jr1",
-        "bytes": 7287,
-        "sha256": "d894b585916f7ee4f9cdd8212a97a6af0288eb6ce92d796ac6fe02be9cc70431"
+        "pad": "j1",
+        "bytes": 11822,
+        "sha256": "de8b5bf10a6cd4fdf93104bc223b35537fe29e9769bae2caacdbaff7ef88465b"
       }
     ],
     "suiteStatus": null
@@ -373,6 +373,7 @@
     "POST /api/bedrijf/uitgave/betaal",
     "POST /api/bedrijf/uitgave/betaald",
     "POST /api/bedrijf/uitgave/goedkeuring/intrekken",
+    "POST /api/bedrijf/uitgave/heropen",
     "POST /api/bedrijf/uitgave/maak",
     "POST /api/bedrijf/uitgaven",
     "POST /api/bedrijf/uitval",
@@ -1437,6 +1438,7 @@
     "POST /api/genootschap/eruit",
     "POST /api/genootschap/gezien",
     "POST /api/genootschap/gezondheid",
+    "POST /api/genootschap/meld",
     "POST /api/genootschap/mijn",
     "POST /api/genootschap/mijn-agenda",
     "POST /api/genootschap/mijn-uitvoer",
@@ -2518,6 +2520,7 @@
     "POST /api/muziek/feed",
     "GET /api/muziek/luister/:ticket",
     "POST /api/muziek/maak",
+    "POST /api/muziek/meld",
     "POST /api/muziek/mijn",
     "POST /api/muziek/mooi",
     "POST /api/muziek/open",
@@ -2529,6 +2532,7 @@
     "POST /api/muziek/samen/verlaat",
     "POST /api/muziek/uitgave",
     "POST /api/muziek/uitgave/in",
+    "POST /api/muziek/uitgave/meld",
     "POST /api/muziek/uitgave/mooi",
     "POST /api/muziek/uitgave/reacties",
     "POST /api/muziek/uitgave/reageer",
@@ -3507,6 +3511,7 @@
     "GET /api/pasprijzen",
     "POST /api/pasprijzen",
     "POST /api/pay",
+    "POST /api/pay/geldcode",
     "GET /api/pay/gezond",
     "POST /api/pay/graaf",
     "POST /api/pay/kascode",
@@ -3731,6 +3736,7 @@
     "POST /api/rtf/geloof/weg",
     "POST /api/rtf/genootschap/agenda",
     "POST /api/rtf/genootschap/binnen",
+    "POST /api/rtf/genootschap/meld",
     "POST /api/rtf/genootschap/mijn",
     "POST /api/rtf/genootschap/prikbord",
     "POST /api/rtf/genootschap/vertrek",

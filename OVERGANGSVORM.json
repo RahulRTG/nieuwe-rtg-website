@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T20:24:22.846Z",
-    "commit": "7f202a4a3e",
-    "boomVuil": true,
-    "boomAnders": 1,
+    "op": "2027-01-02T08:09:40.764Z",
+    "commit": "2b393237b",
+    "boomVuil": false,
+    "boomAnders": 0,
     "instrument": "scripts/overgangsvorm.js",
     "node": "v24.24.0"
   },
@@ -3443,7 +3443,7 @@
         "actie": {
           "stand": "draagt",
           "bestand": "server/kern/rtfos/netwerk-terug.js",
-          "citaat": "function stelVoor(",
+          "citaat": "function stelVerbeteringVoor(",
           "reden": null
         },
         "bewijs": {

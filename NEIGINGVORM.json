@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-02T05:12:16.018Z",
-    "commit": "3b9df046fc",
+    "op": "2027-01-02T07:53:55.215Z",
+    "commit": "bbad54cd8",
     "boomVuil": false,
-    "boomAnders": 16,
+    "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0"
   },
@@ -14,69 +14,24 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3226,
-        "domeinen": 460,
+        "plekken": 3228,
+        "domeinen": 461,
         "alsVeld": 361,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACTIVERING.json",
-          "ADAPTIEF.md",
-          "AFBOUWPROGRAMMA.md"
+          "ADAPTIEF.md"
         ]
       },
       {
         "naam": "moment",
-        "plekken": 2453,
-        "domeinen": 550,
+        "plekken": 2458,
+        "domeinen": 551,
         "alsVeld": 173,
-        "vrij": false,
-        "voorbeeldDomeinen": [
-          ".evidence",
-          "A11Y-INGELOGD.json",
-          "AANROEPGRAAF.json",
-          "AANVOERVORM.json",
-          "ACADEMY.md",
-          "AFBOUWPROGRAMMA.md"
-        ]
-      },
-      {
-        "naam": "profiel",
-        "plekken": 1878,
-        "domeinen": 396,
-        "alsVeld": 386,
-        "vrij": false,
-        "voorbeeldDomeinen": [
-          ".evidence",
-          "A11Y-INGELOGD.json",
-          "AANROEPGRAAF.json",
-          "AANVOERVORM.json",
-          "ACTIVERING.json",
-          "ADAMPROEF.json"
-        ]
-      },
-      {
-        "naam": "groep",
-        "plekken": 1843,
-        "domeinen": 386,
-        "alsVeld": 386,
-        "vrij": false,
-        "voorbeeldDomeinen": [
-          ".evidence",
-          "A11Y-INGELOGD.json",
-          "AANROEPGRAAF.json",
-          "AANVOERVORM.json",
-          "ACADEMY.md",
-          "ACTIVERING.json"
-        ]
-      },
-      {
-        "naam": "verval",
-        "plekken": 1648,
-        "domeinen": 397,
-        "alsVeld": 283,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -88,38 +43,83 @@
         ]
       },
       {
+        "naam": "profiel",
+        "plekken": 1879,
+        "domeinen": 397,
+        "alsVeld": 386,
+        "vrij": false,
+        "voorbeeldDomeinen": [
+          ".evidence",
+          ".release",
+          "A11Y-INGELOGD.json",
+          "AANROEPGRAAF.json",
+          "AANVOERVORM.json",
+          "ACTIVERING.json"
+        ]
+      },
+      {
+        "naam": "groep",
+        "plekken": 1844,
+        "domeinen": 387,
+        "alsVeld": 386,
+        "vrij": false,
+        "voorbeeldDomeinen": [
+          ".evidence",
+          ".release",
+          "A11Y-INGELOGD.json",
+          "AANROEPGRAAF.json",
+          "AANVOERVORM.json",
+          "ACADEMY.md"
+        ]
+      },
+      {
+        "naam": "verval",
+        "plekken": 1646,
+        "domeinen": 396,
+        "alsVeld": 283,
+        "vrij": false,
+        "voorbeeldDomeinen": [
+          ".evidence",
+          "A11Y-INGELOGD.json",
+          "AANROEPGRAAF.json",
+          "AANVOERVORM.json",
+          "ACADEMY.md",
+          "AFBOUWPROGRAMMA.md"
+        ]
+      },
+      {
         "naam": "geheugen",
-        "plekken": 951,
-        "domeinen": 302,
+        "plekken": 952,
+        "domeinen": 303,
         "alsVeld": 47,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACADEMY.md",
-          "ACTIVERING.json",
-          "AFBOUWPROGRAMMA.md"
+          "ACTIVERING.json"
         ]
       },
       {
         "naam": "projectie",
-        "plekken": 935,
-        "domeinen": 329,
+        "plekken": 936,
+        "domeinen": 330,
         "alsVeld": 56,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACADEMY.md",
-          "ACTIVERING.json",
-          "AFBOUWPROGRAMMA.md"
+          "ACTIVERING.json"
         ]
       },
       {
         "naam": "signaal",
-        "plekken": 713,
+        "plekken": 712,
         "domeinen": 261,
         "alsVeld": 57,
         "vrij": false,
@@ -134,32 +134,32 @@
       },
       {
         "naam": "intent",
-        "plekken": 709,
-        "domeinen": 199,
+        "plekken": 710,
+        "domeinen": 200,
         "alsVeld": 132,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "AFBOUWPROGRAMMA.md",
-          "AFSPRAAK.md",
-          "APPWERKT-RAAKVLAK.json"
+          "AFSPRAAK.md"
         ]
       },
       {
         "naam": "voorkeur",
-        "plekken": 537,
-        "domeinen": 201,
+        "plekken": 538,
+        "domeinen": 202,
         "alsVeld": 50,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACTIVERING.json",
-          "ADAPTIEF.md",
-          "AFBOUWPROGRAMMA.md"
+          "ADAPTIEF.md"
         ]
       },
       {
@@ -224,17 +224,17 @@
       },
       {
         "naam": "neiging",
-        "plekken": 162,
-        "domeinen": 103,
+        "plekken": 163,
+        "domeinen": 104,
         "alsVeld": 20,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACTIVERING.json",
-          "AFGELEID.json",
-          "APPWERKT-RAAKVLAK.json"
+          "AFGELEID.json"
         ]
       },
       {

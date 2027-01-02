@@ -3,10 +3,10 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2027-01-02T05:11:52.149Z",
-  "commit": "3b9df046fc",
+  "op": "2027-01-02T07:54:01.420Z",
+  "commit": "bbad54cd8",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 6,
   "instrument": "scripts/stillezing.js",
   "node": "v24.24.0"
  },
@@ -21,10 +21,10 @@
    "anders": 1
   },
   "scripts": {
-   "bewijslezingen": 195,
-   "metVanger": 114,
+   "bewijslezingen": 197,
+   "metVanger": 115,
    "smeltSamen": 1,
-   "zegtHet": 21,
+   "zegtHet": 22,
    "onderscheidt": 8,
    "gooit": 61,
    "anders": 23
@@ -647,6 +647,14 @@
     "regel": 42,
     "leest": [
      "LAATSTE_METING.json"
+    ],
+    "soort": "zegtHet"
+   },
+   {
+    "bestand": "scripts/lib/meekijk-cli.js",
+    "regel": 104,
+    "leest": [
+     "SYMBOLEN.json"
     ],
     "soort": "zegtHet"
    },

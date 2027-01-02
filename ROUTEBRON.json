@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-02T05:11:50.221Z",
-  "commit": "3b9df046fc",
+  "op": "2027-01-02T07:53:41.846Z",
+  "commit": "bbad54cd8",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7560,9 +7560,9 @@
   "beideKennen": 5025,
   "gelijk": 4990,
   "verschillend": 35,
-  "waarvanVerouderd": 35,
+  "waarvanVerouderd": 34,
   "waarvanTegenspraak": 0,
-  "waarvanNietVastTeStellen": 0,
+  "waarvanNietVastTeStellen": 1,
   "alleenRouter": 983,
   "alleenBron": 335,
   "toetsbaarPct": 83.6
@@ -7745,10 +7745,10 @@
    "samengesteldPad": false,
    "gewijzigdNaStempel": {
     "server/routes/kantoren/factuurcorrectie.js": true,
-    "server/routes/pay-correctie.js": true
+    "server/routes/pay-correctie.js": null
    },
-   "soort": "verouderd",
-   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+   "soort": "niet-vast-te-stellen",
+   "reden": "de wijzigingsdatum van minstens een bestand is niet vast te stellen"
   },
   {
    "route": "POST /api/office/weefsel/energie/opdracht",

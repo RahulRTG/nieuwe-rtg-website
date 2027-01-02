@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2027-01-02T08:44:09.832Z",
-  "commit": "e3529586f",
+  "op": "2027-01-02T08:58:36.489Z",
+  "commit": "32b5ec628",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -7899,7 +7899,7 @@
    "route": "POST /api/supplier/kassa/retour",
    "volgensRouter": "server/routes/supplier/kassa/retour.js",
    "volgensBron": "server/routes/supplier/kassa/premium.js",
-   "routerRegel": 28,
+   "routerRegel": 30,
    "samengesteldPad": false,
    "gewijzigdNaStempel": {
     "server/routes/supplier/kassa/retour.js": true,
@@ -43962,7 +43962,7 @@
   {
    "route": "POST /api/supplier/kassa/dagrapport",
    "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 69,
+   "regel": 72,
    "samengesteld": false
   },
   {
@@ -43980,19 +43980,19 @@
   {
    "route": "POST /api/supplier/kassa/kasopmaak",
    "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 102,
+   "regel": 105,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/kassa/parkeer",
    "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 46,
+   "regel": 49,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/kassa/retour",
    "bestand": "server/routes/supplier/kassa/retour.js",
-   "regel": 28,
+   "regel": 30,
    "samengesteld": false
   },
   {
@@ -44004,7 +44004,7 @@
   {
    "route": "POST /api/supplier/kassa/wachtbon",
    "bestand": "server/routes/supplier/kassa/premium.js",
-   "regel": 57,
+   "regel": 60,
    "samengesteld": false
   },
   {

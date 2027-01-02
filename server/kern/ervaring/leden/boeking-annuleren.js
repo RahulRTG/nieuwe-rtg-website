@@ -9,11 +9,11 @@ module.exports = ctx => async function annuleerBoeking(session, ref, opties = {}
   const opdracht = b => ({ codenaam: b.customerCodename, supplierCode: b.supplierCode,
     centen: nogTerugCenten(b), bijlageCenten: b.payBijgelegdCenten || 0,
     oms: 'Boeking geannuleerd', ref: b.ref, idem: 'terug:' + b.ref });
-  const poort = { ...opties, ontvangst: (w, b) => b.paid && b.payBetaaldCenten != null && pay?.ontvangstTerugZaak
+  const poort = { ...opties, ontvangst: (w, b) => b.paid && !b.refunded && b.payBetaaldCenten != null && pay?.ontvangstTerugZaak
     ? pay.ontvangstTerugZaak(opdracht(b), w) : null };
   const start = await vak.annuleerClaim(session, ref, poort);
   if (start.error) return start;
-  const b = start.boeking, wasBetaald = b.paid && (b.price || 0) > 0;
+  const b = start.boeking, wasBetaald = b.paid && !b.refunded && (b.price || 0) > 0;
   let terug = null;
   if (wasBetaald && b.payBetaaldCenten != null) {
     terug = start.ontvangst;
@@ -43,7 +43,7 @@ module.exports = ctx => async function annuleerBoeking(session, ref, opties = {}
   // Historische boekingen zonder Pay-marker houden hun bestaande tegenboeking;
   // er wordt geen oude betaling achteraf verzonnen of alsnog geind.
   const na = { status: 'geweigerd', geannuleerdDoor: opties.zaak ? 'zaak' : 'lid' };
-  if (wasBetaald) Object.assign(na, { paid: false }, terugVelden(ctx.nu()));
+  if (wasBetaald) Object.assign(na, terugVelden(ctx.nu()));
   if (terug) Object.assign(na, { payTerugCenten: terug.terugCenten, payBetaaldCenten: null, payBijgelegdCenten: null });
   const r = await vak.annuleerClaim(session, ref, poort, { poging: b.betaalClaim.poging, na,
     ontvangstNodig: wasBetaald && b.payBetaaldCenten != null });

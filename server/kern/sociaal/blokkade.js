@@ -18,12 +18,17 @@
 'use strict';
 const { geblokkeerd } = require('./toelating');
 
-module.exports = function blokkade({ db }) {
-  const opslag = require('./opslag')({ db });
-  const lijst = () => (opslag.aanwezig(['blocks']).length ? opslag.lijst('blocks') : []); // lezen legt niets aan
+module.exports = function blokkade({ db, keyVanCodenaam }) {
+  let opslag = null; // pas bij de eerste vraag; zonder db valt die vraag hard om, nooit stil op "niet geblokkeerd"
+  const lijst = () => ((opslag = opslag || require('./opslag')({ db })).aanwezig(['blocks']).length ? opslag.lijst('blocks') : []); // lezen legt niets aan
   /* Staat er tussen deze twee een blokkade, in welke richting ook? */
   const tussen = (a, b) => !!a && !!b && a !== b && geblokkeerd(lijst(), a, b);
   /* Heeft `wie` dit gedaan? Alleen voor geld: wie zelf blokkeert, verdient daar niets mee. */
   const door = (wie, ander) => !!wie && !!ander && lijst().some(x => x.door === wie && x.doel === ander);
-  return { tussen, door };
+  /* Dezelfde vraag voor wie alleen codenamen kent, zoals RTG Pay. Zonder een enkele blokkade wordt er niets opgezocht. */
+  const sleutel = async naam => { try { return ((await keyVanCodenaam(naam)) || {}).key; } catch (e) { return null; } };
+  const tussenNamen = async (a, b) => lijst().length > 0 && tussen(await sleutel(a), await sleutel(b));
+  /* Geld mag nog komen, een tekstje niet: zo blijft een schuld te betalen zonder dat er een bericht meegaat. */
+  const geldTekst = async (van, aan, tekst) => (tekst && await tussenNamen(van, aan) ? null : tekst);
+  return { tussen, door, tussenNamen, geldTekst };
 };

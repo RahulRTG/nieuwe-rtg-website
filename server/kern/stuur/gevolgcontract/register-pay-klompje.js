@@ -40,7 +40,7 @@ const KLOMPJE = Object.freeze({
       { wat: 'een account, ook een gratis account; een bezoeker zonder account komt er niet in', bron: 'geenEchtAccount in routes/pay.js' },
       { wat: 'minstens een en hoogstens tien BESTAANDE codenamen, en niet de eigen',
         bron: 'kern/pay/verzoeken.js: de lijst wordt ontdubbeld, op 10 afgekapt, en elke naam ' +
-          'langs bestaatLid() -- anders 404 met de naam erbij' },
+          'langs lidNaam() -- anders 404 met de naam erbij' },
       { wat: 'een bedrag per persoon tussen het minimum en het maximum',
         bron: 'per = perCenten, of het totaal gedeeld door het aantal (plus jezelf bij splitsMetMij)' }
     ],
@@ -69,7 +69,7 @@ const KLOMPJE = Object.freeze({
       { soort: 'mislukking', graad: 'vermoed',
         wat: 'is een van de namen onbekend, dan ontstaat er GEEN enkel klompje -- ook niet voor de ' +
           'namen die wel bestaan',
-        reden: 'de lus met bestaatLid() staat VOOR metIdem, dus de 404 valt voordat er iets wordt ' +
+        reden: 'de lus met lidNaam() staat VOOR metIdem, dus de 404 valt voordat er iets wordt ' +
           'geschreven' }
     ],
     onzeker: [

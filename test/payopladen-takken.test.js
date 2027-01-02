@@ -2,7 +2,7 @@
    RTG PAY OPLADEN (server/kern/pay/opladen.js), MET EEN NEPBETAALWAARHEID.
 
    laadOp, oplaadAfronden, zorgSaldo, reconcileVanMotor, betaalMetDekking en
-   bestaatLid zonder server. De betaalwaarheid is een nepobject dat per geval
+   lidNaam zonder server. De betaalwaarheid is een nepobject dat per geval
    bevestigt, wacht, weigert of gooit; de idem-laag is de echte
    (server/lib/idem.js) op een opslag in het geheugen. Getoetst wordt wat er
    met geld gebeurt: de grens van 1 tot 5000 euro, het plafond VOOR de kaart,
@@ -209,11 +209,11 @@ test('betaalMetDekking: eerst boeken, bij 402 bijladen en met dezelfde sleutel o
   assert.equal(genoeg.b.ok, true);
 });
 
-test('bestaatLid: ja, nee, en een kluis die gooit is nee', async () => {
+test('lidNaam: de naam uit de gids, en een onbekende of een kluis die gooit is null', async () => {
   const { p } = opzet();
-  assert.equal(await p.bestaatLid('LID-A'), true);
-  assert.equal(await p.bestaatLid('NIEMAND'), false);
-  assert.equal(await p.bestaatLid('GOOI'), false);
+  assert.equal(await p.lidNaam('LID-A'), 'LID-A');
+  assert.equal(await p.lidNaam('NIEMAND'), null);
+  assert.equal(await p.lidNaam('GOOI'), null);
 });
 
 test('reconcileVanMotor: overgeslagen buiten motorstand, anders de saldi van de motor', async () => {

@@ -12,9 +12,6 @@
    weghalen, en wie er in staat. Wat er gedeeld wordt (tijdlijn, aankomst,
    beeld) staat in ./reisgezelschap-delen.js.
 
-   De tabel "wie wat ziet" stond hier ook, en is weg: hij hoort bij de poort en
-   niet op twee plekken. Twee tabellen over dezelfde regel lopen uit elkaar.
-
    DRIE GRENZEN DIE UIT LIFE.md PAR. 4 KOMEN EN HIER VORM KRIJGEN:
 
    1. WAT EEN TWEEDE PERSOON BEREIKT, BEVESTIGT EEN MENS. Een uitnodiging staat
@@ -51,6 +48,7 @@ module.exports.maakReisgezelschap = ({ db, save, crypto, mijnReizen, codenaamVan
     db, domein: 'kern/reisgezelschap',
     bezit: { reisGezelschap: 'lijst', reisTijdlijn: 'lijst', reisDeelbeleid: 'kaart' }
   });
+  const blokkade = require('./sociaal/blokkade')({ db }); // een blokkade verklapt zichzelf niet
   const leden = () => eigen.bak('reisGezelschap');
   const posts = () => eigen.bak('reisTijdlijn');
   const beleidBak = () => eigen.bak('reisDeelbeleid');
@@ -79,7 +77,7 @@ module.exports.maakReisgezelschap = ({ db, save, crypto, mijnReizen, codenaamVan
     if (!gevraagd) return { status: 400, error: 'Geef de codenaam van de persoon die u uitnodigt.' };
     const treffer = typeof keyVanCodenaam === 'function' ? await keyVanCodenaam(gevraagd) : null;
     const lid = treffer && treffer.key;
-    if (!lid) return { status: 404, error: 'Er is geen lid met de codenaam ' + gevraagd + '.' };
+    if (!lid || blokkade.tussen(key, lid)) return { status: 404, error: 'Er is geen lid met de codenaam ' + gevraagd + '.' };
     if (lid === key) return { status: 400, error: 'U staat zelf al bij deze reis.' };
     const rij = leden().filter(x => x.reis === reisId && x.eigenaar === key);
     if (rij.length >= MAX_LEDEN) return { status: 400, error: 'Een gezelschap telt maximaal ' + MAX_LEDEN + ' mensen.' };

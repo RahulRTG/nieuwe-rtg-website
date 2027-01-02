@@ -13,7 +13,9 @@ const { draaiIdemproef } = require('../scripts/lib/idemproef');
 const { zetActoren } = require('../scripts/lib/idemactoren');
 const { WACHTWOORD } = require('../scripts/lib/proeftoestel');
 
-const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis', 'kantoor'];
+const WERELDEN = ['rit', 'eten', 'markt', 'zaak', 'rtf', 'thuis', 'kantoor', 'concern', 'kring', 'stad', 'bureau', 'leren', 'media', 'gezin',
+  'werkplek', 'stadwerk', 'tafel', 'samen', 'dossier', 'prive', 'mall', 'avond', 'huis', 'huisdagen',
+  'klas', 'schoolbureau', 'schoolbalie'];
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-idemlus-'));
 const tokens = {};
 let srv, wereld;
@@ -38,13 +40,18 @@ test.before(async () => {
     tokens['zaak:' + code] = (await post('/api/supplier/login', { code, staffId: baas.id, pin: '1234' })).data.token;
     assert.ok(tokens['zaak:' + code], code);
   }
+  tokens['lid-lifestyle'] = (await post('/api/login', { tier: 'lifestyle' })).data.token;
+  // een school bestaat pas na goedkeuring door een mens op kantoor
+  const eigenaar = await post('/api/auth/login', { login: 'Rahul', password: 'Imran' });
+  tokens.boardroom = (await post('/api/account/start', { rol: 'kantoor' }, eigenaar.data.token)).data.token;
+  assert.ok(tokens.boardroom, 'een kantoorsessie');
   const mensen = [];
   for (const [i, n] of ['Klant', 'Ander', 'Werker'].entries()) mensen.push(await lid(n + ' Proef', i));
   // wie met RTG Pay betaalt heeft een gekeurd paspoort, ook hier
   await keurLidGoed(srv.base, mensen[0].token, mensen[0].codenaam, '1990-01-01');
   const uit = await zetActoren({ post, tokens, klant: mensen[0], ander: mensen[1], werker: mensen[2] });
   assert.deepEqual(uit.gemist.filter(m => !m.startsWith('proefburger')), []);
-  wereld = { staf: uit.staf };
+  wereld = { staf: uit.staf, kijk: (pad, tok) => fetch(srv.base + pad, { headers: { Authorization: 'Bearer ' + tok } }).then(r => r.json()) };
   Object.assign(tokens, { member: mensen[0].token, supplier: tokens['zaak:KIKUNOI'] });
 });
 test.after(() => { stop(srv && srv.child); fs.rmSync(TMP, { recursive: true, force: true }); });
@@ -73,11 +80,18 @@ for (const pad of [
   '/api/vracht/weiger', '/api/supplier/vracht/antwoord',
   '/api/supplier/contract/weiger', '/api/staff/klok/beoordeel',
   '/api/thuis/huis', '/api/thuis/betaal', '/api/reservering/betaal', '/api/thuis/host/annuleer', '/api/supplier/thuis/annuleer', '/api/supplier/reservering/annuleer',
-  '/api/supplier/eten/weiger', '/api/gast/eten/annuleer'
+  '/api/supplier/eten/weiger', '/api/gast/eten/annuleer',
+  '/api/member/leren/sessie-antwoord', '/api/bestanden/herstel', '/api/muziek/uitgave/reageer', '/api/clips/knip',
+  '/api/foundation/markt/deal/hier', '/api/rtf/kantoorpakket/terug', '/api/supplier/markt/deal/voorstel',
+  '/api/supplier/horeca/pas/uit', '/api/supplier/horeca/rekening/verdeel', '/api/member/rtmail/antwoord', '/api/supplier/rtmail/sluimer',
+  '/api/comm/wis', '/api/member/spel/naspelen', '/api/member/spel/praat-stuur',
+  '/api/member/rechterhand/reis/item/weg', '/api/member/bureau/twin/beurt', '/api/mall/aanvraag/kies', '/api/supplier/event/checkin',
+  '/api/foundation/gezin/klus/keur', '/api/foundation/gezin/uitnodiging/accepteer', '/api/foundation/gezin/ochtend/vink',
+  '/api/foundation/school/toets/cijfer', '/api/foundation/school/overdracht/ophalen', '/api/foundation/school/rapport/stel-vast'
 ]) {
   test(pad + ': de keten staat en de herhaling doet het werk geen tweede keer', async () => {
     const uit = await draaiIdemproef({ post, tokenVoor: r => tokens[r] || null, lijfVoor: () => ({}), voorzieningVoor, wereld,
-      routes: [{ methode: 'POST', pad, rol: pad.startsWith('/api/supplier/') || pad.startsWith('/api/staff/') ? 'supplier' : 'member' }] });
+      routes: [{ methode: 'POST', pad, rol: /^\/api\/(foundation|rtf)\//.test(pad) ? null : pad.startsWith('/api/supplier/') || pad.startsWith('/api/staff/') ? 'supplier' : 'member' }] });
     const rij = uit.perRoute['POST ' + pad];
     assert.equal(rij.voorziening && rij.voorziening.stand, 'gelukt', JSON.stringify(rij.voorziening));
     assert.equal(rij.statussen[0], 200, rij.hindernis || rij.reden);

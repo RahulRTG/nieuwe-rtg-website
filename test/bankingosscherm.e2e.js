@@ -71,6 +71,11 @@ test('van aanbod tot factuur en terug, met de knoppen', { skip: geenBrowser(pw),
     await k.reload({ waitUntil: 'domcontentloaded' }); await k.waitForSelector('[data-bo-reken]', { timeout: 20000 });
     assert.match(await k.innerText('[data-bo-reken]'), /Factureer.*1\.200,00/);
     await k.click('[data-bo-reken]'); await k.waitForFunction(() => !document.querySelector('[data-bo-reken]') && /zonder btw/.test(document.getElementById('bankingosKamer').textContent), null, { timeout: 15000 });
+    for (const [p, doel] of [[k, '#bankingosKamer'], [directie, '#mLijst']]) {
+      if (p === directie) await directie.open2();
+      const [d] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click(doel + ' [data-bo-pdf]')]);
+      assert.match(d.suggestedFilename(), /\d.*\.pdf$/); const pdf = path.join(tmp, 'factuur.pdf'); await d.saveAs(pdf); assert.match(fs.readFileSync(pdf, 'latin1'), /^%PDF/);
+    }
     await directie.open2(); const tekst = await directie.innerText('#mLijst');
     assert.match(tekst, /6\.800,00/); assert.match(tekst, /Er staat niets meer te verrekenen/);
     if (process.env.BANKINGOS_BEELD) { await (await k.$('#bankingosKamer')).screenshot({ path: process.env.BANKINGOS_BEELD + '/kantoor.png' }); await directie.evaluate(() => document.querySelectorAll('#mLijst details.ds-on-opdracht').forEach(d => { d.open = true; }));

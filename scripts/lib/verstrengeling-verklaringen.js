@@ -127,6 +127,7 @@ module.exports = [
     'leren': 'zijn schrijfsels, zijn lijsten en zijn plek in een project',
     'levensband': 'zijn band met een partner, gezin of mentor, die voor de ander als beeindigd leest',
     'mailsleutel': 'de sleutels voor een mailprogramma op zijn postvak',
+    'inhoudmelding': 'wat van hem is weggehaald, en zijn eigen meldingen over een ander',
     'mediaos': 'zijn publieke naam in Media OS en zijn eigen lijsten',
     'metier': 'zijn werkprofiel en wat hij over een ander schreef',
     'muziek-vergeten': 'zijn muziek, uitgaven en bestanden',

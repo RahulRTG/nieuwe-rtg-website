@@ -1,10 +1,10 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1391,
-  "verschillendeNamen": 829,
+  "catalogi": 1399,
+  "verschillendeNamen": 831,
   "namenInMeerDomeinen": 156,
   "woordenMetMeerBetekenissen": 133,
-  "betekenissenTotaal": 511,
+  "betekenissenTotaal": 513,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 52,
   "dubbelingen": 43,
@@ -3432,6 +3432,85 @@
       ]
     },
     {
+      "naam": "HANDELINGEN",
+      "domeinen": 6,
+      "betekenissen": 6,
+      "hoogsteOverlap": 0,
+      "soort": "botsing",
+      "waar": [
+        {
+          "bestanden": [
+            "server/bedrijf/handeling-lijst.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "regel.zet",
+            "taak.maak",
+            "ticket.maak"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/horeca/rahul-register.js"
+          ],
+          "leden": 9,
+          "voorbeeld": [
+            "werklijst.samenvatten",
+            "gang.voorstellen",
+            "mise.adviseren",
+            "allergie.aanpassen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/ogen.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "naheffing.vaststellen",
+            "naheffing.bezwaar",
+            "naheffing.dwangbevel",
+            "kwijtschelding.besluit"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/persoonseis-lijst.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "voorschrijven",
+            "verwijzen",
+            "uitreiken"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/stadsweefsel/ainiveau.js"
+          ],
+          "leden": 16,
+          "voorbeeld": [
+            "melding-samenvoegen",
+            "werkorder-uit-zaak",
+            "bericht-sturen",
+            "meting-vragen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/stuur/gevolgcontract/register-site.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "bewaar",
+            "herstel",
+            "publiceer",
+            "live"
+          ]
+        }
+      ]
+    },
+    {
       "naam": "STAND",
       "domeinen": 6,
       "betekenissen": 6,
@@ -3796,73 +3875,6 @@
       ]
     },
     {
-      "naam": "HANDELINGEN",
-      "domeinen": 5,
-      "betekenissen": 5,
-      "hoogsteOverlap": 0,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/bedrijf/handeling-lijst.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "regel.zet",
-            "taak.maak",
-            "ticket.maak"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/horeca/rahul-register.js"
-          ],
-          "leden": 9,
-          "voorbeeld": [
-            "werklijst.samenvatten",
-            "gang.voorstellen",
-            "mise.adviseren",
-            "allergie.aanpassen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/ogen.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "naheffing.vaststellen",
-            "naheffing.bezwaar",
-            "naheffing.dwangbevel",
-            "kwijtschelding.besluit"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/persoonseis-lijst.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "voorschrijven",
-            "verwijzen",
-            "uitreiken"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/stadsweefsel/ainiveau.js"
-          ],
-          "leden": 16,
-          "voorbeeld": [
-            "melding-samenvoegen",
-            "werkorder-uit-zaak",
-            "bericht-sturen",
-            "meting-vragen"
-          ]
-        }
-      ]
-    },
-    {
       "naam": "NAAM",
       "domeinen": 5,
       "betekenissen": 5,
@@ -4113,5 +4125,5 @@
       ]
     }
   ],
-  "bestanden": 6138
+  "bestanden": 6156
 }

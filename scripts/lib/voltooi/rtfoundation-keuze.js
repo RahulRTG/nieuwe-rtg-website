@@ -9,7 +9,8 @@ const sc = {
   grens: 'de keuzetaak van een RTG-lid zonder Foundation-gezin; intake-status is gefixt zoals in bestaande browsertests, geen kwalificatie van gezinsaanmaak of menselijke Experience-kwaliteit',
   async loop(w, stap) {
     const lid = await nieuwLid(w, 'rtfkeuze');
-    await metScherm(w, sc, async ({ ctx, p, observeer, verslag }) => {
+    const vreemd = await nieuwLid(w, 'rtfkeuzeander');
+    await metScherm(w, sc, async ({ ctx, p, observeer, verslag, nieuwToestel }) => {
       await ctx.route('**/api/onboarding/status', r => r.fulfill({ status: 200,
         contentType: 'application/json', body: JSON.stringify({ klaar: true }) }));
       await ctx.addInitScript(token => {
@@ -63,6 +64,28 @@ const sc = {
           assert.equal(await p.locator('#osBelLijst button').filter({ hasText: 'vorige keer' }).count(), 1);
         });
       }
+      /* De keuze staat op het toestel. Een ander lid op een eigen toestel hoort
+         haar dus niet te zien, en de server hoort haar niet te kennen. */
+      await toets(stap, 'bevoegd', 'een ander lid op een eigen toestel ziet de gekozen groep niet', async () => {
+        const a = await nieuwToestel();
+        try {
+          await a.ctx.route('**/api/onboarding/status', r => r.fulfill({ status: 200,
+            contentType: 'application/json', body: JSON.stringify({ klaar: true }) }));
+          await a.ctx.addInitScript(token => {
+            localStorage.setItem('rtg_member_token', token);
+            localStorage.setItem('rtg_lang', 'nl');
+            localStorage.setItem('rtg_cookieinfo_v1', '1');
+          }, vreemd.token);
+          await a.p.goto(w.basis + sc.ingang);
+          await require('../../../test/helper').edgeRahul(a.p);
+          const vraag = a.p.locator('input[placeholder^="Vraag Rahul"]:visible').first();
+          await vraag.fill('open RTFoundation'); await vraag.press('Enter');
+          await a.observeer('#osBelScrim.open');
+          assert.equal(await a.p.locator('#osBelLijst button').count(), 5);
+          assert.equal(await a.p.locator('#osBelLijst button').filter({ hasText: 'vorige keer' }).count(), 0);
+          return { ziet: 'vijf groepen, geen eerdere keuze' };
+        } finally { await a.ctx.close(); }
+      });
       const origin = w.basis;
       for (const herstel of ['herstart', 'crash']) {
         await w[herstel]();

@@ -45,6 +45,7 @@ module.exports = Object.freeze([
   'POST /api/rtf/spel/projectie-sluit',
   // een genootschap verlaten via de gezinsdeur: vertrekken mag nooit achter een releasepoort
   'POST /api/rtf/genootschap/vertrek',
+  'POST /api/rtf/genootschap/meld',
   'POST /api/rtf/social/block',
   'POST /api/rtf/social/report',
   'POST /api/rtf/social/connect/intrek',

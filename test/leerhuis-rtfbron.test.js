@@ -127,3 +127,28 @@ test('6. loskoppelen kan hij ook zelf, zonder code', async () => {
   assert.equal(z.body.losgemaakt, 1);
   assert.equal((await post('/api/leerhuis/lees', { org: ORG, vraag: 'mijn' }, V)).status, 403);
 });
+
+test('7. de les van een gestopt project wordt een voorstel, met de tekst en de graad uit de bron', async () => {
+  await rtf('stad/module', { id: STAD, vlag: 'city_projects', aan: true });
+  const maakStop = async (stad, reden) => {
+    const p = (await rtf('project/maak', { stad, naam: 'Taalcafe Poelenburg', soort: 'taal', budget: 0 })).body.project;
+    const r = await rtf('project/status', { id: p.id, status: 'gestopt', reden, oorzaak: 'de avond viel samen met de markt' });
+    assert.equal(r.status, 200, JSON.stringify(r.body)); return p.id;
+  };
+  const id = await maakStop(STAD, 'er kwamen te weinig deelnemers');
+  const ander = (await rtf('stad/maak', { naam: 'Purmerend' })).body.stad.id;
+  await rtf('stad/status', { id: ander, status: 'actief' });
+  await rtf('stad/module', { id: ander, vlag: 'city_projects', aan: true });
+  const vreemd = await maakStop(ander, 'de zaal was niet beschikbaar');
+
+  const mijn = async () => (await post('/api/leerhuis/lees', { org: ORG, vraag: 'mijn' }, E)).body.antwoord;
+  assert.deepEqual((await mijn()).LESSEN.map(l => l.id), [id], 'de lessen van een andere stad staan erbij, of de eigen niet');
+  const v = (les, sleutel) => doe(E, 'voorstelIndienen', { probleem: 'te weinig deelnemers', voorstel: 'leg de avond naast de markt',
+    reden: 'dan kunnen kraamhouders komen', les }, sleutel);
+  assert.equal((await v({ soort: 'buurtproject', id: vreemd }, 'les-1')).status, 404, 'een les van een andere stad werd gebruikt');
+  const r = await v({ soort: 'buurtproject', id, graad: 'bewezen', reden: 'zelf verzonnen' }, 'les-2');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const m = await mijn(), les = m.VOORSTELLEN[0].les;
+  assert.equal(les.graad, 'vermoed'); assert.equal(les.reden, 'er kwamen te weinig deelnemers');
+  assert.equal(m.VOORSTELLEN[0].stand, 'SUBMITTED', 'een les keurde zichzelf goed');
+});

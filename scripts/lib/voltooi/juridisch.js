@@ -68,6 +68,18 @@ const sc = {
           assert.deepEqual(verslag.documentfouten, []);
         });
       }
+      /* Lezen mag iedereen; de tekst wijzigen mag niemand van buiten. */
+      await toets(stap, 'bevoegd', 'een bezoeker kan een gepubliceerd document niet overschrijven of wissen', async () => {
+        const standen = [];
+        for (const [naam] of docs) for (const method of ['PUT', 'POST', 'DELETE']) {
+          const pad = w.basis + '/apps/juridisch/' + naam + '.html';
+          const r = await p.request.fetch(pad, { method, data: '<h1>vervalst</h1>', headers: { 'content-type': 'text/html' } });
+          assert.ok(r.status() >= 400 && r.status() < 500, method + ' ' + naam + ' gaf ' + r.status());
+          standen.push(r.status());
+          assert.equal((await (await p.request.get(pad)).text()).includes('vervalst'), false, naam + ' is overschreven');
+        }
+        return { geweigerd: standen.length };
+      });
       for (const herstel of ['herstart', 'crash']) {
         await w[herstel]();
         await p.goto(w.basis + sc.ingang);

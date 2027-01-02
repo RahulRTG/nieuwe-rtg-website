@@ -34,20 +34,27 @@ module.exports = function maakAfhandeling(ctx) {
     throw e;
   }
 
+  /* Nog af te handelen: bevestigd geld. Of een oplading van wie zijn account wiste en die terug moet
+     (../pay/oplaadwaarheid.js): daar verandert de stand al voordat de afhandeling klaar is. */
+  const LOOPT_TERUG = [STATUS.TERUGBETALING_WACHT, STATUS.TERUGBETAALD, STATUS.CONTROLE_NODIG];
+  const teDoen = r => !!r && !r.afgehandeldAt && (r.status === STATUS.BEVESTIGD ||
+    !!(r.context && r.context.lidWeg && (r.terugbetaalOpdrachten || []).length && LOOPT_TERUG.includes(r.status)));
+
   async function handelAf(r) {
     if (!r) return false;
     const actueel = anker(r);
     r = actueel();
-    if (!r || r.status !== STATUS.BEVESTIGD || r.afgehandeldAt || (merken && merken.isGemerkt(r.id))) return false;
+    if (!teDoen(r) || (merken && merken.isGemerkt(r.id))) return false;
     const eerder = bezig.get(r.id);
     if (eerder) return eerder;
     const werk = (async () => {
       const fn = afhandelaars.get(r.soort);
       if (!fn) return fout(r, new Error('Geen afhandelaar geregistreerd voor ' + r.soort + '.'));
-      try { await fn(r); } catch (e) { return fout(actueel(), e); }
+      let uit;
+      try { uit = await fn(r); } catch (e) { return fout(actueel(), e); }
       r = actueel();
       if (r.afgehandeldAt) return true;
-      if (r.status !== STATUS.BEVESTIGD)
+      if (r.status !== STATUS.BEVESTIGD && !(uit && uit.terug))
         return fout(r, new Error('De betaalstand is gewijzigd tijdens de domeinafhandeling.'));
 
       const lengte = Array.isArray(r.gebeurtenissen) ? r.gebeurtenissen.length : 0;
@@ -91,8 +98,8 @@ module.exports = function maakAfhandeling(ctx) {
     const o = opties || {};
     const grens = Number.isFinite(o.tot) ? o.tot : tijdVan(o.tot || nuIso());
     const limiet = Math.min(100, Math.max(1, Number(o.limiet) || 25));
-    const kandidaten = Object.values(doos()).filter(r => r && r.status === STATUS.BEVESTIGD &&
-      !r.afgehandeldAt && tijdVan(r.afhandelingVolgendeAt) <= grens).slice(0, limiet);
+    const kandidaten = Object.values(doos()).filter(r => teDoen(r) &&
+      tijdVan(r.afhandelingVolgendeAt) <= grens).slice(0, limiet);
     let gelukt = 0, mislukt = 0, meldingen = 0;
     for (const { id } of kandidaten) {
       // de fout wordt BINNEN de beurt gevangen: dat het misging, moet zelf ook bewaard blijven (fout() hierboven)

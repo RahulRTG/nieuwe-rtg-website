@@ -54,7 +54,7 @@ module.exports = (ctx) => {
         soort: b.kind === 'ticket' ? 'ticket' : 'boeking',
         titel: (b.service && b.service.name) || 'Afspraak',
         aanbieder: b.supplierName, aanbiederCode: b.supplierCode,
-        status: b.status, betaald: b.paid,
+        status: b.status, betaald: !!b.paid && !b.refunded,
         bedrag: typeof b.price === 'number' ? b.price : (b.price && b.price.totaal),
         wanneer: b.wanneer || (b.datum ? b.datum + (b.tijd ? ' ' + b.tijd : '') : null),
         at: b.at, pagina: '/apps/app.html#tab=terplaatse'

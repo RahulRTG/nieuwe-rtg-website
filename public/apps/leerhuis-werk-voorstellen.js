@@ -35,7 +35,8 @@ window.RTGLeerhuisVoorstellen = function (h) {
   return function (w) {
     zet('voorstellen', (w.VOORSTELLEN || []).map(function (v) {
       var k = kaart('Voorstel: ' + (v.kennisTitel || 'algemeen'), STAND[v.stand] || v.stand, ['Probleem: ' + v.probleem,
-        v.huidigeRegel ? 'Nu staat er: ' + v.huidigeRegel : null, 'Voorstel: ' + v.voorstel, 'Waarom: ' + v.reden, 'Ingediend op ' + dag(v.sinds) + '.']);
+        v.huidigeRegel ? 'Nu staat er: ' + v.huidigeRegel : null, 'Voorstel: ' + v.voorstel, 'Waarom: ' + v.reden,
+        v.les ? 'Uit een gestopte poging (' + v.les.naam + '): ' + v.les.reden + ' Dit is een vermoeden en nog geen kennis.' : null, 'Ingediend op ' + dag(v.sinds) + '.']);
       if (v.stand === 'APPROVED') versie(k, v);
       var naar = (v.naar || []).filter(function (n) { return !(v.eigen && (n === 'APPROVED' || n === 'REJECTED')); });
       if (v.eigen && naar.length < (v.naar || []).length) k.appendChild(maak('p', 'meta', 'U diende dit voorstel in; over goedkeuren of afwijzen beslist een andere kenniseigenaar.'));

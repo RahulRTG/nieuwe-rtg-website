@@ -39,7 +39,7 @@ module.exports = (ctx, eigen) => {
      een projectleider zijn eigen project niet eens indienen; zou hij helemaal
      vrij zijn, dan keurt hij hem zelf goed. */
   const BESLUIT = ['goedgekeurd', 'afgekeurd'];
-  function status(req, id, naar) {
+  function status(req, id, naar, b) {
     const p = vind(id);
     if (!p) return { status: 404, error: 'Dit project bestaat niet.' };
     const w = wie(req);
@@ -66,6 +66,11 @@ module.exports = (ctx, eigen) => {
           (grens === Infinity ? 'onbeperkt' : euro(grens)) + ' euro. Het landelijke RTF-bestuur beslist hierover.' };
       }
       p.besluit = { door: w.key, rol, at: nu() };
+    }
+    if (st === 'gestopt') {
+      const l = ctx.les.maak(b, w.key);
+      if (!l.ok) return l;
+      p.les = l.les;
     }
     if (st === 'aanvraag') p.aanvrager = w.key;
     const oud = p.status;

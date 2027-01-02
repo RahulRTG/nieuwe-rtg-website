@@ -144,10 +144,12 @@
           (x.reacties.length ? '<div class="ds-genootschap-ruimte">'+x.reacties.map(function(r){
             return '<small><b>'+esc(r.van)+':</b> '+esc(r.tekst)+
               (r.vanMij||g.mijnRol==='beheerder'?' <button class="mini" data-reactie-weg="'+x.id+'" data-reactie-id="'+r.id+'">verwijder reactie</button>':'')+
+              (r.vanMij?'':' <button class="mini" data-prikmeld="'+x.id+'" data-reactie-id="'+r.id+'">meld reactie</button>')+
               '</small>'; }).join('')+'</div>' : '')+
           '<div class="knoppen"><input data-reactie="'+x.id+'" placeholder="Reageren" aria-label="Reageren op dit bericht" class="s-dmclvy">'+
           '<button class="mini" data-reageer="'+x.id+'">plaatsen</button>'+
-          (x.vanMij||g.mijnRol==='beheerder'?'<button class="mini" data-prikweg="'+x.id+'">weg</button>':'')+'</div></div></div>';
+          (x.vanMij||g.mijnRol==='beheerder'?'<button class="mini" data-prikweg="'+x.id+'">weg</button>':'')+
+          (x.vanMij?'':'<button class="mini" data-prikmeld="'+x.id+'">meld</button>')+'</div></div></div>';
       }).join('') : '<div class="leeg">Het prikbord is nog leeg.</div>')+
       (d.meer ? '<button class="knop stil" id="bmeer" data-na="'+esc(d.volgende)+'" type="button">Meer laden</button>' : (b.length?'<div class="leeg">Je bent bij.</div>':''))+
       '</div>';
@@ -390,6 +392,13 @@
     var pw = ev.target.closest('[data-prikweg]');
     if (pw) return api('/genootschap/prik-weg', { groep:OPEN, id:pw.getAttribute('data-prikweg') })
       .then(function(d){ if(d.error) return melding(d.error); openGroep(OPEN); });
+    var pm = ev.target.closest('[data-prikmeld]');
+    if (pm) {
+      var waarom = prompt('Wat is er mis? Een medewerker van RTG leest dit bericht en uw reden. Wie meldt, blijft geheim voor de schrijver.');
+      if (!waarom) return;
+      return api('/genootschap/meld', { groep:OPEN, id:pm.getAttribute('data-prikmeld'), reactieId:pm.getAttribute('data-reactie-id')||undefined, reden:waarom })
+        .then(function(d){ melding(d.error||'Gemeld bij RTG. U hoort wat eruit komt.'); });
+    }
     var rw = ev.target.closest('[data-reactie-weg]');
     if (rw) return api('/genootschap/reactie-weg', { groep:OPEN, id:rw.getAttribute('data-reactie-weg'),
       reactieId:rw.getAttribute('data-reactie-id') }).then(function(d){ if(d.error) return melding(d.error); openGroep(OPEN); });

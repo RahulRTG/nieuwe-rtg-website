@@ -5,7 +5,8 @@ const V = require('./praktijk-vorm');
 const VAST = ['bevestigd', 'uitgevoerd', 'annulering-gevraagd'];
 const OPEN = ['aangevraagd', 'onbekend'];
 const AKKOORD = ['bevestigd', 'ingepland', 'uitgevoerd', 'afgerond'];
-module.exports = ({ regelStand, betalen }) => (w, p, x, taken, uitgaven) => {
+const { bankstand } = require('./uitgave-teruggekomen');
+module.exports = ({ regelStand, betalen, bankUitkomst }) => (w, p, x, taken, uitgaven) => {
   const onbekend = [], leveranciers = [], kosten = [];
   for (const t of taken) {
     const a = t.externeAfspraak;
@@ -20,7 +21,7 @@ module.exports = ({ regelStand, betalen }) => (w, p, x, taken, uitgaven) => {
     const bedrag = x.valuta === 'EUR' && x.decimalen === 2 && V.prijs(u.waardeCenten) ? u.waardeCenten : null;
     if (bedrag === null) onbekend.push({ soort: 'uitgave', id: u.id, reden: 'Deze uitgave kan niet in de opdrachtvaluta worden opgeteld.' });
     kosten.push({ id: u.id, omschrijving: u.omschrijving, leveranciersTaakId: u.leveranciersTaakId || null,
-      bedragMinor: bedrag, stand: u.betaald ? 'betaald genoteerd' : s.mag ? 'goedgekeurd' : 'wacht op goedkeuring',
+      bedragMinor: bedrag, stand: bankstand(u, bankUitkomst)?.stand || (u.betaald ? 'betaald genoteerd' : s.mag ? 'goedgekeurd' : 'wacht op goedkeuring'),
       ontbreekt: s.ontbreekt, betaalbron: u.betaald?.via || null });
   }
   // Een expliciete leverancierskoppeling dekt precies de volledige prijs.

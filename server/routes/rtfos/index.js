@@ -89,7 +89,7 @@ module.exports = (kern) => {
   app.post('/api/rtfos/projecten', officeAuth, H((req, b) => rtfos.projecten.lijst(req, b.stad)));
   app.post('/api/rtfos/project/maak', officeAuth, H((req, b) => rtfos.projecten.maak(req, b)));
   app.post('/api/rtfos/project/zet', officeAuth, H((req, b) => rtfos.projecten.zet(req, b.id, b)));
-  app.post('/api/rtfos/project/status', officeAuth, H((req, b) => rtfos.projecten.status(req, b.id, b.status)));
+  app.post('/api/rtfos/project/status', officeAuth, H((req, b) => rtfos.projecten.status(req, b.id, b.status, b)));
   app.post('/api/rtfos/project/activiteit', officeAuth, H((req, b) => rtfos.projecten.activiteit(req, b.id, b)));
   app.post('/api/rtfos/project/indicator', officeAuth, H((req, b) => rtfos.projecten.indicatorZet(req, b.id, b)));
   app.post('/api/rtfos/project/deelnemers', officeAuth, H((req, b) => rtfos.projecten.deelnemers(req, b.id, b)));

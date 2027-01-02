@@ -65,7 +65,7 @@ app.post('/api/supplier/huur/overzicht', supplierAuth, (req, res) => {
   if (!isVerhuur(s, res)) return;
   const vandaag = require('../../../kern/tijdzone').datumIn();
   const lijst = db.data.boekingen
-    .filter(b => b.kind === 'huur' && b.supplierCode === s.code && b.paid &&
+    .filter(b => b.kind === 'huur' && b.supplierCode === s.code && b.paid && !b.refunded &&
       (!['afgerond', 'geweigerd'].includes(b.status) || require('../../../kern/tijdzone').datumVan(b.finishedAt || b.at) === vandaag))
     .slice(0, 40)
     .map(b => {

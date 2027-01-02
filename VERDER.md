@@ -10,8 +10,9 @@ plaats van het te bewijzen.
 
 Dit is een richtingsdocument, net als `PLATFORM.md`, `ECONOMIE.md` en `HDI.md`.
 Per onderdeel staat erbij of het **staat**, **een stap weg** is, **een besluit
-vraagt** of **jaren weg** is. Na deze ronde is er **geen nieuw
-Foundation-gedrag gebouwd**. Wat er wel is:
+vraagt** of **jaren weg** is. In de meetronde is er **geen nieuw
+Foundation-gedrag gebouwd**; op 1 januari 2027 zijn de twee overgangen zonder
+drager (`upstream` en `les-voorstel`) alsnog gebouwd (par. 3.1). Wat er wel is:
 
 - een meting die zegt welke grammatica de lus draagt en waar die ophoudt;
 - twintig wetten en acht ontwerpbesluiten, met per regel wie hem vandaag
@@ -63,12 +64,12 @@ eerste vraag of er onder die lus één object zit (par. 2).
 | Voorwaarden, voorbereiden | per domein (leerhuis, vakbewijs, projecten, vrijwilligers) | **staat**, domeineigen |
 | Bevestigen | vier-ogenregels in leerhuis, projecten, kennis; ouders bij activiteiten | **staat** waar het een poort is, **ontbreekt** elders (par. 2.3) |
 | Uitvoeren | domeinen | **staat** |
-| Bewijzen | VOG, beoordeling, vakbewijs, indicatoren, kennisbron | **staat** in 6 van 14 overgangen |
+| Bewijzen | VOG, beoordeling, vakbewijs, indicatoren, kennisbron | **staat** als poort in 7 van 16 overgangen |
 | Resultaat, ervaring | leerdossier en naklank (`kern/connect/`) | **staat** |
 | Kennis | leerhuis-kennismachine (`acties-kennis.js`), blauwdruk-`geleerd` | **staat** binnen een organisatie |
 | Overdragen | blauwdruk tussen steden (`rtfos/netwerk.js`) | **staat** voor projecten, **een stap weg** voor een mens |
 | Lokaal aanpassen | `neemOver()`: begint op idee, budget nul, eigen goedkeuring | **staat** |
-| Terugvloeien | niets | **geen drager** (par. 2, overgang `upstream`) |
+| Terugvloeien | `rtfos/netwerk-terug.js`: een verbetering of een waarschuwing bij de blauwdruk | **staat** tussen steden (sinds 1 januari 2027) |
 | "Verder": wat jouw bijdrage deed | de overdrachtstreden `gebruikt` en `doorgegeven` | **een stap weg**, besluit B5 |
 
 ## 2. De meting: is er één overgang?
@@ -81,7 +82,7 @@ eerste vraag of er onder die lus één object zit (par. 2).
 <!--getal:overgangsvorm.overgangen-->16<!--/getal--> overgangen. Het zijn de dertien van het voorstel, plus de
 mislukte poging in drie stappen (poging → gestopt → les → kennisvoorstel). Een
 mislukking is namelijk niet automatisch kennis. Van die zestien hebben er
-<!--getal:overgangsvorm.metDrager-->14<!--/getal--> een drager in de code. Alle zestien zijn gemeten tegen de veertien
+<!--getal:overgangsvorm.metDrager-->16<!--/getal--> een drager in de code. Alle zestien zijn gemeten tegen de veertien
 dimensies die de eigenaar vroeg:
 
 `van`, `naar`, `voorwaarden`, `actor`, `bevoegdheid`, `actie`, `bewijs`,
@@ -109,7 +110,7 @@ opgeteld:
 - **A. De dimensies**: de verklaarde standen. Hierop rust de conclusie.
 - **B. De woorden**: dezelfde vraag, maar dan lexicaal over de namen in de code,
   met graad `vermoed`. Elke onenigheid tussen A en B wordt gemeld, en een mens
-  heeft er een reden bij geschreven. Er zijn er <!--getal:overgangsvorm.onenig-->29<!--/getal-->, en ze zijn alle
+  heeft er een reden bij geschreven. Er zijn er <!--getal:overgangsvorm.onenig-->39<!--/getal-->, en ze zijn alle
   31 verklaard. Deze as heeft zich al terugbetaald: de eerste indeling zette
   `oplossen.privacyklasse` op afwezig, en de woordenas vond dat een melder bij de
   klaarmelding alleen zijn **eigen** tekst ziet, niet die van zijn buren.
@@ -134,17 +135,17 @@ opgeteld:
   kennisvoorstel   .   d   P   P   P   d   d   d   d   .   P   d   .   .
   kennis-actief    P   d   P   P   P   d   P   d   d   d   P   d   .   P
   fork             P   d   P   d   P   d   .   d   d   .   d   d   d   .
-  gestopt          P   d   .   P   P   d   .   d   d   .   .   .   .   .
+  gestopt          P   d   P   P   P   d   .   d   d   .   P   d   d   .
   les              P   d   P   d   P   d   .   d   d   .   P   .   .   .
-  upstream        -- geen drager
-  les-voorstel    -- geen drager
+  upstream         P   d   P   d   P   d   P   d   d   d   P   d   d   P
+  les-voorstel     P   d   d   P   P   d   d   d   d   .   d   d   d   .
 
   P = poort (weigert), d = draagt, . = afwezig
 ```
 
-**GEEN UNIVERSELE OVERGANG GEVONDEN.** Er zijn <!--getal:overgangsvorm.dilemmas-->7<!--/getal--> dimensies die ergens een
-poort zijn en elders afwezig: `van`, `voorwaarden`, `bevoegdheid`, `bewijs`,
-`kennis`, `privacyklasse` en `menselijke_bevestiging`. Voor elk van die zeven
+**GEEN UNIVERSELE OVERGANG GEVONDEN.** Er zijn <!--getal:overgangsvorm.dilemmas-->6<!--/getal--> dimensies die ergens een
+poort zijn en elders afwezig: `van`, `bevoegdheid`, `bewijs`, `kennis`,
+`privacyklasse` en `menselijke_bevestiging`. Voor elk van die zes
 heeft een gemeenschappelijke vorm twee uitgangen, en allebei zijn ze fout:
 
 - **Weglaten.** Dan slaagt een overgang die vandaag weigert ten onrechte. Dat is
@@ -170,7 +171,7 @@ hetzelfde ding, horen dus niet dezelfde poort te dragen.
 
 **De vorm-as zegt hetzelfde**: 0 velden staan in alle overgangen. Het aandeel in
 precies één overgang is lager dan bij de andere vormmetingen
-(<!--getal:overgangsvorm.inEenPct-->44.4<!--/getal-->%), maar dat komt doordat dragers gedeeld worden:
+(<!--getal:overgangsvorm.inEenPct-->45.3<!--/getal-->%), maar dat komt doordat dragers gedeeld worden:
 `netwerk.js` draagt zowel `blauwdruk` als `fork`, en het leerhuis draagt er
 vier. Een bestand deelt zijn velden met zichzelf. Het register zet die paren
 erbij in `vorm.gedeeldeDragers`.
@@ -178,8 +179,8 @@ erbij in `vorm.gedeeldeDragers`.
 ### 2.3 Wat er wel overblijft: de kleine grammatica
 
 **De kern** staat in alle overgangen. Het zijn er
-<!--getal:overgangsvorm.kern-->4<!--/getal-->: `naar`, `actor`, `actie` en `blokkade`. *Iemand doet iets, er
-is een nieuwe stand, en een weigering zegt waarom.* Dat is dezelfde uitslag als
+<!--getal:overgangsvorm.kern-->5<!--/getal-->: `naar`, `voorwaarden`, `actor`, `actie` en `blokkade`.
+*Iemand doet iets, er is een nieuwe stand, en een weigering zegt waarom.* Dat is dezelfde uitslag als
 `KETENVORM.json`: wat ketens werkelijk delen, gaat over de **machine** en niet
 over het domein.
 
@@ -188,10 +189,9 @@ uitzonderingen erbij. Die uitzonderingen dragen het antwoord:
 
 | Dimensie | Aanwezig | Niet in | Met opzet? |
 |---|---|---|---|
-| `bevoegdheid` | 13/14 | `melden` | ja: een melding vraagt geen recht |
-| `voorwaarden` | 13/14 | `gestopt` | nee: stoppen vraagt niets, ook geen les (par. 3) |
-| `uitkomst` | 13/14 | `deelnemen` | nee: inschrijven en inchecken laten geen auditregel na |
-| `van` | 12/14 | `melden`, `kennisvoorstel` | ja: een open ingang begint uit het niets |
+| `bevoegdheid` | 15/16 | `melden` | ja: een melding vraagt geen recht |
+| `uitkomst` | 15/16 | `deelnemen` | nee: inschrijven en inchecken laten geen auditregel na |
+| `van` | 14/16 | `melden`, `kennisvoorstel` | ja: een open ingang begint uit het niets |
 
 Er zijn dus twee soorten overgangen, en het onderscheid is niet werk, leren of
 buurt:
@@ -201,9 +201,9 @@ buurt:
   vragen. Een melding die een recht eist, sluit de mens buiten die het probleem
   ziet.
 
-**Wat werkelijk splijt zijn de domeinpoorten**: `bewijs` (poort in 6, afwezig in
-7), `kennis` (4 en 9), `menselijke_bevestiging` (6 en 7) en `privacyklasse` (1 en
-7). Die horen bij het domein dat weet waarom. Een VOG hoort bij werk met
+**Wat werkelijk splijt zijn de domeinpoorten**: `bewijs` (poort in 7, afwezig in
+7), `kennis` (6 en 8), `menselijke_bevestiging` (7 en 8) en `privacyklasse` (1 en
+6). Die horen bij het domein dat weet waarom. Een VOG hoort bij werk met
 kinderen, en niet bij een melding over een kapotte schommel.
 
 **De conclusie voor de bouw is daarom een verklaring van werkwoorden en geen
@@ -236,8 +236,8 @@ Drie overgangen slagen ten onrechte. De besturing slaagt telkens, en dat moet oo
 een poort die altijd dicht zit, laat een weigering zien die niets bewijst.
 
 Over alle veertien dimensies noemt het register per dimensie welke overgangen ten
-onrechte slagen als de dimensie wegvalt. Voor `bevoegdheid` zijn dat er 13, voor
-`bewijs` 6, en voor `menselijke_bevestiging` 6. Onder die 6 vallen `werk`
+onrechte slagen als de dimensie wegvalt. Voor `bevoegdheid` zijn dat er 15, voor
+`bewijs` 7, en voor `menselijke_bevestiging` 7. Onder die 7 vallen `werk`
 (niets wordt vastgelegd zonder keuze), `leren` (niemand beoordeelt zichzelf) en
 `kennis-actief` (wie een kennisversie schrijft, keurt hem niet zelf goed).
 
@@ -258,7 +258,7 @@ onrechte slagen als de dimensie wegvalt. Voor `bevoegdheid` zijn dat er 13, voor
 ```
 POGING → GESTOPT → LES (waarneming) → KENNISVOORSTEL → ACTIEVE KENNIS
                         ↑
-                        hier miste een toestand
+                        hier miste een toestand (gebouwd, par. 3.1)
 ```
 
 **De invariant `gestopt ≠ blauwdrukbron` staat en is gedraaid.**
@@ -266,17 +266,17 @@ POGING → GESTOPT → LES (waarneming) → KENNISVOORSTEL → ACTIEVE KENNIS
 `gestoptGeenBlauwdrukbron` geeft een gestopt project met een gemeten indicator:
 dat wordt geweigerd. Het actieve project met dezelfde indicator slaagt.
 
-**Wat ontbreekt is de les.** Stoppen vraagt vandaag geen reden en geen les
+**Wat in de meting ontbrak was de les.** Stoppen vroeg geen reden en geen les
 (overgang `gestopt`). De blauwdruk weigert gestopte projecten, en dat is terecht.
 Maar daardoor is er **geen enkele plek** waar een gestopte buurtpoging iets
 achterlaat. Alleen het Living Lab draagt "gestopt → les" (`livinglab/cyclus.js`:
 *"Waarom dit besluit? Juist bij "gestopt" is dat de waardevolle regel."*), en dat
 geldt voor onderzoek en niet voor buurtprojecten. Daarnaast wordt een les nergens
-een kennisvoorstel (overgang `les-voorstel`, geen drager).
+een kennisvoorstel (overgang `les-voorstel`, toen zonder drager).
 
 **De extra toestand die de eigenaar zag, klopt met de meting**: een mislukking is
-eerst een **waarneming** en pas na gronding **kennis**. Het voorstel hieronder is
-gespecificeerd en **niet** gebouwd.
+eerst een **waarneming** en pas na gronding **kennis**. Het voorstel hieronder was
+gespecificeerd; par. 3.1 zegt wat ervan gebouwd is.
 
 | Stap | Wat hij draagt | Wat hij niet mag |
 |---|---|---|
@@ -287,6 +287,27 @@ gespecificeerd en **niet** gebouwd.
 
 Een les mag zich bij een **nieuwe poging** melden als **waarschuwing**, met de
 graad erbij. Een les wordt nooit een sjabloon.
+
+### 3.1 Wat er sinds 1 januari 2027 staat
+
+- **Stoppen vraagt een reden** (`rtfos/les.js`). De graad is altijd `vermoed` en
+  komt nooit uit het verzoek.
+- **Een waarschuwing bij de blauwdruk** verschijnt alleen als het project uit die
+  blauwdruk kwam én de stad bij het stoppen koos om te delen. Zij staat ernaast
+  en verandert de blauwdruk niet.
+- **Een verbetering** komt uit een overgenomen project dat draait en gemeten is
+  (`rtfos/netwerk-terug.js`). De bronstad beslist, nooit de mens die voorstelde.
+  Overnemen maakt een nieuwe versie en bewaart de vorige. Een voorstel op een
+  oudere versie wordt geweigerd, want het zou een tussentijdse wijziging wissen.
+- **Een les wordt een kennisvoorstel** in het leerhuis van dezelfde stad
+  (`leerhuis/lessen.js`), met de tekst en de graad uit de bron. Openbaar gemaakt
+  en gestopt onderzoek van het Living Lab doet ook mee; intern onderzoek niet.
+  Daarna geldt de gewone weg: een ander beslist en de kennis vraagt een bron.
+
+**Niet gebouwd:** een les uit een gestopt project dat niet uit een blauwdruk kwam,
+bereikt andere steden niet; alleen het eigen leerhuis ziet haar. Wat er met een
+overgenomen verbetering gebeurt als de maker vergeten wil worden, valt onder
+besluit B7.
 
 ## 4. De grondwet: twintig wetten
 
@@ -305,7 +326,7 @@ register.
 | 6 | De echte wereld is leidend. | gehandhaafd | `rtfos/netwerk.js`; maar alleen waar bewijs een poort is (par. 2.3) |
 | 7 | Persoonlijke ervaring wordt nooit automatisch collectieve kennis. | deels | `leerhuis/acties-kennis.js`: vier ogen, binnen één organisatie |
 | 8 | Alleen vrijwillig vrijgegeven en veilig geabstraheerde kennis mag reizen. | deels | het abstraheren wel (`netwerk.js`), het vrijwillige niet: een blauwdruk deelt wie het recht heeft, niet de mensen van wie de ervaring was |
-| 9 | Mislukking mag kennis worden, maar niet automatisch een blauwdruk. | deels | de tweede helft staat (par. 3), de eerste niet |
+| 9 | Mislukking mag kennis worden, maar niet automatisch een blauwdruk. | deels | beide helften staan (par. 3.1), maar een les voorleggen blijft een keuze |
 | 10 | Een fork erft methode, nooit deelnemers, toestemming, geld of authority. | gehandhaafd | `netwerk.js` `neemOver()`: idee, budget nul, eigen goedkeuring |
 | 11 | AI stelt voor; bevoegde mensen beslissen waar dat vereist is. | deels | `stuur/beleid.js` kent `voorstel`; voor deze overgangen is er geen AI-pad om te begrenzen |
 | 12 | Foundation optimaliseert uitvoerbaarheid, niet gehoorzaamheid. | document | er is geen optimizer |

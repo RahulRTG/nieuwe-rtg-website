@@ -12,6 +12,7 @@ function maakBestandenDelen(basis) {
   const { save, vastleggen, keyVanCodenaam, codenaamVan, sseToCustomer,
     bord, vind, magErbij, schrijfBytes, leesBytes, wisBytes, wisItem, gebruik, nu,
     QUOTUM, MAX_BESTAND, MAX_VERSIES, scanOk } = basis;
+  const blokkade = require('./sociaal/blokkade')({ db: basis.db });
 
   /* ---- delen op codenaam: de ander kijkt, haalt op en zet nieuwe versies ---- */
   async function deel(key, bid, codenaam, aan) {
@@ -23,22 +24,20 @@ function maakBestandenDelen(basis) {
     if (code === codenaamVan(key)) return { status: 400, error: 'Met uzelf delen hoeft niet; het is al van u.' };
     it.gedeeldMet = it.gedeeldMet || [];
     if (aan === false) {
-      it.gedeeldMet = it.gedeeldMet.filter(c => c !== code);
-      /* De regel hieronder stond hier dubbel: na deze return volgde nog een
-         `return { gedeeldMet: it.gedeeldMet }` die nooit kon lopen -- een restje
-         van de omzetting naar `await vastleggen()`. Erger dan dood: die tweede
-         vorm droeg GEEN ok en GEEN codenamen, dus wie hem las dacht dat dit
-         antwoord er zo uitzag. De AST-scan ving hem. */
-      return (await vastleggen()) || { ok: true, gedeeldMet: it.gedeeldMet.map(codenaamVan) };
+      const weg = code.toLowerCase();
+      it.gedeeldMet = it.gedeeldMet.filter(c => c.toLowerCase() !== weg);
+      return (await vastleggen()) || { ok: true, gedeeldMet: it.gedeeldMet };
     }
-    const doelKey = await keyVanCodenaam(code);
-    if (!doelKey) return { status: 404, error: 'Die codenaam kennen we niet.' };
+    // de naam uit de gids, niet de getypte: `magErbij` vergelijkt met de codenaam van het lid
+    const doel = await keyVanCodenaam(code), naam = doel && (doel.codename || code);
+    if (!doel || blokkade.tussen(key, doel.key)) return { status: 404, error: 'Die codenaam kennen we niet.' };
     if (it.gedeeldMet.length >= 25) return { status: 409, error: 'Een bestand deelt u met hooguit 25 mensen.' };
-    if (!it.gedeeldMet.includes(code)) it.gedeeldMet.push(code);
+    if (doel.key === key) return { status: 400, error: 'Met uzelf delen hoeft niet; het is al van u.' };
+    if (!it.gedeeldMet.includes(naam)) it.gedeeldMet.push(naam);
     const mis = await vastleggen();
     if (mis) return mis;
     // het seintje pas NA de commit: melden wat niet vastligt is een leugen
-    try { sseToCustomer(doelKey, 'bestanden', { kind: 'gedeeld', naam: it.naam, van: codenaamVan(key) }); } catch (e) {}
+    try { sseToCustomer(doel.key, 'bestanden', { kind: 'gedeeld', naam: it.naam, van: codenaamVan(key) }); } catch (e) {}
     return { gedeeldMet: it.gedeeldMet };
   }
 

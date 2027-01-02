@@ -5,7 +5,7 @@
    komt. Krijgt zijn gereedschap van ./verzoeken.js, dat het van kern/pay/index.js
    krijgt -- dezelfde vorm als ./tik.js. */
 'use strict';
-module.exports = ({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje, bestaatLid, d, MIN_CENTEN, MAX_CENTEN }) => {
+module.exports = ({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje, lidNaam, d, MIN_CENTEN, MAX_CENTEN }) => {
   /* ---------- de huisrekening van RTG ----------
      RTG Assets rekent af met "RTG Treasury": servicefees en overnames komen
      binnen, terugkopen en herroepingen gaan eruit. Dat liep via stuur() met de
@@ -41,9 +41,10 @@ module.exports = ({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintj
   async function huisUit({ aanCodenaam, centen, oms, idem, afwikkeling }) {
     const c = Math.round(Number(centen));
     if (!Number.isFinite(c) || c < MIN_CENTEN || c > MAX_CENTEN) return { status: 400, error: 'Dat bedrag kan niet.' };
-    const aan = schoon(aanCodenaam, 40);
-    if (!aan) return { status: 400, error: 'Aan wie gaat het?' };
-    if (!(await bestaatLid(aan))) return { status: 404, error: 'Die codenaam kennen we niet.' };
+    const getypt = schoon(aanCodenaam, 40);
+    if (!getypt) return { status: 400, error: 'Aan wie gaat het?' };
+    const aan = await lidNaam(getypt);
+    if (!aan) return { status: 404, error: 'Die codenaam kennen we niet.' };
     return metIdem(idem ? 'huisuit:' + aan + ':' + idem : null, 'huisuit|' + aan + '|' + c, async () => {
       const b = await boekAsync({ van: REK_HUIS, naar: rekLid(aan), centen: c, soort: 'huis', oms: oms || 'RTG Treasury' });
       if (b.error) return b;

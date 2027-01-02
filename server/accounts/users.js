@@ -30,6 +30,9 @@ function createUserZaai(gegevens) {
    gemiste regel zichtbaar is in plaats van stil. */
 let pasLuisteraar = null;
 let pasMeldFouten = 0;
+/* Is deze codenaam nog ergens aan verbonden? Dan krijgt een nieuw lid hem niet (kern/pay/geldcode.js). */
+let codenaamBezet = () => false;
+function opCodenaamKeuze(fn) { codenaamBezet = typeof fn === 'function' ? fn : () => false; }
 function opPasOvergang(fn) { pasLuisteraar = typeof fn === 'function' ? fn : null; }
 function meldPas(u, van, bron) {
   if (!pasLuisteraar || !u) return;
@@ -55,15 +58,14 @@ function schrijfUser({ email, username, tier, realName, phone }, passwordHash) {
     new Date().toISOString()
   ];
   const kolommen = 'email_hash, username, password_hash, tier, codename, enc_name, enc_email, enc_phone, phone_hash, created_at';
-  // In Postgres-modus geven we een globaal uniek id mee (uit het gereserveerde
-  // blok), zodat twee instances nooit hetzelfde id uitdelen. Anders SQLite-autoincrement.
+  // Postgres: een id uit het gereserveerde blok, zodat twee instances nooit hetzelfde uitdelen.
   const id = mirror.nieuwId();
   let newId;
   // De codenaam is een adres voor uitnodigingen: toeval is geen uniciteit.
-  // Eén SQLite-schrijfzin controleert én reserveert de naam; een losse SELECT
-  // vooraf zou twee schrijvers dezelfde nog vrije naam kunnen laten kiezen.
+  // Eén schrijfzin controleert én reserveert; met een losse SELECT kiezen twee schrijvers dezelfde.
   for (let poging = 0; poging < 32 && newId == null; poging++) {
     vals[4] = kluis.makeCodename();
+    if (codenaamBezet(vals[4])) continue;
     const args = id != null ? [id, ...vals] : vals;
     const info = S.zin(`INSERT INTO users (${id != null ? 'id, ' : ''}${kolommen})
       SELECT ${args.map(() => '?').join(', ')}
@@ -156,7 +158,7 @@ module.exports = {
   /* uit ./publiekmail.js -- hier doorgegeven zodat de gevel (accounts/index.js)
      en alle bestaande aanroepers niets merken van de opsplitsing. */
   findByPublicMail, reservePublicMail,
-  renameUser, setTier, opPasOvergang, pasMeldStand, zetActief, isActief, realNameOf, emailOf, phoneOf, setPhone, setEmail,
+  renameUser, setTier, opPasOvergang, opCodenaamKeuze, pasMeldStand, zetActief, isActief, realNameOf, emailOf, phoneOf, setPhone, setEmail,
   zetSessiegrens, sluitDemo,
   issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken, wachtIntrekkingen, issueActionToken, verifyActionToken,
   maakSessiereferentie, controleerSessiereferentie, sessiereferentieActueel,

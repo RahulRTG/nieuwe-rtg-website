@@ -380,11 +380,13 @@ $('#pRetour').addEventListener('click', async () => {
   }
   const reden = await vraag('Retour', 'Waarom komt dit terug? (bv. verkeerd gerecht, klacht)', '');
   if (reden === null) return;
+  const bon = await vraag('Bonnummer', 'Welk nummer staat op de bon van de klant? Dan rekent de kassa met wat er echt is betaald en klopt de btw. Geen bon? Laat dit leeg.', '');
+  if (bon === null) return;
   try {
-    const r = await api('kassa/retour', { items: bonItems(), reden, kassa: INSTEL.scherm ? INSTEL.scherm.naam : undefined });
+    const r = await api('kassa/retour', { items: bonItems(), reden, bon: bon || undefined, kassa: INSTEL.scherm ? INSTEL.scherm.naam : undefined });
     LAATSTE = r.sale;
     BON = []; KORTING = null; bonToon();
-    $('#uitkomst').textContent = 'Retour geboekt: ' + eur(r.sale.total) + ', bon ' + r.sale.bon + '.';
+    $('#uitkomst').textContent = 'Retour geboekt: ' + eur(r.sale.total) + ', bon ' + r.sale.bon + '. ' + r.melding;
   } catch (e) { $('#uitkomst').textContent = e.message; }
 });
 document.querySelectorAll('[data-derf]').forEach(k => k.addEventListener('click', async () => {

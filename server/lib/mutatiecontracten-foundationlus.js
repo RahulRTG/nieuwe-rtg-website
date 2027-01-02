@@ -18,7 +18,10 @@ const JONG = 'test/lus-vrijwilliger-jong.test.js: vragen, toestemming, licht wer
 const OPVANG = 'test/lus-opvang.test.js: aanvragen, weigeren, toezeggen, terugnemen, afronden en verloop via de echte routes, elke stap twee keer';
 const GIFTPLAN = 'test/lus-giftplan.test.js: vastleggen, weigeren, stoppen en verloop via de echte routes, elk twee keer';
 const WINKEL = 'test/lus-foundationmeldingen.test.js: kopen, klaarleggen, annuleren en terugbetalen via de echte routes, elk twee keer, met het saldo erbij';
+const NETWERK = 'test/rtfos-netwerk.test.js: voorstellen en beslissen via de echte routes; de tweede tik geeft 409 en laat één voorstel en één besluit staan';
 const CONTRACTEN = {
+  'POST /api/rtfos/blauwdruk/verbetering': stap('foundation.blauwdruk.verbetering', 'officeAuth', 'projectId', NETWERK),
+  'POST /api/rtfos/blauwdruk/verbetering/besluit': stap('foundation.blauwdruk.verbetering.besluit', 'officeAuth', 'verbetering', NETWERK),
   'POST /api/rtf/eigen-ingang/uitnodig': {
     mutatieId: 'foundation.ingang.uitnodigen', herkomst: 'mens', semantiek: { klasse: 'nietHerhaalbaar' },
     toegang: { klasse: 'OBJECT_SCOPED', deur: 'auth', objectVeld: 'profielId', uitleg: 'alleen een profiel uit het gezin van dit account; anders 404' },

@@ -22,7 +22,7 @@
 const { keur } = require('../veilig');
 const { volgendId } = require('../../lib/volgendid');
 
-module.exports = ({ db, save, codenaamVan, keyVanCodenaam, liveCodename, notify, zijnVrienden, toelating }) => {
+module.exports = ({ db, save, codenaamVan, keyVanCodenaam, liveCodename, notify, zijnVrienden, toelating, melding }) => {
   // ./drager-regels.js zegt wie NIET in een gedragen groep komt
   const weiger = (gr, key, ander) => (typeof toelating === 'function' ? toelating(gr, key, ander) : null);
   const blokkade = require('../sociaal/blokkade')({ db });
@@ -131,7 +131,7 @@ module.exports = ({ db, save, codenaamVan, keyVanCodenaam, liveCodename, notify,
     return { ok: true, groep: publiek(gr, sess.key) };
   }
 
-  const { vertrek, slaAf, haalEruit } = require('./uittreden')({ S, groepMet, isLid, save, codenaamVan, notify });
+  const { vertrek, slaAf, haalEruit } = require('./uittreden')({ S, groepMet, isLid, save, codenaamVan, notify, melding });
 
   // Wat een lid van een genootschap ziet. Codenamen, nooit sleutels.
   function publiek(gr, key) {

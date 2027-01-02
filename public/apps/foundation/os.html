@@ -279,6 +279,7 @@ async function tabProjecten() {
   $('#tabIn').querySelectorAll('[data-status]').forEach(b => b.addEventListener('click', () =>
     doe('project/status', { id: b.dataset.id, status: b.dataset.status }, tekenTab)));
   vanaf16Knoppen('project/zet');
+  terugwegKnoppen();
   $('#tabIn').querySelectorAll('[data-pkoppel]').forEach(b => b.addEventListener('click', () => {
     const wie = b.parentNode.querySelector('.pVrijwilliger').value;
     if (!wie) return melding('Kies eerst een vrijwilliger.', false);
@@ -329,7 +330,7 @@ function projectRij(p, mensen) {
     '<span class="pil">' + esc(p.status) + '</span><span class="pil">' + eur(p.budget) + '</span>' +
     (volgende ? '<button class="knop stil" data-status="' + esc(volgende) + '" data-id="' + esc(p.id) + '">→ ' + esc(volgende) + '</button>' : '') +
     '<div class="sub">' + esc(p.doelgroep || 'geen doelgroep ingevuld') + ' &middot; ' + p.vrijwilligers + ' vrijwilligers &middot; ' + p.deelnemersUniek + ' geholpen' +
-    (p.besluit ? ' &middot; goedgekeurd door ' + esc(p.besluit.rol) : '') + '</div>' + ind + vanaf16Rij(p) + projectMensen(p, mensen) +
+    (p.besluit ? ' &middot; goedgekeurd door ' + esc(p.besluit.rol) : '') + '</div>' + ind + vanaf16Rij(p) + projectMensen(p, mensen) + terugwegProject(p) +
     '<div class="rij breed" id="ind-' + esc(p.id) + '">' +
       '<input class="veld iNaam" placeholder="Indicator" maxlength="120" aria-label="Indicator">' +
       '<input class="veld iDoel" type="number" min="0" placeholder="doel" aria-label="Doel">' +
@@ -907,7 +908,7 @@ async function tabNetwerk() {
         (b.overgenomen ? '<span class="pil">' + b.overgenomen + 'x overgenomen</span>' : '') +
         (b.eigen ? '' : '<button class="knop stil" data-overnemen="' + esc(b.id) + '">Overnemen in ' + esc(STAD.naam) + '</button>') +
         '<div class="sub">' + esc(b.aanpak) + '</div>' +
-        '<div class="sub">Geleerd: ' + esc(b.geleerd) + (b.doorlooptijd ? ' &middot; ' + esc(b.doorlooptijd) : '') + '</div></div>').join('')
+        '<div class="sub">Geleerd: ' + esc(b.geleerd) + (b.doorlooptijd ? ' &middot; ' + esc(b.doorlooptijd) : '') + '</div>' + terugwegBlauwdruk(b) + '</div>').join('')
         : '<div class="leeg">Nog geen blauwdrukken. Deel er een vanuit een project dat draait en gemeten is.</div>') +
       '<div class="rij breed"><select class="veld" id="bdProject" aria-label="Project">' + projOpties + '</select>' +
       '<input class="veld" id="bdAanpak" placeholder="De aanpak: wat doet een andere stad maandag als eerste?" maxlength="1500" aria-label="Aanpak">' +
@@ -990,6 +991,7 @@ async function tabNetwerk() {
     projectId: $('#bdProject').value, aanpak: $('#bdAanpak').value,
     geleerd: $('#bdGeleerd').value, doorlooptijd: $('#bdDuur').value
   }, tekenTab));
+  terugwegBesluiten();
   $('#tabIn').querySelectorAll('[data-overnemen]').forEach(b => b.addEventListener('click', () =>
     api('blauwdruk/overnemen', { id: b.dataset.overnemen, stad: STAD.id })
       .then(r => { melding(r.melding, true); tekenTab(); })
@@ -1086,6 +1088,7 @@ if (TOKEN) {
 }
 </script>
 <script src="os-opvang.js"></script>
+<script src="os-terugweg.js"></script>
 <script src="/shared/deur.js"></script>
 <script src="/shared/deelmenu.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>

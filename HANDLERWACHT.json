@@ -1,16 +1,16 @@
 {
  "stempel": {
-  "op": "2027-01-02T05:12:08.691Z",
-  "commit": "3b9df046fc",
+  "op": "2027-01-02T09:55:38.405Z",
+  "commit": "85dc0448c",
   "boomVuil": false,
-  "boomAnders": 11,
+  "boomAnders": 6,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.24.0"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 751,
-  "bewaakt": 663,
+  "zonderBewakerslaag": 753,
+  "bewaakt": 665,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -48,11 +48,11 @@
  "perWacht": [
   {
    "naam": "poort",
-   "aantal": 111
+   "aantal": 112
   },
   {
    "naam": "werkPoort",
-   "aantal": 109
+   "aantal": 110
   },
   {
    "naam": "klasVan",
@@ -435,8 +435,14 @@
    "wacht": "poort"
   },
   {
-   "sleutel": "POST /api/bedrijf/bankingos/uitvoer",
+   "sleutel": "POST /api/bedrijf/bankingos/factuur",
    "bestand": "server/bedrijf/bankingos.js:63",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/bankingos/uitvoer",
+   "bestand": "server/bedrijf/bankingos.js:69",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -832,7 +838,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen",
-   "bestand": "server/bedrijf/ondernemen.js:110",
+   "bestand": "server/bedrijf/ondernemen.js:111",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -886,7 +892,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/scenario",
-   "bestand": "server/bedrijf/ondernemen.js:113",
+   "bestand": "server/bedrijf/ondernemen.js:114",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -1186,7 +1192,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/uitgave/betaald",
-   "bestand": "server/bedrijf/uitgave.js:68",
+   "bestand": "server/bedrijf/uitgave.js:70",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -1197,14 +1203,20 @@
    "wacht": "poort"
   },
   {
+   "sleutel": "POST /api/bedrijf/uitgave/heropen",
+   "bestand": "server/bedrijf/uitgave-teruggekomen.js:55",
+   "staat": "bewaakt",
+   "wacht": "werkPoort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/uitgave/maak",
-   "bestand": "server/bedrijf/uitgave.js:47",
+   "bestand": "server/bedrijf/uitgave.js:49",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/uitgaven",
-   "bestand": "server/bedrijf/uitgave.js:57",
+   "bestand": "server/bedrijf/uitgave.js:59",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },

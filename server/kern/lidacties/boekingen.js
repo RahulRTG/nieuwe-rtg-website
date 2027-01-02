@@ -46,7 +46,7 @@ module.exports = ctx => {
       }
       if (opties.actueel() !== true) return { status: 403, error: 'Uw bevoegdheid voor deze betaling is veranderd.' };
       const betaald = ctx.boekingMetRef(ref);
-      if (!betaald?.paid) return onzeker();
+      if (!betaald?.paid || betaald.refunded) return onzeker();
       const factuur = await ctx.boekingFactuur.afronden(session, betaald, opties, geld.naRequestCommit === true);
       if (opties.actueel() !== true) return { status: 403, error: 'Uw bevoegdheid voor deze betaling is veranderd.' };
       ctx.openLijnVoor(ctx.findSupplier(betaald.supplierCode), session);

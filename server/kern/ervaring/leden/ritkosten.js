@@ -24,7 +24,7 @@ module.exports = ({ ritten, save, nu, notify, notifySupplier, sseToSupplier, sse
      nieuwe poging na een storing boekt daardoor hetzelfde. */
   async function sluit(r, soort, centen) {
     const k = r.ritKostenPoging || (r.ritKostenPoging = { soort, centen, at: nu() });
-    const wasBetaald = r.paid && r.quote > 0;
+    const wasBetaald = r.paid && !r.refunded && r.quote > 0;
     let terugCenten = 0;
     if (wasBetaald) {
       save();
@@ -34,7 +34,7 @@ module.exports = ({ ritten, save, nu, notify, notifySupplier, sseToSupplier, sse
       if (r.refunded) return { ok: true, herhaald: true, k, terugCenten: Math.max(0, (r.payTerugLidCenten || 0)) };
       terugCenten = betaald == null ? Math.round(r.quote * 100) : betaald - k.centen;
       r.payTerugLidCenten = terugCenten;
-      Object.assign(r, { paid: false }, terugVelden(nu()));
+      Object.assign(r, terugVelden(nu()));
       // het ingehouden deel is niet terug: zo komt ook de commissie naar verhouding terug
       if (k.centen) r.terugbetaling = { bedrag: Math.round(r.quote * 100 - k.centen) / 100, op: r.refundedAt };
     }

@@ -30,7 +30,7 @@ module.exports = (kern, { heeftTickets }) => {
        synchroon als `wacht-op-betaling` (ticketsVoorSlot telt het 30 min mee).
        Een retry met dezelfde idem-sleutel hergebruikt die vasthouding. */
     const vastgehouden = betaalt && idem
-      ? ticketsVoorSlot(s.code, act.id, datum, tijd).find(t => t.deur && !t.paid && t.deurIdem === idem && t.personen === personen)
+      ? ticketsVoorSlot(s.code, act.id, datum, tijd).find(t => t.deur && !t.paid && !t.refunded && t.deurIdem === idem && t.personen === personen)
       : null;
     if (!vastgehouden) {
       const al = ticketsVoorSlot(s.code, act.id, datum, tijd).reduce((n, t) => n + (t.personen || 1), 0);

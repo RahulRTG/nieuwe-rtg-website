@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2027-01-01T12:38:18.097Z",
-    "commit": "ab5f41515745d6532a00fdf978a0f9457f074776",
+    "op": "2027-01-02T08:20:45.328Z",
+    "commit": "7a9ef21626d51f8fa1fd2899e2b0f039a33df11c",
     "broncommit": null,
-    "routesToen": 6012
+    "routesToen": 6022
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -13,13 +13,13 @@
     "bestanden": [
       {
         "pad": "j0",
-        "bytes": 195584,
-        "sha256": "be18127f533abac9df73319dd9110f32716a0d84d81adf5429b8a405ab03e531"
+        "bytes": 195739,
+        "sha256": "e65fe4439e1631f08b5510ce13062a1516b69e3ff4035ebd72aba2460b3c2dcd"
       },
       {
         "pad": "j1",
-        "bytes": 18690,
-        "sha256": "5cfab3900992e6c827d36ee8f138c9a82e90a7f1b56e9853cbb5662d798a3f5c"
+        "bytes": 11822,
+        "sha256": "de8b5bf10a6cd4fdf93104bc223b35537fe29e9769bae2caacdbaff7ef88465b"
       }
     ],
     "suiteStatus": null
@@ -236,6 +236,7 @@
     "POST /api/bedrijf/apparaten",
     "POST /api/bedrijf/bankingos/beeld",
     "POST /api/bedrijf/bankingos/doe",
+    "POST /api/bedrijf/bankingos/factuur",
     "POST /api/bedrijf/bankingos/uitvoer",
     "POST /api/bedrijf/bedrijfsprofiel",
     "POST /api/bedrijf/beeld",
@@ -372,6 +373,7 @@
     "POST /api/bedrijf/uitgave/betaal",
     "POST /api/bedrijf/uitgave/betaald",
     "POST /api/bedrijf/uitgave/goedkeuring/intrekken",
+    "POST /api/bedrijf/uitgave/heropen",
     "POST /api/bedrijf/uitgave/maak",
     "POST /api/bedrijf/uitgaven",
     "POST /api/bedrijf/uitval",
@@ -1436,6 +1438,7 @@
     "POST /api/genootschap/eruit",
     "POST /api/genootschap/gezien",
     "POST /api/genootschap/gezondheid",
+    "POST /api/genootschap/meld",
     "POST /api/genootschap/mijn",
     "POST /api/genootschap/mijn-agenda",
     "POST /api/genootschap/mijn-uitvoer",
@@ -2517,6 +2520,7 @@
     "POST /api/muziek/feed",
     "GET /api/muziek/luister/:ticket",
     "POST /api/muziek/maak",
+    "POST /api/muziek/meld",
     "POST /api/muziek/mijn",
     "POST /api/muziek/mooi",
     "POST /api/muziek/open",
@@ -2528,6 +2532,7 @@
     "POST /api/muziek/samen/verlaat",
     "POST /api/muziek/uitgave",
     "POST /api/muziek/uitgave/in",
+    "POST /api/muziek/uitgave/meld",
     "POST /api/muziek/uitgave/mooi",
     "POST /api/muziek/uitgave/reacties",
     "POST /api/muziek/uitgave/reageer",
@@ -2674,6 +2679,7 @@
     "POST /api/office/bank/vergunning",
     "POST /api/office/bankingos",
     "POST /api/office/bankingos/afrekenen",
+    "POST /api/office/bankingos/factuur",
     "POST /api/office/bankingos/voorstel",
     "POST /api/office/bankpositie",
     "POST /api/office/bankpositie/zet",
@@ -3505,6 +3511,7 @@
     "GET /api/pasprijzen",
     "POST /api/pasprijzen",
     "POST /api/pay",
+    "POST /api/pay/geldcode",
     "GET /api/pay/gezond",
     "POST /api/pay/graaf",
     "POST /api/pay/kascode",
@@ -3729,6 +3736,7 @@
     "POST /api/rtf/geloof/weg",
     "POST /api/rtf/genootschap/agenda",
     "POST /api/rtf/genootschap/binnen",
+    "POST /api/rtf/genootschap/meld",
     "POST /api/rtf/genootschap/mijn",
     "POST /api/rtf/genootschap/prikbord",
     "POST /api/rtf/genootschap/vertrek",
@@ -4009,6 +4017,8 @@
     "POST /api/rtfos/bescherming/zaken",
     "POST /api/rtfos/blauwdruk/deel",
     "POST /api/rtfos/blauwdruk/overnemen",
+    "POST /api/rtfos/blauwdruk/verbetering",
+    "POST /api/rtfos/blauwdruk/verbetering/besluit",
     "POST /api/rtfos/blauwdrukken",
     "POST /api/rtfos/boom",
     "POST /api/rtfos/bron/maak",

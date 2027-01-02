@@ -240,6 +240,7 @@
       "tenant",
       "vertegenwoordiging",
       "werkBankBewijs",
+      "werkBankUitkomst",
       "werkBankpadStand",
       "werkplekken",
       "workLoopSource"
@@ -1685,6 +1686,7 @@
       "muziekLuister",
       "muziekMakerEruit",
       "muziekMakers",
+      "muziekMeld",
       "muziekMooi",
       "muziekNodig",
       "muziekReacties",

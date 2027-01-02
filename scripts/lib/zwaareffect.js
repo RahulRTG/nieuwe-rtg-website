@@ -53,6 +53,7 @@ const GELDCOLLECTIES = Object.freeze({
   payBoekingen: 'de boekingen waaruit dat saldo volgt',
   payTegoed: 'tegoed dat tegen waarde inwisselbaar is (de oude lijst, tot de migratie)',
   payTegoedBon: 'tegoed dat tegen waarde inwisselbaar is',
+  payGeldcode: 'de code waarmee het saldo van een gewist account wordt opgehaald',
   payKasToegang: 'kascodes met hun claim op een betaling',
   payTikToegang: 'tikcodes waarmee een lid geld ontvangt',
   payVoorafAfloop: 'vastleggen of vrijgeven van een vastgezet bedrag',

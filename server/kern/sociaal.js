@@ -29,7 +29,7 @@ function codeExists(handle) { return isRtf(handle) ? !!rtf.profielInfoVanHandle(
    (een 404 op verbinden). codeExists leest de synchrone gids, en die geeft in
    Postgres-stand bij een koude cache null terwijl het lid gewoon bestaat --
    onder last kreeg een NET gevonden codenaam zo "kennen we niet" bij het
-   verbinden. Zelfde patroon als bestaatLid in RTG Pay: bij twijfel echt vragen. */
+   verbinden. Zelfde patroon als lidNaam in RTG Pay: bij twijfel echt vragen. */
 async function codeBestaat(handle) { return isRtf(handle) ? !!rtf.profielInfoVanHandle(handle) : !!(await gidsHaalWacht(handle)); }
 function codenaamVan(handle) {
   if (isRtf(handle)) { const i = rtf.profielInfoVanHandle(handle); return i ? i.codenaam : handle; }

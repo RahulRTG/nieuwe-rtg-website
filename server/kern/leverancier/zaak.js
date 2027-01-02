@@ -49,7 +49,7 @@ module.exports = (ctx) => {
     return boekingenVanZaak(code).filter(b => b.kind === 'ticket' &&
       b.activiteitId === activiteitId && b.datum === datum && b.tijd === tijd &&
       b.status !== 'geweigerd' &&
-      (b.paid || (nu - new Date(b.at).getTime()) < 30 * 60000));
+      !b.refunded && (b.paid || (nu - new Date(b.at).getTime()) < 30 * 60000));
   }
 
   function addTicket(code, actor, text, room) {

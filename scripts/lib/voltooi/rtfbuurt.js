@@ -99,7 +99,7 @@ async function loop(w, stap) {
   await stap('bevoegd', 'bevoegdheid: wat het kantoor stopt, verdwijnt meteen uit de buurt -- de buurt ziet nooit meer dan de stand van het kantoor', async () => {
     const tweede = await actiefProject(w, zwolle, 'Moestuin ' + merk, 'taal');
     const voor = (((await w.post(STAD, { id: zwolle.id }, ouder.token)).data || {}).projecten || []).some((x) => x.naam === tweede.naam);
-    const st = await w.post('/api/rtfos/project/status', { id: tweede.id, status: 'gestopt' }, K);
+    const st = await w.post('/api/rtfos/project/status', { id: tweede.id, status: 'gestopt', reden: 'te weinig begeleiders dit seizoen' }, K);
     const na = (((await w.post(STAD, { id: zwolle.id }, ouder.token)).data || {}).projecten || []).some((x) => x.naam === tweede.naam);
     return { klopt: voor && st.status === 200 && !na, ziet: 'voor ' + voor + ', stoppen ' + st.status + ', daarna zichtbaar ' + na };
   });

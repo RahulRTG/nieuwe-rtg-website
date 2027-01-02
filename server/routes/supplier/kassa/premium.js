@@ -2,13 +2,13 @@
    andere kassasystemen een abonnement voor vragen, hier gewoon inbegrepen:
    - derving met een reden (verspil, breuk, eigen gebruik, repro): registreert
      wat de zaak verliet zonder verkoop en boekt de keukenvoorraad af;
-   - retour: een teruggave als minbon in dezelfde kassastroom;
+   - retour: een teruggave als minbon in dezelfde kassastroom (./retour.js);
    - bonnen parkeren en terughalen (wachtbonnen);
    - het dagrapport (X): omzet per betaalwijze en per kassa, bonnen,
      retouren, kortingen en de derving van vandaag;
    - de kasopmaak: de lade tellen tegen het verwachte contant. */
 module.exports = (kern) => {
-  const { app, crypto, db, logActivity, pickupCode, save, schoon, sseToSupplier, supplierAuth } = kern;
+  const { app, crypto, db, logActivity, save, schoon, sseToSupplier, supplierAuth } = kern;
 
   const { productVeld } = require('../../../kern/fiscaal/productcat');
   const DERVING = { __proto__: null, verspil: 'verspilling', breuk: 'breuk', eigen: 'eigen gebruik', repro: 'repro/herdruk' };
@@ -17,11 +17,6 @@ module.exports = (kern) => {
   const leesItems = (body, zaak) => (Array.isArray(body.items) ? body.items : []).slice(0, 40)
     .map(i => ({ name: String(i.name || '').slice(0, 80), qty: Math.max(1, parseInt(i.qty, 10) || 1), price: Math.max(0, Number(i.price) || 0) }))
     .filter(i => i.name).map(i => ({ ...i, ...productVeld(zaak, i.name) }));
-
-  /* De retourgrens komt uit ./modus.js (daar staat ook de instelling waarmee de
-     manager hem zet). Die module wordt eerder gemount; ontbreekt hij toch, dan gaat de deur dicht in plaats van open -- een grens die stil
-     wegvalt is geen grens. */
-  const retourGrens = (s) => (kern.kassaRetourGrens ? kern.kassaRetourGrens(s) : 0);
 
   /* Derving: wat weg is zonder verkoop, met een reden en op naam. De
      keukenvoorraad wordt afgeboekt, want die croissant is echt weg. */
@@ -44,40 +39,9 @@ module.exports = (kern) => {
     res.json({ ok: true, derving: reg });
   });
 
-  /* Retour: de teruggave als minbon in dezelfde kassastroom, zodat het
-     dagoverzicht en de kasopmaak vanzelf kloppen.
-
-     EEN RETOUR IS GELD UIT DE LADE, EN HIJ WAS ONBEGRENSD.
-
-     De bon wordt vrij samengesteld -- naam, aantal en prijs komen alle drie uit
-     het verzoek -- en er hoeft geen oorspronkelijke verkoop tegenover te staan.
-     Elke medewerker met een pincode kon dus een retour van een willekeurig
-     bedrag boeken en dat contant uit de kassa nemen, met een kloppende
-     kasopmaak. Daarom: onder een grens doet de medewerker het zelf,
-     daarboven komt de manager erbij.
-
-     RETOUR_ZELF is de standaard; de zaak kan hem verlagen of verhogen met
-     kassa.retourGrens (manager-instelling, zie ./modus.js). Nul betekent:
-     altijd de manager. De manager zelf heeft geen grens. */
-  app.post('/api/supplier/kassa/retour', supplierAuth, (req, res) => {
-    const items = leesItems(req.body, req.supplier);
-    if (!items.length) return res.status(400).json({ error: 'Zet eerst op de bon wat er terugkomt.' });
-    const bedrag = Math.round(items.reduce((s, i) => s + i.price * i.qty, 0) * 100) / 100;
-    if (!(bedrag > 0)) return res.status(400).json({ error: 'Een retour heeft een bedrag nodig.' });
-    const grens = retourGrens(req.supplier);
-    if (!req.actor.manager && bedrag > grens) {
-      return res.status(403).json({ error: 'Een retour boven € ' + grens.toFixed(2).replace('.', ',')
-        + ' boekt een manager. Vraag of iemand met managerrechten even meekijkt.', managerNodig: true, grens });
-    }
-    const sale = { id: crypto.randomBytes(4).toString('hex'), bon: pickupCode(), actor: req.actor.name,
-      kassa: req.body.kassa ? String(req.body.kassa).slice(0, 40) : null,
-      desc: 'Retour' + (req.body.reden ? ': ' + schoon(req.body.reden, 120) : ''),
-      room: null, items, total: -bedrag, method: 'contant', retour: true, at: nuIso() };
-    db.data.posSales[req.supplier.code] = require('../../../kern/kassa/bonlade').bonErbij(db.data.posSales[req.supplier.code], sale);
-    save();
-    logActivity(req.supplier.code, req.actor, 'boekte een retour van € ' + bedrag + (req.body.reden ? ' (' + schoon(req.body.reden, 60) + ')' : ''));
-    sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });
-    res.json({ ok: true, sale });
+  require('./retour')(kern, leesItems, {
+    van: code => db.data.posSales[code],
+    erbij(code, bon) { db.data.posSales[code] = require('../../../kern/kassa/bonlade').bonErbij(db.data.posSales[code], bon); }
   });
 
   /* Wachtbonnen: een bon parkeren (tafel nog niet klaar, klant pakt er nog

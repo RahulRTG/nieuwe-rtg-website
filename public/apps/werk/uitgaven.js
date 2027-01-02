@@ -45,8 +45,10 @@
         return '<div class="kaart">' + K.rij('<b>' + esc(u.omschrijving) + '</b> <span class="stil">' + esc(u.begunstigde) + '</span> ' +
           '<span class="tag' + tag + '">' + esc(u.stand) + '</span>',
           '&euro; ' + esc(u.bedrag) + ' · id ' + esc(u.id) + ' · ingediend door ' + esc(u.door) +
-          (u.ontbreekt && u.ontbreekt.length && u.stand !== 'betaald' ? ' · nodig: ' + u.ontbreekt.map(esc).join(', ') : '') +
+          (u.ontbreekt && u.ontbreekt.length && !u.betaald ? ' · nodig: ' + u.ontbreekt.map(esc).join(', ') : '') +
           (u.betaald ? ' · betaald (' + esc(u.betaald.via || 'extern') + ', ' + esc(u.betaald.kenmerk) + ')' : '') +
+          (u.bank ? ' · ' + esc(u.bank.uitleg) : '') +
+          ((u.eerdereBetalingen || []).length ? ' · eerder teruggekomen: ' + u.eerdereBetalingen.map(function (b) { return esc(b.kenmerk); }).join(', ') : '') +
           (u.betaalGestart && !u.betaald ? ' · betaling vanaf de entiteit gestart; kies &ldquo;Betalen vanaf de entiteit&rdquo; om te lezen of zij is uitgevoerd' : '')) +
           ((!u.factuur || (!u.iban && !u.contractId)) ? '<p>Factuurnummer of rekening- en contractverwijzing ontbreekt: geen controle op dubbele factuurnummers mogelijk.</p>' : '') +
           window.RTGUitgaveBeoordeling.rij(u) + '</div>';
@@ -90,6 +92,7 @@
     ['Koppel aan entiteit', '/werkruimte/entiteit', [['entiteitId', 'Kies uw entiteit', 'keuze:', '14rem']]],
     ['Tekengrens van een lid', '/lid/tekengrens', [['lidId', 'Lid-id', 'tekst', '9rem'], ['bedrag', 'Grens in euro (leeg = geen)', 'getal', '11rem']]],
     ['Zaak laten meelezen', '/werkruimte/zaakafdelingen', [['stand', 'Tickets, offertes en projecten', 'keuze:uit,aan', '9rem']]],
-    ['Maak los van de entiteit', '/werkruimte/entiteit', [['entiteitId', '', 'vast:']]]
+    ['Maak los van de entiteit', '/werkruimte/entiteit', [['entiteitId', '', 'vast:']]],
+    ['Heropenen na een teruggekomen betaling', '/uitgave/heropen', [['id', 'Uitgave-id', 'tekst', '9rem']]]
   ];
 })();

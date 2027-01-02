@@ -39,9 +39,11 @@ module.exports = (sctx) => {
   // Late binding: de regelpoort wordt na de uitgavelaag aangesloten.
   const beeld = require('./uitgavebeeld')({ euro,
     regelStand: (...args) => sctx.regelStand(...args),
-    betaalwijze: (w, lid) => sctx.betaalwijze(w, lid), tekenwijze: w => sctx.tekenwijze(w), zaakLeest: w => sctx.zaakLeest(w), entiteitKeuze: g => sctx.entiteitKeuze(g) });
+    betaalwijze: (w, lid) => sctx.betaalwijze(w, lid), tekenwijze: w => sctx.tekenwijze(w), zaakLeest: w => sctx.zaakLeest(w), entiteitKeuze: g => sctx.entiteitKeuze(g),
+    bankUitkomst: id => (kern.werkBankUitkomst ? kern.werkBankUitkomst(id) : null) });
   const { standVan, toon } = beeld;
   require('./uitgave-beoordeling')(sctx, toon);
+  require('./uitgave-teruggekomen')(sctx, toon);
 
   const indienen = require('./uitgave-indienen')(sctx, toon);
   app.post('/api/bedrijf/uitgave/maak', async (req, res) => {

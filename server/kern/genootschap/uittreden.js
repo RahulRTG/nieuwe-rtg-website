@@ -6,7 +6,7 @@
    bijeenkomst.js). Wat geweest is blijft staan: dat was zo. */
 'use strict';
 const tijdzone = require('../tijdzone');
-module.exports = ({ S, groepMet, isLid, save, codenaamVan, notify }) => {
+module.exports = ({ S, groepMet, isLid, save, codenaamVan, notify, melding }) => {
   const meld = (key, body) => { try { if (notify) notify(key, { title: 'Genootschap', body }); } catch (e) {} };
 
   function neemLidWeg(gr, key) {
@@ -32,6 +32,7 @@ module.exports = ({ S, groepMet, isLid, save, codenaamVan, notify }) => {
       g.groepen = g.groepen.filter(x => x.id !== gr.id);
       delete g.prikbord[gr.id];
       delete g.bijeenkomst[gr.id];
+      if (melding) melding.plekWeg('prikbord', gr.id + '-');
     }
     save();
     return { ok: true };

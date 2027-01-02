@@ -59,6 +59,7 @@ module.exports = (ctx) => {
     partnerId: p.partnerId, naam: p.naam, soort: p.soort, doelgroep: p.doelgroep, doel: p.doel,
     van: p.van, tot: p.tot, budget: euro(p.budgetCenten), financiering: p.financiering,
     leider: p.leiderNaam, status: p.status, vanaf16: !!p.vanaf16, kanVanaf16: ctx.leeftijd.kanVanaf16(p), besluit: p.besluit || null,
+    uitBlauwdruk: p.uitBlauwdruk || null, les: p.les ? { reden: p.les.reden, oorzaak: p.les.oorzaak, graad: p.les.graad, gedeeld: p.les.gedeeld } : null,
     activiteiten: (p.activiteiten || []).slice(0, 50), indicatoren: p.indicatoren || [],
     risicos: p.risicos || [], vrijwilligers: (p.vrijwilligers || []).length,
     deelnemersUniek: Number(p.deelnemersUniek) || 0, bewijs: (p.bewijs || []).slice(0, 30),

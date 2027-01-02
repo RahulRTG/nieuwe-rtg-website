@@ -16,7 +16,7 @@ function maakUitloop({ boekingenVanZaak }) {
     const per = new Map();
     for (const s of punt.zaken) {
       if (!Array.isArray(s.activiteiten) || !s.activiteiten.length) continue;
-      const kaartjes = (boekingenVanZaak(s.code) || []).filter(b => b.kind === 'ticket' && b.paid && (!b.datum || b.datum === datum));
+      const kaartjes = (boekingenVanZaak(s.code) || []).filter(b => b.kind === 'ticket' && b.paid && !b.refunded && (!b.datum || b.datum === datum));
       for (const a of s.activiteiten) for (const tijd of (a.tijden || [])) {
         const slotUur = Number(String(tijd).slice(0, 2));
         if (!Number.isFinite(slotUur) || !uren.has(slotUur + 1)) continue;

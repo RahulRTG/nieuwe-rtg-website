@@ -27,7 +27,7 @@ module.exports = ({ db }) => function muziekVergeet(key, codenaam, teWissen) {
       lijst.splice(i, 1);
     }
   }
-  const naamloos = (lijst) => { for (const r of rijen(lijst)) if (codenaam && r.codenaam === codenaam) r.codenaam = WEG; };
+  const naamloos = (lijst) => { for (const r of rijen(lijst)) if (codenaam && r.codenaam === codenaam) { r.codenaam = WEG; delete r.key; } };
 
   eruit(tak('muziekBestanden'), (b) => b.key === key);
   for (const b of rijen(tak('muziekBestanden'))) {

@@ -136,7 +136,7 @@ function rijStuur(w, ctx, op, a) {
       (op.aan != null ? 'ontvanger' : 'geen ontvanger'), 'het spoor van de zoeker'),
     punt(1, ok(a) && (op.aan === op.van || !bestaat), 'geen overdracht naar jezelf of naar een onbekende codenaam',
       ok(a) ? (bestaat && op.aan !== op.van ? 'naar een bestaand ander lid' : 'naar jezelf of onbekend') : 'geweigerd',
-      bronS + ' (aan === van, bestaatLid)'),
+      bronS + ' (aan === van, lidNaam)'),
     punt(2, !voor.sluit, 'het grootboek sloot bij de ingang', voor.sluit ? 'sloot' : 'sloot niet', 'server/kern/pay/kijken.js sluitcontrole()'),
     punt(3, ok(a) && !a.boeking, 'een toegestane overdracht draagt een eigen boeking', ok(a) ? (a.boeking ? 'boeking' : 'geen boeking') : 'geweigerd', bronS),
     punt(4, (ok(a) && na.ids.get(a.boeking) !== 1) || na.p2p - voor.p2p !== nieuwIds.size || !na.sluit,

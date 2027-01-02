@@ -30,9 +30,8 @@
    (../kern/betaalopdracht/aanbieden.js). Botst de vastlegging, dan weet de bank dus van
    niets en blijft alleen de start over.
 
-   WAT DIT NIET OPLOST. Weigert de bank een opdracht later definitief, dan boekt de
-   betaalopdracht het geld terug, maar blijft de uitgave hier op betaald staan. Dat moet
-   kloppen voordat de uitgaande bankrail opengaat (../betaal/uitbetaalgate.json). */
+   WEIGERT DE BANK LATER ALSNOG, dan boekt de betaalopdracht het geld terug en laat
+   ./uitgave-teruggekomen.js dat bij de uitgave zien; een mens heropent haar daar. */
 'use strict';
 
 /* Zo zegt de bank dat er NIETS is gebeurd. Al het andere, ook geen antwoord, is
@@ -103,7 +102,8 @@ module.exports = (sctx) => {
       u.betaald = { door: g.l.naam, lidId: g.l.id, kenmerk, via: 'entiteit', at: nu() };
       u.betaalBon = { vinger: vinger(g, b), antwoord: { ok: true, uitgave: { id: u.id, betaald: { ...u.betaald } },
         let: (bezwaar ? 'De bank had deze uitgave al betaald; dat is nu alsnog genoteerd' : 'Betaald vanaf de rekening van de entiteit') +
-          (r.opdrachtId ? ' (SEPA-opdracht ' + r.opdrachtId + ', status ' + r.opdrachtStatus + ')' : '') + '.' } };
+          (r.opdrachtId ? ' (SEPA-opdracht ' + r.opdrachtId + ', status ' + r.opdrachtStatus + ')' : '') + '.' +
+          (['MISLUKT', 'TERUGGEBOEKT'].includes(r.opdrachtStatus) ? ' De bank heeft haar geweigerd; zie de stand van de uitgave.' : '') } };
       log(g.w, g.l, 'uitgave-betaald-entiteit', u.id, euro(u.waardeCenten) + ' ' + kenmerk);
       bewaar();
     }

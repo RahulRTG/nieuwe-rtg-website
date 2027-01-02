@@ -37,7 +37,7 @@ module.exports = (ctx) => {
     const s = 'stuur:' + van + ':' + idem, r = (d().payIdem || {})[s];
     return r && r.ok === true && (d().payIdemAfdruk || {})[s] === stuurAfdruk(van, aanCodenaam, centen, soort) ? { ...r, herhaald: true } : null;
   }
-  // de huisrekening van RTG: geld dat het stelsel verlaat of van buiten komt
+  // de huisrekening van RTG: geld dat het stelsel in of uit gaat
   const { huisIn, huisUit, ontvangstHuis } = require('./huis')({ schoon, metIdem, betaalMetDekking, boekAsync, rekLid, seintje,
     lidNaam, d, MIN_CENTEN, MAX_CENTEN });
 

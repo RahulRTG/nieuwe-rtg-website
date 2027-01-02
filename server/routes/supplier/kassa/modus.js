@@ -7,7 +7,7 @@
    /api/supplier/pos/sale, dus dagoverzicht, keuken, boekhouding en
    facturen doen automatisch mee. */
 module.exports = (kern) => {
-  const { app, crypto, logActivity, managerOnly, save, schoon, sseToSupplier, supplierAuth } = kern;
+  const { app, crypto, db, logActivity, managerOnly, save, schoon, sseToSupplier, supplierAuth } = kern;
 
   /* De modi: elke sector ter wereld valt op een van deze werkvormen terug.
      tafels: bonnen op een tafel parkeren; leeftijd: 18+-herinnering bij de
@@ -20,6 +20,11 @@ module.exports = (kern) => {
     { id: 'personeelskantine', naam: 'Personeelskantine', hint: 'Interne verrekening: de bon draagt de naam van de collega.', badge: true },
     { id: 'groenteboer', naam: 'Groenteboer & markt', hint: 'Prijs per kilo: typ het gewicht, de kassa rekent.', gewicht: true }
   ];
+
+  /* Alleen wie eten of kamers verkoopt heeft per artikel een ander btw-tarief; bij de rest
+     volgt alles de zaak en vraagt het scherm niets (kern/fiscaal/tarief.js). */
+  const { BTW_CATS } = require('../../../kern/fiscaal/productcat');
+  const perSoort = s => ['eten', 'logies'].includes(require('../../../kern/fiscaal/tarief').basisCat(s, db.capsVan(s)));
 
   const kassaVan = (s) => {
     if (!s.kassa || typeof s.kassa !== 'object') s.kassa = { modus: 'bakker', artikelen: [] };
@@ -81,7 +86,7 @@ module.exports = (kern) => {
       modus: (scherm && scherm.modus) || k.modus, modi: MODI,
       scherm: scherm ? { id: scherm.id, naam: scherm.naam, modus: scherm.modus || null } : null,
       schermen: k.schermen,
-      artikelen: k.artikelen, sneltoetsen: snel,
+      artikelen: k.artikelen, sneltoetsen: snel, btwSoort: perSoort(s),
       tafels: (s.tables || []).map(t => t.name),
       // de kassa toont de grens bij de retourknop, zodat niemand er tegenaan loopt
       retourGrens: retourGrens(s),
@@ -140,14 +145,15 @@ module.exports = (kern) => {
     const prijs = Number(req.body.prijs);
     if (!naam) return res.status(400).json({ error: 'Geef het artikel een naam.' });
     if (!(prijs > 0) || prijs > 10000) return res.status(400).json({ error: 'Geef een geldige prijs op.' });
-    const perKg = !!req.body.perKg;
+    const perKg = !!req.body.perKg, soort = req.body.soort || undefined;
+    if (soort && !BTW_CATS.has(soort)) return res.status(400).json({ error: 'Kies eten, drank zonder alcohol of alcohol.' });
     if (req.body.id) {
       const a = k.artikelen.find(x => x.id === req.body.id);
       if (!a) return res.status(404).json({ error: 'Artikel niet gevonden.' });
-      a.naam = naam; a.prijs = prijs; a.perKg = perKg;
+      a.naam = naam; a.prijs = prijs; a.perKg = perKg; if (soort) a.soort = soort;
     } else {
       if (k.artikelen.length >= 120) return res.status(400).json({ error: 'Het kassa-assortiment kan tot 120 artikelen hebben.' });
-      k.artikelen.push({ id: 'ka' + crypto.randomBytes(3).toString('hex'), naam, prijs, perKg });
+      k.artikelen.push({ id: 'ka' + crypto.randomBytes(3).toString('hex'), naam, prijs, perKg, ...(soort ? { soort } : {}) });
     }
     save();
     sseToSupplier(s.code, 'sync', { scope: 'pos' });

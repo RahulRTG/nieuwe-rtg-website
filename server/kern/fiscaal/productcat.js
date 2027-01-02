@@ -25,10 +25,28 @@ function productCat(m) {
   return vrij ? 'fris' : 'drank';
 }
 
-/* Voor een bon die op naam verkoopt (de kassa): het veld voor de regel, of niets. */
+/* Voor wat NIET op de kaart staat: een eigen artikel van de kassa of iets uit het
+   bezorg-assortiment. De zaak kiest de soort zelf. Koos zij niet, dan is alleen een
+   alcoholwoord genoeg om van de basis af te wijken: een glas wijn als sneltoets stond
+   tot 2 januari 2027 op het etenstarief. */
+const ZONDER = /(\b0([.,]0)?\s*%|alcoholvrij|zonder alcohol|virgin|mocktail)/;
+function losseCat(soort, tekst, alcohol) {
+  if (BTW_CATS.has(soort)) return soort;
+  if (typeof alcohol === 'boolean') return alcohol ? 'drank' : null;
+  const t = tekst.toLowerCase();
+  return ALCOHOLWOORD.test(t) && !ZONDER.test(t) ? 'drank' : null;
+}
+
+/* Voor een bon die op naam verkoopt (de kassa): het veld voor de regel, of niets.
+   Een weegartikel draagt zijn gewicht in de naam ("Tomaten 0,75 kg"). */
 function productVeld(s, naam) {
-  const m = ((s && s.menu) || []).find(x => x.name === naam);
-  return m ? { btwCat: productCat(m) } : {};
+  const z = s || {}, m = (z.menu || []).find(x => x.name === naam);
+  if (m) return { btwCat: productCat(m) };
+  const kaal = String(naam || '').replace(/ \d+(,\d+)? kg$/, '');
+  const a = ((z.kassa && z.kassa.artikelen) || []).find(x => x.naam === naam || (x.perKg && x.naam === kaal));
+  const p = a ? null : ((z.bezorg && z.bezorg.producten) || []).find(x => x.name === naam);
+  const cat = a ? losseCat(a.soort, a.naam) : p ? losseCat(null, (p.name || '') + ' ' + (p.desc || ''), p.alcohol) : null;
+  return cat ? { btwCat: cat } : {};
 }
 
 module.exports = { BTW_CATS, productCat, productVeld };

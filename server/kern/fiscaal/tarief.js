@@ -47,7 +47,7 @@
    De percentages zelf staan in ./landen.js en worden per peiljaar bijgewerkt;
    hier staat er niet een. */
 'use strict';
-const { BTW_CATS, productCat } = require('./productcat');
+const { BTW_CATS, productCat, productVeld } = require('./productcat');
 const { LANDEN } = require('./landen');
 
 // De genres die op hun kaart eten en drinken verkopen, ook als ze geen
@@ -143,7 +143,7 @@ function catVanItem(s, naam, basis, regel) {
   const werkplek = regel && typeof regel.station === 'string' ? regel.station : null;
   if (werkplek) return werkplek === 'bar' ? 'drank' : 'eten';
   const m = ((s && s.menu) || []).find(x => x.name === naam);
-  if (!m) return basis;
+  if (!m) return (!regel && productVeld(s, naam).btwCat) || basis;   // een eigen artikel van de kassa
   /* Met een regel erbij gaat het over een verkoop van voor het productveld: die houdt de
      indeling die hij had. Zonder regel is het een nieuwe factuur of offerte. */
   return regel ? (m.station === 'bar' ? 'drank' : 'eten') : productCat(m);

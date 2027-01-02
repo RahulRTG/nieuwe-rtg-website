@@ -12,7 +12,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7f14ef91b53f8222b00bc0788cc7822aa3677f42"
+    "sha": "2c6f3d5455a284e741a1b526c762f5b688797036"
    }
   },
   {
@@ -25,7 +25,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+    "sha": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
    }
   },
   {
@@ -64,7 +64,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "470454f8bd12f6694de603cc49ad2f625e476627"
+    "sha": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
    }
   },
   {
@@ -168,7 +168,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f3ed133663b3bca7ea1ae1838415693b23dc4bc8"
+    "sha": "ea52774d8992ef535caec22a09c9f669a1b3a616"
    }
   },
   {
@@ -194,7 +194,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b172d94a598bc1afc929a0d09063f45c3437ab29"
+    "sha": "c8e85107e11aadf1f352e3cd78dfcfa6c0febac0"
    }
   },
   {
@@ -636,7 +636,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9938acc9354106ed7efa732d04bf6c10eae2e5b9"
+    "sha": "9595569eb8ab5c5468f97188e6ddc6b28708b71e"
    }
   },
   {
@@ -3633,7 +3633,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c3403a0e06f41447591370254959430258700ed9"
+    "sha": "3dba9b465d22cb98934c0575874601965f6886ac"
    }
   },
   {
@@ -16043,7 +16043,7 @@
      "sources": [
       {
        "path": "AANROEPGRAAF.json",
-       "blob": "7f14ef91b53f8222b00bc0788cc7822aa3677f42"
+       "blob": "2c6f3d5455a284e741a1b526c762f5b688797036"
       },
       {
        "path": "AFGELEID.json",
@@ -16055,7 +16055,7 @@
       },
       {
        "path": "APPWERKT.json",
-       "blob": "470454f8bd12f6694de603cc49ad2f625e476627"
+       "blob": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
       },
       {
        "path": "ARCHITECTUUR.md",
@@ -16091,7 +16091,7 @@
      "sources": [
       {
        "path": "AANROEPGRAAF.json",
-       "blob": "7f14ef91b53f8222b00bc0788cc7822aa3677f42"
+       "blob": "2c6f3d5455a284e741a1b526c762f5b688797036"
       },
       {
        "path": "AFGELEID.json",
@@ -16103,7 +16103,7 @@
       },
       {
        "path": "APPWERKT.json",
-       "blob": "470454f8bd12f6694de603cc49ad2f625e476627"
+       "blob": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
       },
       {
        "path": "ARCHITECTUUR.md",
@@ -16139,7 +16139,7 @@
      "sources": [
       {
        "path": "AANROEPGRAAF.json",
-       "blob": "7f14ef91b53f8222b00bc0788cc7822aa3677f42"
+       "blob": "2c6f3d5455a284e741a1b526c762f5b688797036"
       },
       {
        "path": "AFGELEID.json",
@@ -16151,7 +16151,7 @@
       },
       {
        "path": "APPWERKT.json",
-       "blob": "470454f8bd12f6694de603cc49ad2f625e476627"
+       "blob": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
       },
       {
        "path": "ARCHITECTUUR.md",
@@ -16384,7 +16384,7 @@
      "sources": [
       {
        "path": "AFBOUWPROGRAMMA.md",
-       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+       "blob": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
       },
       {
        "path": "MODULAIR.md",
@@ -16432,7 +16432,7 @@
      "sources": [
       {
        "path": "AFBOUWPROGRAMMA.md",
-       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+       "blob": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
       },
       {
        "path": "MODULAIR.md",
@@ -16480,7 +16480,7 @@
      "sources": [
       {
        "path": "AFBOUWPROGRAMMA.md",
-       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+       "blob": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
       },
       {
        "path": "MODULAIR.md",
@@ -17965,11 +17965,11 @@
       },
       {
        "path": "test/salon-reactie-lus.e2e.js",
-       "blob": "c3403a0e06f41447591370254959430258700ed9"
+       "blob": "3dba9b465d22cb98934c0575874601965f6886ac"
       },
       {
        "path": "AFBOUWPROGRAMMA.md",
-       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+       "blob": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
       }
      ]
     },
@@ -17997,11 +17997,11 @@
       },
       {
        "path": "test/salon-reactie-lus.e2e.js",
-       "blob": "c3403a0e06f41447591370254959430258700ed9"
+       "blob": "3dba9b465d22cb98934c0575874601965f6886ac"
       },
       {
        "path": "AFBOUWPROGRAMMA.md",
-       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+       "blob": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
       }
      ]
     },
@@ -18029,11 +18029,11 @@
       },
       {
        "path": "test/salon-reactie-lus.e2e.js",
-       "blob": "c3403a0e06f41447591370254959430258700ed9"
+       "blob": "3dba9b465d22cb98934c0575874601965f6886ac"
       },
       {
        "path": "AFBOUWPROGRAMMA.md",
-       "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+       "blob": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
       }
      ]
     }
@@ -18410,6 +18410,238 @@
       {
        "path": "public/sw.js",
        "blob": "2fa877da6babffde62371c19078a1167bc7f32d8"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "version": 1,
+   "taskId": "mega-862-salon-samenloop",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
+   "scope": [
+    "AFBOUWPROGRAMMA.md",
+    "test/salon-reactie-lus.e2e.js",
+    "AANROEPGRAAF.json",
+    "SYMBOLEN.json",
+    "CODE.md",
+    "DOCUMENTENKAART.md",
+    "APPWERKT.json"
+   ],
+   "sources": [
+    {
+     "path": "AFBOUWPROGRAMMA.md",
+     "blob": "38c7e164d8949aa1b40fef6fe52ffa005e3a0cd6"
+    },
+    {
+     "path": "test/salon-reactie-lus.e2e.js",
+     "blob": "2346e721eeb1c142abca0eb84c8a5d3f754b3759"
+    },
+    {
+     "path": "AANROEPGRAAF.json",
+     "blob": "ae918d58adf6d06a7ba7153546d5b2470a9794f8"
+    },
+    {
+     "path": "SYMBOLEN.json",
+     "blob": "fc6f0077200fef69f22d2a0d83e1143dbd9878f7"
+    },
+    {
+     "path": "CODE.md",
+     "blob": "4710e033c0868088c198289d40d61615a9c410be"
+    },
+    {
+     "path": "DOCUMENTENKAART.md",
+     "blob": "970f0e6247847f2776a37e989aac02b950e3690b"
+    },
+    {
+     "path": "APPWERKT.json",
+     "blob": "3e7657cfe0d23fe7c3c994b221ebd0c8835fd918"
+    }
+   ],
+   "inspectionCommit": "896553f6292e5e44ecc7246ce13a08bafd4745e2",
+   "inspectionSources": [
+    {
+     "path": "AFBOUWPROGRAMMA.md",
+     "blob": "3568759e4290a9970e64c43a4def64686f9f394b"
+    },
+    {
+     "path": "test/salon-reactie-lus.e2e.js",
+     "blob": "e9a6a04a5a3c10b24744a6afde4d4d08f537edba"
+    },
+    {
+     "path": "AANROEPGRAAF.json",
+     "blob": "a7d480012ac17c1edab815b9225c8e7556ce0e5d"
+    },
+    {
+     "path": "SYMBOLEN.json",
+     "blob": "05d66002bfc8feb5575dca748c3338eb23f56ca1"
+    },
+    {
+     "path": "CODE.md",
+     "blob": "b96bcd5d26e54219b907ca4edf38080329da784e"
+    },
+    {
+     "path": "DOCUMENTENKAART.md",
+     "blob": "114f13559285508c1e0dcbe70f83f14086a8cbb1"
+    },
+    {
+     "path": "APPWERKT.json",
+     "blob": "06cc0b8ff2edf5319193e5b3fde08d63eb7624c4"
+    }
+   ],
+   "assessments": {
+    "debtReduction": {
+     "decision": "planned",
+     "finding": "De remote Salon-implementatie faalt op de uitgebreidere proef voor een lopend HTTP-antwoord na SSE. De lokale implementatie blijft; cursor- en wachtende-verzoekproeven van remote zijn toegevoegd en slagen gezamenlijk.",
+     "rationale": "Samenlopende wijzigingen moeten hun gedrag en herkomst behouden; oudere of minder volledige correctheid mag sessie- en conceptgaranties niet terugdraaien.",
+     "validationPlan": "Remote met uitgebreidere browserproef negatief; samengebrachte proef positief; volledige voorbereiding en remote CI op exacte nieuwe kandidaat vereist.",
+     "sources": [
+      "AFBOUWPROGRAMMA.md",
+      "test/salon-reactie-lus.e2e.js",
+      "AANROEPGRAAF.json",
+      "SYMBOLEN.json",
+      "CODE.md",
+      "DOCUMENTENKAART.md",
+      "APPWERKT.json"
+     ]
+    },
+    "consolidation": {
+     "decision": "planned",
+     "finding": "Beide histories behouden met één productreparatie en één gecombineerde browserproef. Architectuurregisters hergemeten; APPWERKT uitsluitend toezegklasseninventaris bijgewerkt, geen nieuwe volledige appmeting geclaimd.",
+     "rationale": "Samenlopende wijzigingen moeten hun gedrag en herkomst behouden; oudere of minder volledige correctheid mag sessie- en conceptgaranties niet terugdraaien.",
+     "validationPlan": "Remote met uitgebreidere browserproef negatief; samengebrachte proef positief; volledige voorbereiding en remote CI op exacte nieuwe kandidaat vereist.",
+     "sources": [
+      "AFBOUWPROGRAMMA.md",
+      "test/salon-reactie-lus.e2e.js",
+      "AANROEPGRAAF.json",
+      "SYMBOLEN.json",
+      "CODE.md",
+      "DOCUMENTENKAART.md",
+      "APPWERKT.json"
+     ]
+    },
+    "retirement": {
+     "decision": "planned",
+     "finding": "Parallelle alternatiefimplementatie niet naast de bestaande renderer gezet. Alle extra remote gedragsproeven behouden; remote afgeleiden voor hun andere implementatie vervangen door lokaal passende uitvoer.",
+     "rationale": "Samenlopende wijzigingen moeten hun gedrag en herkomst behouden; oudere of minder volledige correctheid mag sessie- en conceptgaranties niet terugdraaien.",
+     "validationPlan": "Remote met uitgebreidere browserproef negatief; samengebrachte proef positief; volledige voorbereiding en remote CI op exacte nieuwe kandidaat vereist.",
+     "sources": [
+      "AFBOUWPROGRAMMA.md",
+      "test/salon-reactie-lus.e2e.js",
+      "AANROEPGRAAF.json",
+      "SYMBOLEN.json",
+      "CODE.md",
+      "DOCUMENTENKAART.md",
+      "APPWERKT.json"
+     ]
+    }
+   },
+   "results": {
+    "debtReduction": {
+     "outcome": "improved",
+     "summary": "De remote Salon-implementatie faalt op de uitgebreidere proef voor een lopend HTTP-antwoord na SSE. De lokale implementatie blijft; cursor- en wachtende-verzoekproeven van remote zijn toegevoegd en slagen gezamenlijk.",
+     "remaining": "Externe Claude-sessie niet aantoonbaar gestopt; normale push mag uitsluitend recht vooruit. Volledige kandidaatvoorbereiding en CI blijven open.",
+     "verification": "Remote-proef 1 fout zonder skips; gecombineerde echte browser/server/SSE-proef 1 geslaagd zonder skips, logs bewaard in .release/mega-20270102/862-salon-verenigd.log en centrale uitvoering. Lokale voorganger doorstond alle 19 broncontroles en registerselectie.",
+     "sources": [
+      {
+       "path": "AFBOUWPROGRAMMA.md",
+       "blob": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
+      },
+      {
+       "path": "test/salon-reactie-lus.e2e.js",
+       "blob": "3dba9b465d22cb98934c0575874601965f6886ac"
+      },
+      {
+       "path": "AANROEPGRAAF.json",
+       "blob": "2c6f3d5455a284e741a1b526c762f5b688797036"
+      },
+      {
+       "path": "SYMBOLEN.json",
+       "blob": "9595569eb8ab5c5468f97188e6ddc6b28708b71e"
+      },
+      {
+       "path": "CODE.md",
+       "blob": "ea52774d8992ef535caec22a09c9f669a1b3a616"
+      },
+      {
+       "path": "DOCUMENTENKAART.md",
+       "blob": "c8e85107e11aadf1f352e3cd78dfcfa6c0febac0"
+      },
+      {
+       "path": "APPWERKT.json",
+       "blob": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
+      }
+     ]
+    },
+    "consolidation": {
+     "outcome": "improved",
+     "summary": "Beide histories behouden met één productreparatie en één gecombineerde browserproef. Architectuurregisters hergemeten; APPWERKT uitsluitend toezegklasseninventaris bijgewerkt, geen nieuwe volledige appmeting geclaimd.",
+     "remaining": "Externe Claude-sessie niet aantoonbaar gestopt; normale push mag uitsluitend recht vooruit. Volledige kandidaatvoorbereiding en CI blijven open.",
+     "verification": "Remote-proef 1 fout zonder skips; gecombineerde echte browser/server/SSE-proef 1 geslaagd zonder skips, logs bewaard in .release/mega-20270102/862-salon-verenigd.log en centrale uitvoering. Lokale voorganger doorstond alle 19 broncontroles en registerselectie.",
+     "sources": [
+      {
+       "path": "AFBOUWPROGRAMMA.md",
+       "blob": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
+      },
+      {
+       "path": "test/salon-reactie-lus.e2e.js",
+       "blob": "3dba9b465d22cb98934c0575874601965f6886ac"
+      },
+      {
+       "path": "AANROEPGRAAF.json",
+       "blob": "2c6f3d5455a284e741a1b526c762f5b688797036"
+      },
+      {
+       "path": "SYMBOLEN.json",
+       "blob": "9595569eb8ab5c5468f97188e6ddc6b28708b71e"
+      },
+      {
+       "path": "CODE.md",
+       "blob": "ea52774d8992ef535caec22a09c9f669a1b3a616"
+      },
+      {
+       "path": "DOCUMENTENKAART.md",
+       "blob": "c8e85107e11aadf1f352e3cd78dfcfa6c0febac0"
+      },
+      {
+       "path": "APPWERKT.json",
+       "blob": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
+      }
+     ]
+    },
+    "retirement": {
+     "outcome": "improved",
+     "summary": "Parallelle alternatiefimplementatie niet naast de bestaande renderer gezet. Alle extra remote gedragsproeven behouden; remote afgeleiden voor hun andere implementatie vervangen door lokaal passende uitvoer.",
+     "remaining": "Externe Claude-sessie niet aantoonbaar gestopt; normale push mag uitsluitend recht vooruit. Volledige kandidaatvoorbereiding en CI blijven open.",
+     "verification": "Remote-proef 1 fout zonder skips; gecombineerde echte browser/server/SSE-proef 1 geslaagd zonder skips, logs bewaard in .release/mega-20270102/862-salon-verenigd.log en centrale uitvoering. Lokale voorganger doorstond alle 19 broncontroles en registerselectie.",
+     "sources": [
+      {
+       "path": "AFBOUWPROGRAMMA.md",
+       "blob": "ec452ca553dee0661278f7747ead2fb18d61c4a2"
+      },
+      {
+       "path": "test/salon-reactie-lus.e2e.js",
+       "blob": "3dba9b465d22cb98934c0575874601965f6886ac"
+      },
+      {
+       "path": "AANROEPGRAAF.json",
+       "blob": "2c6f3d5455a284e741a1b526c762f5b688797036"
+      },
+      {
+       "path": "SYMBOLEN.json",
+       "blob": "9595569eb8ab5c5468f97188e6ddc6b28708b71e"
+      },
+      {
+       "path": "CODE.md",
+       "blob": "ea52774d8992ef535caec22a09c9f669a1b3a616"
+      },
+      {
+       "path": "DOCUMENTENKAART.md",
+       "blob": "c8e85107e11aadf1f352e3cd78dfcfa6c0febac0"
+      },
+      {
+       "path": "APPWERKT.json",
+       "blob": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
       }
      ]
     }

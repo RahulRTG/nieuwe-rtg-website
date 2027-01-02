@@ -45,8 +45,8 @@ module.exports = (kern) => {
 
   // krediet
   app.post('/api/bank/krediet', auth, (req, res) => { if (gate(req, res)) return; stuur(res, bank.bankKredieten(cn(req))); });
-  app.post('/api/bank/krediet/aanvraag', auth, (req, res) => { if (gate(req, res)) return; stuur(res, bank.bankKredietAanvraag({ iban: String(req.body.iban || ''), euro: req.body.euro, looptijdMnd: req.body.looptijdMnd, codenaam: cn(req) })); });
-  app.post('/api/bank/krediet/aflossing', auth, async (req, res) => { if (gate(req, res)) return; stuur(res, await bank.bankKredietAflossing({ id: String(req.body.id || ''), centen: req.body.centen, codenaam: cn(req) })); });
+  app.post('/api/bank/krediet/aanvraag', auth, async (req, res) => { if (gate(req, res)) return; stuur(res, await bank.bankKredietAanvraag({ iban: String(req.body.iban || ''), euro: req.body.euro, looptijdMnd: req.body.looptijdMnd, codenaam: cn(req), idem: req.body.idem })); });
+  app.post('/api/bank/krediet/aflossing', auth, async (req, res) => { if (gate(req, res)) return; stuur(res, await bank.bankKredietAflossing({ id: String(req.body.id || ''), centen: req.body.centen, codenaam: cn(req), idem: req.body.idem })); });
 
   // terugkerende betalingen
   app.post('/api/bank/terugkerend', auth, (req, res) => { if (gate(req, res)) return; stuur(res, bank.bankTerugkerend(cn(req))); });

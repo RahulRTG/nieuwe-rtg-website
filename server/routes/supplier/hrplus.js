@@ -55,15 +55,15 @@ module.exports = (kern) => {
 
   function verlopend(code) {
     const grens = Date.now() + 60 * 86400000;
-    return bak('certificaten', code).filter(c => c.verlooptOp && Date.parse(c.verlooptOp) <= grens)
+    return kijk('certificaten', code).filter(c => c.verlooptOp && Date.parse(c.verlooptOp) <= grens)
       .map(c => ({ id: c.id, name: c.name, soort: c.soort, verlooptOp: c.verlooptOp, verlopen: Date.parse(c.verlooptOp) < Date.now() }));
   }
 
   app.post('/api/supplier/hr/overzicht', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     const code = req.supplier.code;
-    res.json({ ok: true, inwerk: bak('inwerk', code), gesprekken: bak('groeigesprekken', code),
-      certificaten: bak('certificaten', code), dienst: dienst(code), verlopend: verlopend(code) });
+    res.json({ ok: true, inwerk: kijk('inwerk', code), gesprekken: kijk('groeigesprekken', code),
+      certificaten: kijk('certificaten', code), dienst: dienst(code), verlopend: verlopend(code) });
   });
 
   app.post('/api/supplier/hr/inwerk/start', supplierAuth, (req, res) => {
@@ -124,7 +124,7 @@ module.exports = (kern) => {
   });
 
   app.post('/api/supplier/hr/gesprekken', supplierAuth, (req, res) => {
-    const alles = bak('groeigesprekken', req.supplier.code);
+    const alles = kijk('groeigesprekken', req.supplier.code);
     if (req.actor.manager) {
       const sid = req.body.staffId == null ? null : Number(req.body.staffId);
       return res.json({ ok: true, gesprekken: sid == null ? alles : alles.filter(g => g.staffId === sid) });
@@ -162,9 +162,9 @@ module.exports = (kern) => {
     if (!Number.isFinite(sid)) return res.status(400).json({ error: 'Alleen voor ingelogde medewerkers.' });
     const code = req.supplier.code;
     res.json({ ok: true,
-      inwerk: bak('inwerk', code).filter(t => t.staffId === sid),
-      gesprekken: bak('groeigesprekken', code).filter(g => g.staffId === sid),
-      certificaten: bak('certificaten', code).filter(c => c.staffId === sid) });
+      inwerk: kijk('inwerk', code).filter(t => t.staffId === sid),
+      gesprekken: kijk('groeigesprekken', code).filter(g => g.staffId === sid),
+      certificaten: kijk('certificaten', code).filter(c => c.staffId === sid) });
   });
 
 };

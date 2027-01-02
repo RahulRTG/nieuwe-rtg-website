@@ -90,7 +90,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 17,
-        "kernelModules": 438,
+        "kernelModules": 439,
         "mutationContracts": 83,
         "routes": 86,
         "screens": 25,
@@ -393,7 +393,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 14,
-        "kernelModules": 122,
+        "kernelModules": 123,
         "mutationContracts": 157,
         "routes": 161,
         "screens": 20,
@@ -798,7 +798,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 642,
+        "kernelModules": 644,
         "mutationContracts": 2230,
         "routes": 2253,
         "screens": 107,

@@ -71,7 +71,7 @@ function verwerkRegels(regels, btwStandaard, scho, btwVoorRegel) {
     const stuk = rond(r.stuk);
     const eigen = tariefVan(r.btw);
     const fiscaal = (eigen === null && typeof btwVoorRegel === 'function')
-      ? tariefVan(btwVoorRegel(r.omschrijving)) : null;
+      ? tariefVan(btwVoorRegel(r.omschrijving, r)) : null;
     const standaard = tariefVan(btwStandaard);
     /* Valt alles weg, dan 0%: dat is het enige tarief dat wij zonder
        aanname kunnen toepassen, en het staat als tarief in de regel zodat het

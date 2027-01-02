@@ -17,6 +17,7 @@ function bank() {
       w.saldo += (b.naar === IBAN ? 1 : -1) * b.centen; w.geboekt.push(b); return { ok: true };
     },
     rekMeta: () => ({ iban: IBAN, codenaam: LID }), bankregie: {}, seintje() {},
+    metIdem: (sleutel, afdruk, werk) => werk(),
     saldoVan: () => w.saldo, bodem: () => w.bodem, MAX_CENTEN: 100000000 });
   w.los = centen => k.bankKredietAflossing({ id: w.id, centen, codenaam: LID });
   w.toon = () => k.bankKredieten(LID).kredieten[0];
@@ -26,7 +27,7 @@ function bank() {
 }
 async function metLening(euro) {
   const w = bank();
-  w.id = w.k.bankKredietAanvraag({ iban: IBAN, euro, looptijdMnd: 12, codenaam: LID }).krediet.id;
+  w.id = (await w.k.bankKredietAanvraag({ iban: IBAN, euro, looptijdMnd: 12, codenaam: LID })).krediet.id;
   assert.equal((await w.k.bankKredietBesluit({ id: w.id, akkoord: true, door: ['user-1', 'user-2'] })).ok, true);
   w.saldo += 1e8;
   return w;
@@ -34,7 +35,7 @@ async function metLening(euro) {
 
 test('goedkeuren vraagt twee verschillende mensen; zonder hen wordt er niets gestort', async () => {
   const w = bank();
-  w.id = w.k.bankKredietAanvraag({ iban: IBAN, euro: 5000, looptijdMnd: 12, codenaam: LID }).krediet.id;
+  w.id = (await w.k.bankKredietAanvraag({ iban: IBAN, euro: 5000, looptijdMnd: 12, codenaam: LID })).krediet.id;
   for (const door of [undefined, [], ['user-1'], ['user-1', 'user-1'], ['user-1', null]]) {
     assert.equal((await w.k.bankKredietBesluit({ id: w.id, akkoord: true, door })).status, 403);
   }
@@ -84,7 +85,7 @@ test('de bankronde start de dagrente van een oude lening, een keer en niet met t
   assert.equal(w.k.bankKredietDagrenteStart(), 0, 'een volgende ronde zet de teller niet terug');
   // 500.000 cent x 7% x 10/365 = 958,90 cent, zonder dat er ooit is afgelost
   assert.equal(w.toon().renteOpenCenten, 958);
-  const nieuw = w.k.bankKredietAanvraag({ iban: IBAN, euro: 100, looptijdMnd: 1, codenaam: LID }).krediet.id;
+  const nieuw = (await w.k.bankKredietAanvraag({ iban: IBAN, euro: 100, looptijdMnd: 1, codenaam: LID })).krediet.id;
   assert.equal(w.k.bankKredietDagrenteStart(), 0, 'een aanvraag die nog niet is goedgekeurd telt niet mee');
   assert.equal(w.data.bankKredieten.find(k => k.id === nieuw).renteAt, undefined);
 });

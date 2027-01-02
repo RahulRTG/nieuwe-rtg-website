@@ -8,7 +8,7 @@ const WIJZEN = ['contant', 'pin', 'online', 'rekening', 'kamer', 'bon', 'tegoed'
 const kaart = v => v && typeof v === 'object' && !Array.isArray(v);
 const fout = (status, error) => ({ status, error });
 
-module.exports = ({ horeca, schoon }) => {
+module.exports = ({ horeca, schoon, btwVeld = () => ({}) }) => {
   const { nu, id, heleCenten, uitEuro, totaal, Hlees, Hopener, bonEenKeer } = horeca;
 
   function normaliseer(b) {
@@ -131,7 +131,7 @@ module.exports = ({ horeca, schoon }) => {
         let regelId;
         do { regelId = id(3); } while (regelIds.has(regelId));
         regelIds.add(regelId); toegevoegd.push(regelId);
-        r.regels.push({ ...x, id: regelId, lijstprijs: null, groep: null, gastNr: null,
+        r.regels.push({ ...x, ...btwVeld(zaak, x.naam), id: regelId, lijstprijs: null, groep: null, gastNr: null,
           stand: v.soort === 'opgenomen' ? 'besteld' : 'uitgegeven', at: v.at || nu(), door: wie });
       }
       r.at = nu();

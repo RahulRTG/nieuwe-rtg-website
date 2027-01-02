@@ -7,7 +7,7 @@ const { magBij } = require('./eigendom');/* RTG Bank, deel "krediet": leningen e
    op de betaalrekening is de andere kredietvorm en zit al in de rekening-bodem.
    Krijgt de gedeelde ctx van kern/bank/index.js. */
 module.exports = (ctx) => {
-  const { db, save, crypto, nu, d, boekAsync, rekMeta, bankregie, seintje, saldoVan, bodem, MAX_CENTEN } = ctx;
+  const { db, save, crypto, nu, d, boekAsync, rekMeta, bankregie, seintje, saldoVan, bodem, MAX_CENTEN, metIdem } = ctx;
 
   const RENTE_BP = 700;              // 7% per jaar op de openstaande hoofdsom (standaard)
   /* De bovengrens is die van EEN boeking: hij stond op 50 miljoen, terwijl storten boven
@@ -40,13 +40,15 @@ module.exports = (ctx) => {
   const publiek = k => ({ renteOpenCenten: renteVandaag(k), id: k.id, iban: k.iban, bedragCenten: k.bedragCenten, restCenten: k.restCenten,
     looptijdMnd: k.looptijdMnd, renteBp: k.renteBp, status: k.status, aangevraagd: k.aangevraagd, besluitAt: k.besluitAt || null });
 
-  function aanvraag({ iban, euro, looptijdMnd, codenaam }) {
+  async function aanvraag({ iban, euro, looptijdMnd, codenaam, idem }) {
     const m = rekMeta(iban);
     if (!magBij(m, codenaam)) return { status: 404, error: 'De rekening bestaat niet.' };
     const centen = Math.round(Number(euro) * 100);
     if (!Number.isFinite(centen) || centen < 10000 || centen > MAX_CENTEN) return { status: 400, error: 'Vraag een lening tussen 100 en ' + MAX_CENTEN / 100000000 + ' miljoen euro aan.' };
     const mnd = Math.round(Number(looptijdMnd));
     if (!Number.isFinite(mnd) || mnd < 1 || mnd > 360) return { status: 400, error: 'Kies een looptijd tussen 1 en 360 maanden.' };
+    // een herhaald verzoek na een haperende lijn is dezelfde aanvraag, geen tweede
+    return metIdem(idem ? 'kredietvraag:' + iban + ':' + idem : null, 'kredietvraag|' + iban + '|' + centen + '|' + mnd, async () => {
     const k = { id: 'KR' + crypto.randomBytes(5).toString('hex').toUpperCase(), iban, codenaam: m.codenaam,
       bedragCenten: centen, restCenten: 0, looptijdMnd: mnd, renteBp: RENTE_BP, status: 'aangevraagd', aangevraagd: nu() };
     kredieten().unshift(k);
@@ -54,6 +56,7 @@ module.exports = (ctx) => {
     save();
     seintje(m.codenaam);
     return { ok: true, krediet: publiek(k) };
+    });
   }
   function lijst(codenaam) {
     const c = String(codenaam || '').trim();
@@ -92,11 +95,18 @@ module.exports = (ctx) => {
   /* Aflossen: eerst de rente tot vandaag (per dag over het openstaande bedrag, naar
      rtg:reserve), dan het afgeloste deel terug naar extern:krediet. De rente gaat voor:
      lukt die boeking niet, dan is er ook niets afgelost. */
-  async function aflossing({ id, centen, codenaam }) {
+  async function aflossing({ id, centen, codenaam, idem }) {
     const k = kredieten().find(x => x.id === id);
     if (!magBij(k, codenaam)) return { status: 404, error: 'Deze lening bestaat niet.' };
+    const gevraagd = Math.round(Number(centen));
+    /* De sleutel gaat voor de controles hieronder: de herhaling van de LAATSTE aflossing
+       hoort hetzelfde antwoord te krijgen, niet "hier valt niets af te lossen". */
+    return metIdem(idem ? 'aflossing:' + id + ':' + idem : null, 'aflossing|' + id + '|' + gevraagd,
+      () => losAf(k, gevraagd), { geld: 'boekt rente en aflossing van een lening' });
+  }
+  async function losAf(k, gevraagd) {
     if (k.status !== 'goedgekeurd' || k.restCenten <= 0) return { status: 409, error: 'Op deze lening valt niets af te lossen.' };
-    const c = Math.min(Math.round(Number(centen)), k.restCenten);
+    const c = Math.min(gevraagd, k.restCenten);
     if (!Number.isFinite(c) || c < 1) return { status: 400, error: 'Dat bedrag kan niet.' };
     /* Twee aflossingen tegelijk zouden dezelfde rente allebei innen. */
     if (bezig.has(k.id)) return { status: 409, error: 'Er loopt al een aflossing op deze lening. Probeer het zo opnieuw.' };

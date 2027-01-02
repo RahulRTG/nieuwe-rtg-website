@@ -40,7 +40,7 @@
 (function () {
   'use strict';
   var K = window.RTGHoreca;
-  var W = null, HAND = null;
+  var W = null, HAND = null, _zaak = (K && K.zaak) || null;
 
   window.RTGHorecaEdge = {
     zet: function (token, bijWijziging) {
@@ -54,9 +54,12 @@
         },
         vol: 'De wachtrij van dit toestel zit vol. Herstel eerst de verbinding.'
       });
+      if (_zaak) W._zaak = _zaak;
       W.start(bijWijziging);
     },
-    zaak: function (naam) { return W && W.zaak(naam); },
+    /* Bij welke zaak dit toestel is ingelogd (RTGHoreca.zaakBekend). Zonder deze regel wist
+       geen van beide rijen het, en kon een bestelling van de ene zaak op de andere landen. */
+    zaak: function (code) { _zaak = code; if (W) W.zaak(code); if (HAND) HAND.zaak(code); },
     rij: function () { return W ? W.rij() : []; },
     vastgelopen: function () { return W ? W.vastgelopen() : []; },
     stand: function () { return W ? W.stand() : { wacht: 0, vast: 0, vreemd: 0, vreemdeZaak: null }; },
@@ -90,6 +93,7 @@
         naam: 'rtg_horeca_hand', pad: '/api/supplier/horeca/offline/handelingen', token: token,
         vol: 'De handelingen van dit toestel stapelen zich op. Herstel eerst de verbinding.'
       });
+      if (_zaak) HAND._zaak = _zaak;
       HAND.start(bijWijziging);
     },
     handStand: function () {

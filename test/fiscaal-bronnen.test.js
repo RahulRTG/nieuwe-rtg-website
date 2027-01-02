@@ -64,7 +64,7 @@ test('een tarievenbron wijst geen categorieen toe', () => {
   assert.ok(!uit.landen.DE, 'een land dat niet verandert levert niets op');
 
   const cats = uit.signalen.filter(s => s.land === 'NL').map(s => s.categorie).sort();
-  assert.deepEqual(cats, ['eten', 'logies', 'vervoer'], 'de categorieen die op het oude verlaagde tarief stonden');
+  assert.deepEqual(cats, ['eten', 'fris', 'logies', 'vervoer'], 'de categorieen die op het oude verlaagde tarief stonden');
   assert.equal(uit.signalen[0].onsTarief, 9);
   assert.deepEqual(uit.signalen[0].bronTarieven, [10]);
   assert.match(uit.signalen[0].let, /toewijzing die een mens maakt/i);

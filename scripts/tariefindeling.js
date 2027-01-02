@@ -25,6 +25,10 @@
    DE en ES de verkeerde vraag stellen. Daarom staat hier een regel per land en
    geen vlag per product.
 
+   OPGELOST OP 1 JANUARI 2027: de tabel kent in NL en FR nu `fris` (dranken zonder
+   alcohol) naast `drank`, en kern/fiscaal/tarief.js deelt per product in. Landen
+   zonder dat veld houden een tarief voor alle dranken.
+
    WAT DIT BESTAND NIET ZEGT. Het zegt niet wat een zaak moet aanrekenen -- dat
    doet `tarief.js` -- en het zegt niets over de 183 landen die `./wereld.js`
    aanvult: die dragen `onbekend`, en dat is met opzet geen `klopt`. Een land
@@ -201,7 +205,13 @@ function meetLand(cc, tar, wijzigingen) {
   if (tar.eten !== v.eten) {
     punten.push({ wat: 'eten', nu: tar.eten, volgensRegel: v.eten, soort: 'verouderd' });
   }
-  if (!eenBakGenoeg) {
+  /* Een tabel met een eigen `fris` draagt beide tarieven (sinds 1 januari 2027 in NL en FR);
+     kern/fiscaal/tarief.js kiest dan per product. */
+  const fris = tar.fris == null ? tar.drank : tar.fris;
+  if (!eenBakGenoeg && tar.fris != null) {
+    if (fris !== v.alcoholvrij) punten.push({ wat: 'fris', nu: fris, volgensRegel: v.alcoholvrij, soort: 'verouderd' });
+    if (tar.drank !== v.alcohol) punten.push({ wat: 'drank', nu: tar.drank, volgensRegel: v.alcohol, soort: 'verouderd' });
+  } else if (!eenBakGenoeg) {
     punten.push({ wat: 'drank', nu: tar.drank, volgensRegel: v.alcoholvrij + '/' + v.alcohol,
       soort: 'bakOntbreekt' });
   } else if (tar.drank !== v.alcoholvrij) {

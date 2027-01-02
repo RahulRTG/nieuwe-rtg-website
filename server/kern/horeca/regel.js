@@ -14,6 +14,7 @@
    de gast alleen binnen het beleid van de zaak. Zo blijft de prijsvorming een
    plek en de toestemming een andere. */
 'use strict';
+const { productCat } = require('../fiscaal/productcat');
 
 module.exports = ({ schoon, horeca }) => {
   const { id, nu, heleCenten, uitEuro, happyKorting } = horeca;
@@ -54,6 +55,9 @@ module.exports = ({ schoon, horeca }) => {
       groep,
       gang: Math.max(0, Math.min(9, parseInt(b.gang, 10) || 0)),
       station: schoon(b.station, 30) || null,
+      /* Wat het product IS voor de btw, van de kaart en nooit van het scherm
+         (../fiscaal/productcat.js). Vrij getypt werk heeft geen product en dus geen veld. */
+      ...(b.kaartitem ? { btwCat: productCat(b.kaartitem) } : {}),
       notitie: schoon(b.notitie, 120) || null,
       /* Allergie is een eigen veld en geen notitie. In een vrij notitieveld
          verdwijnt hij tussen "zonder ui" en "extra krokant". */

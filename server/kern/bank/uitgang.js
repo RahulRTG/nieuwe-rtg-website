@@ -21,8 +21,9 @@ module.exports = (ctx) => {
       van: 'extern:sepa', naar: o.bron, centen: o.centen,
       soort: 'sepa-terug', oms: 'SEPA niet verstuurd, teruggeboekt', ref: o.ledgerRef });
     if (terug.error) return terug;
-    // het tarief hoort ook terug: er is geen dienst geleverd
-    if (o.tariefCenten > 0) {
+    /* Het tarief hoort ook terug: er is geen dienst geleverd. Alleen als het is GEBOEKT:
+       zonder tariefRef is het nooit afgeschreven en zou RTG geld teruggeven dat er niet was. */
+    if (o.tariefCenten > 0 && o.tariefRef) {
       const t = await boekTerugEenmaal({ domein: 'bank', grootboek, boek, boekAsync,
         boekEenmaal: economischeBoekingEenmaal, geldModus,
         van: 'rtg:reserve', naar: o.bron, centen: o.tariefCenten,

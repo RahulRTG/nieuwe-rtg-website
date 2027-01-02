@@ -113,11 +113,11 @@ module.exports = (kern) => {
     const eerder = idem && r.regels.find(x => x.idem === idem);
     if (eerder && eerder.idemVinger !== vinger) return res.status(409).json({ error: 'Deze tik hoort bij een andere regel; er is niets aangeslagen.' });
     if (eerder) return res.json({ ok: true, herhaald: true, regel: eerder, rekening: publiek(r) });
-    let invoer = req.body;
+    let invoer = Object.assign({}, req.body, { kaartitem: null });
     if (req.body.itemId) {
       const item = kaartVanZaak(req.supplier.code).find(x => x.id === String(req.body.itemId));
       if (!item) return res.status(404).json({ error: 'Dit gerecht staat niet op de kaart van deze zaak.' });
-      invoer = Object.assign({}, req.body, { naam: item.naam, centen: item.centen,
+      invoer = Object.assign({}, req.body, { kaartitem: { ...item, name: item.naam }, naam: item.naam, centen: item.centen,
         station: req.body.station || item.station || null, prijs: undefined, itemId: item.id });
     }
     const uit = bouwRegel(req.supplier.code, invoer, req.actor.name);

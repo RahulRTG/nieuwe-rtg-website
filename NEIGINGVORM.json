@@ -1,20 +1,20 @@
 {
   "stempel": {
-    "op": "2027-01-01T23:20:21.357Z",
-    "commit": "731ccbfcab",
+    "op": "2027-01-02T05:12:16.018Z",
+    "commit": "3b9df046fc",
     "boomVuil": false,
-    "boomAnders": 17,
+    "boomAnders": 16,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0"
   },
   "uitleg": "Gemeten met scripts/neigingvorm.js, op de lezer van scripts/objectmodel.js. De vraag staat in NEIGING.md par. 0. Drie metingen die niet hetzelfde zeggen: A de namen die het voorstel introduceert, B of er al een voorkeurslaag is en of die zijn etiketten draagt, C het voorstel tegen bestaande code met een nagetrokken verwijzing.",
   "grens": "LET OP BIJ METING A, TWEE KEER. (1) Deze meter telt zijn EIGEN laag mee: `neiging` scoort hier niet nul omdat server/kern/neiging/ inmiddels bestaat. Gemeten op de commit VOOR deze tak stond `neiging` in 4 bestanden, alle vier als gewone Nederlandse tekst in een toelichting, en 0 keer als veldnaam -- na te rekenen met `git grep -lIi neiging <commit>`. (2) De eerste versie van deze meting las alleen server/kern en drie broers, en gaf daarmee `adaptief` vrij terwijl ADAPTIEF.md een laag van 95 bestanden draagt, inclusief test/adaptief.test.js die bij het bouwen prompt is overschreven. Die zeef is gerepareerd (de hele boom) en `vrij` betekent nu NERGENS genoemd, zonder marge. Wat deze meter NIET aantoont. A is lexicaal en dus een ONDERgrens; een gedeelde naam is geen gedeelde betekenis, dat beslist een mens die beide bestanden opent. B leest bewaarde vormen en veldnamen: voorkeuren in vrije tekst of onder een woord buiten de lijst ontsnappen eraan. B heeft daarbovenop een gemeten blinde vlek die eruitziet als succes -- de gedeelde lezer vormenVan() ziet alleen expliciete velden (naam:) en geen verkorte eigenschappen ({ wens }), dus juist geschreven rijen tellen vaak niet mee en seed-achtige rijen wel; dat is niet hier gerepareerd omdat een tweede parser de vergelijking met de vier eerdere vormmetingen waardeloos maakt. C trekt na dat een verwijzing KLOPT, niet dat de genoemde code volstaat -- `draagt` betekent \"er is bestaande code die dit punt raakt\", en het veld `dekt` zegt per punt welke helft ontbreekt; dat is een oordeel en geen meting.",
-  "vastgelegd": "2027-01-01",
+  "vastgelegd": "2027-01-02",
   "gemeten": {
     "naam": [
       {
         "naam": "context",
-        "plekken": 3225,
+        "plekken": 3226,
         "domeinen": 460,
         "alsVeld": 361,
         "vrij": false,
@@ -29,7 +29,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2452,
+        "plekken": 2453,
         "domeinen": 550,
         "alsVeld": 173,
         "vrij": false,
@@ -44,7 +44,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1879,
+        "plekken": 1878,
         "domeinen": 396,
         "alsVeld": 386,
         "vrij": false,
@@ -59,8 +59,8 @@
       },
       {
         "naam": "groep",
-        "plekken": 1842,
-        "domeinen": 385,
+        "plekken": 1843,
+        "domeinen": 386,
         "alsVeld": 386,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -74,8 +74,8 @@
       },
       {
         "naam": "verval",
-        "plekken": 1647,
-        "domeinen": 396,
+        "plekken": 1648,
+        "domeinen": 397,
         "alsVeld": 283,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -104,7 +104,7 @@
       },
       {
         "naam": "projectie",
-        "plekken": 936,
+        "plekken": 935,
         "domeinen": 329,
         "alsVeld": 56,
         "vrij": false,
@@ -119,7 +119,7 @@
       },
       {
         "naam": "signaal",
-        "plekken": 714,
+        "plekken": 713,
         "domeinen": 261,
         "alsVeld": 57,
         "vrij": false,
@@ -134,7 +134,7 @@
       },
       {
         "naam": "intent",
-        "plekken": 710,
+        "plekken": 709,
         "domeinen": 199,
         "alsVeld": 132,
         "vrij": false,
@@ -179,7 +179,7 @@
       },
       {
         "naam": "adaptief",
-        "plekken": 346,
+        "plekken": 345,
         "domeinen": 62,
         "alsVeld": 1,
         "vrij": false,
@@ -254,7 +254,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2501,
+      "vormenTotaal": 2505,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

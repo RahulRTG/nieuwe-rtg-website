@@ -389,7 +389,7 @@ test('crash tussen echte ledger-teruggang en opdracht-save boekt hoofdsom en tar
       return { ok: true, boeking: rij };
     }
   });
-  const o = op.maak({ soort: 'sepa-uit', centen: 7000, tariefCenten: 80,
+  const o = op.maak({ soort: 'sepa-uit', centen: 7000, tariefCenten: 80, tariefRef: 'BB-TARIEF-1',
     bron: 'NL00RTGB0000000001', ledgerRef: 'BB-HEEN-1', idemSleutel: 'bank-crash' });
   await op.dienIn(o);
   const post = payoutRoutes(op);

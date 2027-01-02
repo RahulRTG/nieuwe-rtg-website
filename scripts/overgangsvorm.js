@@ -423,7 +423,7 @@ const OVERGANGEN = [
       voorwaarden: p(K + 'rtfos/netwerk-terug.js', 'Dit voorstel is geschreven op versie '),
       actor: d(K + 'rtfos/netwerk-terug.js', 'door: w.key'),
       bevoegdheid: p(K + 'rtfos/netwerk-terug.js', "'project.besluit'"),
-      actie: d(K + 'rtfos/netwerk-terug.js', 'function stelVoor('),
+      actie: d(K + 'rtfos/netwerk-terug.js', 'function stelVerbeteringVoor('),
       bewijs: p(K + 'rtfos/netwerk-terug.js', 'Zonder cijfers is dit een idee en geen verbetering.'),
       uitkomst: d(K + 'rtfos/netwerk-terug.js', "'blauwdruk.verbetering.besluit'"),
       blokkade: d(K + 'rtfos/netwerk-terug.js', 'Wacht op hun besluit.'),

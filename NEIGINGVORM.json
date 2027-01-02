@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-02T07:42:00.100Z",
-    "commit": "359286cd0",
+    "op": "2027-01-02T10:09:06.060Z",
+    "commit": "9244f9004",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 2,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0"
   },
@@ -14,7 +14,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 3227,
+        "plekken": 3228,
         "domeinen": 460,
         "alsVeld": 361,
         "vrij": false,
@@ -29,7 +29,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2457,
+        "plekken": 2461,
         "domeinen": 550,
         "alsVeld": 173,
         "vrij": false,
@@ -74,17 +74,17 @@
       },
       {
         "naam": "verval",
-        "plekken": 1647,
-        "domeinen": 396,
+        "plekken": 1649,
+        "domeinen": 397,
         "alsVeld": 283,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACADEMY.md",
-          "AFBOUWPROGRAMMA.md"
+          "ACADEMY.md"
         ]
       },
       {
@@ -119,17 +119,17 @@
       },
       {
         "naam": "signaal",
-        "plekken": 713,
-        "domeinen": 261,
+        "plekken": 715,
+        "domeinen": 262,
         "alsVeld": 57,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".github",
+          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACTIVERING.json",
-          "AFBOUWPROGRAMMA.md"
+          "ACTIVERING.json"
         ]
       },
       {

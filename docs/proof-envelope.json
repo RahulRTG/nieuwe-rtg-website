@@ -142,7 +142,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0a58fe914b3632f553074344dfc8bb012facca4f"
+    "sha": "d0ed4cc0a0c7a9543c618bd1e2b8bb7dcf61b57c"
    }
   },
   {
@@ -246,7 +246,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "5c26190c3a473ea33cc76ce9a89dfd602a5a1844"
+    "sha": "ee5fbd8d183df0d420ab3216e00168835571f959"
    }
   },
   {
@@ -324,7 +324,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "bd6ff1a367f0b8ee7e4ef32582166fd0cc4f8e42"
+    "sha": "1338f21f17830482f209d70c2c1281b897e3614d"
    }
   },
   {
@@ -337,7 +337,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "50b616f558a122279951b3f811c19c08874ebeaa"
+    "sha": "8bd740015b578999c688484acbdfe34e554edc67"
    }
   },
   {
@@ -389,7 +389,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "66499bebd51c57422d7f2d384201ee0ca51c49e8"
+    "sha": "908dfdd06d7177c73a0ab90bfef18451a7e97342"
    }
   },
   {
@@ -753,7 +753,20 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "98784e10ea8f2d357d844b43bbdf99796969079f"
+    "sha": "677f84e0551dfdf2927619571f58ff20afea6f4c"
+   }
+  },
+  {
+   "path": "public/apps/app-main/app-main-01.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d99653b67a6971646606f1df613445ca49cbc58e"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "03cf42f56ed830fbb863459da273a87022687b78"
    }
   },
   {
@@ -793,6 +806,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "d8aab7ec1ec0e6264437f70857d922fd74d745bc"
+   }
+  },
+  {
+   "path": "public/apps/app.html",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "d614b6ebac1cdb2315eac151d68228a072455e57"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "37e3ac431e1ab96d9c5b1fa5d3293537a1fcebd3"
    }
   },
   {
@@ -939,6 +965,19 @@
    }
   },
   {
+   "path": "public/apps/werkruimte.html",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "e24672d567310a0d1513f997af49c287b787fda2"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "9ace607743ff0b69276dc1ad801712fee100b73c"
+   }
+  },
+  {
    "path": "public/images/start/app-schermen/HERKOMST.json",
    "before": {
     "mode": "100644",
@@ -948,7 +987,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "6880acb9525ae79932e357588afab901a7d38ff5"
+    "sha": "4db9fb3328a37ecc970addbfcb2049f729e6c231"
    }
   },
   {
@@ -961,7 +1000,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "81d1c60badf7913490d0e3c2ea766853a5c60081"
+    "sha": "aa185f740d29aac40a9b65467b18797d347a42fe"
    }
   },
   {
@@ -1052,7 +1091,20 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f8d9973b3151ae523754118888810bc7223eba90"
+    "sha": "2a19b698fea1a2ed0fb2effcb6b75ceb5e1869ce"
+   }
+  },
+  {
+   "path": "public/sw.js",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "75643dbad6d21744400d6913c3c782ee8caad608"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "2fa877da6babffde62371c19078a1167bc7f32d8"
    }
   },
   {
@@ -16027,7 +16079,7 @@
       },
       {
        "path": "BUNDELS.md",
-       "blob": "0a58fe914b3632f553074344dfc8bb012facca4f"
+       "blob": "d0ed4cc0a0c7a9543c618bd1e2b8bb7dcf61b57c"
       }
      ]
     },
@@ -16075,7 +16127,7 @@
       },
       {
        "path": "BUNDELS.md",
-       "blob": "0a58fe914b3632f553074344dfc8bb012facca4f"
+       "blob": "d0ed4cc0a0c7a9543c618bd1e2b8bb7dcf61b57c"
       }
      ]
     },
@@ -16123,7 +16175,7 @@
       },
       {
        "path": "BUNDELS.md",
-       "blob": "0a58fe914b3632f553074344dfc8bb012facca4f"
+       "blob": "d0ed4cc0a0c7a9543c618bd1e2b8bb7dcf61b57c"
       }
      ]
     }
@@ -17909,7 +17961,7 @@
       },
       {
        "path": "public/apps/app-main.js",
-       "blob": "98784e10ea8f2d357d844b43bbdf99796969079f"
+       "blob": "677f84e0551dfdf2927619571f58ff20afea6f4c"
       },
       {
        "path": "test/salon-reactie-lus.e2e.js",
@@ -17941,7 +17993,7 @@
       },
       {
        "path": "public/apps/app-main.js",
-       "blob": "98784e10ea8f2d357d844b43bbdf99796969079f"
+       "blob": "677f84e0551dfdf2927619571f58ff20afea6f4c"
       },
       {
        "path": "test/salon-reactie-lus.e2e.js",
@@ -17973,7 +18025,7 @@
       },
       {
        "path": "public/apps/app-main.js",
-       "blob": "98784e10ea8f2d357d844b43bbdf99796969079f"
+       "blob": "677f84e0551dfdf2927619571f58ff20afea6f4c"
       },
       {
        "path": "test/salon-reactie-lus.e2e.js",
@@ -17982,6 +18034,382 @@
       {
        "path": "AFBOUWPROGRAMMA.md",
        "blob": "0d1382c3b9fed3f297fce72ef6ecbbef92d261f5"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "version": 1,
+   "taskId": "mega-862-salon-afgeleiden",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
+   "scope": [
+    "BUNDELS.md",
+    "EXPERIENCEWERKT.json",
+    "LANGUAGECAPABILITY.json",
+    "LANGUAGEFAILOVER.json",
+    "MEANINGPARITY.json",
+    "public/apps/app-main.js",
+    "public/apps/app-main/app-main-01.js",
+    "public/apps/app.html",
+    "public/apps/werkruimte.html",
+    "public/images/start/app-schermen/HERKOMST.json",
+    "public/images/start/app-schermen/gebruiker.png",
+    "public/site/website-truth.json",
+    "public/sw.js"
+   ],
+   "sources": [
+    {
+     "path": "BUNDELS.md",
+     "blob": "3bdb68eea89e9ff9d054027af37bf1647b58a337"
+    },
+    {
+     "path": "EXPERIENCEWERKT.json",
+     "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
+    },
+    {
+     "path": "LANGUAGECAPABILITY.json",
+     "blob": "50453a718312c1b6557ce7294a39a472b8d422ce"
+    },
+    {
+     "path": "LANGUAGEFAILOVER.json",
+     "blob": "79e2d4aaee269794edc45d7dfe663c2833acccf5"
+    },
+    {
+     "path": "MEANINGPARITY.json",
+     "blob": "6e47f9265015eb76f88a77239ef0257e5dcac6ce"
+    },
+    {
+     "path": "public/apps/app-main.js",
+     "blob": "0a267d86282f35361180cc8ccfe4a8789ad9648d"
+    },
+    {
+     "path": "public/apps/app-main/app-main-01.js",
+     "blob": "d99653b67a6971646606f1df613445ca49cbc58e"
+    },
+    {
+     "path": "public/apps/app.html",
+     "blob": "d614b6ebac1cdb2315eac151d68228a072455e57"
+    },
+    {
+     "path": "public/apps/werkruimte.html",
+     "blob": "e24672d567310a0d1513f997af49c287b787fda2"
+    },
+    {
+     "path": "public/images/start/app-schermen/HERKOMST.json",
+     "blob": "31f301699e0916c2a85165f7d1efea6f198bf712"
+    },
+    {
+     "path": "public/images/start/app-schermen/gebruiker.png",
+     "blob": "01758af7ef3afa5b8804ce84c54f3b71292f38f7"
+    },
+    {
+     "path": "public/site/website-truth.json",
+     "blob": "6e8bb3db5baf6846e4912bfaae263542988e7e6b"
+    },
+    {
+     "path": "public/sw.js",
+     "blob": "75643dbad6d21744400d6913c3c782ee8caad608"
+    }
+   ],
+   "inspectionCommit": "7c50dbe3906a819deb4382d8d9cb955bce517eb1",
+   "inspectionSources": [
+    {
+     "path": "BUNDELS.md",
+     "blob": "0a58fe914b3632f553074344dfc8bb012facca4f"
+    },
+    {
+     "path": "EXPERIENCEWERKT.json",
+     "blob": "5c26190c3a473ea33cc76ce9a89dfd602a5a1844"
+    },
+    {
+     "path": "LANGUAGECAPABILITY.json",
+     "blob": "bd6ff1a367f0b8ee7e4ef32582166fd0cc4f8e42"
+    },
+    {
+     "path": "LANGUAGEFAILOVER.json",
+     "blob": "50b616f558a122279951b3f811c19c08874ebeaa"
+    },
+    {
+     "path": "MEANINGPARITY.json",
+     "blob": "66499bebd51c57422d7f2d384201ee0ca51c49e8"
+    },
+    {
+     "path": "public/apps/app-main.js",
+     "blob": "98784e10ea8f2d357d844b43bbdf99796969079f"
+    },
+    {
+     "path": "public/apps/app-main/app-main-01.js",
+     "blob": "d99653b67a6971646606f1df613445ca49cbc58e"
+    },
+    {
+     "path": "public/apps/app.html",
+     "blob": "d614b6ebac1cdb2315eac151d68228a072455e57"
+    },
+    {
+     "path": "public/apps/werkruimte.html",
+     "blob": "e24672d567310a0d1513f997af49c287b787fda2"
+    },
+    {
+     "path": "public/images/start/app-schermen/HERKOMST.json",
+     "blob": "6880acb9525ae79932e357588afab901a7d38ff5"
+    },
+    {
+     "path": "public/images/start/app-schermen/gebruiker.png",
+     "blob": "81d1c60badf7913490d0e3c2ea766853a5c60081"
+    },
+    {
+     "path": "public/site/website-truth.json",
+     "blob": "f8d9973b3151ae523754118888810bc7223eba90"
+    },
+    {
+     "path": "public/sw.js",
+     "blob": "75643dbad6d21744400d6913c3c782ee8caad608"
+    }
+   ],
+   "assessments": {
+    "debtReduction": {
+     "decision": "planned",
+     "finding": "Verouderde bundelindex, taalbewijs, websitebeelden en Experience-bronhash zijn met hun bestaande generators vernieuwd.",
+     "rationale": "Bouw- en bewijsafgeleiden moeten dezelfde gewijzigde Salon-bron volgen; geen resultaat uit een oudere kandidaat als nieuw bewijs tellen.",
+     "validationPlan": "Bestaande generators, visuele controle van echt appbeeld, 27 taalproeven, Salon-raceproef na build, gerichte Experience-registerproef en volledige voorbereiding.",
+     "sources": [
+      "BUNDELS.md",
+      "EXPERIENCEWERKT.json",
+      "LANGUAGECAPABILITY.json",
+      "LANGUAGEFAILOVER.json",
+      "MEANINGPARITY.json",
+      "public/apps/app-main.js",
+      "public/apps/app-main/app-main-01.js",
+      "public/apps/app.html",
+      "public/apps/werkruimte.html",
+      "public/images/start/app-schermen/HERKOMST.json",
+      "public/images/start/app-schermen/gebruiker.png",
+      "public/site/website-truth.json",
+      "public/sw.js"
+     ]
+    },
+    "consolidation": {
+     "decision": "none",
+     "finding": "Bestaande build, deelindex, websitebeelden, language-proof en Experience-generator blijven de enige eigenaren van deze afgeleiden.",
+     "rationale": "Bouw- en bewijsafgeleiden moeten dezelfde gewijzigde Salon-bron volgen; geen resultaat uit een oudere kandidaat als nieuw bewijs tellen.",
+     "validationPlan": "Bestaande generators, visuele controle van echt appbeeld, 27 taalproeven, Salon-raceproef na build, gerichte Experience-registerproef en volledige voorbereiding.",
+     "sources": [
+      "BUNDELS.md",
+      "EXPERIENCEWERKT.json",
+      "LANGUAGECAPABILITY.json",
+      "LANGUAGEFAILOVER.json",
+      "MEANINGPARITY.json",
+      "public/apps/app-main.js",
+      "public/apps/app-main/app-main-01.js",
+      "public/apps/app.html",
+      "public/apps/werkruimte.html",
+      "public/images/start/app-schermen/HERKOMST.json",
+      "public/images/start/app-schermen/gebruiker.png",
+      "public/site/website-truth.json",
+      "public/sw.js"
+     ]
+    },
+    "retirement": {
+     "decision": "none",
+     "finding": "Geen onafhankelijke productcode verwijderd; oude afgeleide stempels zijn vervangen door werkelijk opnieuw gemeten uitvoer.",
+     "rationale": "Bouw- en bewijsafgeleiden moeten dezelfde gewijzigde Salon-bron volgen; geen resultaat uit een oudere kandidaat als nieuw bewijs tellen.",
+     "validationPlan": "Bestaande generators, visuele controle van echt appbeeld, 27 taalproeven, Salon-raceproef na build, gerichte Experience-registerproef en volledige voorbereiding.",
+     "sources": [
+      "BUNDELS.md",
+      "EXPERIENCEWERKT.json",
+      "LANGUAGECAPABILITY.json",
+      "LANGUAGEFAILOVER.json",
+      "MEANINGPARITY.json",
+      "public/apps/app-main.js",
+      "public/apps/app-main/app-main-01.js",
+      "public/apps/app.html",
+      "public/apps/werkruimte.html",
+      "public/images/start/app-schermen/HERKOMST.json",
+      "public/images/start/app-schermen/gebruiker.png",
+      "public/site/website-truth.json",
+      "public/sw.js"
+     ]
+    }
+   },
+   "results": {
+    "debtReduction": {
+     "outcome": "improved",
+     "summary": "Verouderde bundelindex, taalbewijs, websitebeelden en Experience-bronhash zijn met hun bestaande generators vernieuwd.",
+     "remaining": "Volledige kandidaatvoorbereiding en remote CI blijven vereist; taalbewijs is geen volledige 114-talige productiekwalificatie.",
+     "verification": "Logs .release/mega-20270102/862-salon-{websitebeelden,taalbewijs,na-build,experience-controle}.log. Registerronde had alleen de Experience-bronhash als fout; die is daarna opnieuw gegenereerd.",
+     "sources": [
+      {
+       "path": "BUNDELS.md",
+       "blob": "d0ed4cc0a0c7a9543c618bd1e2b8bb7dcf61b57c"
+      },
+      {
+       "path": "EXPERIENCEWERKT.json",
+       "blob": "ee5fbd8d183df0d420ab3216e00168835571f959"
+      },
+      {
+       "path": "LANGUAGECAPABILITY.json",
+       "blob": "1338f21f17830482f209d70c2c1281b897e3614d"
+      },
+      {
+       "path": "LANGUAGEFAILOVER.json",
+       "blob": "8bd740015b578999c688484acbdfe34e554edc67"
+      },
+      {
+       "path": "MEANINGPARITY.json",
+       "blob": "908dfdd06d7177c73a0ab90bfef18451a7e97342"
+      },
+      {
+       "path": "public/apps/app-main.js",
+       "blob": "677f84e0551dfdf2927619571f58ff20afea6f4c"
+      },
+      {
+       "path": "public/apps/app-main/app-main-01.js",
+       "blob": "03cf42f56ed830fbb863459da273a87022687b78"
+      },
+      {
+       "path": "public/apps/app.html",
+       "blob": "37e3ac431e1ab96d9c5b1fa5d3293537a1fcebd3"
+      },
+      {
+       "path": "public/apps/werkruimte.html",
+       "blob": "9ace607743ff0b69276dc1ad801712fee100b73c"
+      },
+      {
+       "path": "public/images/start/app-schermen/HERKOMST.json",
+       "blob": "4db9fb3328a37ecc970addbfcb2049f729e6c231"
+      },
+      {
+       "path": "public/images/start/app-schermen/gebruiker.png",
+       "blob": "aa185f740d29aac40a9b65467b18797d347a42fe"
+      },
+      {
+       "path": "public/site/website-truth.json",
+       "blob": "2a19b698fea1a2ed0fb2effcb6b75ceb5e1869ce"
+      },
+      {
+       "path": "public/sw.js",
+       "blob": "2fa877da6babffde62371c19078a1167bc7f32d8"
+      }
+     ]
+    },
+    "consolidation": {
+     "outcome": "unchanged",
+     "summary": "Bestaande build, deelindex, websitebeelden, language-proof en Experience-generator blijven de enige eigenaren van deze afgeleiden.",
+     "remaining": "Volledige kandidaatvoorbereiding en remote CI blijven vereist; taalbewijs is geen volledige 114-talige productiekwalificatie.",
+     "verification": "Logs .release/mega-20270102/862-salon-{websitebeelden,taalbewijs,na-build,experience-controle}.log. Registerronde had alleen de Experience-bronhash als fout; die is daarna opnieuw gegenereerd.",
+     "sources": [
+      {
+       "path": "BUNDELS.md",
+       "blob": "d0ed4cc0a0c7a9543c618bd1e2b8bb7dcf61b57c"
+      },
+      {
+       "path": "EXPERIENCEWERKT.json",
+       "blob": "ee5fbd8d183df0d420ab3216e00168835571f959"
+      },
+      {
+       "path": "LANGUAGECAPABILITY.json",
+       "blob": "1338f21f17830482f209d70c2c1281b897e3614d"
+      },
+      {
+       "path": "LANGUAGEFAILOVER.json",
+       "blob": "8bd740015b578999c688484acbdfe34e554edc67"
+      },
+      {
+       "path": "MEANINGPARITY.json",
+       "blob": "908dfdd06d7177c73a0ab90bfef18451a7e97342"
+      },
+      {
+       "path": "public/apps/app-main.js",
+       "blob": "677f84e0551dfdf2927619571f58ff20afea6f4c"
+      },
+      {
+       "path": "public/apps/app-main/app-main-01.js",
+       "blob": "03cf42f56ed830fbb863459da273a87022687b78"
+      },
+      {
+       "path": "public/apps/app.html",
+       "blob": "37e3ac431e1ab96d9c5b1fa5d3293537a1fcebd3"
+      },
+      {
+       "path": "public/apps/werkruimte.html",
+       "blob": "9ace607743ff0b69276dc1ad801712fee100b73c"
+      },
+      {
+       "path": "public/images/start/app-schermen/HERKOMST.json",
+       "blob": "4db9fb3328a37ecc970addbfcb2049f729e6c231"
+      },
+      {
+       "path": "public/images/start/app-schermen/gebruiker.png",
+       "blob": "aa185f740d29aac40a9b65467b18797d347a42fe"
+      },
+      {
+       "path": "public/site/website-truth.json",
+       "blob": "2a19b698fea1a2ed0fb2effcb6b75ceb5e1869ce"
+      },
+      {
+       "path": "public/sw.js",
+       "blob": "2fa877da6babffde62371c19078a1167bc7f32d8"
+      }
+     ]
+    },
+    "retirement": {
+     "outcome": "unchanged",
+     "summary": "Geen onafhankelijke productcode verwijderd; oude afgeleide stempels zijn vervangen door werkelijk opnieuw gemeten uitvoer.",
+     "remaining": "Volledige kandidaatvoorbereiding en remote CI blijven vereist; taalbewijs is geen volledige 114-talige productiekwalificatie.",
+     "verification": "Logs .release/mega-20270102/862-salon-{websitebeelden,taalbewijs,na-build,experience-controle}.log. Registerronde had alleen de Experience-bronhash als fout; die is daarna opnieuw gegenereerd.",
+     "sources": [
+      {
+       "path": "BUNDELS.md",
+       "blob": "d0ed4cc0a0c7a9543c618bd1e2b8bb7dcf61b57c"
+      },
+      {
+       "path": "EXPERIENCEWERKT.json",
+       "blob": "ee5fbd8d183df0d420ab3216e00168835571f959"
+      },
+      {
+       "path": "LANGUAGECAPABILITY.json",
+       "blob": "1338f21f17830482f209d70c2c1281b897e3614d"
+      },
+      {
+       "path": "LANGUAGEFAILOVER.json",
+       "blob": "8bd740015b578999c688484acbdfe34e554edc67"
+      },
+      {
+       "path": "MEANINGPARITY.json",
+       "blob": "908dfdd06d7177c73a0ab90bfef18451a7e97342"
+      },
+      {
+       "path": "public/apps/app-main.js",
+       "blob": "677f84e0551dfdf2927619571f58ff20afea6f4c"
+      },
+      {
+       "path": "public/apps/app-main/app-main-01.js",
+       "blob": "03cf42f56ed830fbb863459da273a87022687b78"
+      },
+      {
+       "path": "public/apps/app.html",
+       "blob": "37e3ac431e1ab96d9c5b1fa5d3293537a1fcebd3"
+      },
+      {
+       "path": "public/apps/werkruimte.html",
+       "blob": "9ace607743ff0b69276dc1ad801712fee100b73c"
+      },
+      {
+       "path": "public/images/start/app-schermen/HERKOMST.json",
+       "blob": "4db9fb3328a37ecc970addbfcb2049f729e6c231"
+      },
+      {
+       "path": "public/images/start/app-schermen/gebruiker.png",
+       "blob": "aa185f740d29aac40a9b65467b18797d347a42fe"
+      },
+      {
+       "path": "public/site/website-truth.json",
+       "blob": "2a19b698fea1a2ed0fb2effcb6b75ceb5e1869ce"
+      },
+      {
+       "path": "public/sw.js",
+       "blob": "2fa877da6babffde62371c19078a1167bc7f32d8"
       }
      ]
     }

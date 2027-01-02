@@ -26,7 +26,8 @@ function toestel() {
   };
   return t;
 }
-const rust = () => new Promise(r => setTimeout(r, 20));
+// het nagebouwde toestel kent geen klok: na een ronde is alles gedaan wat er nog liep
+const rust = () => new Promise(setImmediate);
 
 test('een pakket van een andere zaak blijft staan en houdt het werk van deze zaak niet op', async () => {
   const t = toestel(), w = t.tab('A');

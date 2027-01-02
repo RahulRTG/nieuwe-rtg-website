@@ -19,7 +19,8 @@ Object.assign(kern, require('../kern/geldbeleid').maakGeldbeleid({ db, save, bij
    WALLET_SALDO maakte met zijn plafond (zie WAARDE.md par. 3). Late binding,
    want geldbeleid wordt na pay gemount en pay hoeft niets van geldbeleid te
    weten om te bestaan. */
-if (kern.pay && kern.pay.koppelGrens) kern.pay.koppelGrens(kern.geldbeleid.grensVoor);
+if (kern.pay && kern.pay.koppelGrens) kern.pay.koppelGrens(kern.geldbeleid.grensVoor,
+  wie => kern.bank && kern.bank.bankBesteed ? kern.bank.bankBesteed(wie) : { dag: 0, maand: 0 });
 /* De geldgraaf (kern/geldgraaf/): de alleen-lezen projectielaag over de
    gelddomeinen, met de vooruitblik (GELD.md par. 1). Leest de kern LAAT zoals
    kern/geldwereld.js, zodat de mountvolgorde van de bronnen er niet toe doet;

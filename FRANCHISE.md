@@ -17,7 +17,7 @@ besluiten op een rij die eerst genomen moeten worden.
 ## 0. De kern
 
 **RTG weet van <!--getal:land.landen-->189<!--/getal--> landen hoe het daar werkt en kan er in
-<!--getal:land.volledig-->0<!--/getal--> werkelijk draaien — en dat gat is niet het probleem, het
+<!--getal:land.volledig-->1<!--/getal--> werkelijk draaien — en dat gat is niet het probleem, het
 is de opdracht.**
 
 De zin die het ontwerp stuurt staat al in dit huis geschreven, in
@@ -60,10 +60,10 @@ de meting.
 | bedrijfsregister met adres | <!--getal:land.register-->33<!--/getal--> | NL, GB, US, JP + BRIS (EU/EER) |
 | rechtsvormen | <!--getal:land.rechtsvorm-->7<!--/getal--> | NL, BE, DE, FR, ES, GB, US |
 | zakelijke aftrekuitleg | 6 | |
-| fiscale jaargang | <!--getal:land.fiscaalJaargang-->1<!--/getal--> | DE |
+| fiscale jaargang | <!--getal:land.fiscaalJaargang-->2<!--/getal--> | DE |
 | loonuitvoering (regelpakket) | <!--getal:land.loonuitvoering-->1<!--/getal--> | NL |
 
-**<!--getal:land.volledig-->0<!--/getal--> landen halen alle <!--getal:land.assen-->5<!--/getal-->
+**<!--getal:land.volledig-->1<!--/getal--> landen halen alle <!--getal:land.assen-->5<!--/getal-->
 onderscheidende assen. <!--getal:land.zonderEnige-->156<!--/getal--> landen hebben alleen kennis en
 geen enkele uitvoeringsas.** De koplopers zijn Duitsland (4/5, mist loon) en
 Nederland (4/5, mist een fiscale jaargang).

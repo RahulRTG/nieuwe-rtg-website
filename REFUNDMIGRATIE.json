@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2027-01-01T23:20:13.492Z",
-  "commit": "731ccbfcab",
+  "op": "2027-01-02T07:20:01.248Z",
+  "commit": "25023c859",
   "boomVuil": false,
-  "boomAnders": 14,
+  "boomAnders": 11,
   "instrument": "scripts/refundmigratie.js",
   "node": "v24.24.0"
  },
@@ -186,7 +186,7 @@
    "soort": "grendel",
    "stand": "om",
    "wat": "een rit die te laat is geannuleerd of waar niemand kwam: het lid krijgt terug wat boven de afgesproken kosten ligt",
-   "gedaan": "boekt eerst de terugstorting en zet daarna `paid` op false en `refunded` op true; staat `refunded` er al, dan is het een herhaling en geen tweede terugstorting"
+   "gedaan": "boekt eerst de terugstorting en zet daarna `refunded` met een datum; `paid` blijft staan; staat `refunded` er al, dan is het een herhaling en geen tweede terugstorting"
   },
   {
    "bestand": "server/kern/ervaring/leden/spaarpot.js",

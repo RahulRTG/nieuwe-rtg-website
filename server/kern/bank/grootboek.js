@@ -18,7 +18,7 @@ const { vingerafdruk } = require('../pay/vingerafdruk');
 
 module.exports = (g) => {
   const { MIN_CENTEN, MAX_CENTEN, saldi, saldiLezen, grootboek, saldoVan, rekMeta, isExtern,
-    bodem, id, schoon, nu, save, d, geldModus, motorklant, bordSeintje } = g;
+    bodem, id, schoon, nu, save, d, geldModus, motorklant, bordSeintje, eigenGrens } = g;
   const betalingenUit = process.env.RTG_BETALEN_UIT === '1';
   const uitFout = () => ({ status: 503,
     error: 'Betalen staat bewust uitgeschakeld. Er is niets afgeschreven.', code: 'betalingen-uit' });
@@ -28,13 +28,13 @@ module.exports = (g) => {
      enige plek waar de bank-policy leeft -- in schaduw-modus draait hij synchroon
      vóór het toepassen; in motor-modus draait hij in JS vóór de rauwe apply op de
      motor (die de metadata niet kent). */
-  function guardCheck({ van, naar, c }) {
+  function guardCheck({ van, naar, c, soort, alvast = 0 }) {
     if (!Number.isFinite(c) || c < MIN_CENTEN || c > MAX_CENTEN) return { status: 400, error: 'Dat bedrag kan niet.' };
     if (!van || !naar || van === naar) return { status: 400, error: 'Van en naar kloppen niet.' };
     if (!isExtern(van)) { const mv = rekMeta(van); if (!mv) return { status: 404, error: 'De rekening bestaat niet.' }; if (mv.bevroren) return { status: 423, error: 'Deze rekening is bevroren.' }; }
     if (!isExtern(naar) && !rekMeta(naar)) return { status: 404, error: 'De tegenrekening bestaat niet.' };
     if (saldoVan(van) - c < bodem(van)) return { status: 402, error: 'Onvoldoende saldo of rood-staan-ruimte.' };
-    return null;
+    return eigenGrens ? eigenGrens({ van, naar, c, soort, alvast }) : null;   // de grens van het lid zelf: ./eigengrens.js
   }
   /* Een AL-goedgekeurde boeking toepassen op de saldi + het grootboek (geen guard
      meer). Gedeeld door de sync-guard (boek) en de motor-spiegel (boekMotor). */
@@ -57,7 +57,7 @@ module.exports = (g) => {
       throw new Error('bank.boek (synchroon) is niet toegestaan in RTG_MOTOR_GELD=motor; gebruik boekAsync.');
     }
     const c = Math.round(Number(centen));
-    const fout = guardCheck({ van, naar, c });
+    const fout = guardCheck({ van, naar, c, soort });
     if (fout) return fout;
     const rij = { id: id('BB'), van, naar, centen: c, soort: soort || 'boeking', oms: schoon(oms, 140), ref: ref || null, at: nu() };
     pasToe(rij);
@@ -89,7 +89,7 @@ module.exports = (g) => {
   }
   async function boekMotor({ van, naar, centen, soort, oms, ref, economischeSleutel }) {
     const c = Math.round(Number(centen));
-    const fout = guardCheck({ van, naar, c });
+    const fout = guardCheck({ van, naar, c, soort });
     if (fout) return fout;
     const r = await motorklant.bankBoek({ van, naar, centen: c, soort, oms, ref, economischeSleutel });
     if (!r || r.error) return { status: (r && r.status) || 502, error: (r && r.error) || 'Motor onbereikbaar.' };
@@ -158,5 +158,5 @@ module.exports = (g) => {
     },
   };
 
-  return { guardCheck, pasToe, boek, boekAsync, reconcileVanMotor, sluitcontrole, motorStand };
+  return { guardCheck, pasToe, boek, boekAsync, boekMotor, metSlot, reconcileVanMotor, sluitcontrole, motorStand };
 };

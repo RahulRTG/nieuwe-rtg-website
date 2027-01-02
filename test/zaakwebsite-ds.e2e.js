@@ -18,6 +18,9 @@ test('Zaakwebsite: genereren, bronacties, offline, hervatten en ongeldige planni
  p.on('request',r=>{if(r.url().includes('/api/supplier/site/'))calls.push(new URL(r.url()).pathname);});
  await p.goto(srv.base+'/apps/zaakweb.html');await p.locator('#maak').click();await p.locator('#uit').waitFor();
  const generated=calls.length;
+ // Het app-menu hangt zijn knop later op dan de Edge; pas daarna is te zien of er twee menuknoppen staan.
+ await p.locator('.ds-edge__mond').waitFor();await p.locator('#osMenuBtn').waitFor({state:'attached'});
+ assert.equal(await p.locator('#osMenuBtn').isVisible(),false,'naast de Edge staat geen tweede menuknop');
  await openActie(p,'Bekijk de websitecijfers');await p.getByText('Niet gemeten:',{exact:false}).waitFor();
  await openActie(p,'Bekijk eerdere websiteversies');await p.locator('#histvak').getByText('Nog geen eerdere versies.',{exact:false}).waitFor();
  await openActie(p,'Bekijk wie op de website staat');await p.getByText('Alleen wie u hier aanzet,',{exact:false}).waitFor();

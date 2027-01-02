@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T23:20:13.555Z",
-    "commit": "731ccbfcab",
+    "op": "2027-01-02T05:12:09.285Z",
+    "commit": "3b9df046fc",
     "boomVuil": false,
-    "boomAnders": 14,
+    "boomAnders": 13,
     "instrument": "scripts/namensvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -424,6 +424,7 @@
         "server/kern/bank/afstembron.js",
         "server/kern/bank/bord.js",
         "server/kern/bank/eigendom.js",
+        "server/kern/bank/eigengrens.js",
         "server/kern/bank/entiteit-afschrift.js",
         "server/kern/bank/entiteit-afstemming.js",
         "server/kern/bank/entiteit.js",
@@ -439,6 +440,7 @@
         "server/kern/bank/motorklant.js",
         "server/kern/bank/overboeken.js",
         "server/kern/bank/passen.js",
+        "server/kern/bank/reeks.js",
         "server/kern/bank/rekeningen.js",
         "server/kern/bank/rondes.js",
         "server/kern/bank/salarisrekeningen.js",
@@ -1297,6 +1299,7 @@
         "server/kern/fiscaal/meegeleverd/index.js",
         "server/kern/fiscaal/omzetposten.js",
         "server/kern/fiscaal/preflight.js",
+        "server/kern/fiscaal/productcat.js",
         "server/kern/fiscaal/rapporten.js",
         "server/kern/fiscaal/regel-btw.js",
         "server/kern/fiscaal/regelbron.js",
@@ -1669,6 +1672,7 @@
         "server/kern/kassa/bonregels.js",
         "server/kern/kassa/bonzinnen.js",
         "server/kern/kassa/herhaling.js",
+        "server/kern/kassa/modi.js",
         "server/kern/ketenchat.js",
         "server/kern/keuken.js",
         "server/kern/keuken/advies.js",
@@ -4197,6 +4201,7 @@
         "server/kern/fiscaal/gateway",
         "server/kern/fiscaal/meegeleverd",
         "server/kern/fiscaal/meegeleverd/de-2026.json",
+        "server/kern/fiscaal/meegeleverd/nl-2026.json",
         "server/kern/fiscaal/wereld",
         "server/kern/fluister",
         "server/kern/fluister/reis",
@@ -5148,7 +5153,7 @@
   },
   "uitleg": "Gemeten met scripts/namensvorm.js, op de lezer van scripts/objectmodel.js. De vraag staat in REPRESENTATIE.md par. 0: delen de bestaande manieren waarop iemand namens een ander handelt werkelijk een machine? Twee lijsten (smal = handelen, ruim = handelen plus kennen), zodat de uitslag niet op de lijst drijft.",
   "grens": "De eenheid is het MECHANISME en niet het domein, omdat kern/service/machtiging*.js en kern/command/bijstand*.js elk een mechanisme BINNEN een groter domein zijn. Daardoor zijn de percentages hier NIET uitwisselbaar met CARRIEREVORM.json of STAGEVORM.json, die per domein tellen; alleen de VORM van het antwoord is vergelijkbaar. Verder meet dit bewaarde VORMEN (velden van objectliteralen) en geen werkwoorden, volgorde of uitkomst: een nul zegt dat er geen gedeeld OBJECT is, niet dat er geen gedeeld PROCES is -- die tweede vraag beantwoordt een ketenproef. Een mechanisme zonder opgeslagen vormen (een regelbestand zonder db) valt uit de noemer en staat in `zonderVormen`. De woordenschat telt IDENTIFIERS na aftrek van commentaar en tekenreeksen: `bezet` is een waarschuwing met een adres en geen verbod, en samenstellingen tellen niet mee omdat een samenstelling een andere naam is.",
-  "vastgelegd": "2027-01-01",
+  "vastgelegd": "2027-01-02",
   "gemeten": {
     "smal": {
       "vormen": 12,

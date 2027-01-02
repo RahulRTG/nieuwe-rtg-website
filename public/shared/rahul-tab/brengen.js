@@ -121,14 +121,13 @@
   }
   /* Een dicht deel openen, van buiten naar binnen en alleen langs zijn eigenaar:
      het deelmenu, een inklapkaart, <details> of de tab die er volgens het scherm bij hoort. Een slot, een
-     dialoog of een inlogvak blijft dicht; daar gaat het scherm zelf over.
-     Zegt of er iets openging: zolang een scherm nog laadt, valt er niets te openen. */
+     dialoog of een inlogvak blijft dicht; daar gaat het scherm zelf over. Zegt of er echt iets openging. */
   function ontsluit(w, el) {
-    var d = w.document, keten = [], x = el.parentElement, tab, ging = false, D = w.RTGDeel;
+    var d = w.document, keten = [], x = el.parentElement, tab, ging = false;
     while (x && x !== d.body) { keten.unshift(x); x = x.parentElement; }
     keten.forEach(function (n) {
-      if (n.tagName === 'DETAILS') { if (!n.open) n.open = ging = true; }
-      else if (n.classList.contains('rtgdeel-weg')) { if (D && D.toon && D.delen && D.delen().length) { D.toon(el); ging = true; } }
+      if (n.tagName === 'DETAILS') { ging = ging || !n.open; n.open = true; }
+      else if (n.classList.contains('rtgdeel-weg')) { if (w.RTGDeel && w.RTGDeel.toon) w.RTGDeel.toon(el); ging = ging || !n.classList.contains('rtgdeel-weg'); }
       else if (n.classList.contains('fx-dicht')) { tab = n.querySelector('.fx-kop'); if (tab && !tab.contains(el)) { tab.click(); ging = true; } }
       else if (!n.getClientRects().length) { tab = tabVan(d, n); if (tab) { tab.click(); ging = true; } }
     });
@@ -159,7 +158,8 @@
   }
   /* `boven` is het venster dat de mens ziet, als het scherm in een kader staat.
      Een traag scherm kan zijn eigen begintabblad pas openen als u er al bent; dan staat
-     de knop weer dicht. Daarom blijft dit kijken tot WACHT om is of u zelf iets doet. */
+     de knop weer dicht. Daarom blijft dit kijken tot WACHT om is of u zelf iets doet.
+     Alleen een poging die iets opende telt mee: een scherm dat nog laadt, mag ze niet opmaken. */
   function kom(w, doel, boven) {
     var d = w.document, staat = null, gemeld = false, oog = null, open = 0;
     function stop() { if (oog) oog.disconnect(); oog = null; ['pointerdown', 'keydown'].forEach(function (n) { d.removeEventListener(n, stop, true); }); }

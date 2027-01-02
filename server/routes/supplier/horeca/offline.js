@@ -3,7 +3,8 @@ module.exports = kern => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
   const { H } = horeca;
   const samenvoegen = require('../../../kern/horeca/samenvoegen')({ horeca, schoon });
-  const offline = require('../../../kern/horeca/offline')({ horeca, schoon });
+  const offline = require('../../../kern/horeca/offline')({ horeca, schoon,
+    btwVeld: (zaak, naam) => require('../../../kern/fiscaal/productcat').productVeld(kern.findSupplier?.(zaak), naam) });
   /* ---------- offline ----------
      Een apparaat dat zonder netwerk doorwerkt, stuurt zijn bonnen later alsnog
      in. Elke bon draagt een clientId; die is de sleutel tegen dubbel boeken.

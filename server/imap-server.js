@@ -20,6 +20,9 @@ const tlsBeleid = require('./lib/tls-beleid');
 const { isLoopback } = require('./lib/luisteradres');
 
 const CRLF = '\r\n';
+const STIL_MS = 31 * 60000;      // RFC 3501: minstens een half uur
+const MAX_VERBINDINGEN = 200;
+const regelknip = require('./lib/regelknip');
 
 module.exports = (opties) => {
   /* Poort, host en tlsOpties UIT DE OPTIES halen, zoals ./smtp-in-server.js dat
@@ -35,24 +38,24 @@ module.exports = (opties) => {
      zonder draait hij plat. Met TLS geldt hetzelfde beleid als op de voordeur:
      over deze lijn gaat bij elke inlog een apparaatsleutel die een half jaar tot
      een jaar geldig is. */
+  let open = 0;
   function start() {
     const onConn = (sok) => {
+      sok.on('error', () => {});
+      if (open >= MAX_VERBINDINGEN) { sok.end('* BYE Te veel verbindingen; probeer het zo opnieuw' + CRLF); return; }
+      open++;
+      sok.on('close', () => { open--; });
       sok.setEncoding('utf8');
-      let buf = '';
+      sok.setTimeout(STIL_MS, () => { sok.end('* BYE Te lang stil' + CRLF); });
       const peer = String(sok.remoteAddress || '').replace(/^::ffff:/, '');
       const s = gesprek.sessie((tekst) => { try { sok.write(tekst); } catch (e) {} }, { plat: !sok.encrypted && !isLoopback(peer) });
       sok.write('* OK RTG Mail IMAP klaar' + CRLF);
-      sok.on('data', async (stuk) => {
-        buf += stuk;
-        let i;
-        while ((i = buf.indexOf('\n')) >= 0) {
-          const regel = buf.slice(0, i).replace(/\r$/, '');
-          buf = buf.slice(i + 1);
-          try { if (await s.regel(regel) === 'sluiten') sok.end(); }
+      sok.on('data', regelknip({ sok,
+        regel: async (regel) => {
+          try { if (await s.regel(regel) === 'sluiten') { sok.end(); return regelknip.STOP; } }
           catch (e) { try { sok.write('* BAD er ging iets mis' + CRLF); } catch (e2) {} }
-        }
-      });
-      sok.on('error', () => {});
+        },
+        teLang: () => { sok.end('* BYE Regel te lang' + CRLF); } }));
     };
     const srv = tlsOpties && tlsOpties.key ? tls.createServer({ ...tlsBeleid.inkomend(), ...tlsOpties }, onConn) : net.createServer(onConn);
     return new Promise((res) => srv.listen(poort || 1143, host || '127.0.0.1', () => res(srv)));

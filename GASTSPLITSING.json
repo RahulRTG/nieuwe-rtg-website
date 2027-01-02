@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-02T05:31:40.911Z",
-    "commit": "3e62699300",
+    "op": "2027-01-02T07:19:52.898Z",
+    "commit": "25023c859",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 8,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v24.24.0"
   },
@@ -135,7 +135,7 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/lidacties/bestellen.js:91",
+      "plek": "server/kern/lidacties/bestellen.js:93",
       "soort": "vertakt",
       "zegt": null
     },

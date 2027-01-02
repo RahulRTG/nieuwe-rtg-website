@@ -57,7 +57,7 @@ module.exports = ({ verblijven, rekeningen, factuurVan }) => {
       if (!som) continue;
       const af = Math.round(korting * som / bruto);
       korting -= af; bruto -= som;
-      if (!r.bezorgkosten && som > af) uit.push({ name: r.naam, station: r.station, qty: 1, price: (som - af) / 100, centen: som - af });
+      if (!r.bezorgkosten && som > af) uit.push({ name: r.naam, station: r.station, ...(r.btwCat ? { btwCat: r.btwCat } : {}), qty: 1, price: (som - af) / 100, centen: som - af });
     }
     return uit;
   }

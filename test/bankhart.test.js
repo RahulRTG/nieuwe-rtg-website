@@ -133,7 +133,10 @@ test('de Regelwacht door de API: het kantoor voert een regel door en het hele sy
   assert.equal(voor.status, 200);
   assert.ok(voor.body.peiljaar >= 2025);
   const nl = voor.body.landen.find(l => l.code === 'NL');
-  assert.ok(nl && !nl.bijgewerkt, 'NL start op het ingebouwde peiljaar');
+  const be = voor.body.landen.find(l => l.code === 'BE');
+  assert.ok(be && !be.bijgewerkt, 'een land zonder meegeleverde jaargang start op het ingebouwde peiljaar');
+  // Nederland krijgt de btw op logies van 2026 al mee (test/fiscaal-meegeleverd.test.js, geval 6)
+  assert.ok(nl.bijgewerkt && nl.uurloonMin !== 15.5);
 
   const upd = await oapi('bank/regels/update', { landen: { NL: { uurloonMin: 15.5 } }, versie: 'kantoor-1' });
   assert.equal(upd.body.landen, 1);

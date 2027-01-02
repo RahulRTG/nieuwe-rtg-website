@@ -1,44 +1,19 @@
 {
  "format": "rtg-proof-envelope-candidate-v1",
- "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
+ "baseCommit": "5f302bf082e315f9ec1b8b347c0bd27a941ded0c",
+ "reviewLimit": "Eigen inspectie tijdens en na de bouw. Geen onafhankelijke goedkeuring en geen productiekwalificatie.",
  "changes": [
-  {
-   "path": "AANROEPGRAAF.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2c6f3d5455a284e741a1b526c762f5b688797036"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "8aae10fa29d8a85bd0b2ec1d0e1837b6b31a6b98"
-   }
-  },
   {
    "path": "AFGELEID.json",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "41b24a068c6051a9c38ca1d5641560dfab0bc2fa"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "69e4b8d3e14dab75110bcbb80c02285c97c7c786"
-   }
-  },
-  {
-   "path": "APPWERKT.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "adf0eb19616c496dca31f077bb1d82d173f1d4a8"
+    "sha": "ff64042f53edace6b044de3c2bd0b812e2ba09d3"
    }
   },
   {
@@ -46,12 +21,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "82b5422d01a25c84205c543559d9909f4eb3a199"
+    "sha": "34036edc0dcd48a5cae042deb50c511098bb8b21"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "34036edc0dcd48a5cae042deb50c511098bb8b21"
+    "sha": "f12bde601cfd4fa25d09ae2310157838cfbbcb0c"
    }
   },
   {
@@ -59,38 +34,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b4863218e17408a75bcfe7c9a35aa0895f0e1462"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "dfdc1948ed05f386efeba18dab315d1b12e55d10"
-   }
-  },
-  {
-   "path": "BEWIJSLADDER.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "155b2ecd23e69ad9b2e58c580a863329db367836"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "e10f9b3b8e49f496a0c70618bfa58d7d08544c70"
-   }
-  },
-  {
-   "path": "BEWIJSSCHULD.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "9795689cd43ecb4b6910b7ce68ed4f33d0cc7b5c"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "718b3ead1318611814cce6d3fc2f5d2fc082e87d"
+    "sha": "d93e5e8561de44ca1413720a4e8dda2a0585b108"
    }
   },
   {
@@ -98,38 +47,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8a258b7f3e98232b44ce76774798d0105a354f79"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "f6f8740e2de0039b0c9d77b0df29d4dd4674a752"
-   }
-  },
-  {
-   "path": "BUNDELS.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d0ed4cc0a0c7a9543c618bd1e2b8bb7dcf61b57c"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b7a245f2827e9ac01d730ffece92db977d0ee201"
-   }
-  },
-  {
-   "path": "CAPABILITEIT.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "1b057b9287886eca61e2ac33785db6be3070aec6"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "31bd25d1bf08e3ca2087854e8b56a27166bcb12e"
+    "sha": "e5d496cc75a3b8406728ac80e1d2645888a1df88"
    }
   },
   {
@@ -137,38 +60,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ea52774d8992ef535caec22a09c9f669a1b3a616"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "84c75f3e21788a82fae97f462e20d7c1f06abc64"
-   }
-  },
-  {
-   "path": "COMMERCE.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "1726c4f0c0db5ad214e69dd465f8fb5ec2b9d7fa"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "43f2807e5368cc3794e1ff91655bab78aa8e1ab4"
-   }
-  },
-  {
-   "path": "DOCUMENTENKAART.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c8e85107e11aadf1f352e3cd78dfcfa6c0febac0"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "67c7c484f1ba5aefd718c880d4df78384e4e8e95"
+    "sha": "eb8373b8cc97d256665c7964f30803dc1380aed2"
    }
   },
   {
@@ -176,12 +73,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "096f85d8b431d7e8364c2b4097fb8e379b27dc09"
+    "sha": "fc4e42324fa93ac488576880eb12736d236cbd80"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "fc4e42324fa93ac488576880eb12736d236cbd80"
+    "sha": "1626cc34740d79751434d03ea0cf6b57155b0b61"
    }
   },
   {
@@ -189,12 +86,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "89be9a63d582da5025195e61ecf55161e65f111b"
+    "sha": "bd38e587b2ccf2e8299164570d991b7e0f26835b"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "bd38e587b2ccf2e8299164570d991b7e0f26835b"
+    "sha": "692b05f4471d3d1706d4594926ed737a79582ba7"
    }
   },
   {
@@ -202,12 +99,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "53c498bdd897b200331aea022157bfc38bed3467"
+    "sha": "7f6dda9f73fc20bf1a236627fb49ca4e4353dad1"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7f6dda9f73fc20bf1a236627fb49ca4e4353dad1"
+    "sha": "5416046c7b526cf963686f78cf0b9d76d4c109d8"
    }
   },
   {
@@ -215,25 +112,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "064c5b63823fdbbdf1e5dc0dc342deff8a63ffa3"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "5541c6ddcda7120d1c155dc1365b45575b3cabb4"
-   }
-  },
-  {
-   "path": "FRANCHISE.md",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b9663c7761d62d870522c979811816cfce1531f3"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "cc5ad89c9e3a2904a9d908995b0061dea1589f32"
+    "sha": "a40db32bd927e8c4eb869af90797877797b00242"
    }
   },
   {
@@ -241,12 +125,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "cbea19d4e4e2184b285ecd85c80057e00393fe99"
+    "sha": "f8963e556f87c01fba26595b689b658b0f2b45b1"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f8963e556f87c01fba26595b689b658b0f2b45b1"
+    "sha": "3d2e83aa3f713e683602501e8bfd425660f0c1e9"
    }
   },
   {
@@ -254,12 +138,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1dc6862504c87e59bca24962b4b14e5ae52476c3"
+    "sha": "23c55f603b6451bff1dd78d0f984246a3f2336ef"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "23c55f603b6451bff1dd78d0f984246a3f2336ef"
+    "sha": "f49eac289c095ddf023a2768d2d8237667268e79"
    }
   },
   {
@@ -267,12 +151,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "52ebf8e19d49413f02c19dd5f2616976aeb328ac"
+    "sha": "aabb6ac6a5a59053cf11eca3f0976eefd1379b20"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "aabb6ac6a5a59053cf11eca3f0976eefd1379b20"
+    "sha": "1ee5533432f9804346ef6bb37290eceafc636eee"
    }
   },
   {
@@ -280,12 +164,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "85e6c04ae90079e70c42be0319dfed59af8e5a3d"
+    "sha": "a2f61338d154c85dc30d666eb0f19310031f4690"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a2f61338d154c85dc30d666eb0f19310031f4690"
+    "sha": "1172d5a8b4d829ee186845b01b54ca74ee113634"
    }
   },
   {
@@ -293,25 +177,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0032a3726d054c6bb4c2c317d0f91b6d037e817f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "0e44282572ad5f831b032c2cdb2efccc5a83e8e1"
-   }
-  },
-  {
-   "path": "LANDDEKKING.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "3c5eb59e4be6a9344b019cb3cf993914048ad569"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a42075430052800afa3f39a48ee2f48d10a1f3b5"
+    "sha": "2d7059b4ae4be9ba1f988042e421d24e126521d7"
    }
   },
   {
@@ -319,12 +190,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1338f21f17830482f209d70c2c1281b897e3614d"
+    "sha": "bc42fe2f18069607a2bc37d9645221f6edb8f478"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "bc42fe2f18069607a2bc37d9645221f6edb8f478"
+    "sha": "14b00bcc7c46b93b1ef6c5fbe6d01931ea28098b"
    }
   },
   {
@@ -332,51 +203,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8bd740015b578999c688484acbdfe34e554edc67"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "06c47f5427360523aeb9b7100680e62a3895d0a7"
-   }
-  },
-  {
-   "path": "LOOP-FABRIC-COVERAGE.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e3927c2c191bfc8bbb56b5493df10b7ddb9f94dc"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "46778b0dc2dd15f557ae7be142431f0e3e47d2fb"
-   }
-  },
-  {
-   "path": "LOOP-FABRIC-EXECUTION-MATRIX.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e160cd4a4aeac9061799d780f22b4d5669055475"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "cb13183f5efc8d775ad3440dcf20a5bbf0109d96"
-   }
-  },
-  {
-   "path": "MAGNAATLAB.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e72751d914d5ccbcf6db22f23f142dcffbe1eae6"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "bba1b7ab8ea065c5428786be03b27e6dafe197cf"
+    "sha": "064aff0d2628dc511e2ceae6024487ddedab26eb"
    }
   },
   {
@@ -384,12 +216,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "908dfdd06d7177c73a0ab90bfef18451a7e97342"
+    "sha": "c60e48dfb1273e395a72308be4cc4003833118ae"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c60e48dfb1273e395a72308be4cc4003833118ae"
+    "sha": "4a3f6e8c7b1eae19ed6db00f368106ef65eff7d3"
    }
   },
   {
@@ -397,12 +229,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b5598c5a4eed70ef5e1567f79c22b5214d451be3"
+    "sha": "032f327310ba977d320fbaedf5b3ed8f0942a1da"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "032f327310ba977d320fbaedf5b3ed8f0942a1da"
+    "sha": "3ad4647537573bd8fd1a50ffc6641cddb7c803ae"
    }
   },
   {
@@ -410,38 +242,25 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "443f522bfe118d156b2201d5417d0c81ad70ea32"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "0346393c96084da5bb159e657a351107e3071fe1"
-   }
-  },
-  {
-   "path": "MUTATIESEMANTIEK.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e74dabfb535b576d7b4f2afc317cb5d88ab918c5"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "42c397cb8bb10ccde374c288ed6bdd1f426a6827"
+    "sha": "5bed76b8306ed149ca6d81bec77a3992743cc9b3"
    }
   },
   {
-   "path": "NAMENSVORM.json",
+   "path": "MUTATIES.json",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "948f49a28de2727424368b4d087ce76aa08c00dd"
+    "sha": "389c4a6308c804e07ae414272b8980461f9e9406"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ab50eee0bf52b93f8d9b5eea317deb97e650a743"
+    "sha": "b04cc6839dfa3490f58a878daeb1da105e5710d8"
    }
   },
   {
@@ -449,38 +268,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0f2248988f89410ade09a498865b4f583ec8ab50"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "5d443c2ebb5099e99b81e7439f906873b5aa5e15"
-   }
-  },
-  {
-   "path": "OBJECTMODEL.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "5ad9178afcfd01078c68c5c4afb6dc217d8a61e3"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ed3d6589cfe20b99ebf9b8e586016de29181eedb"
-   }
-  },
-  {
-   "path": "OMZETPROEF.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "7a27189d89d338333bb4661a023e72b49a3fb286"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2932761a36612bd2b7cd7972fb1828a4dd6ab297"
+    "sha": "28101b3e14916e8eee61080990a841514e9f8295"
    }
   },
   {
@@ -488,12 +281,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "d54bf147963b44c95af4305132ca52e7afd7c277"
+    "sha": "f249535a81c7b272243502bbc8b9711a3c006d0f"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f249535a81c7b272243502bbc8b9711a3c006d0f"
+    "sha": "0ed44b6a4963ef55135cb1e7aa7eec48c2a654b5"
    }
   },
   {
@@ -501,12 +294,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0ff15ae32c1e06f2b2dc4615b2d0e98a84ee9971"
+    "sha": "bf89d6e1795f2330ad787e7b0f8726c302437bad"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "bf89d6e1795f2330ad787e7b0f8726c302437bad"
+    "sha": "61493af816bf9b79484fcdf69ca55633be082a0e"
    }
   },
   {
@@ -514,12 +307,25 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "36b3814e0b0a621c42eb0e74feda27c51d95071a"
+    "sha": "49a3247a0a734b24975470757316047816946d1a"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "49a3247a0a734b24975470757316047816946d1a"
+    "sha": "5e49fedcc57bfe783e4da6b180a3269c64d818e5"
+   }
+  },
+  {
+   "path": "RITMIGRATIE.json",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "084c59de3400b21580fd96c89e8ef2e6ffe53135"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "abcd2df37d8abd705cf95628b70e014552a0b52a"
    }
   },
   {
@@ -527,12 +333,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "2e270975ad4562a95df0318a72a07c291affb91e"
+    "sha": "91c940c5af14bb99e6a2fe9cc0afd5e14aa9627f"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "91c940c5af14bb99e6a2fe9cc0afd5e14aa9627f"
+    "sha": "fc9a742591c130d596c1ca7d1680c85a5fba5153"
    }
   },
   {
@@ -540,38 +346,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "14f55b77690b4b4136dce6e9cf500618b6caa418"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "49facf02a6cf3eb6ccae57912bf98a5bab7829a1"
-   }
-  },
-  {
-   "path": "SCHERMROUTES.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "80c69be53803ee54566a572ee8f0aa45c1ee1e12"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a80ab84dd752acef61174ac1d407ea74d27a74de"
-   }
-  },
-  {
-   "path": "SEMANTIEK.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "0f46e83b6ee25f84dd417b96138ec3ec8bff57ef"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2b0c741e8d9c7a90ff1d157f1e00c9a600509ccf"
+    "sha": "5c6a6ffc4606cbd821af6c30c78501837d4c7d94"
    }
   },
   {
@@ -579,12 +359,12 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "602cbf0a54c02700d7d7156c4fccf3255cd8e10b"
+    "sha": "c0587336c863b2e7bd9d831bbc8eaa617a87d2ff"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c0587336c863b2e7bd9d831bbc8eaa617a87d2ff"
+    "sha": "539c27747dd0bce07516b54530bb1c6e076a2e11"
    }
   },
   {
@@ -592,38 +372,25 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9595569eb8ab5c5468f97188e6ddc6b28708b71e"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "fcc463b89c2cb559698c1a0b92bc859289a35568"
-   }
-  },
-  {
-   "path": "docs/rtg-premium-inventaris.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "0ec8143db7c3edc71de71f705628ab92c14b3ab2"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8efdc686e6ba33c9ae796999a4707bb5feb28c27"
+    "sha": "7b4867e635f5e9dfcd764456ce6584bd67e23b5b"
    }
   },
   {
-   "path": "docs/rtg-premium-inventaris.md",
+   "path": "docs/cure.md",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "734054a3be6df14870f9dbf94c5925d91c443628"
+    "sha": "a389bf7c4df6e8fb2f4662c6a66f5bffc0f64882"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9ad824a68ebfd376626e78bcd962ef82d5f35152"
+    "sha": "7f97c7f9b24379c240c8ee790b9e59f11aeeae83"
    }
   },
   {
@@ -631,1367 +398,235 @@
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "fcd2dafa29971dd0a51d8f02b7db60f43083bbe7"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
     "sha": "d5c68a4675b541865334c72006d765bc16f5755f"
-   }
-  },
-  {
-   "path": "public/apps/app-main.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "677f84e0551dfdf2927619571f58ff20afea6f4c"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "29ae1d5e5f32de0721b1a4d8b03ca9cac1e7e0eb"
+    "sha": "1a5809149c9be2a5bb87c73f70b3e93e82c81741"
    }
   },
   {
-   "path": "public/apps/app-main/app-main-01.js",
+   "path": "scripts/codearchitect.js",
    "before": {
     "mode": "100644",
     "type": "blob",
-    "sha": "03cf42f56ed830fbb863459da273a87022687b78"
+    "sha": "1d5d9235a23b27903d960561772b96c7efc0b71c"
    },
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "68db27622c6b012da1f95c0d9621452f3a39843b"
+    "sha": "48148112ed2acb44594fe47524c851f33833a1b2"
    }
   },
   {
-   "path": "public/apps/app-main/app-main-46.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "deb159604bdc444dcc489b4a4dfc0d664a9b227a"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4f6dd87054c82cb61466d0d6ce7f52f8c859c483"
-   }
-  },
-  {
-   "path": "public/apps/app.html",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "37e3ac431e1ab96d9c5b1fa5d3293537a1fcebd3"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "0438173fd9796f733cd230030280e26cc392a6e3"
-   }
-  },
-  {
-   "path": "public/apps/horeca/edge.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "f6732f4ffe64a9ade16c611288cdda85ea312e38"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c23eab47305121607c42b93e28ecefc37dbf7550"
-   }
-  },
-  {
-   "path": "public/apps/horeca/kern.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "219f455f188cdb3eaa542fe4810b607f79e87ca8"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "3ffc657fd5de170274572b26a6379efef3ca2655"
-   }
-  },
-  {
-   "path": "public/apps/kassa.html",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "a1506708431cbaebb38c216342eb3bd34f4e63fa"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c9abd99686cf8a093c66a564eebb127cf46996c7"
-   }
-  },
-  {
-   "path": "public/apps/werkruimte.html",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "9ace607743ff0b69276dc1ad801712fee100b73c"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "57a76cf74378123df1e3117941179810b30dfae0"
-   }
-  },
-  {
-   "path": "public/images/start/app-schermen/HERKOMST.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4db9fb3328a37ecc970addbfcb2049f729e6c231"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e62ca5065336aed2e6924a68ce531961b8273f07"
-   }
-  },
-  {
-   "path": "public/images/start/app-schermen/gebruiker.png",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "aa185f740d29aac40a9b65467b18797d347a42fe"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4e512d3e83d46edefdfcda796af2d6cfe3ff16a2"
-   }
-  },
-  {
-   "path": "public/shared/rahul-tab/brengen.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "85398ac0e7c022509ca29f0bed3b6135f463bb39"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "973f915257beab4e976327405879b6473c3911fe"
-   }
-  },
-  {
-   "path": "public/shared/rahul-tab/brengen/02-aankomst.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d18e89a8b7c94897312460289f1d8f571ccc573c"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c5ff0ea47f456ed4c6366360076fb45cf861c7e5"
-   }
-  },
-  {
-   "path": "public/shared/wachtrij.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "aeb6f797f5ccbcaab5e327c49b9ebd14f292142c"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "bcaf889393ab97abce215d5ba2371e9df77e1c69"
-   }
-  },
-  {
-   "path": "public/site/website-truth.json",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2a19b698fea1a2ed0fb2effcb6b75ceb5e1869ce"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "45867e10d9632f6c0b52190f37b6415b189b00a6"
-   }
-  },
-  {
-   "path": "public/sw.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2fa877da6babffde62371c19078a1167bc7f32d8"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "19155c64a5bbd134f3c56f6db0d8635e6382883c"
-   }
-  },
-  {
-   "path": "scripts/omzetproef.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e60c1e58a7b162612873b46b6e5be0086f08795e"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "99a3e317c4c940be015a986c5b4ee507ece56785"
-   }
-  },
-  {
-   "path": "scripts/refundmigratie.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "9aadbfcec970580851f438c0fefdfa068922cd9f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ed14ec1a8b2a1e34a854d67e2c6513d5a0e434b9"
-   }
-  },
-  {
-   "path": "scripts/tariefindeling.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "7a9f87ffd1e3602c56d5dbce3253e0023c984c09"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ceb71e03c0967c40af0a24837b233cf22f4193ed"
-   }
-  },
-  {
-   "path": "server/imap-server.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "cf32e69adee511f19bc95707db5b10339ddce036"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ff9ea6ee6ea069e8401bbbe5731e9911ee301e37"
-   }
-  },
-  {
-   "path": "server/kern/bank/eigengrens.js",
+   "path": "scripts/lib/codearchitect-meekijk.js",
    "before": null,
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ad1671ea44aee667bdbf976014cdd6cbfe4db572"
+    "sha": "3e3cf9bdfb1349b2e53aa6cb1a763c55c220dd91"
    }
   },
   {
-   "path": "server/kern/bank/grootboek.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "016b41a1af11ca1992263df016365ad349c2d8e4"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "bc786abf6354d4c9ff574463f9d35922bcd8b752"
-   }
-  },
-  {
-   "path": "server/kern/bank/index.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "14c1331db0e52ae7168d1e9ca75cf17fac9a3b8f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "006624758095804b4aa195a3fbc2e2547c4346a7"
-   }
-  },
-  {
-   "path": "server/kern/bank/krediet.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "5af942d26d85560c63e4d7f130fb5b83276924c6"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e184926026625ad94172209fd015033f321fdf96"
-   }
-  },
-  {
-   "path": "server/kern/bank/overboeken.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "72f43de65c819e6a7b9ffb6d2ed3fb60e404ed24"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "f71d3b2974110753ab2fb184f787fab6ae1a9417"
-   }
-  },
-  {
-   "path": "server/kern/bank/reeks.js",
+   "path": "scripts/lib/meekijk-cli.js",
    "before": null,
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "760075b2045ee161fe816ca0697dea7f5094eaa1"
+    "sha": "e9d3bf061fe386f7f2088f5c22c71b4de6cbba70"
    }
   },
   {
-   "path": "server/kern/bank/uitgang.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "307a740d989fff580bc26aa88e5a9bb681ee7ffb"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "2736a6b85877ad4b50ce56f29a3f0ea013fa9dbe"
-   }
-  },
-  {
-   "path": "server/kern/bank/zakelijk.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "3d07c118ec03a41540815e353435e951055c4074"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d12967ebd3beac5a5bf8f35c1c75b953201bd079"
-   }
-  },
-  {
-   "path": "server/kern/commercie/huisverkopen.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "5ee1e1c56ebb976efb6e706dc200c2674d63c132"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ae2dc83eefd02add5eb87ae8356ef137367eb83b"
-   }
-  },
-  {
-   "path": "server/kern/facturatie/btw.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c1421d9e611e1338d2aa946d563198ea0813f9ef"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "203c9003bb6e7eadcace541d205c87c869e46895"
-   }
-  },
-  {
-   "path": "server/kern/fiscaal/landen.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4741ca5ec36a3493d935a7ef1a1b95f80b5c4b06"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ac5931fbe6e2150a8314b1c9696017789aa6ee1a"
-   }
-  },
-  {
-   "path": "server/kern/fiscaal/meegeleverd/index.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "dd43ebef62be7c7c58d33d415c31a62a129c6baf"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "479ae3e00a38b64a59640e3b9063a9b31e146b21"
-   }
-  },
-  {
-   "path": "server/kern/fiscaal/meegeleverd/nl-2026.json",
+   "path": "scripts/lib/meekijk.js",
    "before": null,
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "29bc67480d2ab71b1a4786ce694d2d4ff57089d2"
+    "sha": "2cc65da8542ee295ef45cc5003fea018c9fac828"
    }
   },
   {
-   "path": "server/kern/fiscaal/productcat.js",
+   "path": "scripts/lib/werkmanifest.js",
    "before": null,
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "fb8ae94e2eddb53ebc16968361fd51c8e86ba4b3"
+    "sha": "33be7f04f6a041dfce50b5892053bbbb50afbbda"
    }
   },
   {
-   "path": "server/kern/fiscaal/tarief.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "f1c180a56acab43f8add87ee257acaf2498382a2"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ef1cc1e558d223431471c6ae574cfb5bff9c61d8"
-   }
-  },
-  {
-   "path": "server/kern/gast/order.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b578f42826602473c28b906c18430d3077d6a935"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "336d6f51bd3c1d35324fa79fc2c5faaecb4b4e25"
-   }
-  },
-  {
-   "path": "server/kern/horeca/offline.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "995c8fef7ad802be043820a5e5a5324de0d6d4f8"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "5150a8dcb6c2794f14f586377f7206fe892b3127"
-   }
-  },
-  {
-   "path": "server/kern/horeca/regel.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "68532d330347bd8930185e42b022ba8640d9e3d6"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "895d83baa6c51e66a0d145c2cfe68c5b8f486513"
-   }
-  },
-  {
-   "path": "server/kern/kassa/bonregels.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b4bc3d23e6dae8e4a3c6826001a72e4e85a36042"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "0c38271d4193e627f68f2f8a52f55672def6ae00"
-   }
-  },
-  {
-   "path": "server/kern/kassa/modi.js",
+   "path": "test/meekijk.test.js",
    "before": null,
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "2eb5b463fafd9ff25e542bc37828534d38da3916"
-   }
-  },
-  {
-   "path": "server/kern/lidacties/bestellen.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c04e1d722033555dac371a3775cabf4eb5d89f0f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "fda3916c20336fa758f5516ac26d34e408cfb33f"
-   }
-  },
-  {
-   "path": "server/kern/pay/index.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "047b34127938c49bedf5499b5995d9e6693940be"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d029e1325426462569ef83732f1277b66850b7b5"
-   }
-  },
-  {
-   "path": "server/kern/pay/poort.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6f4efc6e620b303fcf5587bd386565a5f6554aa9"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "8b8997df54d63db44dd853036936fa598ea65af2"
-   }
-  },
-  {
-   "path": "server/kern/pay/schaduw.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "9d02f296533ee7aa72cc3fc733a7508b6767ab93"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "8b63802c2f20818c9340e04bd0dde3d278f5da8c"
-   }
-  },
-  {
-   "path": "server/kern/regelsom.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b54f6ef0b342bd570fb4749781f0934619996ada"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c7bcac679400bf69632c80def54f3d3a0358b465"
-   }
-  },
-  {
-   "path": "server/kern/webplatform-taal.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "bd3577ce04417f77b29f7a5ec9fc36c354efaf51"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b0701e917b5e96e9ed9de8b4c18dbd15312a8031"
-   }
-  },
-  {
-   "path": "server/lib/hoogstens.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "678122959acc5817d1ef9be450379cb42cc8caef"
-   }
-  },
-  {
-   "path": "server/lib/regelknip.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "579eed0fe297e5f3b70648c2085c4a48bf279466"
-   }
-  },
-  {
-   "path": "server/opzet/bank.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b2cb8b1947dd32d6ae0219aa5465b8eb25c2c4db"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "764415a6da409fe0b00a2b26bd932d20065ddbba"
-   }
-  },
-  {
-   "path": "server/opzet/kern-geldbeleid.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "1adf3c91dc2c0bbbcde0d1fc5e2750a369d06016"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "df92cc7f2343847ed4c225d51f218101a01a7a2d"
-   }
-  },
-  {
-   "path": "server/opzet/leverancierpoort.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "47f091b3e56afb4f2f9108bd2b39bfe00bf00044"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "be489480f909fb2e83423755c620a983ff9fedeb"
-   }
-  },
-  {
-   "path": "server/routes/bank.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "21b041601214d59d0cc74278d91942775c2ac03c"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b1dc431205a7c84cc64e06890697a536e078541c"
-   }
-  },
-  {
-   "path": "server/routes/office/werk.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "254656b0841ced981caec69685093ce77af8edd1"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c8af91555964e93e82f1d4858fb4865db2430b0f"
-   }
-  },
-  {
-   "path": "server/routes/social/leden.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c3fff97a9aba2a0c03c29a5c6eeb56847fbf3c15"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "cde58943ad49ae1e64dac2d39072c58ea634d104"
-   }
-  },
-  {
-   "path": "server/routes/supplier/horeca/offline.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e38db9526f9f9aa1e024bb41f94e36807967ae87"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "06ce46b8a5c71ec2573e19c95b4ff2bad869b3a0"
-   }
-  },
-  {
-   "path": "server/routes/supplier/horeca/rekening.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "c9e20e006ba2c485d57bad67b735ce15603e36d3"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "1a3abb5958f6a5e38c3373104ffa3c28e1aa6e57"
-   }
-  },
-  {
-   "path": "server/routes/supplier/hrplus.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "dd178eae0951a9a2780652a789d6fc2e0418f83f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ac67b6faf9e75bd29612be2ad239b59253f9eb6e"
-   }
-  },
-  {
-   "path": "server/routes/supplier/kassa/modus.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "a1cc4c14934cc9c5c3bf6c864022d5adcaa85813"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "91db25487e2d111a27d83f919a8a94975c0622dd"
-   }
-  },
-  {
-   "path": "server/routes/supplier/kassa/premium.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d7dafa935faeb76750a8e0582c9c2d7e33cdb4d4"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "dd748e5a75733ef2cf4f0e552d5323162e5804b4"
-   }
-  },
-  {
-   "path": "server/routes/supplier/kassa/verkoop.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "22ad2802bd8dde9980ff923095dd0f492da2c60c"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "513d767902acacd5ae944e4b4ed2b5510cf7aaa6"
-   }
-  },
-  {
-   "path": "server/routes/supplier/wensen.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "254dcfea6d86f61da16f2e65b4e9b44bc513505b"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "84d1fbeec1151b660a830ed99f2af63546d87d97"
-   }
-  },
-  {
-   "path": "server/smtp-in-server.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "7fa5bed46651b87dc4fa812ba783ef5e813a36f2"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "4b872a602e15b5e550bbcfc1dc47d4c92a846aca"
-   }
-  },
-  {
-   "path": "test/bank-alles-of-niets.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "00edd789521ee2a7e04104fa08a2b80f13eb2d51"
-   }
-  },
-  {
-   "path": "test/bank-kredietrente.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "8473798f45ec16d7e951295e46c6520d2bd2af5a"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b182cc377c7e00a0e5cd096896cefae9088f3915"
-   }
-  },
-  {
-   "path": "test/bank.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "de115fc0d9c71c81b9f6898416a79cb392d9813b"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e751397e2d442989bf0d479ff0acc7653f5cb938"
-   }
-  },
-  {
-   "path": "test/bankhart.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d16a029c6d6ea24c57ab8e676ebabef71aa1800f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "bf730efc6aa61e13216eaef5899a8315e41bfd8e"
-   }
-  },
-  {
-   "path": "test/betaalwebhook-fouten.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "5763c831bc514882cdd806a57f96d05357f14165"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "1591711af333d81cc0ecfcc8bb585b25536a595a"
-   }
-  },
-  {
-   "path": "test/btw-product.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "49b53376839b74f1d127f925fb0364673cf88e17"
-   }
-  },
-  {
-   "path": "test/ecosysteem-verbinding.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "187ec201e08117ab246f16ccb9e23e2443c87b4d"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "dd71817ee7435fe232bc6e27758c461b74808f46"
-   }
-  },
-  {
-   "path": "test/fiscaal-bronnen.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "aadec675977b8df7d7a09118477b27b9f5969ea8"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "9df64c3611869aff206858a8d935fdbaefc082ef"
-   }
-  },
-  {
-   "path": "test/fiscaal-meegeleverd.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "8233ef4d0591efad773bb146c1a499bb7af4eafb"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "76264dd2ef6dacf923dd12f21633bd6f0bb6a7bb"
-   }
-  },
-  {
-   "path": "test/horeca-edge.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "fd2d31b07cd24970a5cf7115e1cb10a033d7c91c"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "13b21854934998c647351271ae65f1a6c8812ffd"
-   }
-  },
-  {
-   "path": "test/kassa-btw-soort.e2e.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "a4fba80bf47e5be47a99d06406d4fe1112a5400f"
-   }
-  },
-  {
-   "path": "test/kassa-btw-soort.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "39614786de1bb75c3c4845a6f10aeabb1154326c"
-   }
-  },
-  {
-   "path": "test/kassa-ds.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "30892f0888325c826987312609093263951fb28e"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "bc79eb0d3525f6354c6004413b21c8888f8f1569"
-   }
-  },
-  {
-   "path": "test/krediet-workers.pg.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6dc2673926f7b79e71e820e396751d46aa0ef3be"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "cf65a8dc18d4e25f96a5dca0df34eb8641e7521c"
-   }
-  },
-  {
-   "path": "test/leesroute-schrijft-niet.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "23273bc09237a8c1ba9fc9659cce46cafe852617"
-   }
-  },
-  {
-   "path": "test/mailpoort-volgorde.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e5de6fe8b119e52d1d1e174e754a35acf28c08fa"
-   }
-  },
-  {
-   "path": "test/motorschaduw.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "120bda988f168166de595b93eb169bd181b66f1d"
-   }
-  },
-  {
-   "path": "test/omzetproef.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "24d7fb40abb6dc75259212b8e5970291d2a4ad4f"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "246701773f63177236e547a1ca162c26aa36efaf"
-   }
-  },
-  {
-   "path": "test/rahul-brengen.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e07ebb86b6cb3bb525b3330d8f00956f5958b693"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "6b086c241cc3f29b88c94e23eb4fe09e521ee558"
-   }
-  },
-  {
-   "path": "test/regelwacht-scherm.e2e.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "538ed3a326cf46fe08e396a00e2928ed5c45247d"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "e9649c9997e6f5b2bf15a3c153d00fd42ee5eba3"
-   }
-  },
-  {
-   "path": "test/tariefindeling.test.js",
-   "before": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "ecd32271bc19a27926d8ad101f22acd3f41d7eb5"
-   },
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "b23cc7d6e83aaaa827e32d5009476c33b6f9ac41"
-   }
-  },
-  {
-   "path": "test/wachtrij.test.js",
-   "before": null,
-   "after": {
-    "mode": "100644",
-    "type": "blob",
-    "sha": "d7a4333b756c0e215a265f02665111ca949e02bf"
+    "sha": "dfa80199ea4fe9586075190659afa8a6c15f72e1"
    }
   }
  ],
  "tasks": [
   {
    "version": 1,
-   "taskId": "golf-a-btw-1",
-   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
+   "taskId": "meekijken-tussen-ontwikkelaars",
+   "baseCommit": "5f302bf082e315f9ec1b8b347c0bd27a941ded0c",
    "scope": [
-    "public/apps/kassa.html",
-    "scripts/omzetproef.js",
-    "scripts/refundmigratie.js",
-    "scripts/tariefindeling.js",
-    "server/kern/commercie/huisverkopen.js",
-    "server/kern/facturatie/btw.js",
-    "server/kern/fiscaal/landen.js",
-    "server/kern/fiscaal/meegeleverd/index.js",
-    "server/kern/fiscaal/meegeleverd/nl-2026.json",
-    "server/kern/fiscaal/productcat.js",
-    "server/kern/fiscaal/tarief.js",
-    "server/kern/gast/order.js",
-    "server/kern/horeca/regel.js",
-    "server/kern/kassa/bonregels.js",
-    "server/kern/kassa/modi.js",
-    "server/kern/lidacties/bestellen.js",
-    "server/kern/regelsom.js",
-    "server/routes/supplier/horeca/rekening.js",
-    "server/routes/supplier/kassa/modus.js",
-    "server/routes/supplier/kassa/premium.js",
-    "server/routes/supplier/kassa/verkoop.js",
-    "test/bankhart.test.js",
-    "test/btw-product.test.js",
-    "test/fiscaal-bronnen.test.js",
-    "test/fiscaal-meegeleverd.test.js",
-    "test/kassa-btw-soort.e2e.js",
-    "test/kassa-btw-soort.test.js",
-    "test/kassa-ds.e2e.js",
-    "test/omzetproef.test.js",
-    "test/tariefindeling.test.js"
+    "docs/cure.md",
+    "scripts/codearchitect.js",
+    "scripts/lib/codearchitect-meekijk.js",
+    "scripts/lib/meekijk-cli.js",
+    "scripts/lib/meekijk.js",
+    "scripts/lib/werkmanifest.js",
+    "test/meekijk.test.js"
    ],
    "sources": [
     {
-     "path": "public/apps/kassa.html",
-     "blob": "a1506708431cbaebb38c216342eb3bd34f4e63fa"
+     "path": "docs/cure.md",
+     "blob": "a389bf7c4df6e8fb2f4662c6a66f5bffc0f64882"
     },
     {
-     "path": "scripts/omzetproef.js",
-     "blob": "e60c1e58a7b162612873b46b6e5be0086f08795e"
-    },
-    {
-     "path": "scripts/refundmigratie.js",
-     "blob": "9aadbfcec970580851f438c0fefdfa068922cd9f"
-    },
-    {
-     "path": "scripts/tariefindeling.js",
-     "blob": "7a9f87ffd1e3602c56d5dbce3253e0023c984c09"
-    },
-    {
-     "path": "server/kern/commercie/huisverkopen.js",
-     "blob": "5ee1e1c56ebb976efb6e706dc200c2674d63c132"
-    },
-    {
-     "path": "server/kern/facturatie/btw.js",
-     "blob": "c1421d9e611e1338d2aa946d563198ea0813f9ef"
-    },
-    {
-     "path": "server/kern/fiscaal/landen.js",
-     "blob": "4741ca5ec36a3493d935a7ef1a1b95f80b5c4b06"
-    },
-    {
-     "path": "server/kern/fiscaal/meegeleverd/index.js",
-     "blob": "dd43ebef62be7c7c58d33d415c31a62a129c6baf"
-    },
-    {
-     "path": "server/kern/fiscaal/tarief.js",
-     "blob": "f1c180a56acab43f8add87ee257acaf2498382a2"
-    },
-    {
-     "path": "server/kern/gast/order.js",
-     "blob": "b578f42826602473c28b906c18430d3077d6a935"
-    },
-    {
-     "path": "server/kern/horeca/regel.js",
-     "blob": "68532d330347bd8930185e42b022ba8640d9e3d6"
-    },
-    {
-     "path": "server/kern/kassa/bonregels.js",
-     "blob": "b4bc3d23e6dae8e4a3c6826001a72e4e85a36042"
-    },
-    {
-     "path": "server/kern/lidacties/bestellen.js",
-     "blob": "c04e1d722033555dac371a3775cabf4eb5d89f0f"
-    },
-    {
-     "path": "server/kern/regelsom.js",
-     "blob": "b54f6ef0b342bd570fb4749781f0934619996ada"
-    },
-    {
-     "path": "server/routes/supplier/horeca/rekening.js",
-     "blob": "c9e20e006ba2c485d57bad67b735ce15603e36d3"
-    },
-    {
-     "path": "server/routes/supplier/kassa/modus.js",
-     "blob": "a1cc4c14934cc9c5c3bf6c864022d5adcaa85813"
-    },
-    {
-     "path": "server/routes/supplier/kassa/premium.js",
-     "blob": "d7dafa935faeb76750a8e0582c9c2d7e33cdb4d4"
-    },
-    {
-     "path": "server/routes/supplier/kassa/verkoop.js",
-     "blob": "22ad2802bd8dde9980ff923095dd0f492da2c60c"
-    },
-    {
-     "path": "test/bankhart.test.js",
-     "blob": "d16a029c6d6ea24c57ab8e676ebabef71aa1800f"
-    },
-    {
-     "path": "test/fiscaal-bronnen.test.js",
-     "blob": "aadec675977b8df7d7a09118477b27b9f5969ea8"
-    },
-    {
-     "path": "test/fiscaal-meegeleverd.test.js",
-     "blob": "8233ef4d0591efad773bb146c1a499bb7af4eafb"
-    },
-    {
-     "path": "test/kassa-ds.e2e.js",
-     "blob": "30892f0888325c826987312609093263951fb28e"
-    },
-    {
-     "path": "test/omzetproef.test.js",
-     "blob": "24d7fb40abb6dc75259212b8e5970291d2a4ad4f"
-    },
-    {
-     "path": "test/tariefindeling.test.js",
-     "blob": "ecd32271bc19a27926d8ad101f22acd3f41d7eb5"
+     "path": "scripts/codearchitect.js",
+     "blob": "1d5d9235a23b27903d960561772b96c7efc0b71c"
     }
    ],
    "assessments": {
     "debtReduction": {
      "decision": "planned",
-     "finding": "De btw volgde de werkplek in plaats van het product en een eigen kassa-artikel stond altijd op het etenstarief. De soort ligt nu vast op de verkochte regel.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
+     "finding": "Het protocol vraagt PR-overlap vast te leggen en de voorcontrole kan een momentopname lezen, maar niets maakte die. In de praktijk bleef de overlap onbekend.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "public/apps/kassa.html",
-      "scripts/omzetproef.js",
-      "scripts/refundmigratie.js",
-      "scripts/tariefindeling.js",
-      "server/kern/commercie/huisverkopen.js",
-      "server/kern/facturatie/btw.js",
-      "server/kern/fiscaal/landen.js",
-      "server/kern/fiscaal/meegeleverd/index.js",
-      "server/kern/fiscaal/tarief.js",
-      "server/kern/gast/order.js"
+      "docs/cure.md",
+      "scripts/codearchitect.js"
      ]
     },
     "consolidation": {
      "decision": "planned",
-     "finding": "Factuur, kassabon, maandboekhouding en dagrapport lezen dezelfde indeling uit de bestaande fiscale laag.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
+     "finding": "De overlapcontrole in de Proof Envelope, de worktreelezer en het register AFGELEID.json bestonden al.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "public/apps/kassa.html",
-      "scripts/omzetproef.js",
-      "scripts/refundmigratie.js",
-      "scripts/tariefindeling.js",
-      "server/kern/commercie/huisverkopen.js",
-      "server/kern/facturatie/btw.js",
-      "server/kern/fiscaal/landen.js",
-      "server/kern/fiscaal/meegeleverd/index.js",
-      "server/kern/fiscaal/tarief.js",
-      "server/kern/gast/order.js"
+      "docs/cure.md",
+      "scripts/codearchitect.js"
      ]
     },
     "retirement": {
      "decision": "none",
-     "finding": "Oude bonnen houden hun indeling; er is niets met terugwerkende kracht gewijzigd.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
+     "finding": "Er wordt niets vervangen.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "public/apps/kassa.html",
-      "scripts/omzetproef.js",
-      "scripts/refundmigratie.js",
-      "scripts/tariefindeling.js",
-      "server/kern/commercie/huisverkopen.js",
-      "server/kern/facturatie/btw.js",
-      "server/kern/fiscaal/landen.js",
-      "server/kern/fiscaal/meegeleverd/index.js",
-      "server/kern/fiscaal/tarief.js",
-      "server/kern/gast/order.js"
+      "docs/cure.md",
+      "scripts/codearchitect.js"
      ]
     }
    },
    "results": {
     "debtReduction": {
      "outcome": "improved",
-     "summary": "De btw volgde de werkplek in plaats van het product en een eigen kassa-artikel stond altijd op het etenstarief. De soort ligt nu vast op de verkochte regel.",
-     "remaining": "De ingangsdatum van 21% btw op logies in Nederland staat als ongecontroleerd tot een vakmens hem bevestigt.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
+     "summary": "Een opdracht haalt open PRs, verse takken en lokaal werk op, noemt per paar wat samenvalt en schrijft de verwachte momentopname. Een werkmanifest zet de feiten van een tak in een vaste vorm voor in de PR, zonder vrije tekst.",
+     "remaining": "Niet gepusht werk op een andere machine blijft onzichtbaar en anders geschreven dubbel werk valt niet op. Besparing is niet gemeten.",
+     "verification": "test/meekijk.test.js met een geslaagde mutatieproef, en een echte meting op deze repository.",
      "sources": [
       {
-       "path": "public/apps/kassa.html",
-       "blob": "c9abd99686cf8a093c66a564eebb127cf46996c7"
+       "path": "docs/cure.md",
+       "blob": "7f97c7f9b24379c240c8ee790b9e59f11aeeae83"
       },
       {
-       "path": "scripts/omzetproef.js",
-       "blob": "99a3e317c4c940be015a986c5b4ee507ece56785"
+       "path": "scripts/codearchitect.js",
+       "blob": "48148112ed2acb44594fe47524c851f33833a1b2"
       },
       {
-       "path": "scripts/refundmigratie.js",
-       "blob": "ed14ec1a8b2a1e34a854d67e2c6513d5a0e434b9"
+       "path": "scripts/lib/codearchitect-meekijk.js",
+       "blob": "3e3cf9bdfb1349b2e53aa6cb1a763c55c220dd91"
       },
       {
-       "path": "scripts/tariefindeling.js",
-       "blob": "ceb71e03c0967c40af0a24837b233cf22f4193ed"
+       "path": "scripts/lib/meekijk-cli.js",
+       "blob": "e9d3bf061fe386f7f2088f5c22c71b4de6cbba70"
       },
       {
-       "path": "server/kern/commercie/huisverkopen.js",
-       "blob": "ae2dc83eefd02add5eb87ae8356ef137367eb83b"
+       "path": "scripts/lib/meekijk.js",
+       "blob": "2cc65da8542ee295ef45cc5003fea018c9fac828"
       },
       {
-       "path": "server/kern/facturatie/btw.js",
-       "blob": "203c9003bb6e7eadcace541d205c87c869e46895"
+       "path": "scripts/lib/werkmanifest.js",
+       "blob": "33be7f04f6a041dfce50b5892053bbbb50afbbda"
       },
       {
-       "path": "server/kern/fiscaal/landen.js",
-       "blob": "ac5931fbe6e2150a8314b1c9696017789aa6ee1a"
-      },
-      {
-       "path": "server/kern/fiscaal/meegeleverd/index.js",
-       "blob": "479ae3e00a38b64a59640e3b9063a9b31e146b21"
-      },
-      {
-       "path": "server/kern/fiscaal/meegeleverd/nl-2026.json",
-       "blob": "29bc67480d2ab71b1a4786ce694d2d4ff57089d2"
-      },
-      {
-       "path": "server/kern/fiscaal/productcat.js",
-       "blob": "fb8ae94e2eddb53ebc16968361fd51c8e86ba4b3"
+       "path": "test/meekijk.test.js",
+       "blob": "dfa80199ea4fe9586075190659afa8a6c15f72e1"
       }
      ]
     },
     "consolidation": {
-     "outcome": "improved",
-     "summary": "Factuur, kassabon, maandboekhouding en dagrapport lezen dezelfde indeling uit de bestaande fiscale laag.",
-     "remaining": "De ingangsdatum van 21% btw op logies in Nederland staat als ongecontroleerd tot een vakmens hem bevestigt.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
+     "outcome": "unchanged",
+     "summary": "Alle drie hergebruikt. Geen tweede graaf, register of lijst van afgeleide bestanden.",
+     "remaining": "Geen.",
+     "verification": "De toets voert de momentopname door de bestaande pullRequestConflicts.",
      "sources": [
       {
-       "path": "public/apps/kassa.html",
-       "blob": "c9abd99686cf8a093c66a564eebb127cf46996c7"
+       "path": "docs/cure.md",
+       "blob": "7f97c7f9b24379c240c8ee790b9e59f11aeeae83"
       },
       {
-       "path": "scripts/omzetproef.js",
-       "blob": "99a3e317c4c940be015a986c5b4ee507ece56785"
+       "path": "scripts/codearchitect.js",
+       "blob": "48148112ed2acb44594fe47524c851f33833a1b2"
       },
       {
-       "path": "scripts/refundmigratie.js",
-       "blob": "ed14ec1a8b2a1e34a854d67e2c6513d5a0e434b9"
+       "path": "scripts/lib/codearchitect-meekijk.js",
+       "blob": "3e3cf9bdfb1349b2e53aa6cb1a763c55c220dd91"
       },
       {
-       "path": "scripts/tariefindeling.js",
-       "blob": "ceb71e03c0967c40af0a24837b233cf22f4193ed"
+       "path": "scripts/lib/meekijk-cli.js",
+       "blob": "e9d3bf061fe386f7f2088f5c22c71b4de6cbba70"
       },
       {
-       "path": "server/kern/commercie/huisverkopen.js",
-       "blob": "ae2dc83eefd02add5eb87ae8356ef137367eb83b"
+       "path": "scripts/lib/meekijk.js",
+       "blob": "2cc65da8542ee295ef45cc5003fea018c9fac828"
       },
       {
-       "path": "server/kern/facturatie/btw.js",
-       "blob": "203c9003bb6e7eadcace541d205c87c869e46895"
+       "path": "scripts/lib/werkmanifest.js",
+       "blob": "33be7f04f6a041dfce50b5892053bbbb50afbbda"
       },
       {
-       "path": "server/kern/fiscaal/landen.js",
-       "blob": "ac5931fbe6e2150a8314b1c9696017789aa6ee1a"
-      },
-      {
-       "path": "server/kern/fiscaal/meegeleverd/index.js",
-       "blob": "479ae3e00a38b64a59640e3b9063a9b31e146b21"
-      },
-      {
-       "path": "server/kern/fiscaal/meegeleverd/nl-2026.json",
-       "blob": "29bc67480d2ab71b1a4786ce694d2d4ff57089d2"
-      },
-      {
-       "path": "server/kern/fiscaal/productcat.js",
-       "blob": "fb8ae94e2eddb53ebc16968361fd51c8e86ba4b3"
+       "path": "test/meekijk.test.js",
+       "blob": "dfa80199ea4fe9586075190659afa8a6c15f72e1"
       }
      ]
     },
     "retirement": {
      "outcome": "unchanged",
-     "summary": "Oude bonnen houden hun indeling; er is niets met terugwerkende kracht gewijzigd.",
-     "remaining": "De ingangsdatum van 21% btw op logies in Nederland staat als ongecontroleerd tot een vakmens hem bevestigt.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
+     "summary": "Niets verwijderd.",
+     "remaining": "Geen kandidaat gevonden binnen deze scope.",
+     "verification": "Diff van de scope nagelezen.",
      "sources": [
       {
-       "path": "public/apps/kassa.html",
-       "blob": "c9abd99686cf8a093c66a564eebb127cf46996c7"
+       "path": "docs/cure.md",
+       "blob": "7f97c7f9b24379c240c8ee790b9e59f11aeeae83"
       },
       {
-       "path": "scripts/omzetproef.js",
-       "blob": "99a3e317c4c940be015a986c5b4ee507ece56785"
+       "path": "scripts/codearchitect.js",
+       "blob": "48148112ed2acb44594fe47524c851f33833a1b2"
       },
       {
-       "path": "scripts/refundmigratie.js",
-       "blob": "ed14ec1a8b2a1e34a854d67e2c6513d5a0e434b9"
+       "path": "scripts/lib/codearchitect-meekijk.js",
+       "blob": "3e3cf9bdfb1349b2e53aa6cb1a763c55c220dd91"
       },
       {
-       "path": "scripts/tariefindeling.js",
-       "blob": "ceb71e03c0967c40af0a24837b233cf22f4193ed"
+       "path": "scripts/lib/meekijk-cli.js",
+       "blob": "e9d3bf061fe386f7f2088f5c22c71b4de6cbba70"
       },
       {
-       "path": "server/kern/commercie/huisverkopen.js",
-       "blob": "ae2dc83eefd02add5eb87ae8356ef137367eb83b"
+       "path": "scripts/lib/meekijk.js",
+       "blob": "2cc65da8542ee295ef45cc5003fea018c9fac828"
       },
       {
-       "path": "server/kern/facturatie/btw.js",
-       "blob": "203c9003bb6e7eadcace541d205c87c869e46895"
+       "path": "scripts/lib/werkmanifest.js",
+       "blob": "33be7f04f6a041dfce50b5892053bbbb50afbbda"
       },
       {
-       "path": "server/kern/fiscaal/landen.js",
-       "blob": "ac5931fbe6e2150a8314b1c9696017789aa6ee1a"
-      },
-      {
-       "path": "server/kern/fiscaal/meegeleverd/index.js",
-       "blob": "479ae3e00a38b64a59640e3b9063a9b31e146b21"
-      },
-      {
-       "path": "server/kern/fiscaal/meegeleverd/nl-2026.json",
-       "blob": "29bc67480d2ab71b1a4786ce694d2d4ff57089d2"
-      },
-      {
-       "path": "server/kern/fiscaal/productcat.js",
-       "blob": "fb8ae94e2eddb53ebc16968361fd51c8e86ba4b3"
+       "path": "test/meekijk.test.js",
+       "blob": "dfa80199ea4fe9586075190659afa8a6c15f72e1"
       }
      ]
     }
@@ -1999,1389 +634,664 @@
   },
   {
    "version": 1,
-   "taskId": "golf-a-geld-rekening-1",
-   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
+   "taskId": "afgeleide-registers-en-getallen",
+   "baseCommit": "5f302bf082e315f9ec1b8b347c0bd27a941ded0c",
    "scope": [
-    "public/apps/app-main.js",
-    "public/apps/app-main/app-main-46.js",
-    "server/kern/bank/eigengrens.js",
-    "server/kern/bank/grootboek.js",
-    "server/kern/bank/index.js",
-    "server/kern/bank/krediet.js",
-    "server/kern/bank/overboeken.js",
-    "server/kern/bank/reeks.js",
-    "server/kern/bank/uitgang.js",
-    "server/kern/bank/zakelijk.js",
-    "server/kern/pay/index.js",
-    "server/kern/pay/poort.js",
-    "server/opzet/bank.js",
-    "server/opzet/kern-geldbeleid.js",
-    "server/opzet/leverancierpoort.js",
-    "server/routes/bank.js",
-    "test/bank-alles-of-niets.test.js",
-    "test/bank-kredietrente.test.js",
-    "test/bank.test.js",
-    "test/betaalwebhook-fouten.test.js",
-    "test/krediet-workers.pg.test.js",
-    "test/regelwacht-scherm.e2e.js"
-   ],
-   "sources": [
-    {
-     "path": "public/apps/app-main.js",
-     "blob": "677f84e0551dfdf2927619571f58ff20afea6f4c"
-    },
-    {
-     "path": "public/apps/app-main/app-main-46.js",
-     "blob": "deb159604bdc444dcc489b4a4dfc0d664a9b227a"
-    },
-    {
-     "path": "server/kern/bank/grootboek.js",
-     "blob": "016b41a1af11ca1992263df016365ad349c2d8e4"
-    },
-    {
-     "path": "server/kern/bank/index.js",
-     "blob": "14c1331db0e52ae7168d1e9ca75cf17fac9a3b8f"
-    },
-    {
-     "path": "server/kern/bank/krediet.js",
-     "blob": "5af942d26d85560c63e4d7f130fb5b83276924c6"
-    },
-    {
-     "path": "server/kern/bank/overboeken.js",
-     "blob": "72f43de65c819e6a7b9ffb6d2ed3fb60e404ed24"
-    },
-    {
-     "path": "server/kern/bank/uitgang.js",
-     "blob": "307a740d989fff580bc26aa88e5a9bb681ee7ffb"
-    },
-    {
-     "path": "server/kern/bank/zakelijk.js",
-     "blob": "3d07c118ec03a41540815e353435e951055c4074"
-    },
-    {
-     "path": "server/kern/pay/index.js",
-     "blob": "047b34127938c49bedf5499b5995d9e6693940be"
-    },
-    {
-     "path": "server/kern/pay/poort.js",
-     "blob": "6f4efc6e620b303fcf5587bd386565a5f6554aa9"
-    },
-    {
-     "path": "server/opzet/bank.js",
-     "blob": "b2cb8b1947dd32d6ae0219aa5465b8eb25c2c4db"
-    },
-    {
-     "path": "server/opzet/kern-geldbeleid.js",
-     "blob": "1adf3c91dc2c0bbbcde0d1fc5e2750a369d06016"
-    },
-    {
-     "path": "server/opzet/leverancierpoort.js",
-     "blob": "47f091b3e56afb4f2f9108bd2b39bfe00bf00044"
-    },
-    {
-     "path": "server/routes/bank.js",
-     "blob": "21b041601214d59d0cc74278d91942775c2ac03c"
-    },
-    {
-     "path": "test/bank-kredietrente.test.js",
-     "blob": "8473798f45ec16d7e951295e46c6520d2bd2af5a"
-    },
-    {
-     "path": "test/bank.test.js",
-     "blob": "de115fc0d9c71c81b9f6898416a79cb392d9813b"
-    },
-    {
-     "path": "test/betaalwebhook-fouten.test.js",
-     "blob": "5763c831bc514882cdd806a57f96d05357f14165"
-    },
-    {
-     "path": "test/krediet-workers.pg.test.js",
-     "blob": "6dc2673926f7b79e71e820e396751d46aa0ef3be"
-    },
-    {
-     "path": "test/regelwacht-scherm.e2e.js",
-     "blob": "538ed3a326cf46fe08e396a00e2928ed5c45247d"
-    }
-   ],
-   "assessments": {
-    "debtReduction": {
-     "decision": "planned",
-     "finding": "Batch en salaris voerden soms maar een deel uit, een aflossing kon dubbel boeken en een niet-geboekt tarief kwam toch terug. Dat is bij de oorzaak hersteld.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "public/apps/app-main.js",
-      "public/apps/app-main/app-main-46.js",
-      "server/kern/bank/grootboek.js",
-      "server/kern/bank/index.js",
-      "server/kern/bank/krediet.js",
-      "server/kern/bank/overboeken.js",
-      "server/kern/bank/uitgang.js",
-      "server/kern/bank/zakelijk.js",
-      "server/kern/pay/index.js",
-      "server/kern/pay/poort.js"
-     ]
-    },
-    "consolidation": {
-     "decision": "planned",
-     "finding": "De eigen geldgrens van het lid telt over RTG Pay en RTG Rekening samen, via de bestaande poort.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "public/apps/app-main.js",
-      "public/apps/app-main/app-main-46.js",
-      "server/kern/bank/grootboek.js",
-      "server/kern/bank/index.js",
-      "server/kern/bank/krediet.js",
-      "server/kern/bank/overboeken.js",
-      "server/kern/bank/uitgang.js",
-      "server/kern/bank/zakelijk.js",
-      "server/kern/pay/index.js",
-      "server/kern/pay/poort.js"
-     ]
-    },
-    "retirement": {
-     "decision": "planned",
-     "finding": "Losse boekingen per post zijn vervangen door een boeking die geheel slaagt of geheel niet.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "public/apps/app-main.js",
-      "public/apps/app-main/app-main-46.js",
-      "server/kern/bank/grootboek.js",
-      "server/kern/bank/index.js",
-      "server/kern/bank/krediet.js",
-      "server/kern/bank/overboeken.js",
-      "server/kern/bank/uitgang.js",
-      "server/kern/bank/zakelijk.js",
-      "server/kern/pay/index.js",
-      "server/kern/pay/poort.js"
-     ]
-    }
-   },
-   "results": {
-    "debtReduction": {
-     "outcome": "improved",
-     "summary": "Batch en salaris voerden soms maar een deel uit, een aflossing kon dubbel boeken en een niet-geboekt tarief kwam toch terug. Dat is bij de oorzaak hersteld.",
-     "remaining": "De uitbetaalpoort blijft dicht; er is geen echte partner aangesloten.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "public/apps/app-main.js",
-       "blob": "29ae1d5e5f32de0721b1a4d8b03ca9cac1e7e0eb"
-      },
-      {
-       "path": "public/apps/app-main/app-main-46.js",
-       "blob": "4f6dd87054c82cb61466d0d6ce7f52f8c859c483"
-      },
-      {
-       "path": "server/kern/bank/eigengrens.js",
-       "blob": "ad1671ea44aee667bdbf976014cdd6cbfe4db572"
-      },
-      {
-       "path": "server/kern/bank/grootboek.js",
-       "blob": "bc786abf6354d4c9ff574463f9d35922bcd8b752"
-      },
-      {
-       "path": "server/kern/bank/index.js",
-       "blob": "006624758095804b4aa195a3fbc2e2547c4346a7"
-      },
-      {
-       "path": "server/kern/bank/krediet.js",
-       "blob": "e184926026625ad94172209fd015033f321fdf96"
-      },
-      {
-       "path": "server/kern/bank/overboeken.js",
-       "blob": "f71d3b2974110753ab2fb184f787fab6ae1a9417"
-      },
-      {
-       "path": "server/kern/bank/reeks.js",
-       "blob": "760075b2045ee161fe816ca0697dea7f5094eaa1"
-      },
-      {
-       "path": "server/kern/bank/uitgang.js",
-       "blob": "2736a6b85877ad4b50ce56f29a3f0ea013fa9dbe"
-      },
-      {
-       "path": "server/kern/bank/zakelijk.js",
-       "blob": "d12967ebd3beac5a5bf8f35c1c75b953201bd079"
-      }
-     ]
-    },
-    "consolidation": {
-     "outcome": "improved",
-     "summary": "De eigen geldgrens van het lid telt over RTG Pay en RTG Rekening samen, via de bestaande poort.",
-     "remaining": "De uitbetaalpoort blijft dicht; er is geen echte partner aangesloten.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "public/apps/app-main.js",
-       "blob": "29ae1d5e5f32de0721b1a4d8b03ca9cac1e7e0eb"
-      },
-      {
-       "path": "public/apps/app-main/app-main-46.js",
-       "blob": "4f6dd87054c82cb61466d0d6ce7f52f8c859c483"
-      },
-      {
-       "path": "server/kern/bank/eigengrens.js",
-       "blob": "ad1671ea44aee667bdbf976014cdd6cbfe4db572"
-      },
-      {
-       "path": "server/kern/bank/grootboek.js",
-       "blob": "bc786abf6354d4c9ff574463f9d35922bcd8b752"
-      },
-      {
-       "path": "server/kern/bank/index.js",
-       "blob": "006624758095804b4aa195a3fbc2e2547c4346a7"
-      },
-      {
-       "path": "server/kern/bank/krediet.js",
-       "blob": "e184926026625ad94172209fd015033f321fdf96"
-      },
-      {
-       "path": "server/kern/bank/overboeken.js",
-       "blob": "f71d3b2974110753ab2fb184f787fab6ae1a9417"
-      },
-      {
-       "path": "server/kern/bank/reeks.js",
-       "blob": "760075b2045ee161fe816ca0697dea7f5094eaa1"
-      },
-      {
-       "path": "server/kern/bank/uitgang.js",
-       "blob": "2736a6b85877ad4b50ce56f29a3f0ea013fa9dbe"
-      },
-      {
-       "path": "server/kern/bank/zakelijk.js",
-       "blob": "d12967ebd3beac5a5bf8f35c1c75b953201bd079"
-      }
-     ]
-    },
-    "retirement": {
-     "outcome": "improved",
-     "summary": "Losse boekingen per post zijn vervangen door een boeking die geheel slaagt of geheel niet.",
-     "remaining": "De uitbetaalpoort blijft dicht; er is geen echte partner aangesloten.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "public/apps/app-main.js",
-       "blob": "29ae1d5e5f32de0721b1a4d8b03ca9cac1e7e0eb"
-      },
-      {
-       "path": "public/apps/app-main/app-main-46.js",
-       "blob": "4f6dd87054c82cb61466d0d6ce7f52f8c859c483"
-      },
-      {
-       "path": "server/kern/bank/eigengrens.js",
-       "blob": "ad1671ea44aee667bdbf976014cdd6cbfe4db572"
-      },
-      {
-       "path": "server/kern/bank/grootboek.js",
-       "blob": "bc786abf6354d4c9ff574463f9d35922bcd8b752"
-      },
-      {
-       "path": "server/kern/bank/index.js",
-       "blob": "006624758095804b4aa195a3fbc2e2547c4346a7"
-      },
-      {
-       "path": "server/kern/bank/krediet.js",
-       "blob": "e184926026625ad94172209fd015033f321fdf96"
-      },
-      {
-       "path": "server/kern/bank/overboeken.js",
-       "blob": "f71d3b2974110753ab2fb184f787fab6ae1a9417"
-      },
-      {
-       "path": "server/kern/bank/reeks.js",
-       "blob": "760075b2045ee161fe816ca0697dea7f5094eaa1"
-      },
-      {
-       "path": "server/kern/bank/uitgang.js",
-       "blob": "2736a6b85877ad4b50ce56f29a3f0ea013fa9dbe"
-      },
-      {
-       "path": "server/kern/bank/zakelijk.js",
-       "blob": "d12967ebd3beac5a5bf8f35c1c75b953201bd079"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "version": 1,
-   "taskId": "golf-a-mail-en-grenzen-1",
-   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
-   "scope": [
-    "server/imap-server.js",
-    "server/kern/pay/schaduw.js",
-    "server/kern/webplatform-taal.js",
-    "server/lib/hoogstens.js",
-    "server/lib/regelknip.js",
-    "server/routes/office/werk.js",
-    "server/routes/social/leden.js",
-    "server/routes/supplier/hrplus.js",
-    "server/routes/supplier/wensen.js",
-    "server/smtp-in-server.js",
-    "test/leesroute-schrijft-niet.test.js",
-    "test/mailpoort-volgorde.test.js",
-    "test/motorschaduw.test.js"
-   ],
-   "sources": [
-    {
-     "path": "server/imap-server.js",
-     "blob": "cf32e69adee511f19bc95707db5b10339ddce036"
-    },
-    {
-     "path": "server/kern/pay/schaduw.js",
-     "blob": "9d02f296533ee7aa72cc3fc733a7508b6767ab93"
-    },
-    {
-     "path": "server/kern/webplatform-taal.js",
-     "blob": "bd3577ce04417f77b29f7a5ec9fc36c354efaf51"
-    },
-    {
-     "path": "server/routes/office/werk.js",
-     "blob": "254656b0841ced981caec69685093ce77af8edd1"
-    },
-    {
-     "path": "server/routes/social/leden.js",
-     "blob": "c3fff97a9aba2a0c03c29a5c6eeb56847fbf3c15"
-    },
-    {
-     "path": "server/routes/supplier/hrplus.js",
-     "blob": "dd178eae0951a9a2780652a789d6fc2e0418f83f"
-    },
-    {
-     "path": "server/routes/supplier/wensen.js",
-     "blob": "254dcfea6d86f61da16f2e65b4e9b44bc513505b"
-    },
-    {
-     "path": "server/smtp-in-server.js",
-     "blob": "7fa5bed46651b87dc4fa812ba783ef5e813a36f2"
-    }
-   ],
-   "assessments": {
-    "debtReduction": {
-     "decision": "planned",
-     "finding": "IMAP en SMTP verwerkten gelijktijdige stukken door elkaar en hadden geen grens; vertaal- en inboxverzoeken liepen onbegrensd. Leesroutes schreven lege verzamelingen weg.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "server/imap-server.js",
-      "server/kern/pay/schaduw.js",
-      "server/kern/webplatform-taal.js",
-      "server/routes/office/werk.js",
-      "server/routes/social/leden.js",
-      "server/routes/supplier/hrplus.js",
-      "server/routes/supplier/wensen.js",
-      "server/smtp-in-server.js"
-     ]
-    },
-    "consolidation": {
-     "decision": "planned",
-     "finding": "Een gedeelde hulp begrenst gelijktijdig werk en een gedeelde hulp knipt regels.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "server/imap-server.js",
-      "server/kern/pay/schaduw.js",
-      "server/kern/webplatform-taal.js",
-      "server/routes/office/werk.js",
-      "server/routes/social/leden.js",
-      "server/routes/supplier/hrplus.js",
-      "server/routes/supplier/wensen.js",
-      "server/smtp-in-server.js"
-     ]
-    },
-    "retirement": {
-     "decision": "none",
-     "finding": "Geen functie vervallen.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "server/imap-server.js",
-      "server/kern/pay/schaduw.js",
-      "server/kern/webplatform-taal.js",
-      "server/routes/office/werk.js",
-      "server/routes/social/leden.js",
-      "server/routes/supplier/hrplus.js",
-      "server/routes/supplier/wensen.js",
-      "server/smtp-in-server.js"
-     ]
-    }
-   },
-   "results": {
-    "debtReduction": {
-     "outcome": "improved",
-     "summary": "IMAP en SMTP verwerkten gelijktijdige stukken door elkaar en hadden geen grens; vertaal- en inboxverzoeken liepen onbegrensd. Leesroutes schreven lege verzamelingen weg.",
-     "remaining": "Duurproef onder productiebelasting.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "server/imap-server.js",
-       "blob": "ff9ea6ee6ea069e8401bbbe5731e9911ee301e37"
-      },
-      {
-       "path": "server/kern/pay/schaduw.js",
-       "blob": "8b63802c2f20818c9340e04bd0dde3d278f5da8c"
-      },
-      {
-       "path": "server/kern/webplatform-taal.js",
-       "blob": "b0701e917b5e96e9ed9de8b4c18dbd15312a8031"
-      },
-      {
-       "path": "server/lib/hoogstens.js",
-       "blob": "678122959acc5817d1ef9be450379cb42cc8caef"
-      },
-      {
-       "path": "server/lib/regelknip.js",
-       "blob": "579eed0fe297e5f3b70648c2085c4a48bf279466"
-      },
-      {
-       "path": "server/routes/office/werk.js",
-       "blob": "c8af91555964e93e82f1d4858fb4865db2430b0f"
-      },
-      {
-       "path": "server/routes/social/leden.js",
-       "blob": "cde58943ad49ae1e64dac2d39072c58ea634d104"
-      },
-      {
-       "path": "server/routes/supplier/hrplus.js",
-       "blob": "ac67b6faf9e75bd29612be2ad239b59253f9eb6e"
-      },
-      {
-       "path": "server/routes/supplier/wensen.js",
-       "blob": "84d1fbeec1151b660a830ed99f2af63546d87d97"
-      },
-      {
-       "path": "server/smtp-in-server.js",
-       "blob": "4b872a602e15b5e550bbcfc1dc47d4c92a846aca"
-      }
-     ]
-    },
-    "consolidation": {
-     "outcome": "improved",
-     "summary": "Een gedeelde hulp begrenst gelijktijdig werk en een gedeelde hulp knipt regels.",
-     "remaining": "Duurproef onder productiebelasting.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "server/imap-server.js",
-       "blob": "ff9ea6ee6ea069e8401bbbe5731e9911ee301e37"
-      },
-      {
-       "path": "server/kern/pay/schaduw.js",
-       "blob": "8b63802c2f20818c9340e04bd0dde3d278f5da8c"
-      },
-      {
-       "path": "server/kern/webplatform-taal.js",
-       "blob": "b0701e917b5e96e9ed9de8b4c18dbd15312a8031"
-      },
-      {
-       "path": "server/lib/hoogstens.js",
-       "blob": "678122959acc5817d1ef9be450379cb42cc8caef"
-      },
-      {
-       "path": "server/lib/regelknip.js",
-       "blob": "579eed0fe297e5f3b70648c2085c4a48bf279466"
-      },
-      {
-       "path": "server/routes/office/werk.js",
-       "blob": "c8af91555964e93e82f1d4858fb4865db2430b0f"
-      },
-      {
-       "path": "server/routes/social/leden.js",
-       "blob": "cde58943ad49ae1e64dac2d39072c58ea634d104"
-      },
-      {
-       "path": "server/routes/supplier/hrplus.js",
-       "blob": "ac67b6faf9e75bd29612be2ad239b59253f9eb6e"
-      },
-      {
-       "path": "server/routes/supplier/wensen.js",
-       "blob": "84d1fbeec1151b660a830ed99f2af63546d87d97"
-      },
-      {
-       "path": "server/smtp-in-server.js",
-       "blob": "4b872a602e15b5e550bbcfc1dc47d4c92a846aca"
-      }
-     ]
-    },
-    "retirement": {
-     "outcome": "unchanged",
-     "summary": "Geen functie vervallen.",
-     "remaining": "Duurproef onder productiebelasting.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "server/imap-server.js",
-       "blob": "ff9ea6ee6ea069e8401bbbe5731e9911ee301e37"
-      },
-      {
-       "path": "server/kern/pay/schaduw.js",
-       "blob": "8b63802c2f20818c9340e04bd0dde3d278f5da8c"
-      },
-      {
-       "path": "server/kern/webplatform-taal.js",
-       "blob": "b0701e917b5e96e9ed9de8b4c18dbd15312a8031"
-      },
-      {
-       "path": "server/lib/hoogstens.js",
-       "blob": "678122959acc5817d1ef9be450379cb42cc8caef"
-      },
-      {
-       "path": "server/lib/regelknip.js",
-       "blob": "579eed0fe297e5f3b70648c2085c4a48bf279466"
-      },
-      {
-       "path": "server/routes/office/werk.js",
-       "blob": "c8af91555964e93e82f1d4858fb4865db2430b0f"
-      },
-      {
-       "path": "server/routes/social/leden.js",
-       "blob": "cde58943ad49ae1e64dac2d39072c58ea634d104"
-      },
-      {
-       "path": "server/routes/supplier/hrplus.js",
-       "blob": "ac67b6faf9e75bd29612be2ad239b59253f9eb6e"
-      },
-      {
-       "path": "server/routes/supplier/wensen.js",
-       "blob": "84d1fbeec1151b660a830ed99f2af63546d87d97"
-      },
-      {
-       "path": "server/smtp-in-server.js",
-       "blob": "4b872a602e15b5e550bbcfc1dc47d4c92a846aca"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "version": 1,
-   "taskId": "golf-a-rahul-aankomst-1",
-   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
-   "scope": [
-    "public/shared/rahul-tab/brengen.js",
-    "public/shared/rahul-tab/brengen/02-aankomst.js",
-    "test/ecosysteem-verbinding.e2e.js",
-    "test/rahul-brengen.e2e.js"
-   ],
-   "sources": [
-    {
-     "path": "public/shared/rahul-tab/brengen.js",
-     "blob": "85398ac0e7c022509ca29f0bed3b6135f463bb39"
-    },
-    {
-     "path": "public/shared/rahul-tab/brengen/02-aankomst.js",
-     "blob": "d18e89a8b7c94897312460289f1d8f571ccc573c"
-    },
-    {
-     "path": "test/ecosysteem-verbinding.e2e.js",
-     "blob": "187ec201e08117ab246f16ccb9e23e2443c87b4d"
-    },
-    {
-     "path": "test/rahul-brengen.e2e.js",
-     "blob": "e07ebb86b6cb3bb525b3330d8f00956f5958b693"
-    }
-   ],
-   "assessments": {
-    "debtReduction": {
-     "decision": "planned",
-     "finding": "Pogingen die niets openden telden mee, waardoor de aankomsthulp op een ladend scherm te vroeg stopte. Alleen een poging die iets opent telt nu.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "public/shared/rahul-tab/brengen.js",
-      "public/shared/rahul-tab/brengen/02-aankomst.js",
-      "test/ecosysteem-verbinding.e2e.js",
-      "test/rahul-brengen.e2e.js"
-     ]
-    },
-    "consolidation": {
-     "decision": "none",
-     "finding": "Het deelmenu en de tabs blijven eigenaar van wat open gaat.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "public/shared/rahul-tab/brengen.js",
-      "public/shared/rahul-tab/brengen/02-aankomst.js",
-      "test/ecosysteem-verbinding.e2e.js",
-      "test/rahul-brengen.e2e.js"
-     ]
-    },
-    "retirement": {
-     "decision": "none",
-     "finding": "De grens van drie pogingen blijft.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "public/shared/rahul-tab/brengen.js",
-      "public/shared/rahul-tab/brengen/02-aankomst.js",
-      "test/ecosysteem-verbinding.e2e.js",
-      "test/rahul-brengen.e2e.js"
-     ]
-    }
-   },
-   "results": {
-    "debtReduction": {
-     "outcome": "improved",
-     "summary": "Pogingen die niets openden telden mee, waardoor de aankomsthulp op een ladend scherm te vroeg stopte. Alleen een poging die iets opent telt nu.",
-     "remaining": "Geen bekend restpunt in deze paden.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "public/shared/rahul-tab/brengen.js",
-       "blob": "973f915257beab4e976327405879b6473c3911fe"
-      },
-      {
-       "path": "public/shared/rahul-tab/brengen/02-aankomst.js",
-       "blob": "c5ff0ea47f456ed4c6366360076fb45cf861c7e5"
-      },
-      {
-       "path": "test/ecosysteem-verbinding.e2e.js",
-       "blob": "dd71817ee7435fe232bc6e27758c461b74808f46"
-      },
-      {
-       "path": "test/rahul-brengen.e2e.js",
-       "blob": "6b086c241cc3f29b88c94e23eb4fe09e521ee558"
-      }
-     ]
-    },
-    "consolidation": {
-     "outcome": "unchanged",
-     "summary": "Het deelmenu en de tabs blijven eigenaar van wat open gaat.",
-     "remaining": "Geen bekend restpunt in deze paden.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "public/shared/rahul-tab/brengen.js",
-       "blob": "973f915257beab4e976327405879b6473c3911fe"
-      },
-      {
-       "path": "public/shared/rahul-tab/brengen/02-aankomst.js",
-       "blob": "c5ff0ea47f456ed4c6366360076fb45cf861c7e5"
-      },
-      {
-       "path": "test/ecosysteem-verbinding.e2e.js",
-       "blob": "dd71817ee7435fe232bc6e27758c461b74808f46"
-      },
-      {
-       "path": "test/rahul-brengen.e2e.js",
-       "blob": "6b086c241cc3f29b88c94e23eb4fe09e521ee558"
-      }
-     ]
-    },
-    "retirement": {
-     "outcome": "unchanged",
-     "summary": "De grens van drie pogingen blijft.",
-     "remaining": "Geen bekend restpunt in deze paden.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "public/shared/rahul-tab/brengen.js",
-       "blob": "973f915257beab4e976327405879b6473c3911fe"
-      },
-      {
-       "path": "public/shared/rahul-tab/brengen/02-aankomst.js",
-       "blob": "c5ff0ea47f456ed4c6366360076fb45cf861c7e5"
-      },
-      {
-       "path": "test/ecosysteem-verbinding.e2e.js",
-       "blob": "dd71817ee7435fe232bc6e27758c461b74808f46"
-      },
-      {
-       "path": "test/rahul-brengen.e2e.js",
-       "blob": "6b086c241cc3f29b88c94e23eb4fe09e521ee558"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "version": 1,
-   "taskId": "golf-a-registers-1",
-   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
-   "scope": [
-    "AANROEPGRAAF.json",
     "AFGELEID.json",
-    "APPWERKT.json",
     "ARCHITECTUUR.md",
     "BEWIJS.md",
-    "BEWIJSLADDER.json",
-    "BEWIJSSCHULD.json",
     "BODEMDRUK.json",
-    "BUNDELS.md",
-    "CAPABILITEIT.json",
     "CODE.md",
-    "COMMERCE.json",
-    "DOCUMENTENKAART.md",
     "DOORBELASTING.json",
     "EDGEKAART.json",
     "EXECUTION_MAP.json",
     "EXPERIENCEWERKT.json",
-    "FRANCHISE.md",
     "FUNCTIES.md",
     "GASTSPLITSING.json",
     "GROEPVORM.json",
     "HANDLERWACHT.json",
     "IDEMIDENTITEIT.json",
-    "LANDDEKKING.json",
     "LANGUAGECAPABILITY.json",
     "LANGUAGEFAILOVER.json",
-    "LOOP-FABRIC-COVERAGE.json",
-    "LOOP-FABRIC-EXECUTION-MATRIX.json",
-    "MAGNAATLAB.json",
     "MEANINGPARITY.json",
     "MUTATIECONTRACT.json",
     "MUTATIEINVENTARIS.json",
-    "MUTATIESEMANTIEK.json",
-    "NAMENSVORM.json",
+    "MUTATIES.json",
     "NEIGINGVORM.json",
-    "OBJECTMODEL.json",
-    "OMZETPROEF.json",
     "PLAATSVORM.json",
     "POSITIESTROOM.json",
     "REFUNDMIGRATIE.json",
+    "RITMIGRATIE.json",
     "ROUTEBRON.json",
     "SCHERMFUNCTIE.json",
-    "SCHERMROUTES.json",
-    "SEMANTIEK.json",
     "STILLEZING.json",
     "SYMBOLEN.json",
-    "docs/rtg-premium-inventaris.json",
-    "docs/rtg-premium-inventaris.md",
-    "docs/widget-inventaris.json",
-    "public/apps/app-main/app-main-01.js",
-    "public/apps/app.html",
-    "public/apps/werkruimte.html",
-    "public/images/start/app-schermen/HERKOMST.json",
-    "public/images/start/app-schermen/gebruiker.png",
-    "public/site/website-truth.json",
-    "public/sw.js"
+    "docs/widget-inventaris.json"
    ],
    "sources": [
     {
-     "path": "AANROEPGRAAF.json",
-     "blob": "2c6f3d5455a284e741a1b526c762f5b688797036"
-    },
-    {
      "path": "AFGELEID.json",
-     "blob": "41b24a068c6051a9c38ca1d5641560dfab0bc2fa"
-    },
-    {
-     "path": "APPWERKT.json",
-     "blob": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
+     "blob": "69e4b8d3e14dab75110bcbb80c02285c97c7c786"
     },
     {
      "path": "ARCHITECTUUR.md",
-     "blob": "82b5422d01a25c84205c543559d9909f4eb3a199"
+     "blob": "34036edc0dcd48a5cae042deb50c511098bb8b21"
     },
     {
      "path": "BEWIJS.md",
-     "blob": "b4863218e17408a75bcfe7c9a35aa0895f0e1462"
-    },
-    {
-     "path": "BEWIJSLADDER.json",
-     "blob": "155b2ecd23e69ad9b2e58c580a863329db367836"
-    },
-    {
-     "path": "BEWIJSSCHULD.json",
-     "blob": "9795689cd43ecb4b6910b7ce68ed4f33d0cc7b5c"
+     "blob": "dfdc1948ed05f386efeba18dab315d1b12e55d10"
     },
     {
      "path": "BODEMDRUK.json",
-     "blob": "8a258b7f3e98232b44ce76774798d0105a354f79"
-    },
-    {
-     "path": "BUNDELS.md",
-     "blob": "d0ed4cc0a0c7a9543c618bd1e2b8bb7dcf61b57c"
-    },
-    {
-     "path": "CAPABILITEIT.json",
-     "blob": "1b057b9287886eca61e2ac33785db6be3070aec6"
+     "blob": "f6f8740e2de0039b0c9d77b0df29d4dd4674a752"
     },
     {
      "path": "CODE.md",
-     "blob": "ea52774d8992ef535caec22a09c9f669a1b3a616"
-    },
-    {
-     "path": "COMMERCE.json",
-     "blob": "1726c4f0c0db5ad214e69dd465f8fb5ec2b9d7fa"
-    },
-    {
-     "path": "DOCUMENTENKAART.md",
-     "blob": "c8e85107e11aadf1f352e3cd78dfcfa6c0febac0"
+     "blob": "84c75f3e21788a82fae97f462e20d7c1f06abc64"
     },
     {
      "path": "DOORBELASTING.json",
-     "blob": "096f85d8b431d7e8364c2b4097fb8e379b27dc09"
+     "blob": "fc4e42324fa93ac488576880eb12736d236cbd80"
     },
     {
      "path": "EDGEKAART.json",
-     "blob": "89be9a63d582da5025195e61ecf55161e65f111b"
+     "blob": "bd38e587b2ccf2e8299164570d991b7e0f26835b"
     },
     {
      "path": "EXECUTION_MAP.json",
-     "blob": "53c498bdd897b200331aea022157bfc38bed3467"
+     "blob": "7f6dda9f73fc20bf1a236627fb49ca4e4353dad1"
     },
     {
      "path": "EXPERIENCEWERKT.json",
-     "blob": "064c5b63823fdbbdf1e5dc0dc342deff8a63ffa3"
-    },
-    {
-     "path": "FRANCHISE.md",
-     "blob": "b9663c7761d62d870522c979811816cfce1531f3"
+     "blob": "5541c6ddcda7120d1c155dc1365b45575b3cabb4"
     },
     {
      "path": "FUNCTIES.md",
-     "blob": "cbea19d4e4e2184b285ecd85c80057e00393fe99"
+     "blob": "f8963e556f87c01fba26595b689b658b0f2b45b1"
     },
     {
      "path": "GASTSPLITSING.json",
-     "blob": "1dc6862504c87e59bca24962b4b14e5ae52476c3"
+     "blob": "23c55f603b6451bff1dd78d0f984246a3f2336ef"
     },
     {
      "path": "GROEPVORM.json",
-     "blob": "52ebf8e19d49413f02c19dd5f2616976aeb328ac"
+     "blob": "aabb6ac6a5a59053cf11eca3f0976eefd1379b20"
     },
     {
      "path": "HANDLERWACHT.json",
-     "blob": "85e6c04ae90079e70c42be0319dfed59af8e5a3d"
+     "blob": "a2f61338d154c85dc30d666eb0f19310031f4690"
     },
     {
      "path": "IDEMIDENTITEIT.json",
-     "blob": "0032a3726d054c6bb4c2c317d0f91b6d037e817f"
-    },
-    {
-     "path": "LANDDEKKING.json",
-     "blob": "3c5eb59e4be6a9344b019cb3cf993914048ad569"
+     "blob": "0e44282572ad5f831b032c2cdb2efccc5a83e8e1"
     },
     {
      "path": "LANGUAGECAPABILITY.json",
-     "blob": "1338f21f17830482f209d70c2c1281b897e3614d"
+     "blob": "bc42fe2f18069607a2bc37d9645221f6edb8f478"
     },
     {
      "path": "LANGUAGEFAILOVER.json",
-     "blob": "8bd740015b578999c688484acbdfe34e554edc67"
-    },
-    {
-     "path": "LOOP-FABRIC-COVERAGE.json",
-     "blob": "e3927c2c191bfc8bbb56b5493df10b7ddb9f94dc"
-    },
-    {
-     "path": "LOOP-FABRIC-EXECUTION-MATRIX.json",
-     "blob": "e160cd4a4aeac9061799d780f22b4d5669055475"
-    },
-    {
-     "path": "MAGNAATLAB.json",
-     "blob": "e72751d914d5ccbcf6db22f23f142dcffbe1eae6"
+     "blob": "06c47f5427360523aeb9b7100680e62a3895d0a7"
     },
     {
      "path": "MEANINGPARITY.json",
-     "blob": "908dfdd06d7177c73a0ab90bfef18451a7e97342"
+     "blob": "c60e48dfb1273e395a72308be4cc4003833118ae"
     },
     {
      "path": "MUTATIECONTRACT.json",
-     "blob": "b5598c5a4eed70ef5e1567f79c22b5214d451be3"
+     "blob": "032f327310ba977d320fbaedf5b3ed8f0942a1da"
     },
     {
      "path": "MUTATIEINVENTARIS.json",
-     "blob": "443f522bfe118d156b2201d5417d0c81ad70ea32"
+     "blob": "0346393c96084da5bb159e657a351107e3071fe1"
     },
     {
-     "path": "MUTATIESEMANTIEK.json",
-     "blob": "e74dabfb535b576d7b4f2afc317cb5d88ab918c5"
-    },
-    {
-     "path": "NAMENSVORM.json",
-     "blob": "948f49a28de2727424368b4d087ce76aa08c00dd"
+     "path": "MUTATIES.json",
+     "blob": "389c4a6308c804e07ae414272b8980461f9e9406"
     },
     {
      "path": "NEIGINGVORM.json",
-     "blob": "0f2248988f89410ade09a498865b4f583ec8ab50"
-    },
-    {
-     "path": "OBJECTMODEL.json",
-     "blob": "5ad9178afcfd01078c68c5c4afb6dc217d8a61e3"
-    },
-    {
-     "path": "OMZETPROEF.json",
-     "blob": "7a27189d89d338333bb4661a023e72b49a3fb286"
+     "blob": "5d443c2ebb5099e99b81e7439f906873b5aa5e15"
     },
     {
      "path": "PLAATSVORM.json",
-     "blob": "d54bf147963b44c95af4305132ca52e7afd7c277"
+     "blob": "f249535a81c7b272243502bbc8b9711a3c006d0f"
     },
     {
      "path": "POSITIESTROOM.json",
-     "blob": "0ff15ae32c1e06f2b2dc4615b2d0e98a84ee9971"
+     "blob": "bf89d6e1795f2330ad787e7b0f8726c302437bad"
     },
     {
      "path": "REFUNDMIGRATIE.json",
-     "blob": "36b3814e0b0a621c42eb0e74feda27c51d95071a"
+     "blob": "49a3247a0a734b24975470757316047816946d1a"
+    },
+    {
+     "path": "RITMIGRATIE.json",
+     "blob": "084c59de3400b21580fd96c89e8ef2e6ffe53135"
     },
     {
      "path": "ROUTEBRON.json",
-     "blob": "2e270975ad4562a95df0318a72a07c291affb91e"
+     "blob": "91c940c5af14bb99e6a2fe9cc0afd5e14aa9627f"
     },
     {
      "path": "SCHERMFUNCTIE.json",
-     "blob": "14f55b77690b4b4136dce6e9cf500618b6caa418"
-    },
-    {
-     "path": "SCHERMROUTES.json",
-     "blob": "80c69be53803ee54566a572ee8f0aa45c1ee1e12"
-    },
-    {
-     "path": "SEMANTIEK.json",
-     "blob": "0f46e83b6ee25f84dd417b96138ec3ec8bff57ef"
+     "blob": "49facf02a6cf3eb6ccae57912bf98a5bab7829a1"
     },
     {
      "path": "STILLEZING.json",
-     "blob": "602cbf0a54c02700d7d7156c4fccf3255cd8e10b"
+     "blob": "c0587336c863b2e7bd9d831bbc8eaa617a87d2ff"
     },
     {
      "path": "SYMBOLEN.json",
-     "blob": "9595569eb8ab5c5468f97188e6ddc6b28708b71e"
-    },
-    {
-     "path": "docs/rtg-premium-inventaris.json",
-     "blob": "0ec8143db7c3edc71de71f705628ab92c14b3ab2"
-    },
-    {
-     "path": "docs/rtg-premium-inventaris.md",
-     "blob": "734054a3be6df14870f9dbf94c5925d91c443628"
+     "blob": "fcc463b89c2cb559698c1a0b92bc859289a35568"
     },
     {
      "path": "docs/widget-inventaris.json",
-     "blob": "fcd2dafa29971dd0a51d8f02b7db60f43083bbe7"
-    },
-    {
-     "path": "public/apps/app-main/app-main-01.js",
-     "blob": "03cf42f56ed830fbb863459da273a87022687b78"
-    },
-    {
-     "path": "public/apps/app.html",
-     "blob": "37e3ac431e1ab96d9c5b1fa5d3293537a1fcebd3"
-    },
-    {
-     "path": "public/apps/werkruimte.html",
-     "blob": "9ace607743ff0b69276dc1ad801712fee100b73c"
-    },
-    {
-     "path": "public/images/start/app-schermen/HERKOMST.json",
-     "blob": "4db9fb3328a37ecc970addbfcb2049f729e6c231"
-    },
-    {
-     "path": "public/images/start/app-schermen/gebruiker.png",
-     "blob": "aa185f740d29aac40a9b65467b18797d347a42fe"
-    },
-    {
-     "path": "public/site/website-truth.json",
-     "blob": "2a19b698fea1a2ed0fb2effcb6b75ceb5e1869ce"
-    },
-    {
-     "path": "public/sw.js",
-     "blob": "2fa877da6babffde62371c19078a1167bc7f32d8"
+     "blob": "d5c68a4675b541865334c72006d765bc16f5755f"
     }
    ],
    "assessments": {
     "debtReduction": {
-     "decision": "planned",
-     "finding": "Verouderde registers zijn opnieuw gemeten; geen norm is verruimd.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
+     "decision": "none",
+     "finding": "Deze bestanden beschrijven de bron en liepen achter na de wijziging.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "AANROEPGRAAF.json",
       "AFGELEID.json",
-      "APPWERKT.json",
       "ARCHITECTUUR.md",
       "BEWIJS.md",
-      "BEWIJSLADDER.json",
-      "BEWIJSSCHULD.json",
       "BODEMDRUK.json",
-      "BUNDELS.md",
-      "CAPABILITEIT.json"
+      "CODE.md",
+      "DOORBELASTING.json",
+      "EDGEKAART.json",
+      "EXECUTION_MAP.json",
+      "EXPERIENCEWERKT.json",
+      "FUNCTIES.md",
+      "GASTSPLITSING.json",
+      "GROEPVORM.json",
+      "HANDLERWACHT.json",
+      "IDEMIDENTITEIT.json",
+      "LANGUAGECAPABILITY.json",
+      "LANGUAGEFAILOVER.json",
+      "MEANINGPARITY.json",
+      "MUTATIECONTRACT.json",
+      "MUTATIEINVENTARIS.json",
+      "MUTATIES.json",
+      "NEIGINGVORM.json",
+      "PLAATSVORM.json",
+      "POSITIESTROOM.json",
+      "REFUNDMIGRATIE.json",
+      "RITMIGRATIE.json",
+      "ROUTEBRON.json",
+      "SCHERMFUNCTIE.json",
+      "STILLEZING.json",
+      "SYMBOLEN.json",
+      "docs/widget-inventaris.json"
      ]
     },
     "consolidation": {
      "decision": "none",
-     "finding": "De bestaande generatoren blijven de enige eigenaar.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
+     "finding": "Elk register heeft al een eigen script en eigenaar.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "AANROEPGRAAF.json",
       "AFGELEID.json",
-      "APPWERKT.json",
       "ARCHITECTUUR.md",
       "BEWIJS.md",
-      "BEWIJSLADDER.json",
-      "BEWIJSSCHULD.json",
       "BODEMDRUK.json",
-      "BUNDELS.md",
-      "CAPABILITEIT.json"
+      "CODE.md",
+      "DOORBELASTING.json",
+      "EDGEKAART.json",
+      "EXECUTION_MAP.json",
+      "EXPERIENCEWERKT.json",
+      "FUNCTIES.md",
+      "GASTSPLITSING.json",
+      "GROEPVORM.json",
+      "HANDLERWACHT.json",
+      "IDEMIDENTITEIT.json",
+      "LANGUAGECAPABILITY.json",
+      "LANGUAGEFAILOVER.json",
+      "MEANINGPARITY.json",
+      "MUTATIECONTRACT.json",
+      "MUTATIEINVENTARIS.json",
+      "MUTATIES.json",
+      "NEIGINGVORM.json",
+      "PLAATSVORM.json",
+      "POSITIESTROOM.json",
+      "REFUNDMIGRATIE.json",
+      "RITMIGRATIE.json",
+      "ROUTEBRON.json",
+      "SCHERMFUNCTIE.json",
+      "STILLEZING.json",
+      "SYMBOLEN.json",
+      "docs/widget-inventaris.json"
      ]
     },
     "retirement": {
      "decision": "none",
-     "finding": "Geen register vervallen.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
+     "finding": "Geen register is door deze wijziging overbodig geworden.",
+     "rationale": "Beoordeeld op de eigen wijziging, tijdens en na de bouw. Door dezelfde ontwikkelaar, dus geen onafhankelijk oordeel.",
+     "validationPlan": "Vooraf: gerichte toetsen en de huisregels. Daarna: de volledige CI op de kandidaat.",
      "sources": [
-      "AANROEPGRAAF.json",
       "AFGELEID.json",
-      "APPWERKT.json",
       "ARCHITECTUUR.md",
       "BEWIJS.md",
-      "BEWIJSLADDER.json",
-      "BEWIJSSCHULD.json",
       "BODEMDRUK.json",
-      "BUNDELS.md",
-      "CAPABILITEIT.json"
+      "CODE.md",
+      "DOORBELASTING.json",
+      "EDGEKAART.json",
+      "EXECUTION_MAP.json",
+      "EXPERIENCEWERKT.json",
+      "FUNCTIES.md",
+      "GASTSPLITSING.json",
+      "GROEPVORM.json",
+      "HANDLERWACHT.json",
+      "IDEMIDENTITEIT.json",
+      "LANGUAGECAPABILITY.json",
+      "LANGUAGEFAILOVER.json",
+      "MEANINGPARITY.json",
+      "MUTATIECONTRACT.json",
+      "MUTATIEINVENTARIS.json",
+      "MUTATIES.json",
+      "NEIGINGVORM.json",
+      "PLAATSVORM.json",
+      "POSITIESTROOM.json",
+      "REFUNDMIGRATIE.json",
+      "RITMIGRATIE.json",
+      "ROUTEBRON.json",
+      "SCHERMFUNCTIE.json",
+      "STILLEZING.json",
+      "SYMBOLEN.json",
+      "docs/widget-inventaris.json"
      ]
     }
    },
    "results": {
     "debtReduction": {
-     "outcome": "improved",
-     "summary": "Verouderde registers zijn opnieuw gemeten; geen norm is verruimd.",
-     "remaining": "Registers bewijzen geen gedrag.",
-     "verification": "Normcontrole, huisregels en het volledige registerklopt-script op deze bron.",
+     "outcome": "unchanged",
+     "summary": "Opnieuw afgeleid met de bestaande scripts. Alleen de mutatiemeting van de nieuwe toets is een nieuwe meting.",
+     "remaining": "Dit lost zelf geen schuld op; er is geen norm verruimd.",
+     "verification": "registerklopt, check, norm en deltapoort slagen op deze stand.",
      "sources": [
       {
-       "path": "AANROEPGRAAF.json",
-       "blob": "8aae10fa29d8a85bd0b2ec1d0e1837b6b31a6b98"
-      },
-      {
        "path": "AFGELEID.json",
-       "blob": "69e4b8d3e14dab75110bcbb80c02285c97c7c786"
-      },
-      {
-       "path": "APPWERKT.json",
-       "blob": "adf0eb19616c496dca31f077bb1d82d173f1d4a8"
+       "blob": "ff64042f53edace6b044de3c2bd0b812e2ba09d3"
       },
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "34036edc0dcd48a5cae042deb50c511098bb8b21"
+       "blob": "f12bde601cfd4fa25d09ae2310157838cfbbcb0c"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "dfdc1948ed05f386efeba18dab315d1b12e55d10"
-      },
-      {
-       "path": "BEWIJSLADDER.json",
-       "blob": "e10f9b3b8e49f496a0c70618bfa58d7d08544c70"
-      },
-      {
-       "path": "BEWIJSSCHULD.json",
-       "blob": "718b3ead1318611814cce6d3fc2f5d2fc082e87d"
+       "blob": "d93e5e8561de44ca1413720a4e8dda2a0585b108"
       },
       {
        "path": "BODEMDRUK.json",
-       "blob": "f6f8740e2de0039b0c9d77b0df29d4dd4674a752"
+       "blob": "e5d496cc75a3b8406728ac80e1d2645888a1df88"
       },
       {
-       "path": "BUNDELS.md",
-       "blob": "b7a245f2827e9ac01d730ffece92db977d0ee201"
+       "path": "CODE.md",
+       "blob": "eb8373b8cc97d256665c7964f30803dc1380aed2"
       },
       {
-       "path": "CAPABILITEIT.json",
-       "blob": "31bd25d1bf08e3ca2087854e8b56a27166bcb12e"
+       "path": "DOORBELASTING.json",
+       "blob": "1626cc34740d79751434d03ea0cf6b57155b0b61"
+      },
+      {
+       "path": "EDGEKAART.json",
+       "blob": "692b05f4471d3d1706d4594926ed737a79582ba7"
+      },
+      {
+       "path": "EXECUTION_MAP.json",
+       "blob": "5416046c7b526cf963686f78cf0b9d76d4c109d8"
+      },
+      {
+       "path": "EXPERIENCEWERKT.json",
+       "blob": "a40db32bd927e8c4eb869af90797877797b00242"
+      },
+      {
+       "path": "FUNCTIES.md",
+       "blob": "3d2e83aa3f713e683602501e8bfd425660f0c1e9"
+      },
+      {
+       "path": "GASTSPLITSING.json",
+       "blob": "f49eac289c095ddf023a2768d2d8237667268e79"
+      },
+      {
+       "path": "GROEPVORM.json",
+       "blob": "1ee5533432f9804346ef6bb37290eceafc636eee"
+      },
+      {
+       "path": "HANDLERWACHT.json",
+       "blob": "1172d5a8b4d829ee186845b01b54ca74ee113634"
+      },
+      {
+       "path": "IDEMIDENTITEIT.json",
+       "blob": "2d7059b4ae4be9ba1f988042e421d24e126521d7"
+      },
+      {
+       "path": "LANGUAGECAPABILITY.json",
+       "blob": "14b00bcc7c46b93b1ef6c5fbe6d01931ea28098b"
+      },
+      {
+       "path": "LANGUAGEFAILOVER.json",
+       "blob": "064aff0d2628dc511e2ceae6024487ddedab26eb"
+      },
+      {
+       "path": "MEANINGPARITY.json",
+       "blob": "4a3f6e8c7b1eae19ed6db00f368106ef65eff7d3"
+      },
+      {
+       "path": "MUTATIECONTRACT.json",
+       "blob": "3ad4647537573bd8fd1a50ffc6641cddb7c803ae"
+      },
+      {
+       "path": "MUTATIEINVENTARIS.json",
+       "blob": "5bed76b8306ed149ca6d81bec77a3992743cc9b3"
+      },
+      {
+       "path": "MUTATIES.json",
+       "blob": "b04cc6839dfa3490f58a878daeb1da105e5710d8"
+      },
+      {
+       "path": "NEIGINGVORM.json",
+       "blob": "28101b3e14916e8eee61080990a841514e9f8295"
+      },
+      {
+       "path": "PLAATSVORM.json",
+       "blob": "0ed44b6a4963ef55135cb1e7aa7eec48c2a654b5"
+      },
+      {
+       "path": "POSITIESTROOM.json",
+       "blob": "61493af816bf9b79484fcdf69ca55633be082a0e"
+      },
+      {
+       "path": "REFUNDMIGRATIE.json",
+       "blob": "5e49fedcc57bfe783e4da6b180a3269c64d818e5"
+      },
+      {
+       "path": "RITMIGRATIE.json",
+       "blob": "abcd2df37d8abd705cf95628b70e014552a0b52a"
+      },
+      {
+       "path": "ROUTEBRON.json",
+       "blob": "fc9a742591c130d596c1ca7d1680c85a5fba5153"
+      },
+      {
+       "path": "SCHERMFUNCTIE.json",
+       "blob": "5c6a6ffc4606cbd821af6c30c78501837d4c7d94"
+      },
+      {
+       "path": "STILLEZING.json",
+       "blob": "539c27747dd0bce07516b54530bb1c6e076a2e11"
+      },
+      {
+       "path": "SYMBOLEN.json",
+       "blob": "7b4867e635f5e9dfcd764456ce6584bd67e23b5b"
+      },
+      {
+       "path": "docs/widget-inventaris.json",
+       "blob": "1a5809149c9be2a5bb87c73f70b3e93e82c81741"
       }
      ]
     },
     "consolidation": {
      "outcome": "unchanged",
-     "summary": "De bestaande generatoren blijven de enige eigenaar.",
-     "remaining": "Registers bewijzen geen gedrag.",
-     "verification": "Normcontrole, huisregels en het volledige registerklopt-script op deze bron.",
+     "summary": "Geen register toegevoegd of samengevoegd.",
+     "remaining": "Geen.",
+     "verification": "registerklopt vergelijkt elk register met zijn bron en slaagt.",
      "sources": [
       {
-       "path": "AANROEPGRAAF.json",
-       "blob": "8aae10fa29d8a85bd0b2ec1d0e1837b6b31a6b98"
-      },
-      {
        "path": "AFGELEID.json",
-       "blob": "69e4b8d3e14dab75110bcbb80c02285c97c7c786"
-      },
-      {
-       "path": "APPWERKT.json",
-       "blob": "adf0eb19616c496dca31f077bb1d82d173f1d4a8"
+       "blob": "ff64042f53edace6b044de3c2bd0b812e2ba09d3"
       },
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "34036edc0dcd48a5cae042deb50c511098bb8b21"
+       "blob": "f12bde601cfd4fa25d09ae2310157838cfbbcb0c"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "dfdc1948ed05f386efeba18dab315d1b12e55d10"
-      },
-      {
-       "path": "BEWIJSLADDER.json",
-       "blob": "e10f9b3b8e49f496a0c70618bfa58d7d08544c70"
-      },
-      {
-       "path": "BEWIJSSCHULD.json",
-       "blob": "718b3ead1318611814cce6d3fc2f5d2fc082e87d"
+       "blob": "d93e5e8561de44ca1413720a4e8dda2a0585b108"
       },
       {
        "path": "BODEMDRUK.json",
-       "blob": "f6f8740e2de0039b0c9d77b0df29d4dd4674a752"
+       "blob": "e5d496cc75a3b8406728ac80e1d2645888a1df88"
       },
       {
-       "path": "BUNDELS.md",
-       "blob": "b7a245f2827e9ac01d730ffece92db977d0ee201"
+       "path": "CODE.md",
+       "blob": "eb8373b8cc97d256665c7964f30803dc1380aed2"
       },
       {
-       "path": "CAPABILITEIT.json",
-       "blob": "31bd25d1bf08e3ca2087854e8b56a27166bcb12e"
+       "path": "DOORBELASTING.json",
+       "blob": "1626cc34740d79751434d03ea0cf6b57155b0b61"
+      },
+      {
+       "path": "EDGEKAART.json",
+       "blob": "692b05f4471d3d1706d4594926ed737a79582ba7"
+      },
+      {
+       "path": "EXECUTION_MAP.json",
+       "blob": "5416046c7b526cf963686f78cf0b9d76d4c109d8"
+      },
+      {
+       "path": "EXPERIENCEWERKT.json",
+       "blob": "a40db32bd927e8c4eb869af90797877797b00242"
+      },
+      {
+       "path": "FUNCTIES.md",
+       "blob": "3d2e83aa3f713e683602501e8bfd425660f0c1e9"
+      },
+      {
+       "path": "GASTSPLITSING.json",
+       "blob": "f49eac289c095ddf023a2768d2d8237667268e79"
+      },
+      {
+       "path": "GROEPVORM.json",
+       "blob": "1ee5533432f9804346ef6bb37290eceafc636eee"
+      },
+      {
+       "path": "HANDLERWACHT.json",
+       "blob": "1172d5a8b4d829ee186845b01b54ca74ee113634"
+      },
+      {
+       "path": "IDEMIDENTITEIT.json",
+       "blob": "2d7059b4ae4be9ba1f988042e421d24e126521d7"
+      },
+      {
+       "path": "LANGUAGECAPABILITY.json",
+       "blob": "14b00bcc7c46b93b1ef6c5fbe6d01931ea28098b"
+      },
+      {
+       "path": "LANGUAGEFAILOVER.json",
+       "blob": "064aff0d2628dc511e2ceae6024487ddedab26eb"
+      },
+      {
+       "path": "MEANINGPARITY.json",
+       "blob": "4a3f6e8c7b1eae19ed6db00f368106ef65eff7d3"
+      },
+      {
+       "path": "MUTATIECONTRACT.json",
+       "blob": "3ad4647537573bd8fd1a50ffc6641cddb7c803ae"
+      },
+      {
+       "path": "MUTATIEINVENTARIS.json",
+       "blob": "5bed76b8306ed149ca6d81bec77a3992743cc9b3"
+      },
+      {
+       "path": "MUTATIES.json",
+       "blob": "b04cc6839dfa3490f58a878daeb1da105e5710d8"
+      },
+      {
+       "path": "NEIGINGVORM.json",
+       "blob": "28101b3e14916e8eee61080990a841514e9f8295"
+      },
+      {
+       "path": "PLAATSVORM.json",
+       "blob": "0ed44b6a4963ef55135cb1e7aa7eec48c2a654b5"
+      },
+      {
+       "path": "POSITIESTROOM.json",
+       "blob": "61493af816bf9b79484fcdf69ca55633be082a0e"
+      },
+      {
+       "path": "REFUNDMIGRATIE.json",
+       "blob": "5e49fedcc57bfe783e4da6b180a3269c64d818e5"
+      },
+      {
+       "path": "RITMIGRATIE.json",
+       "blob": "abcd2df37d8abd705cf95628b70e014552a0b52a"
+      },
+      {
+       "path": "ROUTEBRON.json",
+       "blob": "fc9a742591c130d596c1ca7d1680c85a5fba5153"
+      },
+      {
+       "path": "SCHERMFUNCTIE.json",
+       "blob": "5c6a6ffc4606cbd821af6c30c78501837d4c7d94"
+      },
+      {
+       "path": "STILLEZING.json",
+       "blob": "539c27747dd0bce07516b54530bb1c6e076a2e11"
+      },
+      {
+       "path": "SYMBOLEN.json",
+       "blob": "7b4867e635f5e9dfcd764456ce6584bd67e23b5b"
+      },
+      {
+       "path": "docs/widget-inventaris.json",
+       "blob": "1a5809149c9be2a5bb87c73f70b3e93e82c81741"
       }
      ]
     },
     "retirement": {
      "outcome": "unchanged",
-     "summary": "Geen register vervallen.",
-     "remaining": "Registers bewijzen geen gedrag.",
-     "verification": "Normcontrole, huisregels en het volledige registerklopt-script op deze bron.",
+     "summary": "Niets verwijderd.",
+     "remaining": "Geen.",
+     "verification": "Diff van de registers nagelezen op omvang; geen bestand is verdwenen.",
      "sources": [
       {
-       "path": "AANROEPGRAAF.json",
-       "blob": "8aae10fa29d8a85bd0b2ec1d0e1837b6b31a6b98"
-      },
-      {
        "path": "AFGELEID.json",
-       "blob": "69e4b8d3e14dab75110bcbb80c02285c97c7c786"
-      },
-      {
-       "path": "APPWERKT.json",
-       "blob": "adf0eb19616c496dca31f077bb1d82d173f1d4a8"
+       "blob": "ff64042f53edace6b044de3c2bd0b812e2ba09d3"
       },
       {
        "path": "ARCHITECTUUR.md",
-       "blob": "34036edc0dcd48a5cae042deb50c511098bb8b21"
+       "blob": "f12bde601cfd4fa25d09ae2310157838cfbbcb0c"
       },
       {
        "path": "BEWIJS.md",
-       "blob": "dfdc1948ed05f386efeba18dab315d1b12e55d10"
-      },
-      {
-       "path": "BEWIJSLADDER.json",
-       "blob": "e10f9b3b8e49f496a0c70618bfa58d7d08544c70"
-      },
-      {
-       "path": "BEWIJSSCHULD.json",
-       "blob": "718b3ead1318611814cce6d3fc2f5d2fc082e87d"
+       "blob": "d93e5e8561de44ca1413720a4e8dda2a0585b108"
       },
       {
        "path": "BODEMDRUK.json",
-       "blob": "f6f8740e2de0039b0c9d77b0df29d4dd4674a752"
+       "blob": "e5d496cc75a3b8406728ac80e1d2645888a1df88"
       },
       {
-       "path": "BUNDELS.md",
-       "blob": "b7a245f2827e9ac01d730ffece92db977d0ee201"
+       "path": "CODE.md",
+       "blob": "eb8373b8cc97d256665c7964f30803dc1380aed2"
       },
       {
-       "path": "CAPABILITEIT.json",
-       "blob": "31bd25d1bf08e3ca2087854e8b56a27166bcb12e"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "version": 1,
-   "taskId": "golf-a-wachtrij-1",
-   "baseCommit": "8dbc23cdef264c585d5dafb2ccbc1d84f0ca24c0",
-   "scope": [
-    "public/apps/horeca/edge.js",
-    "public/apps/horeca/kern.js",
-    "public/shared/wachtrij.js",
-    "server/kern/horeca/offline.js",
-    "server/routes/supplier/horeca/offline.js",
-    "test/horeca-edge.e2e.js",
-    "test/wachtrij.test.js"
-   ],
-   "sources": [
-    {
-     "path": "public/apps/horeca/edge.js",
-     "blob": "f6732f4ffe64a9ade16c611288cdda85ea312e38"
-    },
-    {
-     "path": "public/apps/horeca/kern.js",
-     "blob": "219f455f188cdb3eaa542fe4810b607f79e87ca8"
-    },
-    {
-     "path": "public/shared/wachtrij.js",
-     "blob": "aeb6f797f5ccbcaab5e327c49b9ebd14f292142c"
-    },
-    {
-     "path": "server/kern/horeca/offline.js",
-     "blob": "995c8fef7ad802be043820a5e5a5324de0d6d4f8"
-    },
-    {
-     "path": "server/routes/supplier/horeca/offline.js",
-     "blob": "e38db9526f9f9aa1e024bb41f94e36807967ae87"
-    },
-    {
-     "path": "test/horeca-edge.e2e.js",
-     "blob": "fd2d31b07cd24970a5cf7115e1cb10a033d7c91c"
-    }
-   ],
-   "assessments": {
-    "debtReduction": {
-     "decision": "planned",
-     "finding": "Een pakket van een andere zaak hield de rij op en de zaak was soms nog onbekend bij het versturen. Beide zijn hersteld.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "public/apps/horeca/edge.js",
-      "public/apps/horeca/kern.js",
-      "public/shared/wachtrij.js",
-      "server/kern/horeca/offline.js",
-      "server/routes/supplier/horeca/offline.js",
-      "test/horeca-edge.e2e.js"
-     ]
-    },
-    "consolidation": {
-     "decision": "none",
-     "finding": "De bestaande gedeelde wachtrij blijft de enige.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "public/apps/horeca/edge.js",
-      "public/apps/horeca/kern.js",
-      "public/shared/wachtrij.js",
-      "server/kern/horeca/offline.js",
-      "server/routes/supplier/horeca/offline.js",
-      "test/horeca-edge.e2e.js"
-     ]
-    },
-    "retirement": {
-     "decision": "none",
-     "finding": "Geen functie vervallen.",
-     "rationale": "Eigen werk in deze PR, op bron en proeven onderzocht. Beoordeeld tijdens en na het bouwen, niet vooraf.",
-     "validationPlan": "Gerichte proeven op deze bron; daarna volledige CI en een onafhankelijk oordeel.",
-     "sources": [
-      "public/apps/horeca/edge.js",
-      "public/apps/horeca/kern.js",
-      "public/shared/wachtrij.js",
-      "server/kern/horeca/offline.js",
-      "server/routes/supplier/horeca/offline.js",
-      "test/horeca-edge.e2e.js"
-     ]
-    }
-   },
-   "results": {
-    "debtReduction": {
-     "outcome": "improved",
-     "summary": "Een pakket van een andere zaak hield de rij op en de zaak was soms nog onbekend bij het versturen. Beide zijn hersteld.",
-     "remaining": "Uitrol van de wachtrij naar andere apps valt buiten deze PR.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "public/apps/horeca/edge.js",
-       "blob": "c23eab47305121607c42b93e28ecefc37dbf7550"
+       "path": "DOORBELASTING.json",
+       "blob": "1626cc34740d79751434d03ea0cf6b57155b0b61"
       },
       {
-       "path": "public/apps/horeca/kern.js",
-       "blob": "3ffc657fd5de170274572b26a6379efef3ca2655"
+       "path": "EDGEKAART.json",
+       "blob": "692b05f4471d3d1706d4594926ed737a79582ba7"
       },
       {
-       "path": "public/shared/wachtrij.js",
-       "blob": "bcaf889393ab97abce215d5ba2371e9df77e1c69"
+       "path": "EXECUTION_MAP.json",
+       "blob": "5416046c7b526cf963686f78cf0b9d76d4c109d8"
       },
       {
-       "path": "server/kern/horeca/offline.js",
-       "blob": "5150a8dcb6c2794f14f586377f7206fe892b3127"
+       "path": "EXPERIENCEWERKT.json",
+       "blob": "a40db32bd927e8c4eb869af90797877797b00242"
       },
       {
-       "path": "server/routes/supplier/horeca/offline.js",
-       "blob": "06ce46b8a5c71ec2573e19c95b4ff2bad869b3a0"
+       "path": "FUNCTIES.md",
+       "blob": "3d2e83aa3f713e683602501e8bfd425660f0c1e9"
       },
       {
-       "path": "test/horeca-edge.e2e.js",
-       "blob": "13b21854934998c647351271ae65f1a6c8812ffd"
+       "path": "GASTSPLITSING.json",
+       "blob": "f49eac289c095ddf023a2768d2d8237667268e79"
       },
       {
-       "path": "test/wachtrij.test.js",
-       "blob": "d7a4333b756c0e215a265f02665111ca949e02bf"
-      }
-     ]
-    },
-    "consolidation": {
-     "outcome": "unchanged",
-     "summary": "De bestaande gedeelde wachtrij blijft de enige.",
-     "remaining": "Uitrol van de wachtrij naar andere apps valt buiten deze PR.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "public/apps/horeca/edge.js",
-       "blob": "c23eab47305121607c42b93e28ecefc37dbf7550"
+       "path": "GROEPVORM.json",
+       "blob": "1ee5533432f9804346ef6bb37290eceafc636eee"
       },
       {
-       "path": "public/apps/horeca/kern.js",
-       "blob": "3ffc657fd5de170274572b26a6379efef3ca2655"
+       "path": "HANDLERWACHT.json",
+       "blob": "1172d5a8b4d829ee186845b01b54ca74ee113634"
       },
       {
-       "path": "public/shared/wachtrij.js",
-       "blob": "bcaf889393ab97abce215d5ba2371e9df77e1c69"
+       "path": "IDEMIDENTITEIT.json",
+       "blob": "2d7059b4ae4be9ba1f988042e421d24e126521d7"
       },
       {
-       "path": "server/kern/horeca/offline.js",
-       "blob": "5150a8dcb6c2794f14f586377f7206fe892b3127"
+       "path": "LANGUAGECAPABILITY.json",
+       "blob": "14b00bcc7c46b93b1ef6c5fbe6d01931ea28098b"
       },
       {
-       "path": "server/routes/supplier/horeca/offline.js",
-       "blob": "06ce46b8a5c71ec2573e19c95b4ff2bad869b3a0"
+       "path": "LANGUAGEFAILOVER.json",
+       "blob": "064aff0d2628dc511e2ceae6024487ddedab26eb"
       },
       {
-       "path": "test/horeca-edge.e2e.js",
-       "blob": "13b21854934998c647351271ae65f1a6c8812ffd"
+       "path": "MEANINGPARITY.json",
+       "blob": "4a3f6e8c7b1eae19ed6db00f368106ef65eff7d3"
       },
       {
-       "path": "test/wachtrij.test.js",
-       "blob": "d7a4333b756c0e215a265f02665111ca949e02bf"
-      }
-     ]
-    },
-    "retirement": {
-     "outcome": "unchanged",
-     "summary": "Geen functie vervallen.",
-     "remaining": "Uitrol van de wachtrij naar andere apps valt buiten deze PR.",
-     "verification": "Op deze bron: 8321 servertoetsen, 67 schermtoetsen en 28 PostgreSQL-bestanden gedraaid. Wat zakte: afgeleide registers, daarna ververst, en zes toetsen die lokaal geen gebouwde Rust-motor hebben; de motor is niet gewijzigd. Daarna bleken twee toetsen rood die deze ronde miste: klokwacht (drie nieuwe toetsen wachtten op een vaste tijd) en regelwacht-scherm (kende het meegeleverde logiestarief niet). De toetsen zijn hersteld, niet de norm, en zakken nog bij een tegenproef. De volledige CI moet nog draaien.",
-     "sources": [
-      {
-       "path": "public/apps/horeca/edge.js",
-       "blob": "c23eab47305121607c42b93e28ecefc37dbf7550"
+       "path": "MUTATIECONTRACT.json",
+       "blob": "3ad4647537573bd8fd1a50ffc6641cddb7c803ae"
       },
       {
-       "path": "public/apps/horeca/kern.js",
-       "blob": "3ffc657fd5de170274572b26a6379efef3ca2655"
+       "path": "MUTATIEINVENTARIS.json",
+       "blob": "5bed76b8306ed149ca6d81bec77a3992743cc9b3"
       },
       {
-       "path": "public/shared/wachtrij.js",
-       "blob": "bcaf889393ab97abce215d5ba2371e9df77e1c69"
+       "path": "MUTATIES.json",
+       "blob": "b04cc6839dfa3490f58a878daeb1da105e5710d8"
       },
       {
-       "path": "server/kern/horeca/offline.js",
-       "blob": "5150a8dcb6c2794f14f586377f7206fe892b3127"
+       "path": "NEIGINGVORM.json",
+       "blob": "28101b3e14916e8eee61080990a841514e9f8295"
       },
       {
-       "path": "server/routes/supplier/horeca/offline.js",
-       "blob": "06ce46b8a5c71ec2573e19c95b4ff2bad869b3a0"
+       "path": "PLAATSVORM.json",
+       "blob": "0ed44b6a4963ef55135cb1e7aa7eec48c2a654b5"
       },
       {
-       "path": "test/horeca-edge.e2e.js",
-       "blob": "13b21854934998c647351271ae65f1a6c8812ffd"
+       "path": "POSITIESTROOM.json",
+       "blob": "61493af816bf9b79484fcdf69ca55633be082a0e"
       },
       {
-       "path": "test/wachtrij.test.js",
-       "blob": "d7a4333b756c0e215a265f02665111ca949e02bf"
+       "path": "REFUNDMIGRATIE.json",
+       "blob": "5e49fedcc57bfe783e4da6b180a3269c64d818e5"
+      },
+      {
+       "path": "RITMIGRATIE.json",
+       "blob": "abcd2df37d8abd705cf95628b70e014552a0b52a"
+      },
+      {
+       "path": "ROUTEBRON.json",
+       "blob": "fc9a742591c130d596c1ca7d1680c85a5fba5153"
+      },
+      {
+       "path": "SCHERMFUNCTIE.json",
+       "blob": "5c6a6ffc4606cbd821af6c30c78501837d4c7d94"
+      },
+      {
+       "path": "STILLEZING.json",
+       "blob": "539c27747dd0bce07516b54530bb1c6e076a2e11"
+      },
+      {
+       "path": "SYMBOLEN.json",
+       "blob": "7b4867e635f5e9dfcd764456ce6584bd67e23b5b"
+      },
+      {
+       "path": "docs/widget-inventaris.json",
+       "blob": "1a5809149c9be2a5bb87c73f70b3e93e82c81741"
       }
      ]
     }
    }
   }
- ],
- "reviewLimit": "Eigen inspectie tijdens en na het bouwen. Geen onafhankelijke goedkeuring en geen productiekwalificatie."
+ ]
 }

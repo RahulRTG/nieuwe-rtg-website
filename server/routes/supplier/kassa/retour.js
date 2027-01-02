@@ -1,7 +1,9 @@
-/* Kassa (deelmodule): de retour. Stond in ./premium.js, dat boven de tien kilobyte kwam. */
+/* Kassa (deelmodule): de retour. Stond in ./premium.js, dat boven de tien kilobyte kwam.
+   De bonnenlade komt daar nog vandaan (`lade`): geen tweede bestand dat rechtstreeks in de
+   opslag schrijft. */
 'use strict';
-module.exports = (kern, leesItems) => {
-  const { app, crypto, db, logActivity, pickupCode, save, schoon, sseToSupplier, supplierAuth } = kern;
+module.exports = (kern, leesItems, lade) => {
+  const { app, crypto, logActivity, pickupCode, save, schoon, sseToSupplier, supplierAuth } = kern;
   const { vindRetour } = require('../../../kern/kassa/retourbon');
   const nuIso = () => require('../../../lib/klok').datum().toISOString();
 
@@ -30,7 +32,7 @@ module.exports = (kern, leesItems) => {
     if (!items.length) return res.status(400).json({ error: 'Zet eerst op de bon wat er terugkomt.' });
     /* Met een bonnummer bepaalt die bon de prijs, en volgt er een creditnota op haar factuur
        (kern/kassa/retourbon.js). Zonder bonnummer weet niemand welke factuur het was. */
-    const vanBon = req.body.bon ? vindRetour(db.data.posSales[req.supplier.code], req.body.bon, items) : null;
+    const vanBon = req.body.bon ? vindRetour(lade.van(req.supplier.code), req.body.bon, items) : null;
     if (vanBon && vanBon.error) return res.status(vanBon.status).json({ error: vanBon.error });
     const bedrag = vanBon ? vanBon.centen / 100 : Math.round(items.reduce((s, i) => s + i.price * i.qty, 0) * 100) / 100;
     if (!(bedrag > 0)) return res.status(400).json({ error: 'Een retour heeft een bedrag nodig.' });
@@ -44,7 +46,7 @@ module.exports = (kern, leesItems) => {
       desc: 'Retour' + (req.body.reden ? ': ' + schoon(req.body.reden, 120) : ''),
       room: null, items: vanBon ? vanBon.items : items, total: -bedrag, method: 'contant', retour: true, at: nuIso(),
       ...(vanBon ? { retourVan: { id: vanBon.bon.id, bon: vanBon.bon.bon, regels: vanBon.regels }, creditnota: { stand: 'open' } } : {}) };
-    db.data.posSales[req.supplier.code] = require('../../../kern/kassa/bonlade').bonErbij(db.data.posSales[req.supplier.code], sale);
+    lade.erbij(req.supplier.code, sale);
     save();
     logActivity(req.supplier.code, req.actor, 'boekte een retour van € ' + bedrag + (req.body.reden ? ' (' + schoon(req.body.reden, 60) + ')' : ''));
     sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });

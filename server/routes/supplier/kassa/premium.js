@@ -39,7 +39,10 @@ module.exports = (kern) => {
     res.json({ ok: true, derving: reg });
   });
 
-  require('./retour')(kern, leesItems);
+  require('./retour')(kern, leesItems, {
+    van: code => db.data.posSales[code],
+    erbij(code, bon) { db.data.posSales[code] = require('../../../kern/kassa/bonlade').bonErbij(db.data.posSales[code], bon); }
+  });
 
   /* Wachtbonnen: een bon parkeren (tafel nog niet klaar, klant pakt er nog
      iets bij) en op elk scherm weer terughalen. */

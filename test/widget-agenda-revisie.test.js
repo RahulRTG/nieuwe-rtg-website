@@ -37,12 +37,12 @@ test('gelijktijdige Agenda-editors en legacywijzigingen behouden de nieuwste bro
   } finally { if (srv) await h.stop(srv.child); fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
-function writer(vastleggen, records, notices = []) {
+function writer(vastleggen, records, notices = [], geblokkeerd = () => false) {
   return require('../server/kern/agenda-bewaren')({ vastleggen, ruw: key => records[key] ||= [],
     crypto: require('node:crypto'), nu: () => '2027-01-01T00:00:00Z',
     scho: (x, n) => String(x == null ? '' : x).trim().slice(0, n),
     isDatum: x => /^\d{4}-\d{2}-\d{2}$/.test(x || ''), isTijd: x => /^\d{2}:\d{2}$/.test(x || ''),
-    HERHAAL: ['geen', 'dag', 'week', 'maand', 'jaar'], lidVan: key => key.slice(4),
+    HERHAAL: ['geen', 'dag', 'week', 'maand', 'jaar'], lidVan: key => key.slice(4), geblokkeerd,
     sseToCustomer: (...args) => notices.push(args) });
 }
 test('weigering vóór de mutatie en een oude revisie veranderen geen afspraak of uitnodigingskopie', async () => {
@@ -61,6 +61,10 @@ test('weigering vóór de mutatie en een oude revisie veranderen geen afspraak o
   assert.deepEqual(records, snapshot);
   await normal('lid:a', { id: 'ag12345678', revisie: 3, titel: 'Nieuw' });
   assert.equal(records['lid:b'][0].titel, 'Nieuw'); assert.equal(notices.length, 1);
+  const metBlokkade = writer(async fn => { fn(); return null; }, records, notices, (a, b) => a === 'lid:a' && b === 'lid:b');
+  await metBlokkade('lid:a', { id: 'ag12345678', revisie: 4, titel: 'Na de blokkade' });
+  assert.equal(records['lid:a'][0].titel, 'Na de blokkade');
+  assert.equal(records['lid:b'][0].titel, 'Nieuw', 'wie de ander blokkeert, stuurt hem niets meer'); assert.equal(notices.length, 1);
 });
 test('een vertraagde bevestiging draagt de eigen revisie, niet een ondertussen nieuwere', async () => {
   const records = { 'lid:a': [{ id: 'ag12345678', titel: 'Bron', datum: '2027-01-01', revisie: 1 }] };

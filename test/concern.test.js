@@ -72,7 +72,9 @@ test('Concern deelt uitsluitend de afgesproken capability per afnemer', () => {
   assert.ok(Object.isFrozen(kern.concernWerk));
   assert.equal(kern.concernWerk.entiteitVerwijder, undefined);
   assert.equal(kern.concernLeerhuis.employmentNieuw, undefined);
-  assert.deepEqual(Object.keys(kern.concernLeerhuis).sort(), ['employmentVanPersoon', 'entiteitVind']);
+  assert.deepEqual(Object.keys(kern.concernLeerhuis).sort(), ['employmentVanPersoon', 'entiteitVind', 'lessenVan']);
+  // lessenVan leest alleen: een andere bron dan een RTF-stad heeft geen lessen, en zonder die domeinen is er niets
+  for (const soort of ['school', 'rtf-stad']) assert.deepEqual(kern.concernLeerhuis.lessenVan({ soort, id: 'x' }), []);
   const grens = require('../server/opzet/domeingrens').maakVoor(kern);
   assert.equal(grens('concern').concern, kern.concern);
   assert.equal(grens('bedrijf').concernWerk, kern.concernWerk);

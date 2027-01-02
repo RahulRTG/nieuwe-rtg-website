@@ -40,7 +40,7 @@ function verdeel(items, totaalC) {
 
 function bonregels(items, totaal, omschrijving) {
   const regels = verdeel(items, naarCenten(totaal))
-    .map((r) => ({ omschrijving: r.item.name || 'Artikel', aantal: r.aantal, stuk: r.stuk / 100 }));
+    .map((r) => ({ omschrijving: r.item.name || 'Artikel', aantal: r.aantal, stuk: r.stuk / 100, ...(r.item.btwCat ? { btwCat: r.item.btwCat } : {}) }));
   return regels.length ? regels : [{ omschrijving: omschrijving || 'Verkoop', aantal: 1, stuk: naarCenten(totaal) / 100 }];
 }
 

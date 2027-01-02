@@ -9,6 +9,7 @@ const { servicekostenVoor } = require('../servicekosten');
 
 const voordeel = require('../ledenvoordeel');
 
+const { productCat } = require('../fiscaal/productcat');
 module.exports = (ctx) => {
   /* De namen die BETALEN nodig had (fooiUit, pasTegoedToe, verdienPunten,
      orderMetRef, factuurVoorLid) staan hier niet meer: die
@@ -39,9 +40,10 @@ function plaatsOrderVoor(session, body) {
        de menukaart van VANDAAG -- en verhuisde al verkochte drankomzet naar de
        etenpot zodra de zaak het item van de kaart haalde. Een bestelregel hoort
        vast te leggen WAT er verkocht is, niet te verwijzen naar iets dat nog
-       kan veranderen. Gemeten met scripts/omzetproef.js. */
+       kan veranderen. Gemeten met scripts/omzetproef.js. `btwCat` zegt daarnaast
+       wat het PRODUCT is: koffie van de bar is geen alcohol. */
     if (m) { const kaart = ledenPrijs(m.publiekePrijs, m.price), unit = voordeel.prijsVoorLid(s, kaart);
-      items.push({ id: m.id, name: m.name, qty, price: unit, station: m.station === 'bar' ? 'bar' : 'keuken' });
+      items.push({ id: m.id, name: m.name, qty, price: unit, station: m.station === 'bar' ? 'bar' : 'keuken', btwCat: productCat(m) });
       total += unit * qty; lijst += kaart * qty; }
   }
   const merk = voordeel.merk(s, lijst, total);

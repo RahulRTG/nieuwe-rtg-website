@@ -5,6 +5,7 @@ module.exports = (octx) => {
   const { kern, officeQueryMag, officeQueryOpNaam } = octx;
   const { UPLOAD_DIR, accounts, app, broadcastSync, conciergeInbox, db, fs, notify, notifySupplier, officeAuth, officeState, path, talen, save, sseToOffice, sseToSupplier } = kern;
   const { trChat } = kern.werkKantoor;
+  const hoogstens = require('../../lib/hoogstens');
   const { paspoortIncidenten, paspoortBeoordeel } = kern.paspoortKantoor;
 
 /* Wie kijkt hier in de identiteitskluis? Eén antwoord voor het hele huis, en
@@ -129,7 +130,10 @@ app.post('/api/office/reply', officeAuth, (req, res) => {
   // Het antwoord verschijnt in de app van het lid (met push-melding); RTG gebruikt
   // geen externe berichtenkanalen.
   const inbox = conciergeInbox();
-  Promise.all(inbox.map(async c => { c.messages = await trChat(c.messages, talen.taalVan(req.body.lang)); }))
+  /* Het bericht is al verstuurd. Valt de vertaling van de lijst uit, dan hoort het scherm
+     dat te krijgen zonder vertaling, en niet een fout die tot een tweede bericht uitnodigt. */
+  hoogstens(4, inbox, async c => { c.messages = await trChat(c.messages, talen.taalVan(req.body.lang)); })
+    .catch(() => {})
     .then(() => res.json({ ok: true, conversations: inbox }));
 });
 };

@@ -115,7 +115,7 @@ module.exports = (ctxIn) => {
   // de portefeuille: de waardelaag kent de betekenis, dit grootboek de bedragen
   if (waarde) api.portefeuille = c => waarde.portefeuille(c, saldoVan);
   // late binding voor de eigen geldgrens van het lid (kern/geldbeleid, na pay gemount)
-  api.koppelGrens = waardePoort.koppelGrens;
+  api.koppelGrens = waardePoort.koppelGrens; api.besteedDoor = waardePoort.besteedDoor;
   /* koppelPlafond blijft geexporteerd: kernlaag4b.js roept hem aan zodra
      bankregie zijn grenzen kent, en zonder export viel het opstarten om.
      koppelGrens is de uitgaafgrens, koppelPlafond het maximum dat er STAAT. */

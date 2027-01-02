@@ -10,16 +10,16 @@
 module.exports = (kern) => {
   const { app, crypto, db, logActivity, pickupCode, save, schoon, sseToSupplier, supplierAuth } = kern;
 
+  const { productVeld } = require('../../../kern/fiscaal/productcat');
   const DERVING = { __proto__: null, verspil: 'verspilling', breuk: 'breuk', eigen: 'eigen gebruik', repro: 'repro/herdruk' };
   const { omzetdag: od, omzetdagVan: odv } = require('../../../kern/tijdzone'), nuIso = () => require('../../../lib/klok').datum().toISOString();
   const lijst = (bak, code) => (db.data[bak] = db.data[bak] || {}, db.data[bak][code] = db.data[bak][code] || []);
-  const leesItems = (body) => (Array.isArray(body.items) ? body.items : []).slice(0, 40)
+  const leesItems = (body, zaak) => (Array.isArray(body.items) ? body.items : []).slice(0, 40)
     .map(i => ({ name: String(i.name || '').slice(0, 80), qty: Math.max(1, parseInt(i.qty, 10) || 1), price: Math.max(0, Number(i.price) || 0) }))
-    .filter(i => i.name);
+    .filter(i => i.name).map(i => ({ ...i, ...productVeld(zaak, i.name) }));
 
   /* De retourgrens komt uit ./modus.js (daar staat ook de instelling waarmee de
-     manager hem zet). Die module wordt eerder gemount dan deze; ontbreekt hij
-     toch, dan gaat de deur dicht in plaats van open -- een grens die stil
+     manager hem zet). Die module wordt eerder gemount; ontbreekt hij toch, dan gaat de deur dicht in plaats van open -- een grens die stil
      wegvalt is geen grens. */
   const retourGrens = (s) => (kern.kassaRetourGrens ? kern.kassaRetourGrens(s) : 0);
 
@@ -28,7 +28,7 @@ module.exports = (kern) => {
   app.post('/api/supplier/kassa/derving', supplierAuth, (req, res) => {
     const soort = String(req.body.soort || '');
     if (!DERVING[soort]) return res.status(400).json({ error: 'Kies verspil, breuk, eigen of repro.' });
-    const items = leesItems(req.body);
+    const items = leesItems(req.body, req.supplier);
     if (!items.length) return res.status(400).json({ error: 'Zet eerst op de bon wat er weg is.' });
     const reg = { id: crypto.randomBytes(4).toString('hex'), soort, label: DERVING[soort],
       items, waarde: Math.round(items.reduce((s, i) => s + i.price * i.qty, 0) * 100) / 100,
@@ -60,7 +60,7 @@ module.exports = (kern) => {
      kassa.retourGrens (manager-instelling, zie ./modus.js). Nul betekent:
      altijd de manager. De manager zelf heeft geen grens. */
   app.post('/api/supplier/kassa/retour', supplierAuth, (req, res) => {
-    const items = leesItems(req.body);
+    const items = leesItems(req.body, req.supplier);
     if (!items.length) return res.status(400).json({ error: 'Zet eerst op de bon wat er terugkomt.' });
     const bedrag = Math.round(items.reduce((s, i) => s + i.price * i.qty, 0) * 100) / 100;
     if (!(bedrag > 0)) return res.status(400).json({ error: 'Een retour heeft een bedrag nodig.' });
@@ -83,7 +83,7 @@ module.exports = (kern) => {
   /* Wachtbonnen: een bon parkeren (tafel nog niet klaar, klant pakt er nog
      iets bij) en op elk scherm weer terughalen. */
   app.post('/api/supplier/kassa/parkeer', supplierAuth, (req, res) => {
-    const items = leesItems(req.body);
+    const items = leesItems(req.body, req.supplier);
     if (!items.length) return res.status(400).json({ error: 'Een lege bon parkeren heeft geen zin.' });
     const l = lijst('kassaWachtbonnen', req.supplier.code);
     if (l.length >= 30) return res.status(400).json({ error: 'Er staan al 30 wachtbonnen; haal er eerst een terug.' });

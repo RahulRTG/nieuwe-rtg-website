@@ -21,8 +21,9 @@ module.exports = ({ db, scho }) => {
   /* En PER REGEL, want een glas wijn in een restaurant is geen eten. Zonder
      deze stap zou de bon alles op het lage tarief zetten terwijl de boekhouding
      de bar apart telt -- dan lopen ze alsnog uiteen, alleen subtieler. */
-  function regelBtw(supplier, omschrijving, basis) {
-    return tarief.tariefVan(supplier, tarief.catVanItem(supplier, omschrijving, basis));
+  // een kassabon zegt zelf wat er is verkocht (`btwCat`); dat telt ook als de kaart intussen anders is
+  function regelBtw(supplier, omschrijving, basis, regel) {
+    return tarief.tariefVan(supplier, tarief.catVanItem(supplier, omschrijving, basis, regel && regel.btwCat ? regel : undefined));
   }
 
   /* Reken de regels door. De som zelf staat in kern/regelsom.js, want de
@@ -33,7 +34,7 @@ module.exports = ({ db, scho }) => {
      berekening zelf blijft op die ene plek. */
   const verwerkRegels = (regels, btwStandaard, verkoper) => {
     const basis = verkoper ? tarief.basisCat(verkoper, capsVan(verkoper)) : null;
-    const perRegel = basis ? (omschrijving) => regelBtw(verkoper, omschrijving, basis) : null;
+    const perRegel = basis ? (omschrijving, regel) => regelBtw(verkoper, omschrijving, basis, regel) : null;
     return REGELSOM.verwerkRegels(regels, btwStandaard, scho, perRegel);
   };
   return { standaardBtw, regelBtw, verwerkRegels };

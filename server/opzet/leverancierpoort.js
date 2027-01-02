@@ -63,6 +63,8 @@ module.exports = ({ db, save, crypto, rtgKlok, sessionFor, DEMO, accounts,
       return res.status(401).json({ error: 'Deze partnerwerkplek is door RTG gesloten.' });
     // Wie is er aan het werk (voor toeschrijving van activiteiten).
     req.actor = identiteit.actor;
+    // een toestel met een wachtrij moet weten bij welke zaak het is ingelogd (shared/wachtrij.js)
+    if (typeof res.set === 'function') res.set('X-RTG-Zaak', encodeURIComponent(req.supplier.code));
     envelop.zet(req, { soort: 'medewerker', id: req.actor.staffId || req.actor.lidKey || null,
       naam: req.actor.name, rol: req.actor.role,
       tenantSoort: 'zaak', tenantId: req.supplier.code || null,

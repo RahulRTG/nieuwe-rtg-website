@@ -35,8 +35,10 @@
       <input class="veld s-bgu070" id="nNaam" aria-label="Artikelnaam" placeholder="Naam">
       <input class="veld s-oks1y1" id="nPrijs" aria-label="Prijs" placeholder="Prijs" inputmode="decimal">
       <label class="hint ds-presentatie-vinklabel"><input type="checkbox" id="nKg">per kilo</label>
+      <select class="veld" id="nSoort" aria-label="Soort artikel voor de btw" hidden></select>
       <button class="knop stil" id="nVoeg">Toevoegen</button>
     </div>
+    <div id="soortOpen" hidden></div>
   </section>
   <section class="kaart">
     <div class="sec">De bon</div>
@@ -192,7 +194,27 @@ async function laad(zet){
       $('#kgVeld').value = ''; $('#dlgKg').showModal(); $('#kgVeld').focus(); return; }
     zetOpBon(b.dataset.naam, Number(b.dataset.prijs));
   }));
+  soortToon();
   bonToon();
+}
+/* De soort bepaalt het btw-tarief van een eigen artikel. Wat er al stond zonder soort,
+   vraagt het scherm aan de werkgever. */
+const SOORTEN = [['', 'Kies de soort'], ['eten', 'Eten'], ['fris', 'Drank zonder alcohol'], ['drank', 'Alcohol']];
+const soortOpties = SOORTEN.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join('');
+function soortToon(){
+  const nodig = !!INSTEL.btwSoort;
+  if (!$('#nSoort').options.length) $('#nSoort').innerHTML = soortOpties;
+  $('#nSoort').hidden = !nodig;
+  const open = nodig && INSTEL.manager ? INSTEL.artikelen.filter(a => !a.soort) : [];
+  $('#soortOpen').hidden = !open.length;
+  $('#soortOpen').innerHTML = open.length ? '<p class="hint">Kies de soort van deze artikelen. Zonder keuze rekent de kassa het tarief van uw zaak, of dat van alcohol als de naam daarop wijst.</p>' +
+    open.map(a => '<div class="rij"><span class="kassa-flex1">' + esc(a.naam) + '</span><select class="veld" data-soort="' + esc(a.id) + '" aria-label="Soort van ' + esc(a.naam) + '">' + soortOpties + '</select></div>').join('') : '';
+  document.querySelectorAll('[data-soort]').forEach(k => k.addEventListener('change', async () => {
+    const a = INSTEL.artikelen.find(x => x.id === k.dataset.soort);
+    if (!a || !k.value) return;
+    try { await api('kassa/artikel', { id: a.id, naam: a.naam, prijs: a.prijs, perKg: a.perKg, soort: k.value }); laad(); }
+    catch (e) { $('#uitkomst').textContent = e.message; }
+  }));
 }
 function zetOpBon(naam, prijs){
   const zelfde = BON.find(r => r.naam === naam && r.prijs === prijs);
@@ -421,9 +443,11 @@ $('#kgOk').addEventListener('click', () => {
 });
 $('#kgWeg').addEventListener('click', () => { KGART = null; $('#dlgKg').close(); });
 $('#nVoeg').addEventListener('click', async () => {
+  const soort = INSTEL && INSTEL.btwSoort ? $('#nSoort').value : '';
+  if (INSTEL && INSTEL.btwSoort && !soort) { $('#uitkomst').textContent = 'Kies eerst de soort: eten, drank zonder alcohol of alcohol. Die bepaalt de btw.'; $('#nSoort').focus(); return; }
   try {
-    await api('kassa/artikel', { naam: $('#nNaam').value.trim(), prijs: Number(String($('#nPrijs').value).replace(',', '.')), perKg: $('#nKg').checked });
-    $('#nNaam').value = ''; $('#nPrijs').value = ''; $('#nKg').checked = false;
+    await api('kassa/artikel', { soort: soort || undefined, naam: $('#nNaam').value.trim(), prijs: Number(String($('#nPrijs').value).replace(',', '.')), perKg: $('#nKg').checked });
+    $('#nNaam').value = ''; $('#nPrijs').value = ''; $('#nKg').checked = false; $('#nSoort').value = '';
     laad();
   } catch (e) { $('#uitkomst').textContent = e.message; }
 });
@@ -461,6 +485,8 @@ $('#schermMaak').addEventListener('click', async () => {
 $('#schermDicht').addEventListener('click', () => $('#dlgScherm').close());
 /* Zonder kassasessie staat de deur er al; doorstarten levert alleen fouten op. */
 if (TOKEN) laad();
+// zonder lijn geopend: dan is de zaak nog onbekend en wacht de bonnenrij op deze naam
+window.addEventListener('online', () => { if (TOKEN && !INSTEL) laad(); });
 </script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>

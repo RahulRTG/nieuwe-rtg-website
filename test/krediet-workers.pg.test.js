@@ -59,7 +59,7 @@ test('twee servers lossen tegelijk af: de rente gaat een keer van de rekening', 
     token = (await api(a, 'login', { tier: 'business' })).body.token;
     const tokenB = (await api(b, 'login', { tier: 'business' })).body.token;
     const ids = kredieten.map(k => k.id);
-    const los = (w, tok, id) => api(w, 'bank/krediet/aflossing', { id, centen: 10000 }, tok);
+    const los = (w, tok, id) => api(w, 'bank/krediet/aflossing', { id, centen: 10000, idem: require('crypto').randomUUID() }, tok);
     const uitslag = ids.map(() => []);
     /* Eerst met honderd dagen rente open, daarna zonder: dan verandert alleen het saldo. */
     for (let ronde = 0; ronde < 2; ronde++) for (let i = 0; i < ids.length; i++)

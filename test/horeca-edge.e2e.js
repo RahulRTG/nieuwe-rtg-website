@@ -143,6 +143,8 @@ test('de PDA neemt een bestelling op zonder lijn, en hij komt er alsnog',
     await wachtOpZichtbaar(page, '#pEdgeStrook');
     assert.equal(await page.evaluate(() => RTGHorecaEdge.rij().length), 1,
       'hij staat er nog steeds');
+    assert.equal(await page.evaluate(() => RTGHorecaEdge.rij()[0].zaak), 'KIKUNOI',
+      'het pakket draagt de zaak waarvoor het is opgenomen');
     assert.equal(await page.evaluate(() => RTGHorecaEdge.vastgelopen().length), 0,
       'en is niet vastgelopen: de lijn was weg, de server heeft niets gezegd');
 

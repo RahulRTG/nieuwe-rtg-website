@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-01T23:20:31.277Z",
-    "commit": "731ccbfcab",
+    "op": "2027-01-02T05:12:25.311Z",
+    "commit": "3b9df046fc",
     "boomVuil": false,
-    "boomAnders": 22,
+    "boomAnders": 21,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v24.24.0"
   },
@@ -12,11 +12,11 @@
   "grens": "Deze meting toont NIET aan dat een smalle afdruk fout is -- bij kern/pay/partner.js staat uitgeschreven dat een uitbetaling geen parameters buiten de partner heeft. Het is een triagelijst, geen oordeel. Zij toont ook NIET aan dat een `voegtToe` in orde is: dat zegt alleen dat de afdruk IETS draagt dat de sleutel niet heeft, niet dat hij alles draagt waarop de handler onderscheidt -- precies het gat van #270, dat hier `voegtToe` zou heten. En `geenVergelijking` in de tweede familie is een ONDERGRENS: er wordt vanaf de opzoeking veertig regels vooruit gekeken, dus een vergelijking die verderop staat of via een hulpfunctie loopt, ziet deze meter niet.",
   "graad": "vermoed",
   "waaromVermoed": "de argumenten worden uit de BRON gelezen en niet uitgevoerd; een naam die via een hulpfunctie in de afdruk belandt, telt hier als een naam en niet als de velden erachter.",
-  "aanroepplekken": 33,
+  "aanroepplekken": 35,
   "verklaard": 3,
   "geenAfdruk": 0,
   "voegtNietsToe": 0,
-  "voegtToe": 26,
+  "voegtToe": 28,
   "nietTeLezen": 4,
   "voegtToeIsGeenGoedkeuring": true,
   "handwerkPlekken": 8,
@@ -62,6 +62,46 @@
         "c",
         "interval",
         "naarIban"
+      ],
+      "uitspraak": "voegtToe"
+    },
+    {
+      "bestand": "server/kern/bank/krediet.js",
+      "regel": 51,
+      "soort": "kern",
+      "binding": "server/lib/idem.js",
+      "sleutelNamen": [
+        "iban",
+        "idem"
+      ],
+      "afdrukNamen": [
+        "centen",
+        "iban",
+        "mnd"
+      ],
+      "regelTekst": "return metIdem(idem ? 'kredietvraag:' + iban + ':' + idem : null, 'kredietvraag|' + iban + '|' + centen + '|' + mnd, async () => {",
+      "afdrukExtra": [
+        "centen",
+        "mnd"
+      ],
+      "uitspraak": "voegtToe"
+    },
+    {
+      "bestand": "server/kern/bank/krediet.js",
+      "regel": 104,
+      "soort": "kern",
+      "binding": "server/lib/idem.js",
+      "sleutelNamen": [
+        "id",
+        "idem"
+      ],
+      "afdrukNamen": [
+        "gevraagd",
+        "id"
+      ],
+      "regelTekst": "return metIdem(idem ? 'aflossing:' + id + ':' + idem : null, 'aflossing|' + id + '|' + gevraagd,",
+      "afdrukExtra": [
+        "gevraagd"
       ],
       "uitspraak": "voegtToe"
     },

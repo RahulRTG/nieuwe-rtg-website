@@ -23,7 +23,7 @@ omlaag.
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 11015 regels in de delen
+`public/apps/app-main/` -- 113 delen, 11018 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -1033,7 +1033,7 @@ omlaag.
 
 ## `shared/rahul-tab/brengen.js`
 
-`public/shared/rahul-tab/brengen/` -- 3 delen, 309 regels in de delen
+`public/shared/rahul-tab/brengen/` -- 3 delen, 311 regels in de delen
 
 | deel | onderwerp |
 |---|---|

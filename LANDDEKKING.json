@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-09-15T00:25:12.502Z",
-    "commit": "ca059d78",
+    "op": "2027-01-02T00:18:09.121Z",
+    "commit": "0e0e71095a",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/landdekking.js",
-    "node": "v22.22.2"
+    "node": "v24.24.0"
   },
   "graad": "gemeten",
   "grens": "Deze meter telt GEVULDE CELLEN en beoordeelt geen enkel getal: of het Albanese btw-tarief klopt, of het minimumuurloon van vandaag is, en of een regelpakket juridisch juist rekent, staat hier NIET in. Hij zegt ook niets over of RTG naar een land moet -- dat is een besluit van de eigenaar. En `bedrijfsregister` telt een AANWIJSBAAR register en niet of dat register bereikbaar of actueel is.",
@@ -64,7 +64,7 @@
     "landen": 189,
     "onderscheidendeAssen": 5,
     "ondergrensAssen": 3,
-    "landenVolledig": 0,
+    "landenVolledig": 1,
     "landenMetMinstensEen": 33,
     "landenZonderEnige": 156,
     "perAs": {
@@ -73,7 +73,7 @@
       "loonkennis": 189,
       "zakelijkeUitleg": 6,
       "loonuitvoering": 1,
-      "fiscaalJaargang": 1,
+      "fiscaalJaargang": 2,
       "rechtsvorm": 7,
       "bedrijfsregister": 33
     },
@@ -82,11 +82,33 @@
       "1": 25,
       "2": 3,
       "3": 3,
-      "4": 2
+      "4": 1,
+      "5": 1
     }
   },
-  "volledig": [],
+  "volledig": [
+    "NL"
+  ],
   "koplopers": [
+    {
+      "code": "NL",
+      "naam": "Nederland",
+      "regio": "Europa",
+      "heeft": {
+        "btwTarief": true,
+        "aangifte": true,
+        "loonkennis": true,
+        "zakelijkeUitleg": true,
+        "loonuitvoering": true,
+        "fiscaalJaargang": true,
+        "rechtsvorm": true,
+        "bedrijfsregister": true
+      },
+      "rechtsvormen": 7,
+      "register": "KVK Handelsregister",
+      "mist": [],
+      "onderscheidendeAssen": 5
+    },
     {
       "code": "DE",
       "naam": "Duitsland",
@@ -105,27 +127,6 @@
       "register": "EU/EEA Business Registers Interconnection System (BRIS)",
       "mist": [
         "loonuitvoering"
-      ],
-      "onderscheidendeAssen": 4
-    },
-    {
-      "code": "NL",
-      "naam": "Nederland",
-      "regio": "Europa",
-      "heeft": {
-        "btwTarief": true,
-        "aangifte": true,
-        "loonkennis": true,
-        "zakelijkeUitleg": true,
-        "loonuitvoering": true,
-        "fiscaalJaargang": false,
-        "rechtsvorm": true,
-        "bedrijfsregister": true
-      },
-      "rechtsvormen": 7,
-      "register": "KVK Handelsregister",
-      "mist": [
-        "fiscaalJaargang"
       ],
       "onderscheidendeAssen": 4
     },
@@ -867,6 +868,25 @@
   ],
   "perLand": [
     {
+      "code": "NL",
+      "naam": "Nederland",
+      "regio": "Europa",
+      "heeft": {
+        "btwTarief": true,
+        "aangifte": true,
+        "loonkennis": true,
+        "zakelijkeUitleg": true,
+        "loonuitvoering": true,
+        "fiscaalJaargang": true,
+        "rechtsvorm": true,
+        "bedrijfsregister": true
+      },
+      "rechtsvormen": 7,
+      "register": "KVK Handelsregister",
+      "mist": [],
+      "onderscheidendeAssen": 5
+    },
+    {
       "code": "DE",
       "naam": "Duitsland",
       "regio": "Europa",
@@ -884,27 +904,6 @@
       "register": "EU/EEA Business Registers Interconnection System (BRIS)",
       "mist": [
         "loonuitvoering"
-      ],
-      "onderscheidendeAssen": 4
-    },
-    {
-      "code": "NL",
-      "naam": "Nederland",
-      "regio": "Europa",
-      "heeft": {
-        "btwTarief": true,
-        "aangifte": true,
-        "loonkennis": true,
-        "zakelijkeUitleg": true,
-        "loonuitvoering": true,
-        "fiscaalJaargang": false,
-        "rechtsvorm": true,
-        "bedrijfsregister": true
-      },
-      "rechtsvormen": 7,
-      "register": "KVK Handelsregister",
-      "mist": [
-        "fiscaalJaargang"
       ],
       "onderscheidendeAssen": 4
     },
@@ -5547,10 +5546,13 @@
   "huisbreed": [
     {
       "as": "exploitant",
-      "aantal": 1,
+      "aantal": 4,
       "graad": "vermoed",
       "treffers": [
-        "server/kern/beroepenbieb/data.js"
+        "server/kern/beroepenbieb/data.js",
+        "server/kern/beroepenbieb/lessen-leiden.js",
+        "server/kern/samenwerking-oplevering.js",
+        "server/kern/samenwerking-uitvoering.js"
       ],
       "bron": "woordtelling over alle .js in server/",
       "wat": "Een partijsoort die RTG in een land exploiteert onder het merk RTG.",
@@ -5558,14 +5560,15 @@
     },
     {
       "as": "economischeWereld",
-      "aantal": 1,
+      "aantal": 2,
       "graad": "gemeten",
       "treffers": [
-        "huis"
+        "huis",
+        "dienst"
       ],
       "bron": "server/kern/economie/werelden.js",
       "wat": "Hoeveel dragers de wereld rtg-intern kent.",
-      "waarom": "De wereld rtg-intern heeft precies deze dragers: huis. Er is dus een huis. Een exploitant in een ander land is een tweede huis met een eigen vermogen, en daar bestaat geen drager voor -- zijn kosten en zijn omzet hebben vandaag geen plek die niet van RTG zelf is."
+      "waarom": "De wereld rtg-intern heeft precies deze dragers: huis, dienst. Er is dus een huis. Een exploitant in een ander land is een tweede huis met een eigen vermogen, en daar bestaat geen drager voor -- zijn kosten en zijn omzet hebben vandaag geen plek die niet van RTG zelf is."
     },
     {
       "as": "kantoorcode",

@@ -89,6 +89,8 @@ module.exports = (ctx) => {
     if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(dest)) return { status: 400, error: 'Vul een geldig IBAN in.' };
     const fooi = bankregie.bankTarief('sepaUitCenten');
     return naVastleggen(ctx.opdrachten, await metIdem(idem ? 'sepa:' + iban + ':' + idem : null, 'sepa|' + iban + '|' + c + '|' + dest, async () => {
+      // bedrag en tarief samen: anders gaat de betaling weg en blijft het tarief liggen
+      if (fooi > 0 && saldoVan(iban) - c - fooi < ctx.bodem(iban)) return { status: 402, error: 'Er staat te weinig op de rekening voor het bedrag en het tarief samen.' };
       const b = await boekAsync({ van: iban, naar: 'extern:sepa', centen: c, soort: 'sepa-uit', oms: oms || ('SEPA naar ' + dest), ref: dest });
       if (b.error) return b;
       let tariefRef = null;
@@ -106,14 +108,14 @@ module.exports = (ctx) => {
       const op = ctx.opdrachten.maak({
         soort: 'sepa-uit', rail: 'betaalnaad', centen: c, bron: iban, bestemming: dest,
         begunstigde: begunstigde || '', oms: oms || 'RTG Bank SEPA', ledgerRef: b.boeking.id,
-        tariefCenten: fooi, tariefRef,
+        tariefCenten: tariefRef ? fooi : 0, tariefRef,
         idemSleutel: 'bank-sepa:' + iban + ':' + (idem || b.boeking.id)
       });
       seintje(rekMeta(iban).codenaam);
       /* Wat het lid te horen krijgt is nu de waarheid en niet "gelukt": de
          opdracht staat, maar of hij bij de bank van de ontvanger is aangekomen
          weten we hier nog niet. Vandaar de status erbij. */
-      return { ok: true, saldoCenten: saldoVan(iban), overgemaakt: c, tarief: fooi, naar: dest,
+      return { ok: true, saldoCenten: saldoVan(iban), overgemaakt: c, tarief: tariefRef ? fooi : 0, naar: dest,
         opdrachtId: op.id, opdrachtStatus: op.status };
     }, { geld: 'stuurt geld het huis uit, naar een IBAN buiten RTG', poort }));
   }

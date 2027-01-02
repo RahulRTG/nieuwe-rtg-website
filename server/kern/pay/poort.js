@@ -27,8 +27,12 @@ module.exports = ({ saldoVan, grootboek, waarde, nu }) => {
      pay gemount (kernlaag3b). Vandaar late binding, zoals de bankdekking in
      ./opladen.js. Niet gekoppeld = geen eigen grenzen, en dan gedraagt alles
      zich als voorheen. */
-  let grensVan = null;
-  function koppelGrens(fn) { grensVan = typeof fn === 'function' ? fn : null; }
+  let grensVan = null, elders = null;
+  /* `andere` geeft wat hetzelfde lid buiten Pay uitgaf (de RTG Rekening): de grens telt over alles. */
+  function koppelGrens(fn, andere) {
+    grensVan = typeof fn === 'function' ? fn : null;
+    elders = typeof andere === 'function' ? andere : null;
+  }
 
   /* Wat gaf dit LID vandaag en deze maand uit, over al zijn posities samen?
      Dit is een andere vraag dan wat er van EEN positie af ging (dat rekent
@@ -82,13 +86,14 @@ module.exports = ({ saldoVan, grootboek, waarde, nu }) => {
     if (eigenaar && grensVan) {
       eigenBeleid = grensVan(eigenaar, genre);
       if (eigenBeleid) {
-        const b = besteedDoor(eigenaar);
-        dagBestedTotaal = b.dag; maandBestedTotaal = b.maand;
+        const b = besteedDoor(eigenaar), daar = elders ? elders(eigenaar) : { dag: 0, maand: 0 };
+        dagBestedTotaal = b.dag + daar.dag; maandBestedTotaal = b.maand + daar.maand;
       }
     }
     return waarde.poort({ van, naar, centen, soort, genre, dagBesteed,
       eigenBeleid, dagBestedTotaal, maandBestedTotaal, saldoVan });
   }
   waardePoort.koppelGrens = koppelGrens;
+  waardePoort.besteedDoor = besteedDoor;
   return waardePoort;
 };

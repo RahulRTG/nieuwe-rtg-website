@@ -15,6 +15,17 @@
   if (window.RTGHoreca) return;
   var TOKEN = null;
   try { TOKEN = localStorage.getItem('rtg_sup_token'); } catch (e) {}
+  /* DE ZAAK VAN DEZE INLOG. Elk antwoord noemt hem in een kop; hij wordt bewaard met het
+     einde van het token erbij, zodat een scherm dat zonder lijn opent hem ook kent en een
+     nieuwe inlog hem nooit erft. */
+  var ZAAK = null, MERK = TOKEN ? TOKEN.slice(-12) : '';
+  try { var z = JSON.parse(localStorage.getItem('rtg_horeca_zaak') || 'null'); if (z && MERK && z.merk === MERK) ZAAK = z.code; } catch (e) {}
+  function zaakBekend(code) {
+    if (!code || code === ZAAK) return;
+    ZAAK = window.RTGHoreca.zaak = code;
+    try { localStorage.setItem('rtg_horeca_zaak', JSON.stringify({ merk: MERK, code: code })); } catch (e) {}
+    if (window.RTGHorecaEdge) window.RTGHorecaEdge.zaak(code);
+  }
 
   function esc(t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
@@ -24,6 +35,7 @@
 
   window.RTGHoreca = {
     token: TOKEN,
+    zaak: ZAAK,
     esc: esc,
     euro: function (c) { return '€ ' + ((c || 0) / 100).toFixed(2); },
     minuten: function (n) { return n + ' min'; },
@@ -42,6 +54,7 @@
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
         body: JSON.stringify(body || {}) })
         .then(function (r) {
+          zaakBekend(r.headers && r.headers.get('X-RTG-Zaak'));
           return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
         });
     },

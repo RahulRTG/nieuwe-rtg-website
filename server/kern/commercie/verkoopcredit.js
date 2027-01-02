@@ -1,4 +1,4 @@
-/* DE CREDITNOTA BIJ EEN TERUGBETAALDE VERKOOP: bestelling, rit of boeking.
+/* DE CREDITNOTA BIJ EEN TERUGBETAALDE VERKOOP: bestelling, rit, boeking of kassabon.
 
    Bij een annulering of terugstorting daalde de omzet in het maandoverzicht, maar de
    factuur bleef staan en daarmee de btw in de aangifte. Nu krijgt de factuur een
@@ -30,7 +30,7 @@ function maakVerkoopcredit({ verkopen, facturen, save, facturatie, tijd }) {
   const boek = v => boekCredit(facturatie, tijd, { code: v.supplierCode, ref: v.ref, merk: (v.creditnota.merk = merkVan(v)),
     actor: 'RTG terugbetaling', reden: 'De verkoop is geannuleerd of terugbetaald.', referentie: 'terug:' + v.ref + (kostenTerug(v) ? ':kosten' : '') + (v.deel ? ':' + v.deel : ''),
     terugReden: v.payTerugCenten > 0 ? 'Teruggeboekt op het RTG Pay-saldo van het lid.' : 'Door de zaak zelf terugbetaald.',
-    kies: ruimte => zonderIngehouden(ruimte, v.houdtCenten || ingehoudenCenten(v)) });
+    kies: v.kies || (ruimte => zonderIngehouden(ruimte, v.houdtCenten || ingehoudenCenten(v))) });
 
   const crediteer = () => werkAf({ facturatie, facturen, save, boek,
     open: teruggestort().filter(v => v.creditnota && v.creditnota.stand === 'open'),

@@ -13,7 +13,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "af16a5d1efcda5c754c307ca8b43a903fc0e5708"
+    "sha": "28f3d7da640e3362551c2d5d4ba344b6ab3e1f32"
    }
   },
   {
@@ -65,7 +65,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c16efc7c73d88699f99a72e575703e6a31578a85"
+    "sha": "b4e9dce2db3aaee61443ac3a4f657c378d589e78"
    }
   },
   {
@@ -143,7 +143,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "dfe68ed87b5a453cdbff0f22d663174c8525ebbf"
+    "sha": "d38f5e707f85de8734723771156dcc6a57dc6427"
    }
   },
   {
@@ -169,7 +169,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8c24234dea6d8bd21318b2f346d0862af069c3db"
+    "sha": "7d01b4068431051b1c42c40b9d852308ab43e880"
    }
   },
   {
@@ -195,7 +195,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1ac3f0b4e9742690c68c535c3e73b696ca8fa5fe"
+    "sha": "5008f55ab14ddda3bbf787bbc3b70f5321d6d6d7"
    }
   },
   {
@@ -221,7 +221,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "eb5e5ef85017da5e78e1935bf1e1018d30d225ec"
+    "sha": "b50990957407f96af1471f0dc8b9901d5636fde7"
    }
   },
   {
@@ -234,7 +234,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "de97962059a7c247e9802e1657e7c003611ef22d"
+    "sha": "37d00ba02e6743f053caa50c4adb507af553e240"
    }
   },
   {
@@ -260,7 +260,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "8f334db87428a8d48e8c26ed1fb8e30e74faeb90"
+    "sha": "0cc8eaea4ace01fd10e265a91bc40db12ff5a216"
    }
   },
   {
@@ -312,7 +312,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "cd098ae350198753238c21db7d5c66383914a6a7"
+    "sha": "5aef29f3071df18663d74b4b931ab953519c78d3"
    }
   },
   {
@@ -338,7 +338,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "f9a1a2557c195510558a6daf27d7272116d07d93"
+    "sha": "3f0c009c55026871511255a78deb5933e8dfa767"
    }
   },
   {
@@ -351,7 +351,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "4be1a0ee0be25d763a364249c43f3406ba605d21"
+    "sha": "4ad3b7abc0415c2c4c0f6d8deb3121c70de74df9"
    }
   },
   {
@@ -455,7 +455,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7a1411386fd985530f961e1adc51028e90757ccc"
+    "sha": "f475ed79de143438d1d06895024196e9297c7a69"
    }
   },
   {
@@ -468,7 +468,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "1345ce89a292ec98707dc5618d763e988f3f6173"
+    "sha": "50f3a494bf00d1b7788cc2027401c6a494680a8d"
    }
   },
   {
@@ -494,7 +494,20 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "c4837d3902b9ac705084bbbefdebff81f7a8639b"
+    "sha": "0b95bf8bfc80fa550e52621d1aef7298f768ab49"
+   }
+  },
+  {
+   "path": "NORM.json",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ced51368aa02af499189846c6acc7e70caa2d311"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "3b7f94dd5c0e4e18f4c62a112dd44f8615f96d7e"
    }
   },
   {
@@ -533,7 +546,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "b6bac0ba47865c3a23eeb1a40f3d6a99291426ad"
+    "sha": "ff90913803eb277ec54c5a9ae9bdf855464a5cb9"
    }
   },
   {
@@ -546,7 +559,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "4667afced5ba7b38dfc9880400c8b9a4109a46da"
+    "sha": "6e776721eb6a2f0d5bf725710fce3e36522cc085"
    }
   },
   {
@@ -559,7 +572,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7fcd4568433cd8b70a2bda1cc854ab0b0ddb9456"
+    "sha": "58ff549e44fa0fa2c50e5d3d6f9efe6ce086acd0"
    }
   },
   {
@@ -585,7 +598,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "779f004a5c82e81525d1625703b90445359277b7"
+    "sha": "91630fc01e816461d4d031a7c26a8e9958ad605b"
    }
   },
   {
@@ -598,7 +611,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "fe19696e9b611533948a5011f1e18ac6e2227338"
+    "sha": "79bba1ff81b5ac2663b76c403356300f9d96c9ce"
    }
   },
   {
@@ -624,7 +637,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ed983542b942f3d4f4c26dccc61dced956969e2e"
+    "sha": "85342c58d77c4b3b1cf6e42db143f4933f7c5d2e"
    }
   },
   {
@@ -637,7 +650,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "91f3333e0b057d90ca4dc0c3794e5dd63e08cb76"
+    "sha": "0266a76822ccd4bf5bcc2b7579c4ac3bfd9c3b9d"
    }
   },
   {
@@ -663,7 +676,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "a70c7e0cdeeca30f69e5ba4a30c5495511829d1c"
+    "sha": "8246cb3d3f337a67af6c53eba83725dbf74adce8"
    }
   },
   {
@@ -968,6 +981,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "9b7a9eac402cd2af0cc3954f5d16532603d052b8"
+   }
+  },
+  {
+   "path": "public/shared/handelingindex.json",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "ea8daaf446e673fd435a2f4d9f863074e6d3fd81"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "84baa5782739733f9a2616a3a01d043432c9889b"
    }
   },
   {
@@ -5370,6 +5396,7 @@
     "public/apps/werkruimte.html",
     "public/images/start/app-schermen/HERKOMST.json",
     "public/images/start/app-schermen/gebruiker.png",
+    "public/shared/handelingindex.json",
     "public/site/website-truth.json",
     "public/sw.js",
     "server/accounts/users.js",
@@ -5529,6 +5556,10 @@
     {
      "path": "public/images/start/app-schermen/gebruiker.png",
      "blob": "4e512d3e83d46edefdfcda796af2d6cfe3ff16a2"
+    },
+    {
+     "path": "public/shared/handelingindex.json",
+     "blob": "ea8daaf446e673fd435a2f4d9f863074e6d3fd81"
     },
     {
      "path": "public/site/website-truth.json",
@@ -5901,6 +5932,7 @@
       "public/apps/werkruimte.html",
       "public/images/start/app-schermen/HERKOMST.json",
       "public/images/start/app-schermen/gebruiker.png",
+      "public/shared/handelingindex.json",
       "public/site/website-truth.json",
       "public/sw.js",
       "server/accounts/users.js",
@@ -6011,6 +6043,7 @@
       "public/apps/werkruimte.html",
       "public/images/start/app-schermen/HERKOMST.json",
       "public/images/start/app-schermen/gebruiker.png",
+      "public/shared/handelingindex.json",
       "public/site/website-truth.json",
       "public/sw.js",
       "server/accounts/users.js",
@@ -6121,6 +6154,7 @@
       "public/apps/werkruimte.html",
       "public/images/start/app-schermen/HERKOMST.json",
       "public/images/start/app-schermen/gebruiker.png",
+      "public/shared/handelingindex.json",
       "public/site/website-truth.json",
       "public/sw.js",
       "server/accounts/users.js",
@@ -6281,6 +6315,10 @@
       {
        "path": "public/images/start/app-schermen/gebruiker.png",
        "blob": "9b7a9eac402cd2af0cc3954f5d16532603d052b8"
+      },
+      {
+       "path": "public/shared/handelingindex.json",
+       "blob": "84baa5782739733f9a2616a3a01d043432c9889b"
       },
       {
        "path": "public/site/website-truth.json",
@@ -6747,6 +6785,10 @@
        "blob": "9b7a9eac402cd2af0cc3954f5d16532603d052b8"
       },
       {
+       "path": "public/shared/handelingindex.json",
+       "blob": "84baa5782739733f9a2616a3a01d043432c9889b"
+      },
+      {
        "path": "public/site/website-truth.json",
        "blob": "084cc19ca2f0115f45039c1f1bc0cdb678048384"
       },
@@ -7211,6 +7253,10 @@
        "blob": "9b7a9eac402cd2af0cc3954f5d16532603d052b8"
       },
       {
+       "path": "public/shared/handelingindex.json",
+       "blob": "84baa5782739733f9a2616a3a01d043432c9889b"
+      },
+      {
        "path": "public/site/website-truth.json",
        "blob": "084cc19ca2f0115f45039c1f1bc0cdb678048384"
       },
@@ -7649,6 +7695,7 @@
     "MUTATIEINVENTARIS.json",
     "MUTATIESEMANTIEK.json",
     "NEIGINGVORM.json",
+    "NORM.json",
     "OBJECTMODEL.json",
     "OVERGANGSVORM.json",
     "PLAATSVORM.json",
@@ -7817,6 +7864,10 @@
      "blob": "5d443c2ebb5099e99b81e7439f906873b5aa5e15"
     },
     {
+     "path": "NORM.json",
+     "blob": "ced51368aa02af499189846c6acc7e70caa2d311"
+    },
+    {
      "path": "OBJECTMODEL.json",
      "blob": "ed3d6589cfe20b99ebf9b8e586016de29181eedb"
     },
@@ -7914,6 +7965,7 @@
       "MUTATIEINVENTARIS.json",
       "MUTATIESEMANTIEK.json",
       "NEIGINGVORM.json",
+      "NORM.json",
       "OBJECTMODEL.json",
       "OVERGANGSVORM.json",
       "PLAATSVORM.json",
@@ -7973,6 +8025,7 @@
       "MUTATIEINVENTARIS.json",
       "MUTATIESEMANTIEK.json",
       "NEIGINGVORM.json",
+      "NORM.json",
       "OBJECTMODEL.json",
       "OVERGANGSVORM.json",
       "PLAATSVORM.json",
@@ -8032,6 +8085,7 @@
       "MUTATIEINVENTARIS.json",
       "MUTATIESEMANTIEK.json",
       "NEIGINGVORM.json",
+      "NORM.json",
       "OBJECTMODEL.json",
       "OVERGANGSVORM.json",
       "PLAATSVORM.json",
@@ -8057,7 +8111,7 @@
      "sources": [
       {
        "path": "AFGELEID.json",
-       "blob": "af16a5d1efcda5c754c307ca8b43a903fc0e5708"
+       "blob": "28f3d7da640e3362551c2d5d4ba344b6ab3e1f32"
       },
       {
        "path": "ARCHITECTUUR.md",
@@ -8073,7 +8127,7 @@
       },
       {
        "path": "BODEMDRUK.json",
-       "blob": "c16efc7c73d88699f99a72e575703e6a31578a85"
+       "blob": "b4e9dce2db3aaee61443ac3a4f657c378d589e78"
       },
       {
        "path": "BUNDELS.md",
@@ -8097,7 +8151,7 @@
       },
       {
        "path": "DEKKING.json",
-       "blob": "dfe68ed87b5a453cdbff0f22d663174c8525ebbf"
+       "blob": "d38f5e707f85de8734723771156dcc6a57dc6427"
       },
       {
        "path": "DOCUMENTENKAART.md",
@@ -8105,7 +8159,7 @@
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "8c24234dea6d8bd21318b2f346d0862af069c3db"
+       "blob": "7d01b4068431051b1c42c40b9d852308ab43e880"
       },
       {
        "path": "EDGE.md",
@@ -8113,7 +8167,7 @@
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "1ac3f0b4e9742690c68c535c3e73b696ca8fa5fe"
+       "blob": "5008f55ab14ddda3bbf787bbc3b70f5321d6d6d7"
       },
       {
        "path": "EXECUTIE.md",
@@ -8121,11 +8175,11 @@
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "eb5e5ef85017da5e78e1935bf1e1018d30d225ec"
+       "blob": "b50990957407f96af1471f0dc8b9901d5636fde7"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "de97962059a7c247e9802e1657e7c003611ef22d"
+       "blob": "37d00ba02e6743f053caa50c4adb507af553e240"
       },
       {
        "path": "FUNCTIES.md",
@@ -8133,7 +8187,7 @@
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "8f334db87428a8d48e8c26ed1fb8e30e74faeb90"
+       "blob": "0cc8eaea4ace01fd10e265a91bc40db12ff5a216"
       },
       {
        "path": "GELD.md",
@@ -8149,7 +8203,7 @@
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "cd098ae350198753238c21db7d5c66383914a6a7"
+       "blob": "5aef29f3071df18663d74b4b931ab953519c78d3"
       },
       {
        "path": "HANDELINGSKLASSE.json",
@@ -8157,11 +8211,11 @@
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "f9a1a2557c195510558a6daf27d7272116d07d93"
+       "blob": "3f0c009c55026871511255a78deb5933e8dfa767"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "4be1a0ee0be25d763a364249c43f3406ba605d21"
+       "blob": "4ad3b7abc0415c2c4c0f6d8deb3121c70de74df9"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
@@ -8193,11 +8247,11 @@
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "7a1411386fd985530f961e1adc51028e90757ccc"
+       "blob": "f475ed79de143438d1d06895024196e9297c7a69"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "1345ce89a292ec98707dc5618d763e988f3f6173"
+       "blob": "50f3a494bf00d1b7788cc2027401c6a494680a8d"
       },
       {
        "path": "MUTATIESEMANTIEK.json",
@@ -8205,7 +8259,11 @@
       },
       {
        "path": "NEIGINGVORM.json",
-       "blob": "c4837d3902b9ac705084bbbefdebff81f7a8639b"
+       "blob": "0b95bf8bfc80fa550e52621d1aef7298f768ab49"
+      },
+      {
+       "path": "NORM.json",
+       "blob": "3b7f94dd5c0e4e18f4c62a112dd44f8615f96d7e"
       },
       {
        "path": "OBJECTMODEL.json",
@@ -8217,15 +8275,15 @@
       },
       {
        "path": "PLAATSVORM.json",
-       "blob": "b6bac0ba47865c3a23eeb1a40f3d6a99291426ad"
+       "blob": "ff90913803eb277ec54c5a9ae9bdf855464a5cb9"
       },
       {
        "path": "POSITIESTROOM.json",
-       "blob": "4667afced5ba7b38dfc9880400c8b9a4109a46da"
+       "blob": "6e776721eb6a2f0d5bf725710fce3e36522cc085"
       },
       {
        "path": "REFUNDMIGRATIE.json",
-       "blob": "7fcd4568433cd8b70a2bda1cc854ab0b0ddb9456"
+       "blob": "58ff549e44fa0fa2c50e5d3d6f9efe6ce086acd0"
       },
       {
        "path": "RITMIGRATIE.json",
@@ -8233,11 +8291,11 @@
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "779f004a5c82e81525d1625703b90445359277b7"
+       "blob": "91630fc01e816461d4d031a7c26a8e9958ad605b"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "fe19696e9b611533948a5011f1e18ac6e2227338"
+       "blob": "79bba1ff81b5ac2663b76c403356300f9d96c9ce"
       },
       {
        "path": "SEMANTIEK.json",
@@ -8245,11 +8303,11 @@
       },
       {
        "path": "STILLEZING.json",
-       "blob": "ed983542b942f3d4f4c26dccc61dced956969e2e"
+       "blob": "85342c58d77c4b3b1cf6e42db143f4933f7c5d2e"
       },
       {
        "path": "SYMBOLEN.json",
-       "blob": "91f3333e0b057d90ca4dc0c3794e5dd63e08cb76"
+       "blob": "0266a76822ccd4bf5bcc2b7579c4ac3bfd9c3b9d"
       },
       {
        "path": "VERDER.md",
@@ -8257,7 +8315,7 @@
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "a70c7e0cdeeca30f69e5ba4a30c5495511829d1c"
+       "blob": "8246cb3d3f337a67af6c53eba83725dbf74adce8"
       }
      ]
     },
@@ -8269,7 +8327,7 @@
      "sources": [
       {
        "path": "AFGELEID.json",
-       "blob": "af16a5d1efcda5c754c307ca8b43a903fc0e5708"
+       "blob": "28f3d7da640e3362551c2d5d4ba344b6ab3e1f32"
       },
       {
        "path": "ARCHITECTUUR.md",
@@ -8285,7 +8343,7 @@
       },
       {
        "path": "BODEMDRUK.json",
-       "blob": "c16efc7c73d88699f99a72e575703e6a31578a85"
+       "blob": "b4e9dce2db3aaee61443ac3a4f657c378d589e78"
       },
       {
        "path": "BUNDELS.md",
@@ -8309,7 +8367,7 @@
       },
       {
        "path": "DEKKING.json",
-       "blob": "dfe68ed87b5a453cdbff0f22d663174c8525ebbf"
+       "blob": "d38f5e707f85de8734723771156dcc6a57dc6427"
       },
       {
        "path": "DOCUMENTENKAART.md",
@@ -8317,7 +8375,7 @@
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "8c24234dea6d8bd21318b2f346d0862af069c3db"
+       "blob": "7d01b4068431051b1c42c40b9d852308ab43e880"
       },
       {
        "path": "EDGE.md",
@@ -8325,7 +8383,7 @@
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "1ac3f0b4e9742690c68c535c3e73b696ca8fa5fe"
+       "blob": "5008f55ab14ddda3bbf787bbc3b70f5321d6d6d7"
       },
       {
        "path": "EXECUTIE.md",
@@ -8333,11 +8391,11 @@
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "eb5e5ef85017da5e78e1935bf1e1018d30d225ec"
+       "blob": "b50990957407f96af1471f0dc8b9901d5636fde7"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "de97962059a7c247e9802e1657e7c003611ef22d"
+       "blob": "37d00ba02e6743f053caa50c4adb507af553e240"
       },
       {
        "path": "FUNCTIES.md",
@@ -8345,7 +8403,7 @@
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "8f334db87428a8d48e8c26ed1fb8e30e74faeb90"
+       "blob": "0cc8eaea4ace01fd10e265a91bc40db12ff5a216"
       },
       {
        "path": "GELD.md",
@@ -8361,7 +8419,7 @@
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "cd098ae350198753238c21db7d5c66383914a6a7"
+       "blob": "5aef29f3071df18663d74b4b931ab953519c78d3"
       },
       {
        "path": "HANDELINGSKLASSE.json",
@@ -8369,11 +8427,11 @@
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "f9a1a2557c195510558a6daf27d7272116d07d93"
+       "blob": "3f0c009c55026871511255a78deb5933e8dfa767"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "4be1a0ee0be25d763a364249c43f3406ba605d21"
+       "blob": "4ad3b7abc0415c2c4c0f6d8deb3121c70de74df9"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
@@ -8405,11 +8463,11 @@
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "7a1411386fd985530f961e1adc51028e90757ccc"
+       "blob": "f475ed79de143438d1d06895024196e9297c7a69"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "1345ce89a292ec98707dc5618d763e988f3f6173"
+       "blob": "50f3a494bf00d1b7788cc2027401c6a494680a8d"
       },
       {
        "path": "MUTATIESEMANTIEK.json",
@@ -8417,7 +8475,11 @@
       },
       {
        "path": "NEIGINGVORM.json",
-       "blob": "c4837d3902b9ac705084bbbefdebff81f7a8639b"
+       "blob": "0b95bf8bfc80fa550e52621d1aef7298f768ab49"
+      },
+      {
+       "path": "NORM.json",
+       "blob": "3b7f94dd5c0e4e18f4c62a112dd44f8615f96d7e"
       },
       {
        "path": "OBJECTMODEL.json",
@@ -8429,15 +8491,15 @@
       },
       {
        "path": "PLAATSVORM.json",
-       "blob": "b6bac0ba47865c3a23eeb1a40f3d6a99291426ad"
+       "blob": "ff90913803eb277ec54c5a9ae9bdf855464a5cb9"
       },
       {
        "path": "POSITIESTROOM.json",
-       "blob": "4667afced5ba7b38dfc9880400c8b9a4109a46da"
+       "blob": "6e776721eb6a2f0d5bf725710fce3e36522cc085"
       },
       {
        "path": "REFUNDMIGRATIE.json",
-       "blob": "7fcd4568433cd8b70a2bda1cc854ab0b0ddb9456"
+       "blob": "58ff549e44fa0fa2c50e5d3d6f9efe6ce086acd0"
       },
       {
        "path": "RITMIGRATIE.json",
@@ -8445,11 +8507,11 @@
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "779f004a5c82e81525d1625703b90445359277b7"
+       "blob": "91630fc01e816461d4d031a7c26a8e9958ad605b"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "fe19696e9b611533948a5011f1e18ac6e2227338"
+       "blob": "79bba1ff81b5ac2663b76c403356300f9d96c9ce"
       },
       {
        "path": "SEMANTIEK.json",
@@ -8457,11 +8519,11 @@
       },
       {
        "path": "STILLEZING.json",
-       "blob": "ed983542b942f3d4f4c26dccc61dced956969e2e"
+       "blob": "85342c58d77c4b3b1cf6e42db143f4933f7c5d2e"
       },
       {
        "path": "SYMBOLEN.json",
-       "blob": "91f3333e0b057d90ca4dc0c3794e5dd63e08cb76"
+       "blob": "0266a76822ccd4bf5bcc2b7579c4ac3bfd9c3b9d"
       },
       {
        "path": "VERDER.md",
@@ -8469,7 +8531,7 @@
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "a70c7e0cdeeca30f69e5ba4a30c5495511829d1c"
+       "blob": "8246cb3d3f337a67af6c53eba83725dbf74adce8"
       }
      ]
     },
@@ -8481,7 +8543,7 @@
      "sources": [
       {
        "path": "AFGELEID.json",
-       "blob": "af16a5d1efcda5c754c307ca8b43a903fc0e5708"
+       "blob": "28f3d7da640e3362551c2d5d4ba344b6ab3e1f32"
       },
       {
        "path": "ARCHITECTUUR.md",
@@ -8497,7 +8559,7 @@
       },
       {
        "path": "BODEMDRUK.json",
-       "blob": "c16efc7c73d88699f99a72e575703e6a31578a85"
+       "blob": "b4e9dce2db3aaee61443ac3a4f657c378d589e78"
       },
       {
        "path": "BUNDELS.md",
@@ -8521,7 +8583,7 @@
       },
       {
        "path": "DEKKING.json",
-       "blob": "dfe68ed87b5a453cdbff0f22d663174c8525ebbf"
+       "blob": "d38f5e707f85de8734723771156dcc6a57dc6427"
       },
       {
        "path": "DOCUMENTENKAART.md",
@@ -8529,7 +8591,7 @@
       },
       {
        "path": "DOORBELASTING.json",
-       "blob": "8c24234dea6d8bd21318b2f346d0862af069c3db"
+       "blob": "7d01b4068431051b1c42c40b9d852308ab43e880"
       },
       {
        "path": "EDGE.md",
@@ -8537,7 +8599,7 @@
       },
       {
        "path": "EDGEKAART.json",
-       "blob": "1ac3f0b4e9742690c68c535c3e73b696ca8fa5fe"
+       "blob": "5008f55ab14ddda3bbf787bbc3b70f5321d6d6d7"
       },
       {
        "path": "EXECUTIE.md",
@@ -8545,11 +8607,11 @@
       },
       {
        "path": "EXECUTION_MAP.json",
-       "blob": "eb5e5ef85017da5e78e1935bf1e1018d30d225ec"
+       "blob": "b50990957407f96af1471f0dc8b9901d5636fde7"
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "de97962059a7c247e9802e1657e7c003611ef22d"
+       "blob": "37d00ba02e6743f053caa50c4adb507af553e240"
       },
       {
        "path": "FUNCTIES.md",
@@ -8557,7 +8619,7 @@
       },
       {
        "path": "GASTSPLITSING.json",
-       "blob": "8f334db87428a8d48e8c26ed1fb8e30e74faeb90"
+       "blob": "0cc8eaea4ace01fd10e265a91bc40db12ff5a216"
       },
       {
        "path": "GELD.md",
@@ -8573,7 +8635,7 @@
       },
       {
        "path": "GROEPVORM.json",
-       "blob": "cd098ae350198753238c21db7d5c66383914a6a7"
+       "blob": "5aef29f3071df18663d74b4b931ab953519c78d3"
       },
       {
        "path": "HANDELINGSKLASSE.json",
@@ -8581,11 +8643,11 @@
       },
       {
        "path": "HANDLERWACHT.json",
-       "blob": "f9a1a2557c195510558a6daf27d7272116d07d93"
+       "blob": "3f0c009c55026871511255a78deb5933e8dfa767"
       },
       {
        "path": "IDEMIDENTITEIT.json",
-       "blob": "4be1a0ee0be25d763a364249c43f3406ba605d21"
+       "blob": "4ad3b7abc0415c2c4c0f6d8deb3121c70de74df9"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
@@ -8617,11 +8679,11 @@
       },
       {
        "path": "MUTATIECONTRACT.json",
-       "blob": "7a1411386fd985530f961e1adc51028e90757ccc"
+       "blob": "f475ed79de143438d1d06895024196e9297c7a69"
       },
       {
        "path": "MUTATIEINVENTARIS.json",
-       "blob": "1345ce89a292ec98707dc5618d763e988f3f6173"
+       "blob": "50f3a494bf00d1b7788cc2027401c6a494680a8d"
       },
       {
        "path": "MUTATIESEMANTIEK.json",
@@ -8629,7 +8691,11 @@
       },
       {
        "path": "NEIGINGVORM.json",
-       "blob": "c4837d3902b9ac705084bbbefdebff81f7a8639b"
+       "blob": "0b95bf8bfc80fa550e52621d1aef7298f768ab49"
+      },
+      {
+       "path": "NORM.json",
+       "blob": "3b7f94dd5c0e4e18f4c62a112dd44f8615f96d7e"
       },
       {
        "path": "OBJECTMODEL.json",
@@ -8641,15 +8707,15 @@
       },
       {
        "path": "PLAATSVORM.json",
-       "blob": "b6bac0ba47865c3a23eeb1a40f3d6a99291426ad"
+       "blob": "ff90913803eb277ec54c5a9ae9bdf855464a5cb9"
       },
       {
        "path": "POSITIESTROOM.json",
-       "blob": "4667afced5ba7b38dfc9880400c8b9a4109a46da"
+       "blob": "6e776721eb6a2f0d5bf725710fce3e36522cc085"
       },
       {
        "path": "REFUNDMIGRATIE.json",
-       "blob": "7fcd4568433cd8b70a2bda1cc854ab0b0ddb9456"
+       "blob": "58ff549e44fa0fa2c50e5d3d6f9efe6ce086acd0"
       },
       {
        "path": "RITMIGRATIE.json",
@@ -8657,11 +8723,11 @@
       },
       {
        "path": "ROUTEBRON.json",
-       "blob": "779f004a5c82e81525d1625703b90445359277b7"
+       "blob": "91630fc01e816461d4d031a7c26a8e9958ad605b"
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "fe19696e9b611533948a5011f1e18ac6e2227338"
+       "blob": "79bba1ff81b5ac2663b76c403356300f9d96c9ce"
       },
       {
        "path": "SEMANTIEK.json",
@@ -8669,11 +8735,11 @@
       },
       {
        "path": "STILLEZING.json",
-       "blob": "ed983542b942f3d4f4c26dccc61dced956969e2e"
+       "blob": "85342c58d77c4b3b1cf6e42db143f4933f7c5d2e"
       },
       {
        "path": "SYMBOLEN.json",
-       "blob": "91f3333e0b057d90ca4dc0c3794e5dd63e08cb76"
+       "blob": "0266a76822ccd4bf5bcc2b7579c4ac3bfd9c3b9d"
       },
       {
        "path": "VERDER.md",
@@ -8681,7 +8747,7 @@
       },
       {
        "path": "docs/widget-inventaris.json",
-       "blob": "a70c7e0cdeeca30f69e5ba4a30c5495511829d1c"
+       "blob": "8246cb3d3f337a67af6c53eba83725dbf74adce8"
       }
      ]
     }

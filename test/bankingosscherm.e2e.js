@@ -74,7 +74,7 @@ test('van aanbod tot factuur en terug, met de knoppen', { skip: geenBrowser(pw),
     for (const [p, doel] of [[k, '#bankingosKamer'], [directie, '#mLijst']]) {
       if (p === directie) await directie.open2();
       const [d] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click(doel + ' [data-bo-pdf]')]);
-      assert.match(d.suggestedFilename(), /\d.*\.pdf$/); assert.match(fs.readFileSync(await d.path(), 'latin1'), /^%PDF/);
+      assert.match(d.suggestedFilename(), /\d.*\.pdf$/); const pdf = path.join(tmp, 'factuur.pdf'); await d.saveAs(pdf); assert.match(fs.readFileSync(pdf, 'latin1'), /^%PDF/);
     }
     await directie.open2(); const tekst = await directie.innerText('#mLijst');
     assert.match(tekst, /6\.800,00/); assert.match(tekst, /Er staat niets meer te verrekenen/);

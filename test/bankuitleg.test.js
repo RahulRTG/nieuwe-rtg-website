@@ -43,7 +43,7 @@ test('een lagere limiet telt mee wat vandaag al is betaald; nul is geen limiet',
   const { k, betaal } = bank();
   assert.ok((await betaal('P', 600, 'a')).ok);
   k.bankPasLimiet('P', 10, 'Vos');
-  assert.match(zegt('pas/limiet', 'afgeleid'), /telt mee/);
+  assert.match(zegt('pas/limiet', 'afgeleid'), /tellen mee/);
   assert.equal((await betaal('P', 500, 'b')).status, 429);
   k.bankPasLimiet('P', 0, 'Vos');
   assert.ok((await betaal('P', 500, 'c')).ok);

@@ -2,9 +2,9 @@
  "soort": "index",
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
-  "op": "2027-01-01",
-  "commit": "731ccbfcab",
-  "seconden": 9.6,
+  "op": "2027-01-02",
+  "commit": "da0202670",
+  "seconden": 6.1,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9613,7 +9613,7 @@
    "omgevingGekopieerd": false,
    "omgeving": [],
    "onwaarneembaar": [],
-   "nodeHoofdversie": 24
+   "nodeHoofdversie": 26
   }
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
@@ -9623,7 +9623,7 @@
   "nietGelezen": 366,
   "waarvanBundeldeel": 366,
   "waarvanParsefout": 0,
-  "symbolen": 37294,
+  "symbolen": 37299,
   "bestandenMetUitvoer": 6235,
   "uitvoerMetNamen": 2797,
   "uitvoerOnvolledig": 13,
@@ -9990,17 +9990,17 @@
   {
    "bestand": "public/apps/app-main/app-main-56c.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 69: verwacht '}' bij <eof>"
+   "melding": "parsefout regel 116: verwacht '}' bij <eof>"
   },
   {
    "bestand": "public/apps/app-main/app-main-57.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 102: verwacht '}' bij <eof>"
+   "melding": "parsefout regel 116: verwacht '}' bij <eof>"
   },
   {
    "bestand": "public/apps/app-main/app-main-58.js",
    "reden": "bundeldeel: begint middenin een programma en is pas samengevoegd te lezen (scripts/bundel.js)",
-   "melding": "parsefout regel 92: onverwacht token bij \"}\""
+   "melding": "parsefout regel 74: onverwacht token bij \"}\""
   },
   {
    "bestand": "public/apps/app-main/app-main-59.js",
@@ -294076,141 +294076,171 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "salonSessie",
+     "soort": "pijl",
+     "lijn": 10324,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "salonZelfde",
+     "soort": "pijl",
+     "lijn": 10325,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "salonReactieVelden",
+     "soort": "functie",
+     "lijn": 10326,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "salonReactiePlaats",
+     "soort": "functie",
+     "lijn": 10338,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "knop",
+     "soort": "pijl",
+     "lijn": 10346,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "renderSalon",
      "soort": "functie",
-     "lijn": 10323,
+     "lijn": 10369,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonSalonCode",
      "soort": "functie",
-     "lijn": 10330,
+     "lijn": 10377,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sluit",
      "soort": "pijl",
-     "lijn": 10352,
+     "lijn": 10399,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "salonClaimBediening",
      "soort": "functie",
-     "lijn": 10361,
+     "lijn": 10408,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadOntmoet",
      "soort": "functie",
-     "lijn": 10581,
+     "lijn": 10624,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stopOntmoetTimer",
      "soort": "functie",
-     "lijn": 10589,
+     "lijn": 10632,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "beheerOntmoetTimer",
      "soort": "functie",
-     "lijn": 10591,
+     "lijn": 10634,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetPositie",
      "soort": "functie",
-     "lijn": 10597,
+     "lijn": 10640,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetTick",
      "soort": "functie",
-     "lijn": 10608,
+     "lijn": 10651,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetActBtns",
      "soort": "functie",
-     "lijn": 10620,
+     "lijn": 10663,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderOntmoet",
      "soort": "functie",
-     "lijn": 10626,
+     "lijn": 10669,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kaart",
      "soort": "pijl",
-     "lijn": 10630,
+     "lijn": 10673,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bindOntmoet",
      "soort": "functie",
-     "lijn": 10708,
+     "lijn": 10751,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetKies",
      "soort": "functie",
-     "lijn": 10736,
+     "lijn": 10779,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetTeken",
      "soort": "functie",
-     "lijn": 10742,
+     "lijn": 10785,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetStop",
      "soort": "functie",
-     "lijn": 10748,
+     "lijn": 10791,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetSos",
      "soort": "functie",
-     "lijn": 10752,
+     "lijn": 10795,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetSosLive",
      "soort": "functie",
-     "lijn": 10763,
+     "lijn": 10806,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontmoetSosStop",
      "soort": "functie",
-     "lijn": 10777,
+     "lijn": 10820,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "opOntmoetSignaal",
      "soort": "functie",
-     "lijn": 10781,
+     "lijn": 10824,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadVakbewijs",
      "soort": "functie",
-     "lijn": 10898,
+     "lijn": 10941,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stand",
      "soort": "pijl",
-     "lijn": 10920,
+     "lijn": 10963,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vakIndienen",
      "soort": "functie",
-     "lijn": 10955,
+     "lijn": 10998,
      "geexporteerd": "onbekend"
     }
    ],

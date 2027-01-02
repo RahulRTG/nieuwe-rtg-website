@@ -740,7 +740,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "0a90b8701d9d72cf1c760e64b247f3f0d72da8e0"
+    "sha": "fcd2dafa29971dd0a51d8f02b7db60f43083bbe7"
    }
   },
   {
@@ -18642,6 +18642,127 @@
       {
        "path": "APPWERKT.json",
        "blob": "ceca466c4dbae7f3ebc6d1ee1e7dd50487b90cf1"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "version": 1,
+   "taskId": "mega-862-widgetversheid",
+   "baseCommit": "8838033690d8aacea04095596e81122f847f142d",
+   "scope": [
+    "docs/widget-inventaris.json"
+   ],
+   "sources": [
+    {
+     "path": "docs/widget-inventaris.json",
+     "blob": "3a0b996469ba4d2671f1bb0c4ae31d543497800f"
+    },
+    {
+     "path": "scripts/widget-afbouw.js",
+     "blob": "440e39524547d78c613b87843f993b8edbd9c811"
+    },
+    {
+     "path": "test/widget-afbouw.test.js",
+     "blob": "88a43ac39f759030e61862d7eaa2935eb2d10bad"
+    },
+    {
+     "path": "EXPERIENCEWERKT.json",
+     "blob": "161ed1f15a7cfeadcaf8072a5b0ba7e9ca03ae13"
+    }
+   ],
+   "assessments": {
+    "debtReduction": {
+     "decision": "planned",
+     "finding": "De widgetinventaris bevat na vernieuwing van Experience een verouderde bronhash; CI en de bestaande lokale controle weigeren terecht.",
+     "rationale": "De kandidaat moet zijn afgeleide inventaris binden aan de werkelijke Experience-bron, zonder historische scope te veranderen.",
+     "validationPlan": "Bestaande widgetcontrole en zeven widgetproeven voor en na generator; exact bronverschil inspecteren; kandidaat opnieuw binden en volledig voorbereiden.",
+     "sources": [
+      "docs/widget-inventaris.json",
+      "scripts/widget-afbouw.js",
+      "test/widget-afbouw.test.js",
+      "EXPERIENCEWERKT.json"
+     ]
+    },
+    "consolidation": {
+     "decision": "planned",
+     "finding": "Gebruik de bestaande generator en bronbinding; geen tweede register of gewijzigde meetlat.",
+     "rationale": "De kandidaat moet zijn afgeleide inventaris binden aan de werkelijke Experience-bron, zonder historische scope te veranderen.",
+     "validationPlan": "Bestaande widgetcontrole en zeven widgetproeven voor en na generator; exact bronverschil inspecteren; kandidaat opnieuw binden en volledig voorbereiden.",
+     "sources": [
+      "docs/widget-inventaris.json",
+      "scripts/widget-afbouw.js",
+      "test/widget-afbouw.test.js",
+      "EXPERIENCEWERKT.json"
+     ]
+    },
+    "retirement": {
+     "decision": "none",
+     "finding": "Geen codeverwijdering nodig voor uitsluitend afgeleide bronhashvernieuwing.",
+     "rationale": "De kandidaat moet zijn afgeleide inventaris binden aan de werkelijke Experience-bron, zonder historische scope te veranderen.",
+     "validationPlan": "Bestaande widgetcontrole en zeven widgetproeven voor en na generator; exact bronverschil inspecteren; kandidaat opnieuw binden en volledig voorbereiden.",
+     "sources": [
+      "docs/widget-inventaris.json",
+      "scripts/widget-afbouw.js",
+      "test/widget-afbouw.test.js",
+      "EXPERIENCEWERKT.json"
+     ]
+    }
+   },
+   "inspectionCommit": "879117e875b66ad88c08dea6741b62c814dbc1a7",
+   "inspectionSources": [
+    {
+     "path": "docs/widget-inventaris.json",
+     "blob": "0a90b8701d9d72cf1c760e64b247f3f0d72da8e0"
+    },
+    {
+     "path": "scripts/widget-afbouw.js",
+     "blob": "440e39524547d78c613b87843f993b8edbd9c811"
+    },
+    {
+     "path": "test/widget-afbouw.test.js",
+     "blob": "88a43ac39f759030e61862d7eaa2935eb2d10bad"
+    },
+    {
+     "path": "EXPERIENCEWERKT.json",
+     "blob": "064c5b63823fdbbdf1e5dc0dc342deff8a63ffa3"
+    }
+   ],
+   "results": {
+    "debtReduction": {
+     "outcome": "improved",
+     "summary": "De widgetinventaris bindt weer de actuele Experience-bronhash.",
+     "remaining": "Volledige kandidaatvoorbereiding en actuele remote CI vereist. Widgetwerking blijft NOT_AUDITED waar niet afzonderlijk bewezen.",
+     "verification": "Remote CI-job 164841894711 faalde op dezelfde hash als de lokale proef. Bestaande widgetproeven eerst 6/7, na generator 7/7 zonder skips; --check slaagt. Enige inhoudsdiff is afbouw.inputs[3].hash. Logs .release/mega-widgetversheid/rood.log en groen.log.",
+     "sources": [
+      {
+       "path": "docs/widget-inventaris.json",
+       "blob": "fcd2dafa29971dd0a51d8f02b7db60f43083bbe7"
+      }
+     ]
+    },
+    "consolidation": {
+     "outcome": "improved",
+     "summary": "Uitsluitend de bestaande widgetgenerator gebruikt; inhoud, nulmeting en strikte versheidstoets ongewijzigd.",
+     "remaining": "Volledige kandidaatvoorbereiding en actuele remote CI vereist. Widgetwerking blijft NOT_AUDITED waar niet afzonderlijk bewezen.",
+     "verification": "Remote CI-job 164841894711 faalde op dezelfde hash als de lokale proef. Bestaande widgetproeven eerst 6/7, na generator 7/7 zonder skips; --check slaagt. Enige inhoudsdiff is afbouw.inputs[3].hash. Logs .release/mega-widgetversheid/rood.log en groen.log.",
+     "sources": [
+      {
+       "path": "docs/widget-inventaris.json",
+       "blob": "fcd2dafa29971dd0a51d8f02b7db60f43083bbe7"
+      }
+     ]
+    },
+    "retirement": {
+     "outcome": "unchanged",
+     "summary": "Geen broncode of normen verwijderd.",
+     "remaining": "Volledige kandidaatvoorbereiding en actuele remote CI vereist. Widgetwerking blijft NOT_AUDITED waar niet afzonderlijk bewezen.",
+     "verification": "Remote CI-job 164841894711 faalde op dezelfde hash als de lokale proef. Bestaande widgetproeven eerst 6/7, na generator 7/7 zonder skips; --check slaagt. Enige inhoudsdiff is afbouw.inputs[3].hash. Logs .release/mega-widgetversheid/rood.log en groen.log.",
+     "sources": [
+      {
+       "path": "docs/widget-inventaris.json",
+       "blob": "fcd2dafa29971dd0a51d8f02b7db60f43083bbe7"
       }
      ]
     }

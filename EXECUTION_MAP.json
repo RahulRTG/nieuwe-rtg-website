@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2027-01-02T09:26:43.796Z",
-   "commit": "7913a074b",
+   "op": "2027-01-02T09:55:32.441Z",
+   "commit": "85dc0448c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3977,6 +3977,7 @@
      "server/kern/stuur/paden.js",
      "server/kern/stuur/plafond.js",
      "server/kern/stuur/plan.js",
+     "server/kern/stuur/plankort.js",
      "server/kern/stuur/plantweeling.js",
      "server/kern/stuur/rail-corpus-bevestig.js",
      "server/kern/stuur/rail-corpus-context.js",
@@ -7561,7 +7562,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "b4963e854d68de7d",
+  "ROUTEBRON.json": "fe6c576e5276dd2c",
   "IDEMPROEF.json": "bcfb9c03fd13bfab",
   "IDEMBESLUIT.json": "f748d3f332df46c2",
   "HERSTEL.json": "70789505f37c02fe",

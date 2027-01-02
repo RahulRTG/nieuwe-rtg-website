@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3878,
+    "kernelFiles": 3879,
     "kernelGroups": [
       {
         "group": "_root",
@@ -750,7 +750,7 @@
       },
       {
         "group": "stuur",
-        "files": 94
+        "files": 95
       },
       {
         "group": "systeemwetten",
@@ -7255,6 +7255,7 @@
       "server/kern/stuur/paden.js",
       "server/kern/stuur/plafond.js",
       "server/kern/stuur/plan.js",
+      "server/kern/stuur/plankort.js",
       "server/kern/stuur/rail-corpus-doel.js",
       "server/kern/stuur/rail-corpus-goudenplak.js",
       "server/kern/stuur/rail-corpus-intrek.js",

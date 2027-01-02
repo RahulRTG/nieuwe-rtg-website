@@ -30,16 +30,17 @@
   }
   /* Een dicht deel openen, van buiten naar binnen en alleen langs zijn eigenaar:
      het deelmenu, een inklapkaart, <details> of de tab die er volgens het scherm bij hoort. Een slot, een
-     dialoog of een inlogvak blijft dicht; daar gaat het scherm zelf over. */
+     dialoog of een inlogvak blijft dicht; daar gaat het scherm zelf over. Zegt of er echt iets openging. */
   function ontsluit(w, el) {
-    var d = w.document, keten = [], x = el.parentElement, tab;
+    var d = w.document, keten = [], x = el.parentElement, tab, ging = false;
     while (x && x !== d.body) { keten.unshift(x); x = x.parentElement; }
     keten.forEach(function (n) {
-      if (n.tagName === 'DETAILS') n.open = true;
-      else if (n.classList.contains('rtgdeel-weg')) { if (w.RTGDeel && w.RTGDeel.toon) w.RTGDeel.toon(el); }
-      else if (n.classList.contains('fx-dicht')) { tab = n.querySelector('.fx-kop'); if (tab && !tab.contains(el)) tab.click(); }
-      else if (!n.getClientRects().length) { tab = tabVan(d, n); if (tab) tab.click(); }
+      if (n.tagName === 'DETAILS') { ging = ging || !n.open; n.open = true; }
+      else if (n.classList.contains('rtgdeel-weg')) { if (w.RTGDeel && w.RTGDeel.toon) w.RTGDeel.toon(el); ging = ging || !n.classList.contains('rtgdeel-weg'); }
+      else if (n.classList.contains('fx-dicht')) { tab = n.querySelector('.fx-kop'); if (tab && !tab.contains(el)) { tab.click(); ging = true; } }
+      else if (!n.getClientRects().length) { tab = tabVan(d, n); if (tab) { tab.click(); ging = true; } }
     });
+    return ging;
   }
   /* Het element waar het werk begint; null zolang het er niet staat. */
   function vind(d, doel) {
@@ -66,14 +67,15 @@
   }
   /* `boven` is het venster dat de mens ziet, als het scherm in een kader staat.
      Een traag scherm kan zijn eigen begintabblad pas openen als u er al bent; dan staat
-     de knop weer dicht. Daarom blijft dit kijken tot WACHT om is of u zelf iets doet. */
+     de knop weer dicht. Daarom blijft dit kijken tot WACHT om is of u zelf iets doet.
+     Alleen een poging die iets opende telt mee: een scherm dat nog laadt, mag ze niet opmaken. */
   function kom(w, doel, boven) {
     var d = w.document, staat = null, gemeld = false, oog = null, open = 0;
     function stop() { if (oog) oog.disconnect(); oog = null; ['pointerdown', 'keydown'].forEach(function (n) { d.removeEventListener(n, stop, true); }); }
     function probeer() {
       if (staat && staat.isConnected && zichtbaar(staat)) return;
       var el = vind(d, doel);
-      if (!el && (doel.doel || doel.id) && open < 3) { var dicht = knopVan(d, doel); if (dicht) { open++; ontsluit(w, dicht); el = vind(d, doel); } else if (w.RTGSchermDoel && w.RTGSchermDoel(doel.id)) { open++; el = vind(d, doel); } }
+      if (!el && (doel.doel || doel.id) && open < 3) { var dicht = knopVan(d, doel); if (dicht) { if (ontsluit(w, dicht)) open++; el = vind(d, doel); } else if (w.RTGSchermDoel && w.RTGSchermDoel(doel.id)) { open++; el = vind(d, doel); } }
       if (!el) return;
       staat = el;
       if (el.tabIndex < 0) el.tabIndex = -1;

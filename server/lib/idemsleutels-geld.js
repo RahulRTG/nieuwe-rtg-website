@@ -16,8 +16,7 @@
    VIER ERVAN DRAGEN AL EEN EIGEN `idem` IN HUN BODY (terug, budget, vastleg,
    vooraf). Dat is de echte bescherming van de geldlaag en die blijft de baas;
    deze verklaring zegt alleen wat de POORT ervan moet vinden als de client geen
-   sleutel meestuurt. Twee lagen die hetzelfde bedoelen is hier geen doublure
-   maar een vangnet: de client MAG de sleutel vergeten, de kassa niet.
+   sleutel meestuurt. Dat is geen doublure maar een vangnet: de client MAG de sleutel vergeten, de kassa niet.
 
    DE TOETSVRAAG DIE HIER ALLES BESLIST, en zij is drie keer met schade geleerd:
    krijgt een woordelijk gelijke HERHALING een ANDER antwoord dan de eerste keer?

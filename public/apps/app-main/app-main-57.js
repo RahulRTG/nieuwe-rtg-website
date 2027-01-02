@@ -7,6 +7,7 @@
         '<span style="color:var(--rtg-leesgoud,var(--gold));">›</span></button>';
       $('#zakOpenBtn').addEventListener('click', zakOpen);
     } else { zakL.classList.add('h-weg'); }
+    const reactieStand = salonReactieStand();
     $('#feed').innerHTML = posts.map(p => {
       const engage = canEngage(p);
       // gratis gebruikers (zonder pas) liken/reageren niet bij particulieren
@@ -86,6 +87,7 @@
         '</div>' +
       '</article>';
     }).join('');
+    salonReactieTerug(reactieStand);
     hydrateMsgs($('#feed'));
 /* de knoppen onder een Salon-bericht (vervolg in app-main-58.js) */
     document.querySelectorAll('.post').forEach(el => {

@@ -78,6 +78,13 @@
           if (!inp.dataset.idem) inp.dataset.idem = RTGIdem('salon-reactie');
           try { c = (await API.call('/api/comment', {postId: post.id, text: c.text, idem: inp.dataset.idem})).comment; }
           catch (e) { toast(e.message || T('app.salon.notallowed','Reageren niet toegestaan.')); return; }
+          // intussen hertekend: het nieuwe veld draagt nog de verstuurde tekst, en de lijst komt van de server
+          if (!el.isConnected){
+            const nu = document.querySelector('#feed .post[data-post="' + post.id + '"] .cform input');
+            if (nu && nu.dataset.idem === inp.dataset.idem){ nu.value = ''; delete nu.dataset.idem; }
+            await refreshState().catch(() => {}); renderSalon();
+            toast(T('app.salon.posted','Reactie geplaatst.')); return;
+          }
           delete inp.dataset.idem;
         }
         post.comments.push(c);

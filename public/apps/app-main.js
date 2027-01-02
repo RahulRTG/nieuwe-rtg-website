@@ -10320,6 +10320,24 @@ var RTG_BOUW = '0d182ea6';
     }));
   }
 
+  /* Hertekenen mag niets afpakken van wie aan het reageren is: open reacties, de halve zin met
+     zijn sleutel en de cursor gaan mee. Een live update klapte ze tot 2 januari 2027 dicht. */
+  function salonReactieStand(){
+    return [...document.querySelectorAll('#feed .post')].map(el => {
+      const inp = el.querySelector('.cform input');
+      return { id: el.dataset.post, open: el.querySelector('.comments').classList.contains('open'), tekst: inp.value, idem: inp.dataset.idem,
+        cursor: document.activeElement === inp ? [inp.selectionStart, inp.selectionEnd] : null };
+    }).filter(s => s.open || s.tekst);
+  }
+  function salonReactieTerug(stand){
+    stand.forEach(s => {
+      const el = document.querySelector('#feed .post[data-post="' + s.id + '"]'); if (!el) return;
+      const inp = el.querySelector('.cform input');
+      el.querySelector('.comments').classList.toggle('open', s.open && !el.querySelector('.js-comm').disabled);
+      inp.value = s.tekst; if (s.idem) inp.dataset.idem = s.idem;
+      if (s.cursor){ inp.focus({ preventScroll: true }); inp.setSelectionRange(s.cursor[0], s.cursor[1]); }
+    });
+  }
   function renderSalon(){
     const isGuest = user && user.tier === 'guest';
     // RTG Zakelijk: de ingang staat aan voor de Lifestyle en Business Pass
@@ -10384,6 +10402,7 @@ var RTG_BOUW = '0d182ea6';
         '<span style="color:var(--rtg-leesgoud,var(--gold));">›</span></button>';
       $('#zakOpenBtn').addEventListener('click', zakOpen);
     } else { zakL.classList.add('h-weg'); }
+    const reactieStand = salonReactieStand();
     $('#feed').innerHTML = posts.map(p => {
       const engage = canEngage(p);
       // gratis gebruikers (zonder pas) liken/reageren niet bij particulieren
@@ -10463,6 +10482,7 @@ var RTG_BOUW = '0d182ea6';
         '</div>' +
       '</article>';
     }).join('');
+    salonReactieTerug(reactieStand);
     hydrateMsgs($('#feed'));
 /* de knoppen onder een Salon-bericht (vervolg in app-main-58.js) */
     document.querySelectorAll('.post').forEach(el => {
@@ -10556,6 +10576,13 @@ var RTG_BOUW = '0d182ea6';
           if (!inp.dataset.idem) inp.dataset.idem = RTGIdem('salon-reactie');
           try { c = (await API.call('/api/comment', {postId: post.id, text: c.text, idem: inp.dataset.idem})).comment; }
           catch (e) { toast(e.message || T('app.salon.notallowed','Reageren niet toegestaan.')); return; }
+          // intussen hertekend: het nieuwe veld draagt nog de verstuurde tekst, en de lijst komt van de server
+          if (!el.isConnected){
+            const nu = document.querySelector('#feed .post[data-post="' + post.id + '"] .cform input');
+            if (nu && nu.dataset.idem === inp.dataset.idem){ nu.value = ''; delete nu.dataset.idem; }
+            await refreshState().catch(() => {}); renderSalon();
+            toast(T('app.salon.posted','Reactie geplaatst.')); return;
+          }
           delete inp.dataset.idem;
         }
         post.comments.push(c);

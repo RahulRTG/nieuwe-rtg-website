@@ -191,3 +191,15 @@ test('werkmanifest hoort bij een vastgelegde commit en weigert een werkboom die 
   assert.equal(draai(['--notitie=hallo'])[0], 2);
   assert.equal(draai(['--toets=test/goed.test.js'], { toets: (w, bestand) => { zet('los.txt', 'x'); return { bestand, uitslag: 'geslaagd' }; } })[0], 2);
 });
+
+test('een PR die de kop van een andere bevat, kan in dezelfde ronde; uiteengelopen takken niet', async () => {
+  const k = (c) => c.repeat(40), r = [['x.js', '@@ -1 +1 @@\n-1\n+2']];
+  const s = ['a', 'b', 'c'].map((n, i) => stuk('#' + (i + 1), r, { kop: k(n), pr: i + 1, tak: n })).concat(stuk('los', r, { kop: k('d') }));
+  const status = { ab: 'ahead', ac: 'diverged', bc: 'behind' }, gevraagd = [];
+  const lees = { api: async (pad) => { const m = /^compare\/(\w)\w+\.\.\.(\w)/.exec(pad); gevraagd.push(m[1] + m[2]); return { status: status[m[1] + m[2]] }; } };
+  const u = await B.bevat(lees, M.paren(s), s);
+  assert.deepEqual(u, { bundels: [{ groot: '#2', klein: '#1' }, { groot: '#2', klein: '#3' }], gemist: [] });
+  assert.deepEqual(gevraagd.sort(), ['ab', 'ac', 'bc'], 'een tak zonder PR heeft geen eigen ronde');
+  const stuk2 = await B.bevat({ api: async () => { throw new Error('weg'); } }, M.paren(s.slice(0, 2)), s);
+  assert.deepEqual([stuk2.bundels, stuk2.gemist], [[], [{ naam: '#1 en #2', reden: 'weg' }]], 'niet gemeten is niet hetzelfde als los');
+});

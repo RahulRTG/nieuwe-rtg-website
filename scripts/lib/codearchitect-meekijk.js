@@ -105,6 +105,20 @@ async function vanGithub(lees, { dagen, nu, hoofd = 'main', isAfgeleid }) {
   return { stukken: stukken.filter(Boolean), gemist };
 }
 
+/** PR's waarvan de kop al in een andere PR zit: een controleronde op de grootste toetst beide. */
+async function bevat(lees, paren, stukken) {
+  const pr = new Map(stukken.filter((s) => s.pr && s.kop).map((s) => [s.naam, s])), uit = [], gemist = [];
+  await Promise.all(paren.filter((p) => pr.has(p.a) && pr.has(p.b)).map(async (p) => {
+    const a = pr.get(p.a), b = pr.get(p.b);
+    try {
+      const { status } = await lees.api('compare/' + a.kop + '...' + b.kop + '?per_page=1');
+      if (status === 'ahead') uit.push({ groot: b.naam, klein: a.naam });
+      else if (status === 'behind') uit.push({ groot: a.naam, klein: b.naam });
+    } catch (e) { gemist.push({ naam: a.naam + ' en ' + b.naam, reden: e.message }); }
+  }));
+  return { bundels: uit.sort((x, y) => (x.groot + x.klein).localeCompare(y.groot + y.klein)), gemist };
+}
+
 /** Een `git diff` in losse patches per bestand. Paden met bijzondere tekens vallen terug op "onbekend". */
 function splitsDiff(tekst) {
   return tekst.split(/^(?=diff --git )/m).filter((d) => d.startsWith('diff --git ')).map((d) => {
@@ -137,4 +151,4 @@ function vanLokaal(wortel, { basis = 'origin/main', bekend = new Set(), isAfgele
   return { stukken, gemist };
 }
 
-module.exports = { leesOpties, repoNaam, ghLezer, vanGithub, vanLokaal, splitsDiff, git, ROOT, SNAPSHOT };
+module.exports = { leesOpties, repoNaam, ghLezer, vanGithub, vanLokaal, bevat, splitsDiff, git, ROOT, SNAPSHOT };

@@ -24,11 +24,11 @@ async function meet(o, { wortel = B.ROOT, lees, nu = Date.now(), lokaal = B.vanL
   const stukken = M.bundel([...ver.stukken, ...hier.stukken]);
   const tak = o.mijn ? B.git(wortel, ['branch', '--show-current']).trim() : null;
   if (o.mijn && !tak) throw new Error('--mijn vraagt een uitgecheckte tak.');
-  const op = new Date(nu).toISOString();
+  const op = new Date(nu).toISOString(), paren = M.paren(stukken, tak), samen = await B.bevat(lezer, paren, stukken);
   return { gemetenOp: op, duurMs: Number((process.hrtime.bigint() - begin) / 1000000n), vragenAanGithub: lezer.stand.vragen,
-    tak, gemist: [...ver.gemist, ...hier.gemist],
+    tak, gemist: [...ver.gemist, ...hier.gemist, ...samen.gemist], bundels: samen.bundels,
     werk: stukken.map(({ bestanden, ...s }) => ({ ...s, bestanden: bestanden.size })),
-    paren: M.paren(stukken, tak), snapshot: M.snapshot(stukken, op) };
+    paren, snapshot: M.snapshot(stukken, op) };
 }
 
 const eerste = (l) => l.slice(0, 4).join(', ') + (l.length > 4 ? ', en nog ' + (l.length - 4) : '');
@@ -38,6 +38,8 @@ function druk(u, log) {
     'bestanden  ' + (w.pr ? w.tak + ': ' : '') + w.titel + (w.ookAls.length ? '  (ook: ' + w.ookAls.join(', ') + ')' : '') +
     (w.opgave ? '  [opgave ' + w.opgave.stand + (w.opgave.toetsen.length ? ', ' + w.opgave.toetsen.length + ' toetsen' : '') + ']' : ''));
   log('\nWAT VALT SAMEN' + (u.tak ? ' met ' + u.tak : ''));
+  for (const b of u.bundels) log('  SAMEN IN EEN RONDE: ' + b.groot + ' bevat al het werk van ' + b.klein +
+    '; controleer alleen ' + b.groot + '. Samenvoegen vraagt akkoord voor allebei.');
   const versies = u.paren.filter((p) => p.dubbel.versie);
   for (const p of u.paren) {
     if (p.dubbel.versie) continue;

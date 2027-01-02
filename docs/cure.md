@@ -1916,6 +1916,7 @@ paar wat samenvalt. Met `--snapshot` schrijft hij precies de invoer die
 | Botsing | Zelfde oude regels, apart van hetzelfde bestand op een andere plek | Een samenvoegproef; gelijke regels zijn een sterk signaal, geen uitslag |
 | Dubbel werk | Overgenomen regels en nieuwe functies met dezelfde naam, ook in andere bestanden | Begrip van betekenis: twee anders geschreven oplossingen vallen niet op |
 | Opvolgers | Bijna alles van de een staat in de ander: andere versie van hetzelfde werk | Een oordeel over welke versie de juiste is |
+| Samen in één ronde | PR's waarvan de kop al in een andere PR zit: alleen de grootste hoeft door de CI | Een besluit: samenvoegen vraagt akkoord voor elk deel |
 | Afgeleide registers | Apart geteld, op gezag van `AFGELEID.json` | — |
 
 `npm run codearchitect -- werkmanifest --toets=test/<naam>.test.js` maakt een

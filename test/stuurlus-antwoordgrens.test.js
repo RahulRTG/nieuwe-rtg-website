@@ -6,7 +6,8 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const http = require('node:http'), crypto = require('node:crypto');
 const { maakStuur, classificeer, parseSubs } = require('../server/kern/stuur');
 const maakLus = require('../server/kern/stuur/lus');
-const { toolTekst, planEenKeer } = require('../server/kern/stuur/luspakket');
+const { toolTekst } = require('../server/kern/stuur/luspakket');
+const { planEenKeer } = require('../server/kern/stuur/plankort');
 const einde = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Alles volledig verwerkt.' }] };
 const doe = pad => ({ type: 'tool_use', id: 'eerste', name: 'doe',
   input: { pad, body: {}, zeker: true, begrepen: 'Verwerk mijn eigen onderwerp' } });
@@ -106,23 +107,61 @@ test('groot voorstel blijft exact voor de mens beschikbaar en wordt niet stil ui
   assert.equal(ontvangen.length, 1);
 });
 
-test('een plan noemt elk feit een keer: het past, en geen feit of afwijkend scenario verdwijnt', () => {
+/* De leeswijzer, uitgevoerd: volg elke verwijzing en het volledige plan moet er weer staan. */
+function voluit(kort) {
+  const k = structuredClone(kort), g = k.gedeeld;
+  const loop = v => (typeof v === 'string' && /^zie gedeeld\.g\d+$/.test(v) ? loop(g[v.slice(12)])
+    : Array.isArray(v) ? v.map(loop) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([n, x]) => [n, loop(x)])) : v);
+  const rijen = v => { const x = loop(v); return Array.isArray(x) ? x : x.rijen.map(r => ({ ...x.voorElk, ...r })); };
+  const stappen = rijen(k.stappen), stap = id => stappen.find(s => s.id === id);
+  const gevolgen = rijen(k.gevolg.stappen).map(r => ({ capability: stap(r.id).capability, ...r }));
+  const waarborgen = rijen(k.tweeling.waarborgen), { postVoorElk, waarborgen: _w, ...tweeling } = k.tweeling;
+  tweeling.scenarios = rijen(k.tweeling.scenarios).map(r => {
+    const { capability, afhankelijkVan } = stap(r.id), s = { capability, afhankelijkVan, ...r };
+    if (s.gevolg === 'zie gevolg.stappen') {
+      const { graad, collecties, verklaring, reden } = gevolgen.find(x => x.id === s.id);
+      s.gevolg = { graad, collecties, verklaring, reden };
+    }
+    if (!s.waarborg) {
+      const { voor, ...w } = waarborgen.find(x => x.voor.includes(s.id));
+      s.waarborg = { capability: s.capability, ...w, postcondities: w.postcondities.map(p => ({ ...postVoorElk, ...p })) };
+    }
+    return s;
+  });
+  const { gedeeld, leeswijzer, ...plan } = k;
+  return { ...plan, stappen, gevolg: { ...k.gevolg, stappen: gevolgen }, tweeling };
+}
+const weegPlan = paden => {
   const { bouw } = require('../server/kern/stuur/plantweeling');
   const { voorspelMet } = require('../server/kern/stuur/gevolgcontract/voorspelling');
-  const plan = { doel: 'Mijn reis regelen', uitvoerbaar: true, stappen: ['/api/agenda/mijn', '/api/agenda/toevoegen', '/api/verzonnen/boek']
-    .map((capability, i) => ({ id: 's' + (i + 1), capability, uitkomst: 'Stap ' + (i + 1), afhankelijkVan: [], niveau: 'lezen' })) };
-  const gevolg = voorspelMet(plan), uit = { ...plan, gevolg, tweeling: bouw(plan, { gevolg }) };
+  const plan = { doel: 'Mijn reis regelen', uitvoerbaar: true, stappen: paden
+    .map((capability, i) => ({ id: 's' + (i + 1), capability, uitkomst: 'Stap ' + (i + 1), afhankelijkVan: i > 1 ? ['s1'] : [], niveau: 'lezen' })) };
+  const gevolg = voorspelMet(plan);
+  return { ...plan, gevolg, tweeling: bouw(plan, { gevolg }) };
+};
+
+test('een plan noemt elk feit een keer: het past, en geen feit of afwijkend scenario verdwijnt', () => {
+  const uit = weegPlan(['/api/agenda/mijn', '/api/agenda/toevoegen', '/api/verzonnen/boek']);
   const voor = structuredClone(uit), kort = planEenKeer(uit);
   assert.deepEqual(uit, voor, 'het scherm houdt het volledige plan');
   assert.ok(toolTekst(uit).length < JSON.stringify(uit).length * 0.75, 'de herhaling is weg');
-  const terug = kort.tweeling.scenarios.map(s => {
-    const g = kort.gevolg.stappen.find(x => x.id === s.id), w = kort.tweeling.waarborgen.find(x => x.voor.includes(s.id));
-    assert.equal(s.gevolg, 'zie gevolg.stappen');
-    return { ...s, basis: kort.tweeling.basis, waarborg: { capability: s.capability, ...w.waarborg },
-      gevolg: { graad: g.graad, collecties: g.collecties, verklaring: g.verklaring, reden: g.reden } };
-  });
-  assert.deepEqual(terug, voor.tweeling.scenarios, 'alles is uit de korte vorm terug te lezen');
-  const anders = structuredClone(uit); anders.tweeling.scenarios[1].gevolg.reden = 'wijkt af'; anders.tweeling.scenarios[2].basis.actueel = true;
-  const k = planEenKeer(anders).tweeling;
-  assert.equal(k.scenarios[1].gevolg.reden, 'wijkt af'); assert.equal(k.scenarios[2].basis.actueel, true); assert.equal(k.basis, undefined);
+  assert.deepEqual(voluit(kort), voor, 'alles is uit de korte vorm terug te lezen');
+  const anders = structuredClone(uit), s = anders.tweeling.scenarios;
+  s[1].gevolg.reden = 'wijkt af'; s[2].basis.actueel = true; s[1].waarborg.postcondities[0].getoetst = true;
+  const k = planEenKeer(anders);
+  assert.deepEqual(voluit(k), anders, 'een afwijking blijft staan, ook naast gelijke buren');
+  assert.match(JSON.stringify(k), /wijkt af/);
+});
+
+test('uitleg vooraf maakt een gewoon plan niet te groot: vier uitgelegde stappen passen', () => {
+  const planStap = require('../server/kern/stuur/lusstap-plan');
+  const paden = ['/api/agenda/toevoegen', '/api/agenda/wijzig', '/api/agenda/antwoord', '/api/kantoorpakket/deel'];
+  const uit = weegPlan(paden);
+  assert.equal(uit.gevolg.verklaring.volledig, 4, 'deze vier dragen echt een volledig gevolgcontract');
+  assert.deepEqual(voluit(planEenKeer(uit)), uit);
+  const plan = planStap({ input: { doel: 'Mijn week regelen', stappen: paden.map((capability, i) =>
+    ({ id: 's' + i, capability, uitkomst: 'De afspraak van deze week staat goed', afhankelijkVan: i ? ['s' + (i - 1)] : [] })) } },
+  { wereld: 'member', paden: () => paden, acties: [] });
+  assert.equal(plan.uitvoerbaar, true);
+  assert.ok(toolTekst(planStap.modelWeergave(plan)).length <= 6000, 'de echte weg naar het model');
 });

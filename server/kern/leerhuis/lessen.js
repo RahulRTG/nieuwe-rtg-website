@@ -13,7 +13,7 @@ function maakLessen({ rtfos, livinglab }) {
   return function lessenVan(bron) {
     if (!bron || bron.soort !== 'rtf-stad') return [];
     const os = rtfos(), lab = livinglab();
-    return (os ? os.lessenVanStad(bron.id) : []).concat(lab ? lab.publicatie.gestopt() : []);
+    return (os ? os.lessenVanStad(bron.id) : []).concat(lab ? lab.publicatie.gestopteLessen() : []);
   };
 }
 

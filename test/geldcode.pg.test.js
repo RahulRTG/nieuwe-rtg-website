@@ -10,7 +10,7 @@ const BRON = process.env.DATABASE_URL || process.env.PG_URL;
 require('./infra').verplicht('pg', !!BRON, 'DATABASE_URL ontbreekt; twee servers op een saldo vragen PostgreSQL');
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
-test('twee servers, een code: het geld komt precies een keer over', { skip: !BRON }, async () => {
+test('twee servers, een code: het geld komt precies een keer over', async () => {
   const pg = await require('./lib/living-world-pg-database')(BRON), mappen = [], servers = [];
   const api = async (srv, pad, body, token) => {
     const r = await fetch(srv.base + pad, { method: 'POST', body: JSON.stringify(body || {}),

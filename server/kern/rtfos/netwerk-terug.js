@@ -24,7 +24,7 @@ module.exports = (ctx, { vind }) => {
   const versieVan = bd => Number(bd.versie) || 1;
   const rijen = bd => (Array.isArray(bd.verbeteringen) ? bd.verbeteringen : []);
 
-  function stelVoor(req, projectId, b) {
+  function stelVerbeteringVoor(req, projectId, b) {
     b = b || {};
     const p = S().projecten.find(x => x.id === String(projectId || ''));
     if (!p) return { status: 404, error: 'Dit project bestaat niet.' };
@@ -103,5 +103,5 @@ module.exports = (ctx, { vind }) => {
         .slice(-20).reverse().map(p => ({ uitStad: stadNaam(p.stad), reden: p.les.reden, oorzaak: p.les.oorzaak, graad: p.les.graad, at: p.les.at })) };
   }
 
-  return { stelVoor, beslis, naast };
+  return { stelVerbeteringVoor, beslis, naast };
 };

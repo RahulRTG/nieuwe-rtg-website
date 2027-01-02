@@ -79,8 +79,9 @@ function planEenKeer(uit) {
   const vast = tabel(post), vastVeld = vast.voorElk || null;
   const plat = waarborgen.map(w => Object.assign({ voor: w.voor }, w.waarborg, vastVeld && w.waarborg.postcondities
     ? { postcondities: w.waarborg.postcondities.map(p => Object.fromEntries(Object.entries(p).filter(([k]) => !(k in vastVeld)))) } : {}));
-  const { stukken: [st, gv, sc, wb], gedeeld } = deelGelijk([stappen, gevolgen.map(zonderStap), scenarios, plat].map(tabel));
-  return Object.assign({}, uit, { leeswijzer: LEESWIJZER, stappen: st },
+  // `stappen` blijft heel: daar leest het model per stap of een mens ja moet zeggen.
+  const { stukken: [gv, sc, wb], gedeeld } = deelGelijk([gevolgen.map(zonderStap), scenarios, plat].map(tabel));
+  return Object.assign({}, uit, { leeswijzer: LEESWIJZER },
     uit.gevolg ? { gevolg: Object.assign({}, uit.gevolg, { stappen: gv }) } : {},
     { tweeling: Object.assign({}, tw, { scenarios: sc, waarborgen: wb }, vastVeld ? { postVoorElk: vastVeld } : {}), gedeeld });
 }

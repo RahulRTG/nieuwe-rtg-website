@@ -113,7 +113,7 @@ function voluit(kort) {
   const loop = v => (typeof v === 'string' && /^zie gedeeld\.g\d+$/.test(v) ? loop(g[v.slice(12)])
     : Array.isArray(v) ? v.map(loop) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([n, x]) => [n, loop(x)])) : v);
   const rijen = v => { const x = loop(v); return Array.isArray(x) ? x : x.rijen.map(r => ({ ...x.voorElk, ...r })); };
-  const stappen = rijen(k.stappen), stap = id => stappen.find(s => s.id === id);
+  const stappen = k.stappen, stap = id => stappen.find(s => s.id === id);
   const gevolgen = rijen(k.gevolg.stappen).map(r => ({ capability: stap(r.id).capability, ...r }));
   const waarborgen = rijen(k.tweeling.waarborgen), { postVoorElk, waarborgen: _w, ...tweeling } = k.tweeling;
   tweeling.scenarios = rijen(k.tweeling.scenarios).map(r => {
@@ -163,5 +163,6 @@ test('uitleg vooraf maakt een gewoon plan niet te groot: vier uitgelegde stappen
     ({ id: 's' + i, capability, uitkomst: 'De afspraak van deze week staat goed', afhankelijkVan: i ? ['s' + (i - 1)] : [] })) } },
   { wereld: 'member', paden: () => paden, acties: [] });
   assert.equal(plan.uitvoerbaar, true);
+  assert.deepEqual(JSON.parse(toolTekst(planStap.modelWeergave(plan))).stappen, plan.stappen, 'per stap leesbaar of een mens ja moet zeggen');
   assert.ok(toolTekst(planStap.modelWeergave(plan)).length <= 6000, 'de echte weg naar het model');
 });

@@ -124,13 +124,15 @@ function maakOpladen(basis) {
 
   const { zorgSaldo, dekVooraf, alBijgeladen, koppelBank } = require("./autoladen")({ saldoVan, rekLid, plafondFout, OPLAAD_MIN, MAX_CENTEN, AUTOLAAD_STAP, laadOp, gestart, geldModus });
 
-  async function bestaatLid(codenaam) {
-    try { return !!(await keyVanCodenaam(codenaam)); } catch (e) { return false; }
+  /* De gids let niet op hoofdletters, een rekening wel. Wie boekt op wat er is GETYPT, zet geld
+     op een rekening van niemand. Daarom komt hier de naam uit de gids terug, of null. */
+  async function lidNaam(getypt) {
+    try { const t = await keyVanCodenaam(getypt); return t ? t.codename || getypt : null; } catch (e) { return null; }
   }
 
   // eerst boeken, bij een tekort bijladen en met dezelfde sleutel opnieuw: ./dekking.js
   const betaalMetDekking = require('./dekking')({ boekAsync, zorgSaldo, dekVooraf, alBijgeladen, reserveerSleutel });
-  return { laadOp, oplaadAfronden, koppelBank, koppelKosten, reconcileVanMotor, zorgSaldo, betaalMetDekking, bestaatLid };
+  return { laadOp, oplaadAfronden, koppelBank, koppelKosten, reconcileVanMotor, zorgSaldo, betaalMetDekking, lidNaam };
 }
 
 module.exports = { maakOpladen };

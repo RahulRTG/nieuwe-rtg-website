@@ -11,8 +11,9 @@ const herstelVersie = d => createHash('sha256').update(JSON.stringify({
   document: werkstroomVersie(d), versies: d.versies || []
 })).digest('hex');
 
-module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, basis) => {
+module.exports = ({ db, save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, basis) => {
   const { nu, docMet, naamVan, magSchrijven, magLezen, faseVan, schrijfAudit } = basis;
+  const blokkade = require('../sociaal/blokkade')({ db });
 
   /* ---- versiegeschiedenis: bekijken en terugzetten ---- */
   function versies(key, did, kring) {
@@ -54,7 +55,8 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
     if (d.key !== key) return { status: 403, error: 'Alleen de eigenaar kan delen.' };
     let doelKey = null;
     try { const t = keyVanCodenaam ? await keyVanCodenaam(String(codenaam || '').trim()) : null; doelKey = t && t.key; } catch (e) {}
-    if (!doelKey) return { status: 404, error: 'Geen lid gevonden met die codenaam.' };
+    // een blokkade houdt nieuw delen tegen en verklapt zichzelf niet; intrekken kan altijd
+    if (!doelKey || (aan !== false && blokkade.tussen(key, doelKey))) return { status: 404, error: 'Geen lid gevonden met die codenaam.' };
     if (doelKey === key) return { status: 400, error: 'Uzelf toevoegen hoeft niet.' };
     const uit = poort(d, 'delen');
     if (aan !== false && !uit.mag) return { status: 409, code: uit.code, error: uit.reden };

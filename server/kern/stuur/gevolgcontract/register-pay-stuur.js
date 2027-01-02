@@ -24,7 +24,7 @@ const STUUR = Object.freeze({
     voorwaarden: [
       { wat: 'een account, ook een gratis account; een bezoeker zonder account komt er niet in', bron: 'geenEchtAccount in routes/pay.js' },
       { wat: 'eenmalig het paspoort', bron: 'onboarding.payGate' },
-      { wat: 'een BESTAANDE codenaam die niet de eigen is', bron: 'bestaatLid() -- anders 404' },
+      { wat: 'een BESTAANDE codenaam die niet de eigen is', bron: 'lidNaam() -- anders 404' },
       { wat: 'dekking, of ruimte om bij te laden', bron: 'zorgSaldo in kern/pay/verzoeken.js' }
     ],
     gevolgen: [

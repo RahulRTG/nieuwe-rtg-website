@@ -80,7 +80,7 @@ module.exports = (ctxIn) => {
   /* Het oplaaddeel (laadOp, bankdekking, zorgSaldo, herstart-reconcile) staat
      in ./opladen.js; het krijgt de guard (boekAsync) en de helpers mee en
      raakt de boekingsregels zelf niet aan. */
-  const { laadOp, oplaadAfronden, koppelBank, koppelKosten, reconcileVanMotor, zorgSaldo, betaalMetDekking, bestaatLid } = require('./opladen').maakOpladen({
+  const { laadOp, oplaadAfronden, koppelBank, koppelKosten, reconcileVanMotor, zorgSaldo, betaalMetDekking, lidNaam } = require('./opladen').maakOpladen({
     betaal, metIdem, boekAsync, rekLid, saldoVan, nu, d, save: paySave, vrijgavePoort,
     motorklant, geldModus, keyVanCodenaam, plafondFout, betaalWaarheid, reserveerSleutel, boekBekend,
     OPLAAD_MIN, MAX_CENTEN, AUTOLAAD_STAP
@@ -96,7 +96,7 @@ module.exports = (ctxIn) => {
   const ctx = {
     db, save: paySave, economischeBoekingEenmaal, bewerkCollectie, crypto, betaal, schoon, nu, d,
     saldi, grootboek, klompjes, saldiKijk, grootboekKijk, klompjesKijk,
-    rekLid, rekPartner, saldoVan, id, metIdem, boek, boekAsync, boekBekend, geldModus, zorgSaldo, betaalMetDekking, seintje, bestaatLid, keyVanCodenaam, vrijgavePoort,
+    rekLid, rekPartner, saldoVan, id, metIdem, boek, boekAsync, boekBekend, geldModus, zorgSaldo, betaalMetDekking, seintje, lidNaam, keyVanCodenaam, vrijgavePoort,
     betaaldienstKosten: betaaldienstKosten || (() => 0), waarde, accounts,
     opdrachten: betaalOpdrachten,
     MIN_CENTEN, MAX_CENTEN, KASCODE_MS, KASCODE_MAX,

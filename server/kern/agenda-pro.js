@@ -44,6 +44,10 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
   const ruw = k => agendaItems(k);
   const lidVan = ownerKey => String(ownerKey).startsWith('lid:') ? ownerKey.slice(4) : null;
   const naam = ownerKey => { const k = lidVan(ownerKey); return k ? (codenaamVan(k) || 'een lid') : 'de zaak'; };
+  /* Wie de ander blokkeert, hoort niets meer van hem, ook niet via een afspraak (./sociaal/blokkade.js).
+     De blokkade verklapt zichzelf niet: uitnodigen geeft hetzelfde antwoord als een onbekende naam. */
+  const blokkade = require('./sociaal/blokkade')({ db });
+  const geblokkeerd = (a, b) => blokkade.tussen(lidVan(a), lidVan(b));
   const isDatum = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
   const isTijd = t => /^\d{2}:\d{2}$/.test(String(t || ''));
 
@@ -77,7 +81,7 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
   }
 
   const bewaarAfspraak = require('./agenda-bewaren')({ vastleggen, ruw, crypto, nu, scho,
-    isDatum, isTijd, HERHAAL, lidVan, sseToCustomer, notify });
+    isDatum, isTijd, HERHAAL, lidVan, sseToCustomer, notify, geblokkeerd });
 
   /* ---- uitnodigen op codenaam; ja of nee zeggen ---- */
   async function nodigUit(ownerKey, id, codenaam) {
@@ -86,8 +90,8 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
     if (i.vanKey) return { error: 'Alleen de organisator nodigt uit.' };
     let doel = null;
     try { const t = keyVanCodenaam ? await keyVanCodenaam(scho(codenaam, 60)) : null; doel = t && t.key; } catch (e) {}
-    if (!doel) return { error: 'Geen lid gevonden met die codenaam.' };
     const doelOwner = 'lid:' + doel;
+    if (!doel || geblokkeerd(ownerKey, doelOwner)) return { error: 'Geen lid gevonden met die codenaam.' };
     if (doelOwner === ownerKey) return { error: 'Uzelf uitnodigen hoeft niet.' };
     i.deelnemers = i.deelnemers || [];
     if (i.deelnemers.length >= 50) return { error: 'Boven de vijftig deelnemers is het geen afspraak meer maar een zaal.' };
@@ -112,7 +116,7 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
     const mis = await vastleggen();   // legt het bovenstaande duurzaam vast
     if (mis) return mis;
     const lk = lidVan(k.vanKey);
-    if (lk) await meldAgenda([[lk, { kind: 'antwoord', titel: k.titel, datum: k.datum, tijd: k.tijd, codenaam: naam(ownerKey), ja: !!ja }]]);
+    if (lk && !geblokkeerd(ownerKey, k.vanKey)) await meldAgenda([[lk, { kind: 'antwoord', titel: k.titel, datum: k.datum, tijd: k.tijd, codenaam: naam(ownerKey), ja: !!ja }]]);
     return { ok: true, status: k.status };
   }
 
@@ -125,13 +129,13 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
         const had = ruw(d.key).some(x => x.bronId === i.id && x.vanKey === ownerKey);
         s[d.key] = ruw(d.key).filter(x => !(x.bronId === i.id && x.vanKey === ownerKey));
         const lk = lidVan(d.key);
-        if (lk && had) seintjes.push([lk, { kind: 'vervallen', titel: i.titel, datum: i.datum, tijd: i.tijd }]);
+        if (lk && had && !geblokkeerd(ownerKey, d.key)) seintjes.push([lk, { kind: 'vervallen', titel: i.titel, datum: i.datum, tijd: i.tijd }]);
       }
     }
     if (i && i.vanKey) {
       // een genodigde die weggooit zegt daarmee nee; de organisator ziet dat
       const bron = ruw(i.vanKey).find(x => x.id === i.bronId);
-      if (bron) { const d = (bron.deelnemers || []).find(x => x.key === ownerKey); if (d && d.status !== 'nee') { d.status = 'nee'; const lk = lidVan(i.vanKey); if (lk) seintjes.push([lk, { kind: 'antwoord', titel: i.titel, datum: i.datum, tijd: i.tijd, codenaam: naam(ownerKey), ja: false }]); } }
+      if (bron) { const d = (bron.deelnemers || []).find(x => x.key === ownerKey); if (d && d.status !== 'nee') { d.status = 'nee'; const lk = lidVan(i.vanKey); if (lk && !geblokkeerd(ownerKey, i.vanKey)) seintjes.push([lk, { kind: 'antwoord', titel: i.titel, datum: i.datum, tijd: i.tijd, codenaam: naam(ownerKey), ja: false }]); } }
     }
     s[ownerKey] = ruw(ownerKey).filter(x => x.id !== itemId);
     const mis = await vastleggen();   // legt het bovenstaande duurzaam vast
@@ -144,7 +148,7 @@ function maakAgendaPro({ db, save, bijeen, inBundel, crypto, schoon, keyVanCoden
   const { ics, ecosysteem, startHerinneringen } = require('./agenda-ics')({ db, store }, helpers);
   startHerinneringen();
 
-  return { bereik, bewaarAfspraak, nodigUit, antwoordUitnodiging, verwijder, ecosysteem, ics };
+  return { bereik, wijzigGedeeld: bewaarAfspraak.gedeeld, bewaarAfspraak, nodigUit, antwoordUitnodiging, verwijder, ecosysteem, ics };
 }
 
 module.exports = { maakAgendaPro, keerN, HERHAAL };

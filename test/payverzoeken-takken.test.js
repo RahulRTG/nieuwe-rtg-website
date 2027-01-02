@@ -39,7 +39,7 @@ function opzet(extra) {
       return { z: { ok: true, bijgeladen: 0 }, b: { ok: true, boeking: { id: 'PB-' + staat.dekking.length } } };
     },
     seintje: c => staat.seintjes.push(c),
-    bestaatLid: async c => ['ANNA', 'BOB', 'CEES', 'DIRK'].includes(c),
+    db: { data: {} }, lidNaam: async c => ['ANNA', 'BOB', 'CEES', 'DIRK'].find(n => n === c.toUpperCase()) || null,
     waarde: null,
     MIN_CENTEN: 1, MAX_CENTEN: 500000, KASCODE_MS: 60000
   }, extra || {});

@@ -21,7 +21,7 @@
 'use strict';
 
 module.exports = (ctx, g) => {
-  const { schoon, nu, rekPartner, saldoVan, id, metIdem, boekAsync, seintje, bestaatLid,
+  const { schoon, nu, rekPartner, saldoVan, id, metIdem, boekAsync, seintje, lidNaam,
     MIN_CENTEN, MAX_CENTEN } = ctx;
   const { bon, migratie, uitgifte } = g;
   const { naarBuiten, kijk, REK_TEGOED, VERVAL_MS } = bon;
@@ -36,8 +36,8 @@ module.exports = (ctx, g) => {
     if (!zaak) return { status: 400, error: 'Welke zaak zet dit klaar?' };
     const c = Math.round(Number(centen));
     if (!Number.isFinite(c) || c < MIN_CENTEN || c > MAX_CENTEN) return { status: 400, error: 'Dat bedrag kan niet.' };
-    const aan = schoon(aanCodenaam, 40) || null;
-    if (aan && !(await bestaatLid(aan))) return { status: 404, error: 'Die codenaam kennen we niet.' };
+    const getypt = schoon(aanCodenaam, 40), aan = getypt ? await lidNaam(getypt) : null;
+    if (getypt && !aan) return { status: 404, error: 'Die codenaam kennen we niet.' };
     await migratie.zorg();
     const doos = {};
     const r = await metIdem(idem ? 'tegoedzaak:' + zaak + ':' + idem : null,

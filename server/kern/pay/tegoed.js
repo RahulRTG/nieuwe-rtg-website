@@ -27,7 +27,7 @@
 'use strict';
 
 module.exports = (ctx) => {
-  const { schoon, nu, rekLid, saldoVan, id, metIdem, boekAsync, betaalMetDekking, seintje, bestaatLid,
+  const { schoon, nu, rekLid, saldoVan, id, metIdem, boekAsync, betaalMetDekking, seintje, lidNaam,
     MIN_CENTEN, MAX_CENTEN } = ctx;
   const g = require('./tegoed-gedeeld')(ctx);
   const { bon, claim, migratie, uitgifte } = g;
@@ -37,10 +37,10 @@ module.exports = (ctx) => {
   async function tegoedKoop({ codenaam, centen, aanCodenaam, oms, idem }) {
     const c = Math.round(Number(centen));
     if (!Number.isFinite(c) || c < MIN_CENTEN || c > MAX_CENTEN) return { status: 400, error: 'Dat bedrag kan niet.' };
-    const aan = schoon(aanCodenaam, 40) || null;
+    const getypt = schoon(aanCodenaam, 40), aan = getypt ? await lidNaam(getypt) : null;
     /* Een gericht tegoed voor een codenaam die niet bestaat is geld dat niemand
        ooit kan ophalen. Dat hoort een 404 te zijn en geen bon. */
-    if (aan && !(await bestaatLid(aan))) return { status: 404, error: 'Die codenaam kennen we niet.' };
+    if (getypt && !aan) return { status: 404, error: 'Die codenaam kennen we niet.' };
     if (aan && aan === codenaam) return { status: 400, error: 'Tegoed voor jezelf is gewoon je saldo.' };
     await migratie.zorg();
     const doos = {};

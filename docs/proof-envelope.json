@@ -246,7 +246,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "ee5fbd8d183df0d420ab3216e00168835571f959"
+    "sha": "064c5b63823fdbbdf1e5dc0dc342deff8a63ffa3"
    }
   },
   {
@@ -18245,7 +18245,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "ee5fbd8d183df0d420ab3216e00168835571f959"
+       "blob": "064c5b63823fdbbdf1e5dc0dc342deff8a63ffa3"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
@@ -18305,7 +18305,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "ee5fbd8d183df0d420ab3216e00168835571f959"
+       "blob": "064c5b63823fdbbdf1e5dc0dc342deff8a63ffa3"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
@@ -18365,7 +18365,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "ee5fbd8d183df0d420ab3216e00168835571f959"
+       "blob": "064c5b63823fdbbdf1e5dc0dc342deff8a63ffa3"
       },
       {
        "path": "LANGUAGECAPABILITY.json",
@@ -18541,7 +18541,7 @@
      "outcome": "improved",
      "summary": "De remote Salon-implementatie faalt op de uitgebreidere proef voor een lopend HTTP-antwoord na SSE. De lokale implementatie blijft; cursor- en wachtende-verzoekproeven van remote zijn toegevoegd en slagen gezamenlijk.",
      "remaining": "Externe Claude-sessie niet aantoonbaar gestopt; normale push mag uitsluitend recht vooruit. Volledige kandidaatvoorbereiding en CI blijven open.",
-     "verification": "Remote-proef 1 fout zonder skips; gecombineerde echte browser/server/SSE-proef 1 geslaagd zonder skips, logs bewaard in .release/mega-20270102/862-salon-verenigd.log en centrale uitvoering. Lokale voorganger doorstond alle 19 broncontroles en registerselectie.",
+     "verification": "Remote-proef 1 fout zonder skips; gecombineerde echte browser/server/SSE-proef 1 geslaagd zonder skips, logs bewaard in .release/mega-20270102/862-salon-verenigd.log en centrale uitvoering. Lokale voorganger doorstond alle 19 broncontroles en registerselectie. Eerste gezamenlijke voorbereiding: 19 broncontroles groen, registerselectie alleen verouderde Experience-bronhash na architectuurdocumentatie. Generator en gerichte proef herstellen dit; volledige nieuwe voorbereiding vereist.",
      "sources": [
       {
        "path": "AFBOUWPROGRAMMA.md",
@@ -18577,7 +18577,7 @@
      "outcome": "improved",
      "summary": "Beide histories behouden met één productreparatie en één gecombineerde browserproef. Architectuurregisters hergemeten; APPWERKT uitsluitend toezegklasseninventaris bijgewerkt, geen nieuwe volledige appmeting geclaimd.",
      "remaining": "Externe Claude-sessie niet aantoonbaar gestopt; normale push mag uitsluitend recht vooruit. Volledige kandidaatvoorbereiding en CI blijven open.",
-     "verification": "Remote-proef 1 fout zonder skips; gecombineerde echte browser/server/SSE-proef 1 geslaagd zonder skips, logs bewaard in .release/mega-20270102/862-salon-verenigd.log en centrale uitvoering. Lokale voorganger doorstond alle 19 broncontroles en registerselectie.",
+     "verification": "Remote-proef 1 fout zonder skips; gecombineerde echte browser/server/SSE-proef 1 geslaagd zonder skips, logs bewaard in .release/mega-20270102/862-salon-verenigd.log en centrale uitvoering. Lokale voorganger doorstond alle 19 broncontroles en registerselectie. Eerste gezamenlijke voorbereiding: 19 broncontroles groen, registerselectie alleen verouderde Experience-bronhash na architectuurdocumentatie. Generator en gerichte proef herstellen dit; volledige nieuwe voorbereiding vereist.",
      "sources": [
       {
        "path": "AFBOUWPROGRAMMA.md",
@@ -18613,7 +18613,7 @@
      "outcome": "improved",
      "summary": "Parallelle alternatiefimplementatie niet naast de bestaande renderer gezet. Alle extra remote gedragsproeven behouden; remote afgeleiden voor hun andere implementatie vervangen door lokaal passende uitvoer.",
      "remaining": "Externe Claude-sessie niet aantoonbaar gestopt; normale push mag uitsluitend recht vooruit. Volledige kandidaatvoorbereiding en CI blijven open.",
-     "verification": "Remote-proef 1 fout zonder skips; gecombineerde echte browser/server/SSE-proef 1 geslaagd zonder skips, logs bewaard in .release/mega-20270102/862-salon-verenigd.log en centrale uitvoering. Lokale voorganger doorstond alle 19 broncontroles en registerselectie.",
+     "verification": "Remote-proef 1 fout zonder skips; gecombineerde echte browser/server/SSE-proef 1 geslaagd zonder skips, logs bewaard in .release/mega-20270102/862-salon-verenigd.log en centrale uitvoering. Lokale voorganger doorstond alle 19 broncontroles en registerselectie. Eerste gezamenlijke voorbereiding: 19 broncontroles groen, registerselectie alleen verouderde Experience-bronhash na architectuurdocumentatie. Generator en gerichte proef herstellen dit; volledige nieuwe voorbereiding vereist.",
      "sources": [
       {
        "path": "AFBOUWPROGRAMMA.md",

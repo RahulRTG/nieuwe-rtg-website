@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2027-01-02T05:07:28.184Z",
-  "commit": "055163c6f9",
+  "op": "2027-01-02T05:30:36.813Z",
+  "commit": "9b82de4103",
   "boomVuil": true,
   "boomAnders": 0,
   "instrument": "scripts/gevolgdekking.js",
@@ -14,9 +14,9 @@
   "onbekendeEffectpaden": 68,
   "effectGemeten": 50,
   "effectGeenEffectGemeten": 71,
-  "contractVolledig": 21,
+  "contractVolledig": 32,
   "contractGedeeltelijk": 0,
-  "contractOnbekend": 168,
+  "contractOnbekend": 157,
   "contractenGezakt": 0,
   "contractenBuitenBereik": 2
  },
@@ -728,20 +728,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankBoekingen",
-     "bankIdem",
-     "bankIdemAfdruk",
-     "bankPassen",
-     "bankSaldi"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -758,16 +747,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankPassen"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -784,16 +766,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankPassen"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -810,16 +785,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankPassen"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -838,18 +806,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankIdem",
-     "bankIdemAfdruk",
-     "bankPassen"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -912,18 +871,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankIdem",
-     "bankIdemAfdruk",
-     "bankRekeningen"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -965,19 +915,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankBoekingen",
-     "bankIdem",
-     "bankIdemAfdruk",
-     "bankSaldi"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -1019,16 +959,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankRekeningen"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -1048,19 +981,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankBoekingen",
-     "bankIdem",
-     "bankIdemAfdruk",
-     "bankSaldi"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -1099,16 +1022,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankTerugkerend"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {
@@ -1127,18 +1043,9 @@
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
    "verklaring": {
-    "stand": "ONBEKEND",
-    "open": [
-     "direct",
-     "afgeleid",
-     "buiten",
-     "mislukking"
-    ],
-    "nietVerklaard": [
-     "bankIdem",
-     "bankIdemAfdruk",
-     "bankTerugkerend"
-    ]
+    "stand": "VOLLEDIG",
+    "open": [],
+    "nietVerklaard": []
    }
   },
   {

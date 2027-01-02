@@ -31,6 +31,8 @@
        eigen mislukking (hij is verlopen).
      ./register-site.js  de websites van leden en zaken: zes handelingen aan twee deuren, en
        het team op de bedrijfssite. Hier telt wat een BEZOEKER ervan merkt, en niet het geld.
+     ./register-bank-eigen.js  de eigen RTG Rekening: passen, sparen, storten, vaste betalingen
+       en de salarisrun.
 
    EN HIJ GOOIT BIJ EEN DUBBELE DEFINITIE. Dat is de les uit mutatiecontracten.js: een
    samengesteld register waarin het ene deel het andere stilzwijgend overschrijft, laat
@@ -50,6 +52,7 @@ const { KLOMPJE_BETAAL } = require('./register-pay-klompje-betaal');
 const { TIK } = require('./register-pay-tik');
 const { KASCODE } = require('./register-pay-kascode');
 const { SITE } = require('./register-site');
+const { BANK_EIGEN } = require('./register-bank-eigen');
 
 const CONTRACTEN = (() => {
   const uit = {};
@@ -59,7 +62,7 @@ const CONTRACTEN = (() => {
     ['register-pay-factuur.js', FACTUUR], ['register-pay-klompje.js', KLOMPJE],
     ['register-pay-klompje-betaal.js', KLOMPJE_BETAAL],
     ['register-pay-tik.js', TIK], ['register-pay-kascode.js', KASCODE],
-    ['register-site.js', SITE]]) {
+    ['register-site.js', SITE], ['register-bank-eigen.js', BANK_EIGEN]]) {
     for (const pad of Object.keys(deel)) {
       if (uit[pad]) throw new Error('gevolgcontract: twee delen claimen ' + pad +
         ' (de tweede is ' + naam + '). Een contract dat stilzwijgend wordt overschreven, ' +

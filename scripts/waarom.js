@@ -59,9 +59,10 @@ async function wereldGang(indelingen) {
   try {
     const post = postNaar(server.basis);
     const w = await zetMeetwereldKlaar({ post, bos: await haalSleutels({ post }), basis: server.basis, datamap: server.datamap });
-    for (const i of indelingen) {
+    /* Eerst zoals de wereld het geeft, dan twee keer met de nummers die langskwamen. */
+    for (const metPool of [false, true, true]) for (const i of indelingen) {
       if (i.soort !== 'object-ontbreekt' && i.soort !== 'veld-ontbreekt') continue;
-      const u = await w.roep({ methode: 'POST', pad: i.route.slice(5), rol: i.rol });
+      const u = await w.roep({ methode: 'POST', pad: i.route.slice(5), rol: i.rol }, metPool);
       const d = wm.deel(u.status, wm.boodschapVan(u.data, u.tekst));
       if (d.soort !== 'bereikt' && d.soort !== 'conflict') continue;
       Object.assign(i, { status: u.status, soort: d.soort, door: d.door, omdat: d.omdat, metWereld: true });
@@ -170,7 +171,6 @@ const postNaar = basis => async (pad, lijf, tok, koppen) => {
   const { uitWereld, mist: wereldMist } = await wereldGang(indelingen);
   const poolStand = pool.grootte();
   server.klaar();
-  console.log('wereld', uitWereld, wereldMist.length, wereldMist.slice(0, 25).join('\n   '));
 
   const geteld = wm.telling(indelingen);
   /* DE ROUTES ZONDER ROL HOREN ERBIJ, en niet als voetnoot. Ze zijn niet
@@ -190,7 +190,7 @@ const postNaar = basis => async (pad, lijf, tok, koppen) => {
          woord had, de boodschap van de route of alleen zijn statuscode. */
       uitBoodschap: indelingen.filter(i => i.door === 'boodschap').length,
       uitStatus: indelingen.filter(i => i.door === 'status').length,
-      pool: { ...poolStand, herprobeerd, herwonnen }, sessieHernieuwd: wacht.hernieuwd() },
+      pool: { ...poolStand, herprobeerd, herwonnen }, wereld: { bereikt: uitWereld, mist: wereldMist }, sessieHernieuwd: wacht.hernieuwd() },
     zonderRol,
     soorten: geteld,
     perRoute: Object.fromEntries(indelingen.map(i => [i.route, { rol: i.rol, status: i.status, soort: i.soort, omdat: i.omdat,
@@ -206,6 +206,7 @@ const postNaar = basis => async (pad, lijf, tok, koppen) => {
     if (s.aantal) console.log('           nodig: ' + s.nodig);
   }
   for (const z of zonderRol) console.log('  ' + String(z.aantal).padStart(5) + '  (geen ronde)      ' + z.reden);
+  console.log('  proefwereld: ' + uitWereld + ' routes alsnog bereikt' + (wereldMist.length ? '; NIET klaar: ' + wereldMist.join('; ') : ''));
   console.log('\n  objectpool: ' + poolStand.domeinen + ' domeinen, ' + poolStand.velden + ' velden geoogst; ' +
     herprobeerd + ' object-routes herprobeerd, ' + herwonnen + ' herwonnen');
   console.log('  sessie hernieuwd na een dode 401: ' + wacht.hernieuwd() +

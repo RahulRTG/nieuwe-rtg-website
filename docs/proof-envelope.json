@@ -130,7 +130,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "7cf778d9cef8399fa7426698060dc7b48b870cc9"
+    "sha": "cc4b9037a3e10fa0516f36339197d14ddd1bb000"
    }
   },
   {
@@ -351,7 +351,7 @@
    "after": {
     "mode": "100644",
     "type": "blob",
-    "sha": "9ff499516d32dda615ab12e534e84b4c647f8912"
+    "sha": "4a04089e5d25e4cad3b7b8355224b4792193e4e9"
    }
   },
   {
@@ -417,6 +417,19 @@
     "mode": "100644",
     "type": "blob",
     "sha": "b8460674b35af37ee7051722b597a736c4b562d9"
+   }
+  },
+  {
+   "path": "public/site/website-truth.json",
+   "before": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "45867e10d9632f6c0b52190f37b6415b189b00a6"
+   },
+   "after": {
+    "mode": "100644",
+    "type": "blob",
+    "sha": "59e6c348dc07d25a01029cbcb2a07cfeb5774c67"
    }
   },
   {
@@ -826,7 +839,8 @@
     "SCHERMFUNCTIE.json",
     "STILLEZING.json",
     "docs/widget-inventaris.json",
-    "public/images/start/app-schermen/HERKOMST.json"
+    "public/images/start/app-schermen/HERKOMST.json",
+    "public/site/website-truth.json"
    ],
    "sources": [
     {
@@ -940,6 +954,10 @@
     {
      "path": "public/images/start/app-schermen/HERKOMST.json",
      "blob": "e62ca5065336aed2e6924a68ce531961b8273f07"
+    },
+    {
+     "path": "public/site/website-truth.json",
+     "blob": "45867e10d9632f6c0b52190f37b6415b189b00a6"
     }
    ],
    "assessments": {
@@ -976,7 +994,8 @@
       "SCHERMFUNCTIE.json",
       "STILLEZING.json",
       "docs/widget-inventaris.json",
-      "public/images/start/app-schermen/HERKOMST.json"
+      "public/images/start/app-schermen/HERKOMST.json",
+      "public/site/website-truth.json"
      ]
     },
     "consolidation": {
@@ -1012,7 +1031,8 @@
       "SCHERMFUNCTIE.json",
       "STILLEZING.json",
       "docs/widget-inventaris.json",
-      "public/images/start/app-schermen/HERKOMST.json"
+      "public/images/start/app-schermen/HERKOMST.json",
+      "public/site/website-truth.json"
      ]
     },
     "retirement": {
@@ -1048,7 +1068,8 @@
       "SCHERMFUNCTIE.json",
       "STILLEZING.json",
       "docs/widget-inventaris.json",
-      "public/images/start/app-schermen/HERKOMST.json"
+      "public/images/start/app-schermen/HERKOMST.json",
+      "public/site/website-truth.json"
      ]
     }
    },
@@ -1093,7 +1114,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "7cf778d9cef8399fa7426698060dc7b48b870cc9"
+       "blob": "cc4b9037a3e10fa0516f36339197d14ddd1bb000"
       },
       {
        "path": "GASTSPLITSING.json",
@@ -1157,7 +1178,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "9ff499516d32dda615ab12e534e84b4c647f8912"
+       "blob": "4a04089e5d25e4cad3b7b8355224b4792193e4e9"
       },
       {
        "path": "STILLEZING.json",
@@ -1170,6 +1191,10 @@
       {
        "path": "public/images/start/app-schermen/HERKOMST.json",
        "blob": "b8460674b35af37ee7051722b597a736c4b562d9"
+      },
+      {
+       "path": "public/site/website-truth.json",
+       "blob": "59e6c348dc07d25a01029cbcb2a07cfeb5774c67"
       }
      ]
     },
@@ -1213,7 +1238,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "7cf778d9cef8399fa7426698060dc7b48b870cc9"
+       "blob": "cc4b9037a3e10fa0516f36339197d14ddd1bb000"
       },
       {
        "path": "GASTSPLITSING.json",
@@ -1277,7 +1302,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "9ff499516d32dda615ab12e534e84b4c647f8912"
+       "blob": "4a04089e5d25e4cad3b7b8355224b4792193e4e9"
       },
       {
        "path": "STILLEZING.json",
@@ -1290,6 +1315,10 @@
       {
        "path": "public/images/start/app-schermen/HERKOMST.json",
        "blob": "b8460674b35af37ee7051722b597a736c4b562d9"
+      },
+      {
+       "path": "public/site/website-truth.json",
+       "blob": "59e6c348dc07d25a01029cbcb2a07cfeb5774c67"
       }
      ]
     },
@@ -1333,7 +1362,7 @@
       },
       {
        "path": "EXPERIENCEWERKT.json",
-       "blob": "7cf778d9cef8399fa7426698060dc7b48b870cc9"
+       "blob": "cc4b9037a3e10fa0516f36339197d14ddd1bb000"
       },
       {
        "path": "GASTSPLITSING.json",
@@ -1397,7 +1426,7 @@
       },
       {
        "path": "SCHERMFUNCTIE.json",
-       "blob": "9ff499516d32dda615ab12e534e84b4c647f8912"
+       "blob": "4a04089e5d25e4cad3b7b8355224b4792193e4e9"
       },
       {
        "path": "STILLEZING.json",
@@ -1410,6 +1439,10 @@
       {
        "path": "public/images/start/app-schermen/HERKOMST.json",
        "blob": "b8460674b35af37ee7051722b597a736c4b562d9"
+      },
+      {
+       "path": "public/site/website-truth.json",
+       "blob": "59e6c348dc07d25a01029cbcb2a07cfeb5774c67"
       }
      ]
     }

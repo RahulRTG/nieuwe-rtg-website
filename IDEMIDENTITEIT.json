@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-02T05:12:25.311Z",
-    "commit": "3b9df046fc",
+    "op": "2027-01-02T08:07:50.414Z",
+    "commit": "d183526b8",
     "boomVuil": false,
-    "boomAnders": 21,
+    "boomAnders": 24,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v24.24.0"
   },
@@ -349,7 +349,7 @@
     },
     {
       "bestand": "server/kern/pay/huis.js",
-      "regel": 47,
+      "regel": 48,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -448,7 +448,7 @@
     },
     {
       "bestand": "server/kern/pay/tegoed.js",
-      "regel": 47,
+      "regel": 49,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -532,7 +532,7 @@
     },
     {
       "bestand": "server/kern/pay/verzoeken.js",
-      "regel": 20,
+      "regel": 24,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -550,7 +550,7 @@
     },
     {
       "bestand": "server/kern/pay/verzoeken.js",
-      "regel": 60,
+      "regel": 66,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -577,7 +577,7 @@
     },
     {
       "bestand": "server/kern/pay/verzoeken.js",
-      "regel": 93,
+      "regel": 99,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [

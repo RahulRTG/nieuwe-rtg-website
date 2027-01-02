@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 6012 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 6022 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 6012 |
-| servermodules (`server/**/*.js`) | 6165 |
+| API-endpoints | 6022 |
+| servermodules (`server/**/*.js`) | 6180 |
 | routebestanden (`server/routes/**`) | 769 |
-| kernmodules (`server/kern/**`) | 3865 |
+| kernmodules (`server/kern/**`) | 3877 |
 | schermen (`public/**/*.html`) | 334 |
 | gedeelde browsermodules (`public/shared/*.js`) | 541 |
-| toetsbestanden (`test/*.test.js`) | 3724 |
-| schermtoetsen (`test/*.e2e.js`) | 787 |
+| toetsbestanden (`test/*.test.js`) | 3732 |
+| schermtoetsen (`test/*.e2e.js`) | 791 |
 
 ## 2. De weg van een verzoek
 
@@ -134,7 +134,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 800 | 84 | 16 | 332 |
+| `member` | 802 | 84 | 16 | 332 |
 | `supplier` | 725 | 154 | 5 | 261 |
 | `office` | 98 | 23 | 3 | 96 |
 | `staff` | 30 | 12 | 0 | 44 |
@@ -151,7 +151,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 4132 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 4140 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -159,9 +159,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1317 |
+| kern-namen die routes aanraken | 1318 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 193 |
-| daarvan door precies één domein | 1124 |
+| daarvan door precies één domein | 1125 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 

@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2027-01-02",
-    "commit": "3b9df046fc"
+    "commit": "d183526b8"
   },
   "bronnen": {
     "schermroutes": {
@@ -9203,7 +9203,7 @@
       ],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 15,
+      "inkomend": 16,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/comm.html",
@@ -9214,10 +9214,10 @@
         "public/shared/social-suite.js",
         "server/kern/appcatalogus-rijen/deel1.js",
         "server/kern/appgids-data/contact-en-netwerk.js",
+        "server/kern/genootschap/prikbord-melding.js",
         "server/kern/living-world/model.js",
         "server/kern/objectlaag/caps.js",
-        "server/kern/socialewereld.js",
-        "server/kern/wereld/feed.js"
+        "server/kern/socialewereld.js"
       ]
     },
     {
@@ -12669,7 +12669,7 @@
         "/api/samen"
       ],
       "zonderServer": false,
-      "inkomend": 9,
+      "inkomend": 10,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-23a.js",
@@ -12680,7 +12680,8 @@
         "public/shared/rosapps.js",
         "public/shared/rtg-adaptive-edge-services.js",
         "server/kern/appcatalogus-rijen/deel1b.js",
-        "server/kern/appgids-data/deel6.js"
+        "server/kern/appgids-data/deel6.js",
+        "server/kern/muziek-bestanden.js"
       ]
     },
     {
@@ -17287,14 +17288,15 @@
         "/api/muziek"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/klankwerk.html",
         "public/apps/klankwerk/samen.js",
         "server/kern/appcatalogus-rijen/deel1b.js",
         "server/kern/appgids-data/deel6.js",
-        "server/kern/mediaos/leeg.js"
+        "server/kern/mediaos/leeg.js",
+        "server/kern/muziek-uitgave-reacties.js"
       ]
     },
     {

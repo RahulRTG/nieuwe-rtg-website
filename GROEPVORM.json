@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2027-01-02T05:12:06.793Z",
-    "commit": "3b9df046fc",
+    "op": "2027-01-02T08:07:44.991Z",
+    "commit": "d183526b8",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 20,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.24.0"
   },
@@ -49,8 +49,8 @@
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/muziek-samen\\.js$/"
       }
     ],
-    "vormen": 206,
-    "velden": 393,
+    "vormen": 209,
+    "velden": 398,
     "perModel": {
       "genootschap": {
         "velden": 28,
@@ -153,9 +153,10 @@
         ]
       },
       "rtfosPartners": {
-        "velden": 55,
+        "velden": 61,
         "modules": [
           "server/kern/rtfos/netwerk-meting.js",
+          "server/kern/rtfos/netwerk-terug.js",
           "server/kern/rtfos/netwerk.js",
           "server/kern/rtfos/partners-portaal.js",
           "server/kern/rtfos/partners.js",
@@ -182,7 +183,7 @@
         ]
       },
       "livinglab": {
-        "velden": 109,
+        "velden": 110,
         "modules": [
           "server/kern/livinglab/ai-handmatig.js",
           "server/kern/livinglab/apparatuur.js",
@@ -194,6 +195,7 @@
           "server/kern/livinglab/cyclus.js",
           "server/kern/livinglab/doorbraak.js",
           "server/kern/livinglab/ethiek.js",
+          "server/kern/livinglab/gestoptelessen.js",
           "server/kern/livinglab/impact.js",
           "server/kern/livinglab/ledger.js",
           "server/kern/livinglab/mensen.js",
@@ -227,7 +229,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 90.1,
+    "inEenModelPct": 89.7,
     "breedGedeeld": [
       {
         "veld": "af",
@@ -378,6 +380,25 @@
       },
       {
         "paar": [
+          "rtfosPartners",
+          "livinglab"
+        ],
+        "gedeeld": 9,
+        "overlap": 0.056,
+        "velden": [
+          "actief",
+          "besluit",
+          "bewijs",
+          "land",
+          "projectId",
+          "rol",
+          "stad",
+          "verwijzing",
+          "waarom"
+        ]
+      },
+      {
+        "paar": [
           "school",
           "livinglab"
         ],
@@ -391,23 +412,6 @@
           "omschrijving",
           "plek",
           "toestemming"
-        ]
-      },
-      {
-        "paar": [
-          "rtfosPartners",
-          "livinglab"
-        ],
-        "gedeeld": 7,
-        "overlap": 0.045,
-        "velden": [
-          "actief",
-          "besluit",
-          "bewijs",
-          "land",
-          "rol",
-          "stad",
-          "verwijzing"
         ]
       },
       {
@@ -447,18 +451,6 @@
       },
       {
         "paar": [
-          "rtfclubs",
-          "rtfosPartners"
-        ],
-        "gedeeld": 2,
-        "overlap": 0.033,
-        "velden": [
-          "afspraken",
-          "contact"
-        ]
-      },
-      {
-        "paar": [
           "genootschap",
           "gesprekken"
         ],
@@ -490,6 +482,18 @@
         "velden": [
           "eigenaar",
           "rol"
+        ]
+      },
+      {
+        "paar": [
+          "rtfclubs",
+          "rtfosPartners"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.03,
+        "velden": [
+          "afspraken",
+          "contact"
         ]
       }
     ]

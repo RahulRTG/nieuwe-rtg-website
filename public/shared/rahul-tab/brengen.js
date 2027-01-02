@@ -121,16 +121,18 @@
   }
   /* Een dicht deel openen, van buiten naar binnen en alleen langs zijn eigenaar:
      het deelmenu, een inklapkaart, <details> of de tab die er volgens het scherm bij hoort. Een slot, een
-     dialoog of een inlogvak blijft dicht; daar gaat het scherm zelf over. */
+     dialoog of een inlogvak blijft dicht; daar gaat het scherm zelf over.
+     Zegt of er iets openging: zolang een scherm nog laadt, valt er niets te openen. */
   function ontsluit(w, el) {
-    var d = w.document, keten = [], x = el.parentElement, tab;
+    var d = w.document, keten = [], x = el.parentElement, tab, ging = false, D = w.RTGDeel;
     while (x && x !== d.body) { keten.unshift(x); x = x.parentElement; }
     keten.forEach(function (n) {
-      if (n.tagName === 'DETAILS') n.open = true;
-      else if (n.classList.contains('rtgdeel-weg')) { if (w.RTGDeel && w.RTGDeel.toon) w.RTGDeel.toon(el); }
-      else if (n.classList.contains('fx-dicht')) { tab = n.querySelector('.fx-kop'); if (tab && !tab.contains(el)) tab.click(); }
-      else if (!n.getClientRects().length) { tab = tabVan(d, n); if (tab) tab.click(); }
+      if (n.tagName === 'DETAILS') { if (!n.open) n.open = ging = true; }
+      else if (n.classList.contains('rtgdeel-weg')) { if (D && D.toon && D.delen && D.delen().length) { D.toon(el); ging = true; } }
+      else if (n.classList.contains('fx-dicht')) { tab = n.querySelector('.fx-kop'); if (tab && !tab.contains(el)) { tab.click(); ging = true; } }
+      else if (!n.getClientRects().length) { tab = tabVan(d, n); if (tab) { tab.click(); ging = true; } }
     });
+    return ging;
   }
   /* Het element waar het werk begint; null zolang het er niet staat. */
   function vind(d, doel) {
@@ -164,7 +166,7 @@
     function probeer() {
       if (staat && staat.isConnected && zichtbaar(staat)) return;
       var el = vind(d, doel);
-      if (!el && (doel.doel || doel.id) && open < 3) { var dicht = knopVan(d, doel); if (dicht) { open++; ontsluit(w, dicht); el = vind(d, doel); } else if (w.RTGSchermDoel && w.RTGSchermDoel(doel.id)) { open++; el = vind(d, doel); } }
+      if (!el && (doel.doel || doel.id) && open < 3) { var dicht = knopVan(d, doel); if (dicht) { if (ontsluit(w, dicht)) open++; el = vind(d, doel); } else if (w.RTGSchermDoel && w.RTGSchermDoel(doel.id)) { open++; el = vind(d, doel); } }
       if (!el) return;
       staat = el;
       if (el.tabIndex < 0) el.tabIndex = -1;

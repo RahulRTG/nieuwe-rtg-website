@@ -371,15 +371,23 @@ test('geen voorziening is geen uitslag -- null en niet een verzonnen `gelukt`', 
 });
 
 /* Een antwoord waarin elk veld bestaat: een lijst van een, die ook als waarde leest. */
-const alles = new Proxy([], {
-  get(_, veld) {
+/* Wat een keten maakte, leest hij soms terug op de tekst die hij er zelf in zette. Daarom
+   onthoudt deze wereld elk verstuurd lijf als rij: Object.values vindt het dan terug. */
+const gemaakt = [];
+const rij = o => new Proxy(o, { get: (x, veld) => (veld in x ? x[veld] : alles[veld]) });
+const alleenWaarden = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => ['string', 'number'].includes(typeof v)));
+const alles = new Proxy(gemaakt, {
+  get(rijen, veld) {
     if (veld === 'error' || veld === 'then') return undefined;
+    if (typeof veld === 'string' && /^\d+$/.test(veld) && rijen[veld]) return rijen[veld];
+    if (veld === 'link') return '/apps/reis.html?code=k1'; // een uitnodiging: de keten haalt de code uit de link
     if (veld === Symbol.toPrimitive) return () => '1';
     if (veld === Symbol.iterator) return function* () { yield alles; };
     if (veld === 'length') return 1;
     if (veld === 'some') return () => true;
     if (veld === 'find') return () => alles;
     if (veld === 'filter') return () => [alles];
+    if (veld === 'slice') return () => [alles];
     return alles;
   }
 });
@@ -461,17 +469,24 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     gezinCode: 'GEZIN-1', gezinToken: 'token-van-het-gezin',
     site: 'S-1', siteAdres: 'proef-van-het-lid', zaakSite: 'S-2', zaakSiteAdres: 'proef-van-de-zaak',
     schoolCode: 'SCHOOL-1', klasCode: 'KLAS-1', personeelToken: 'token-van-de-leraar', collegaToken: 'token-van-de-collega' };
+  const gezakt = [], klok = global.setTimeout;
+  global.setTimeout = (f, ms, ...a) => klok(f, 0, ...a); // alleen de vorm telt: een pauze tegen een snelheidsrem hoeft hier niet
+  try {
   for (const [pad, maak] of Object.entries(VOORZIENINGEN)) {
+   try {
     let v = await maak({ post, tokenVoor, rol: 'member', w });
     /* DE LUSKETENS (scripts/lib/idemwereld-lus-*.js, 30 december 2026) lezen het antwoord
        van elke schakel terug, en dat kan het platte antwoord hierboven niet dragen. Zij
        lopen hier door een wereld waarin elk veld bestaat, tot en met de laatste schakel.
        Een gewone voorziening zegt nooit `ontbreekt:` en blijft dus aan de vorm gebonden. */
-    if (v && /^ontbreekt: /.test(v.fout || ''))
-      v = await maak({ post: async () => ({ status: 200, data: alles }), tokenVoor, rol: 'member', w: { ...w, staf: { KIKUNOI: 7 }, lusKast: {} } });
+    if (v && /^(ontbreekt: |geen leesroute)/.test(v.fout || ''))
+      v = await maak({ post: async (pad, lijf) => { gemaakt.push(rij({ id: 'n' + gemaakt.length, ...alleenWaarden(lijf) })); return { status: 200, data: alles }; }, tokenVoor, rol: 'member', w: { ...w, staf: { KIKUNOI: 7 }, lusKast: {}, kijk: async () => alles } });
     assert.ok(v && typeof v === 'object', pad + ': een voorziening geeft altijd een object terug');
-    assert.ok(!v.fout, pad + ': viel om op een wereld die alles heeft -- ' + v.fout);
+    if (v.fout) gezakt.push(pad + ': ' + v.fout);
+   } catch (e) { gezakt.push(pad + ': ' + String(e.stack).split('\n').slice(0, 2).join(' ')); }
   }
+  } finally { global.setTimeout = klok; }
+  assert.deepEqual(gezakt, [], 'viel om op een wereld die alles heeft');
 });
 
 test('een omgevallen voorziening staat IN de reden en verdwijnt niet in een catch', () => {
